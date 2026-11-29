@@ -1186,8 +1186,8 @@ body.vb-clean .vb-peek { display: flex; }
 <div class="sheet-overlay" id="deck-overlay">
   <div class="comodin-sheet">
     <div class="sheet-title">✏️ Editar preguntas</div>
-    <div class="sheet-sub">Activá, desactivá o borrá las que ya están. Las preguntas nuevas se cargan exclusivamente con Importar JSON.</div>
-    <div class="deck-add-row qform-card" hidden style="display:none">
+    <div class="sheet-sub">Cargá una pregunta nueva acá abajo, o activá/desactivá/borrá las que ya están.</div>
+    <div class="deck-add-row qform-card">
       <input id="qform-q" class="deck-add-input" placeholder="Pregunta (ej: Una fruta)">
       <div class="qform-answers" id="qform-answers"></div>
       <button class="deck-add-btn qform-add-ans-btn" onclick="qformAddAnswerRow()">+ Agregar respuesta</button>
@@ -2773,7 +2773,23 @@ function qformRemoveAnswer(i) {
   _qform.answers.splice(i, 1);
   qformRenderAnswers();
 }
-function qformSubmit(){alert('Cargá las preguntas desde Importar JSON.');}
+function qformSubmit(){
+  const qInput = document.getElementById('qform-q');
+  const qText = (qInput && qInput.value || '').trim();
+  if (!qText) { alert('Falta el texto de la pregunta.'); if (qInput) qInput.focus(); return; }
+  const rawAns = _qform.answers
+    .map(a => ({ t: (a.t || '').trim(), v: Math.max(0, parseInt(a.v, 10) || 0) }))
+    .filter(a => a.t);
+  if (rawAns.length < 2) { alert('Cargá al menos 2 respuestas con texto.'); return; }
+  let item;
+  try { item = normBankItem({ q: qText, a: rawAns.map(a => [a.t, a.v]) }); }
+  catch (e) { alert('No se pudo agregar la pregunta.'); return; }
+  bank.push(item);
+  saveBank();
+  renderDeckList();
+  qformReset();
+  if (qInput) qInput.focus();
+}
 qformReset();
 function restoreBank(){
   if(!confirm('¿Vaciar el banco de preguntas importadas?'))return;bank=[];saveBank();renderDeckList();syncUI();
