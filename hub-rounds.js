@@ -35,7 +35,7 @@
     if(!match || !match.active || !connected) return;
     let lastTeam=null;
     (match.players||[]).forEach(p=>{
-      if(match.group && p.side!==lastTeam){
+      if(match.group && !match.individual && p.side!==lastTeam){
         // Ronda grupal: los nombres se agrupan bajo el título de cada equipo.
         lastTeam=p.side;
         const head=document.createElement('div');

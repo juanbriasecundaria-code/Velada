@@ -19,7 +19,7 @@
     if(id.startsWith('duel:'))return F2_FIXTURE.filter(m=>m[0]===Number(id.slice(5))).every(m=>state.f2[m[0]+'-'+m[1]+'-'+m[2]]);
     if(id==='impostor')return !!(state.impostorManualResult || state.impostor&&state.impostor.rounds&&state.impostor.rounds.length);
     if(id==='qld')return !!Object.keys(state.qldTeamPoints||{}).length;
-    return !!Object.keys((state[id+'Round']||{}).byTeam||{}).length;
+    return !!Object.keys((state[id+'Round']||{}).byTeam||{}).length || !!Object.keys(((state.individualRounds||{})[id]||{}).byPlayer||{}).length;
   };
   window.commonRoundHtml=function(id,n){
     const names={guess:'Guess Movies/Songs',argentinos:'100 Argentinos Dicen',impostor:'Impostor',qld:'¿Quién lo dijo?'};
@@ -27,7 +27,7 @@
     const activate=id==='guess'||id==='argentinos'?action+'('+n+',this)':action+'(\''+id+'\','+n+',this)';
     const colors={guess:'#bf8cff',argentinos:'#f0bc54',impostor:'#ef7979',qld:'#6bc5ec'};
     const roster=id==='impostor'?'Ranking individual':TEAMS.map(commonEscape).join(' · ');
-    return '<div class="fixture-round"><div class="round-label">Ronda '+n+' <span class="bye-tag">'+names[id]+' · '+(id==='impostor'?'individual · no suma al ranking grupal':'todos los equipos juntos')+'</span><button class="fixture-edit-toggle" onclick="'+activate+'">▶ Activar ronda '+n+'</button></div><div class="match-row '+(commonRoundDone(id)?'done':'')+'" onclick="openCommonResultModal(\''+id+'\')"><span class="match-game-badge" style="color:'+colors[id]+';background:'+colors[id]+'22">'+names[id]+'</span><span class="match-players">'+roster+'</span><span class="match-result">'+(commonRoundDone(id)?'✓ Cargado':(window._commonResults||{})[id]?'Resultado disponible':'Abrir / cargar')+'</span></div></div>';
+    return '<div class="fixture-round"><div class="round-label">Ronda '+n+' <span class="bye-tag">'+names[id]+' · '+(id==='impostor'?'individual · no suma al ranking grupal':isIndividualRound(id)?'todos juntos · individual · ranking aparte':'todos los equipos juntos')+'</span><button class="fixture-edit-toggle" onclick="'+activate+'">▶ Activar ronda '+n+'</button></div><div class="match-row '+(commonRoundDone(id)?'done':'')+'" onclick="openCommonResultModal(\''+id+'\')"><span class="match-game-badge" style="color:'+colors[id]+';background:'+colors[id]+'22">'+names[id]+'</span><span class="match-players">'+roster+'</span><span class="match-result">'+(commonRoundDone(id)?'✓ Cargado':(window._commonResults||{})[id]?'Resultado disponible':'Abrir / cargar')+'</span></div></div>';
   };
   window.activateCommonRound=async function(id,round,button){
     if(!window._rtdb){showToast('⚠️','Esperá la conexión con Firebase',false);return;}
@@ -61,7 +61,12 @@
   window.applyCommonAutoRow=function(row){
     if(row.status!=='auto')return false;
     const res=row.resultado,byTeam=res.byTeam||res.byGroup;
-    if(row.common==='guess'||row.common==='argentinos'){
+    if((row.common==='guess'||row.common==='argentinos')&&res.individual){
+      // Ronda individual: cada persona suma a un ranking aparte, no al de equipos.
+      if(!byTeam||!PLAYERS.every(p=>Number.isFinite(byTeam[p])))return false;
+      state.individualRounds=state.individualRounds||{};
+      state.individualRounds[row.common]={byPlayer:Object.fromEntries(PLAYERS.map(p=>[p,byTeam[p]])),ts:res.ts||Date.now()};
+    }else if(row.common==='guess'||row.common==='argentinos'){
       if(!byTeam||!TEAMS.every(t=>Number.isFinite(byTeam[t])))return false;
       state[row.common+'Round']={byTeam:Object.assign({},byTeam),ts:res.ts||Date.now()};
       if(row.common==='argentinos'&&state.adjust)state.adjust.f2=(state.adjust.f2||[]).filter(x=>x.label!=='100 Argentinos');
@@ -95,10 +100,10 @@ window.openCommonResultModal=function(id){
   let bg=document.getElementById('common-result-modal');
   if(!bg){bg=document.createElement('div');bg.id='common-result-modal';bg.className='modal-bg';bg.setAttribute('role','dialog');bg.setAttribute('aria-modal','true');document.body.append(bg);bg.onclick=e=>{if(e.target===bg)bg.classList.remove('open');};}
   window._commonEditing=id;
-  const individual=id==='impostor',roster=individual?PLAYERS:TEAMS;
+  const indRound=isIndividualRound(id),individual=id==='impostor',roster=(individual||indRound)?PLAYERS:TEAMS;
   const individualPts=individual?Puntos.jugadores({state,players:PLAYERS,rules:RULES_CONFIG}):[];
-  const points=individual?individualPts.map(p=>p.total):id==='qld'?TEAMS.map((t,i)=>(state.qldTeamPoints||{})[i]||0):TEAMS.map(t=>((state[id+'Round']||{}).byTeam||{})[t]||0);
-  bg.innerHTML='<div class="modal common-result-dialog"><div class="modal-title">'+names[id]+'</div><div class="modal-sub">Ronda '+commonRoundNumber(id)+' · '+(individual?'Resultado individual':'Todos los equipos')+'</div><div class="modal-players">'+roster.map((name,i)=>'<label class="modal-player-btn common-result-card"><span class="common-result-name">'+commonEscape(name)+'</span><span class="common-result-caption">Puntos finales</span><input class="common-result-points" type="number" step="1" id="common-points-'+i+'" value="'+points[i]+'" aria-label="Puntos de '+commonEscape(name)+'"></label>').join('')+'</div>'+(individual?'<div class="modal-bonus-row"><span class="modal-bonus-label">Suma únicamente al ranking individual.</span></div>':(window._commonResults||{})[id]?'<button class="empate-btn" onclick="importCommonResult()">Usar resultado publicado</button>':'')+'<div class="modal-actions"><button class="btn btn-ghost" onclick="document.getElementById(\'common-result-modal\').classList.remove(\'open\')">Cancelar</button><button class="btn btn-primary" onclick="saveCommonResult()">Guardar</button></div></div>';
+  const points=individual?individualPts.map(p=>p.total):indRound?PLAYERS.map(p=>(((state.individualRounds||{})[id]||{}).byPlayer||{})[p]||0):id==='qld'?TEAMS.map((t,i)=>(state.qldTeamPoints||{})[i]||0):TEAMS.map(t=>((state[id+'Round']||{}).byTeam||{})[t]||0);
+  bg.innerHTML='<div class="modal common-result-dialog"><div class="modal-title">'+names[id]+'</div><div class="modal-sub">Ronda '+commonRoundNumber(id)+' · '+((individual||indRound)?'Resultado individual':'Todos los equipos')+'</div><div class="modal-players">'+roster.map((name,i)=>'<label class="modal-player-btn common-result-card"><span class="common-result-name">'+commonEscape(name)+'</span><span class="common-result-caption">Puntos finales</span><input class="common-result-points" type="number" step="1" id="common-points-'+i+'" value="'+points[i]+'" aria-label="Puntos de '+commonEscape(name)+'"></label>').join('')+'</div>'+(individual?'<div class="modal-bonus-row"><span class="modal-bonus-label">Suma únicamente al ranking individual.</span></div>':(window._commonResults||{})[id]?'<button class="empate-btn" onclick="importCommonResult()">Usar resultado publicado</button>':'')+'<div class="modal-actions"><button class="btn btn-ghost" onclick="document.getElementById(\'common-result-modal\').classList.remove(\'open\')">Cancelar</button><button class="btn btn-primary" onclick="saveCommonResult()">Guardar</button></div></div>';
   bg.classList.add('open');
 };
 window.importCommonResult=function(){
@@ -109,11 +114,34 @@ window.importCommonResult=function(){
   saveState();renderFase2();openCommonResultModal(id);showToast('✓','Resultado cargado',true);
 };
 window.saveCommonResult=function(){
-  const id=window._commonEditing,roster=id==='impostor'?PLAYERS:TEAMS,values=roster.map((t,i)=>{const v=document.getElementById('common-points-'+i).value;return v.trim()?Number(v):NaN;});
+  const id=window._commonEditing,roster=(id==='impostor'||isIndividualRound(id))?PLAYERS:TEAMS,values=roster.map((t,i)=>{const v=document.getElementById('common-points-'+i).value;return v.trim()?Number(v):NaN;});
   if(values.some(v=>!Number.isFinite(v))){showToast('⚠️','Completá los puntos de todos los equipos',false);return;}
   if(id==='impostor'){state.specialOverride=Object.fromEntries(values.map((v,i)=>[i,v]));state.impostorManualResult={ts:Date.now()};}
   else if(id==='qld'){state.qldTeamPoints=Object.fromEntries(values.map((v,i)=>[i,v]));window._qldTeamPoints=state.qldTeamPoints;}
+  else if(isIndividualRound(id)){state.individualRounds=state.individualRounds||{};state.individualRounds[id]={byPlayer:Object.fromEntries(PLAYERS.map((p,i)=>[p,values[i]])),ts:Date.now()};}
   else state[id+'Round']={byTeam:Object.fromEntries(TEAMS.map((t,i)=>[t,values[i]])),ts:Date.now()};
   TEAMS.forEach(t=>{if(state.commonCellPts)delete state.commonCellPts[t+'||'+id];});
   saveState();renderFase2();if(id==='impostor'&&typeof renderImpostor==='function')renderImpostor();document.getElementById('common-result-modal').classList.remove('open');
+};
+
+/* Modo de las rondas comunes (Guess, 100 Argentinos): por equipos o individual.
+   Individual: cada persona juega sola y sus puntos van a un ranking aparte. */
+window.commonMode=function(){return state.commonMode==='individual'?'individual':'teams';};
+window.isIndividualRound=function(id){return (id==='guess'||id==='argentinos')&&commonMode()==='individual';};
+window.setCommonMode=function(mode){state.commonMode=mode==='individual'?'individual':'teams';saveState();renderFase2();};
+window.commonModeSwitchHtml=function(){
+  const m=commonMode(),btn=(v,t)=>'<button class="fixture-edit-toggle'+(m===v?' active':'')+'" onclick="setCommonMode(\''+v+'\')">'+t+'</button>';
+  return '<div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;margin:0 0 0.75rem"><span style="font-size:11px;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;color:var(--muted)">Rondas comunes (Guess, 100 Argentinos)</span>'+btn('teams','👥 Por equipos')+btn('individual','🧍 Individual · todos contra todos')+'</div>';
+};
+window.individualRankingRows=function(){
+  const ir=state.individualRounds||{},pts=(g,p)=>((ir[g]||{}).byPlayer||{})[p];
+  return PLAYERS.map(p=>({name:p,guess:pts('guess',p),argentinos:pts('argentinos',p),total:(pts('guess',p)||0)+(pts('argentinos',p)||0)}))
+    .sort((a,b)=>b.total-a.total||String(a.name).localeCompare(String(b.name)));
+};
+window.individualRankingHtml=function(){
+  const ir=state.individualRounds||{};
+  if(!ir.guess&&!ir.argentinos&&commonMode()!=='individual')return '';
+  const cell=v=>v==null?'<td class="round-pts pending">—</td>':'<td class="round-pts">'+v+'</td>';
+  const rows=individualRankingRows().map((r,i)=>'<tr><td><div class="pos-badge'+(i===0&&r.total>0?' gold':'')+'">'+(i+1)+'</div></td><td class="player-name" style="font-size:12px">'+commonEscape(r.name)+'</td>'+cell(r.guess)+cell(r.argentinos)+'<td style="text-align:right"><span class="total-pts">'+r.total+'</span></td></tr>').join('');
+  return '<div class="fixture-round" id="ranking-individual"><div class="round-label">🏅 Ranking individual <span class="bye-tag">rondas individuales · aparte del ranking de equipos</span></div><div class="table-wrap"><table><thead><tr><th style="width:36px">#</th><th>Jugador</th><th>🎬 Guess</th><th>🎤 100 Arg.</th><th style="text-align:right">Total</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
 };

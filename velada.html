@@ -5443,6 +5443,51 @@ function f2StationIndices() {
   return GAMES_F2.map((_, i) => i).filter(i => i !== argIdx && i !== guessIdx && GAMES_F2[i] !== 'Mario Party');
 }
 
+// Pares de juegos que NO pueden coincidir en la misma ronda porque comparten
+// un recurso físico (mesa, TV, etc.). Se identifican por nombre para no
+// depender del orden de GAMES_F2; si alguno de los dos no está entre los
+// juegos vigentes, ese par simplemente se ignora.
+// - Beer Pong y Curling: comparten mesa.
+// Nota: Guess Movie/Song, 100 Argentinos Dicen y Mario Party ya quedan
+// afuera de f2StationIndices() y juegan cada uno en su propia ronda exclusiva
+// (ver generateF2Fixture), así que nunca coinciden entre sí ni con otra
+// estación en la misma ronda: no hace falta listarlos acá.
+const F2_FORBIDDEN_GAME_PAIRS = [
+  ['Beer Pong', 'Curling'],
+];
+
+// Convierte F2_FORBIDDEN_GAME_PAIRS a índices de GAMES_F2 (ignora los pares
+// cuyo juego no exista, por ejemplo si se renombra o se saca de la lista).
+function f2ForbiddenGamePairs() {
+  const pairs = [];
+  F2_FORBIDDEN_GAME_PAIRS.forEach(([nameA, nameB]) => {
+    const gi = GAMES_F2.indexOf(nameA), gj = GAMES_F2.indexOf(nameB);
+    if (gi >= 0 && gj >= 0 && gi !== gj) pairs.push([gi, gj]);
+  });
+  return pairs;
+}
+
+// Mismos pares, pero como índices LOCALES dentro de `stations` (el dominio
+// que espera generateCoverageFixture). Si alguno de los dos juegos no está
+// entre las estaciones activas de esta edición (por ej. se sacó de Reglas),
+// ese par se descarta.
+function f2ForbiddenStationPairs(stations) {
+  return f2ForbiddenGamePairs()
+    .map(([gi, gj]) => [stations.indexOf(gi), stations.indexOf(gj)])
+    .filter(([si, sj]) => si >= 0 && sj >= 0);
+}
+
+// ¿Este fixture ya generado respeta los pares prohibidos? (por ronda, no dos
+// juegos del mismo par en la misma ronda). Sirve tanto para el fixture recién
+// generado como para uno guardado de una edición anterior sin esta regla.
+function f2RespectsForbiddenPairs(fix) {
+  const pairs = f2ForbiddenGamePairs();
+  if (!pairs.length) return true;
+  const byRound = {};
+  (fix || []).forEach(m => { (byRound[m[0]] = byRound[m[0]] || new Set()).add(m[3]); });
+  return Object.keys(byRound).every(r => pairs.every(([a, b]) => !(byRound[r].has(a) && byRound[r].has(b))));
+}
+
 // ¿El fixture ya tiene al menos una ronda para cada estación vigente?
 function f2CoversStations(fix) {
   const used = new Set(fix.map(m => m[3]));
@@ -5486,7 +5531,8 @@ function marioPartyFixtureIsValid(fix,n) {
 function generateF2Fixture(n) {
   if(n<2) return {fixture:[],byes:{}};
   const stations = f2StationIndices();
-  const r = generateCoverageFixture(n, stations.length, []);
+  const forbidden = f2ForbiddenStationPairs(stations);
+  const r = generateCoverageFixture(n, stations.length, forbidden);
   const fixture = r.fixture.map(m => [m[0], m[1], m[2], stations[m[3]], ...m.slice(4)]);
   const marioRound=fixture.reduce((mx,m)=>Math.max(mx,m[0]),0)+1;
   fixture.push(...generateMarioPartyMatches(n,marioRound));
@@ -5505,7 +5551,7 @@ function f2FixtureIsValid(fix, nTeams, nGames) {
     if (!(a >= 0 && a < nTeams && b >= 0 && b < nTeams && a !== b && g >= 0 && g < nGames)) return false;
     seen.add(a); seen.add(b);
   }
-  return seen.size === nTeams && f2CoversStations(fix) && marioPartyFixtureIsValid(fix,nTeams);
+  return seen.size === nTeams && f2CoversStations(fix) && marioPartyFixtureIsValid(fix,nTeams) && f2RespectsForbiddenPairs(fix);
 }
 
 // Regenera el fixture grupal si falta o quedó desfasado (solo mientras no haya
@@ -7719,7 +7765,7 @@ function renderFixtureF2() {
       : 'Todavía no hay fixture: tocá "🎲 Generar fixture".'}</div>`;
   }
 
-  container.innerHTML = toggleHtml + html;
+  container.innerHTML = toggleHtml + commonModeSwitchHtml() + individualRankingHtml() + html;
 }
 
 function generateF2FixtureNow() {
@@ -9484,6 +9530,7 @@ function resetEverything() {
       ensurePhases();
       if (state.argentinosRound) state.argentinosRound = { byTeam: {} };
       if (state.guessRound) state.guessRound = { byTeam: {} };
+      state.individualRounds = {}; state.commonMode = 'teams';
       state.activeCommonRound = null;
       state.autoResultadosAplicados = {};
       try { bracketLimpiar(); } catch (e) {}

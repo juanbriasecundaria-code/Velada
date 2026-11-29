@@ -37,7 +37,7 @@
       members(label,ctx.players,ctx.fullNames||{}).forEach(name=>players.push({name,side:game==='argentinos'?String.fromCharCode(97+index):label,teamLabel:label}));
     });
     if(labels.length<2 || !players.length || new Set(players.map(p=>p.name)).size!==players.length) throw new Error('Hay nombres repetidos o faltan equipos. Corregí los equipos antes de activar la ronda.');
-    return {id,phase:'f2',round,game,key:game==='argentinos'?'argentinos-group':'guess-group',group:true,teams:labels,names:{},players,active:true};
+    return Object.assign({id,phase:'f2',round,game,key:game==='argentinos'?'argentinos-group':'guess-group',group:true,teams:labels,names:{},players,active:true},ctx.individual?{individual:true}:{});
   }
   function allowed(match,name,side){
     return !!(match && match.active && Array.isArray(match.players) && match.players.some(p=>p.name===name && p.side===side));

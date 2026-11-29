@@ -63,7 +63,7 @@
 /* 100 Argentinos Dicen: ronda propia, todos juntos, sin otros juegos. */
 (function(){
   const NAME='100 Argentinos Dicen', LABEL='100 Argentinos';
-  const cargado=()=>!!(state.argentinosRound&&state.argentinosRound.byTeam&&Object.keys(state.argentinosRound.byTeam).length);
+  const cargado=()=>!!(state.argentinosRound&&state.argentinosRound.byTeam&&Object.keys(state.argentinosRound.byTeam).length)||!!(state.individualRounds&&state.individualRounds.argentinos);
   window.argentinosRoundHtml=function(){
     const gi=GAMES_F2.indexOf(NAME);
     if(gi===-1||!F2_FIXTURE.length) return '';
@@ -79,11 +79,13 @@
   window.activateArgentinosRound=async function(round,button){
     const db=window._rtdb;
     if(!db||!db.ref().update){showToast('⚠️','Todavía no hay conexión. Probá de nuevo en unos segundos.',false);return;}
-    if(!confirm('¿Activar la ronda '+round+' (100 Argentinos Dicen, todos juntos)?\n\nSe cierran los cruces de los demás juegos en los celulares y 100 Argentinos queda libre para armar los grupos de juego.'))return;
+    const ind=commonMode()==='individual';
+    if(ind&&PLAYERS.length>8){showToast('⚠️','100 Argentinos admite hasta 8 jugadores individuales a la vez (hay '+PLAYERS.length+'). Usá el modo por equipos.',false);return;}
+    if(!confirm('¿Activar la ronda '+round+' (100 Argentinos Dicen, todos juntos'+(ind?', INDIVIDUAL: cada persona sola':'')+')?\n\nSe cierran los cruces de los demás juegos en los celulares y 100 Argentinos queda libre para armar los grupos de juego.'))return;
     if(button)button.disabled=true;
     try{
       const token=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10), updates={};
-      const match=BuzzerRounds.buildGroup(round,{players:PLAYERS,teams:TEAMS,fullNames:FULL_NAMES},token,'argentinos');
+      const match=BuzzerRounds.buildGroup(round,{players:PLAYERS,teams:ind?PLAYERS.slice():TEAMS,fullNames:FULL_NAMES,individual:ind},token,'argentinos');
       Object.keys(BuzzerRounds.paths).forEach(game=>{
         const p=BuzzerRounds.paths[game];
         if(game==='argentinos'){updates[p]=BuzzerRounds.initial(match);return;}
@@ -102,9 +104,10 @@
     if(!res){try{res=JSON.parse(localStorage.getItem('cad_group_result')||'null');}catch(e){}}
     res=FirebaseTeamMaps.fromWire(res);
     if(!res||!res.byGroup){showToast('ℹ️','Todavía no hay resultado: en 100 Argentinos cerrá la ronda y confirmá el podio.',false);return;}
-    const rows=TEAMS.filter(t=>typeof res.byGroup[t]==='number').map(t=>({name:t,pts:res.byGroup[t]}));
+    const rows=(res.individual?PLAYERS:TEAMS).filter(t=>typeof res.byGroup[t]==='number').map(t=>({name:t,pts:res.byGroup[t]}));
     if(!rows.length){showToast('⚠️','Los grupos del resultado no coinciden con los equipos de la velada.',false);return;}
     if(!confirm('Cargar 100 Argentinos Dicen:\n\n'+rows.map(x=>x.name+': +'+x.pts).join('\n')+(cargado()?'\n\nReemplaza la carga anterior.':'')))return;
+    if(res.individual){state.individualRounds=state.individualRounds||{};state.individualRounds.argentinos={byPlayer:Object.fromEntries(rows.map(x=>[x.name,x.pts])),ts:Date.now()};saveState();renderFase2();updateNavProgress();showToast('✅','100 Argentinos individual cargado al ranking individual',false);return;}
     const byTeam={};rows.forEach(x=>{byTeam[x.name]=x.pts;});
     state.argentinosRound={byTeam:byTeam,ts:Date.now()};
     if(state.adjust&&state.adjust.f2)state.adjust.f2=state.adjust.f2.filter(x=>x.label!==LABEL);
@@ -130,11 +133,12 @@
   window.activateGuessRound=async function(round,button){
     const db=window._rtdb;
     if(!db||!db.ref().update){showToast('⚠️','Todavía no hay conexión. Probá de nuevo en unos segundos.',false);return;}
-    if(!confirm('¿Activar la ronda '+round+' (Guess Movies & Songs, todos los equipos juntos)?\n\nSe cierran los cruces de los demás juegos en los celulares y se habilita la selección de nombres de todos los equipos para el buzzer. Se reinicia el buzzer de Guess.'))return;
+    const ind=commonMode()==='individual';
+    if(!confirm('¿Activar la ronda '+round+' (Guess Movies & Songs, '+(ind?'INDIVIDUAL: cada persona sola':'todos los equipos juntos')+')?\n\nSe cierran los cruces de los demás juegos en los celulares y se habilita la selección de nombres de todos los equipos para el buzzer. Se reinicia el buzzer de Guess.'))return;
     if(button) button.disabled=true;
     try{
       const token=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10), updates={};
-      const match=BuzzerRounds.buildGroup(round,{players:PLAYERS,teams:TEAMS,fullNames:FULL_NAMES},token);
+      const match=BuzzerRounds.buildGroup(round,{players:PLAYERS,teams:ind?PLAYERS.slice():TEAMS,fullNames:FULL_NAMES,individual:ind},token);
       Object.keys(BuzzerRounds.paths).forEach(game=>{
         const p=BuzzerRounds.paths[game];
         if(game==='movies'){updates[p]=BuzzerRounds.initial(match);return;}

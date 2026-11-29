@@ -1620,7 +1620,7 @@ let deck=[],order=[],cardIdx=0,scoreA=0,scoreB=0,nameA='Equipo 1',nameB='Equipo 
 let timerLeft=15,timerActive=false,timerInterval=null;
 let phase='idle',activeBuzzer=null,revealed=false;
 // Modo grupal (ronda exclusiva): todos los equipos juntos, un buzzer con cola.
-let GROUP=false,gTeams=[],gScores={},gQueue=[],gTurn=-1,gLastCorrect=null,gFixtureId=null;
+let GROUP=false,gTeams=[],gScores={},gQueue=[],gTurn=-1,gLastCorrect=null,gFixtureId=null,gIndividual=false;
 let MODE=null,nextId=200,_imgSrc='url',_fileData=null,_audioSrc='yt',_audioData=null;
 let _imgKind='poster',_revealMode='full',_frameFiles=[];
 let gridRevealed=[],_lastGridCardId=null,_cropSeeds={};
@@ -1696,7 +1696,7 @@ function sendState(){
     // El índice correcto SOLO viaja una vez revelado: antes, ni Firebase ni el estado local lo exponen.
     bonusCorrect:(bonusShown&&bonusRevealed&&(cur?.type==='movie'||cur?.type==='song'))?(cur.bonusCorrect??null):null,
     bonusAwardTeam:bonusRevealed?bonusAwardTeam:null,
-    group:GROUP?{teams:gTeams,scores:gScores,queue:gQueue.map(q=>({team:q.team,name:q.name})),turn:gTurn,correct:gLastCorrect}:null,
+    group:GROUP?{individual:gIndividual,teams:gTeams,scores:gScores,queue:gQueue.map(q=>({team:q.team,name:q.name})),turn:gTurn,correct:gLastCorrect}:null,
     cardKey:cur?.id??null,
     cardTitle:cur?.title||null,cardNum:order.length?cardIdx+1:0,totalCards:order.length};
   broadcast({...st,t:Date.now()});  // mismo dispositivo (rápido): incluye imágenes locales
@@ -2191,7 +2191,7 @@ const GSK='guess_group_scores';
 function gSave(){try{localStorage.setItem(GSK,JSON.stringify({id:gFixtureId,scores:gScores}));}catch(e){}}
 function gResetQueue(){gQueue=[];gTurn=-1;gLastCorrect=null;}
 function gEnter(m,changed){
-  GROUP=true;gTeams=(m.teams||[]).slice();gFixtureId=m.id;
+  GROUP=true;gTeams=(m.teams||[]).slice();gFixtureId=m.id;gIndividual=!!m.individual;
   let saved=null;try{saved=JSON.parse(localStorage.getItem(GSK)||'null');}catch(e){}
   gScores=(saved&&saved.id===m.id&&saved.scores)?saved.scores:{};
   gTeams.forEach(t=>{if(typeof gScores[t]!=='number')gScores[t]=0;});
@@ -2203,7 +2203,7 @@ function gEnter(m,changed){
 }
 function gLeave(){
   if(!GROUP)return;
-  GROUP=false;gResetQueue();
+  GROUP=false;gIndividual=false;gResetQueue();
   document.body.classList.remove('guess-group');
   document.getElementById('g-finish')?.remove();
   syncPhaseUI();
@@ -2227,7 +2227,7 @@ async function gFinishRound(){
     if(place===0&&ranked.length>1&&ranked.filter(other=>top-(gScores[other]||0)>=5).length===ranked.length-1)byTeam[t]+=1;
   });
   if(!confirm('¿Finalizar Guess?\n\n'+ranked.map(t=>t+': '+gScores[t]+' aciertos → '+byTeam[t]+' pts').join('\n')+'\n\nDespués confirmá la carga en el hub.'))return;
-  const result={game:'guess',byTeam,scores:Object.assign({},gScores),fixtureId:gFixtureId,ts:Date.now()};
+  const result={game:'guess',byTeam,scores:Object.assign({},gScores),fixtureId:gFixtureId,individual:gIndividual,ts:Date.now()};
   try{
     if(!fbDb)throw new Error('Sin conexión con Firebase');
     await fbDb.ref('velada/guess/groupResult').set(FirebaseTeamMaps.toWire(result));

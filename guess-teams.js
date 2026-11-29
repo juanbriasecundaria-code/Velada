@@ -14,7 +14,7 @@
     return photo?'<img class="guess-team-photo" src="'+esc(photo)+'" alt="'+esc(name)+'">':'<span class="guess-team-photo guess-team-initial">'+esc(name.trim()[0]||'?')+'</span>';
   }
   function html(d){
-    const g=d?.group||{},teams=model.teams.length?model.teams:(g.teams||[]);
+    const g=d?.group||{},teams=(g.individual||!model.teams.length)?(g.teams||[]):model.teams;
     const scores=g.scores||{},queue=g.queue||[],turn=d?.phase==='playing_g'?queue[g.turn]:null;
     return teams.map(t=>{
       const names=String(t).split('/').map(n=>n.trim()).filter(Boolean);
