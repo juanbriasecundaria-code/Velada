@@ -8,7 +8,7 @@
     if(MODE==='participant'){box.style.position='fixed';box.style.bottom='18px';box.style.left='50%';box.style.transform='translateX(-50%)';box.style.zIndex='120';box.style.pointerEvents='none';}
     const seconds=QldTurns.remaining(last,now()),q=last.queue||[];
     box.style.display=last.fixture?.active && (seconds!==null || last.state==='open' || last.exhausted)?'':'none';
-    box.textContent=seconds!==null?last.winner.name+' · '+seconds+' s':last.exhausted?'Nadie acertó · pasá a la siguiente pregunta':q.length?'Esperando al siguiente equipo…':'30 segundos por equipo · esperando el primer buzzeo';
+    box.textContent=seconds!==null?last.winner.name+' · '+seconds+' s':last.exhausted?'Nadie acertó · pasá a la siguiente pregunta':q.length?'Esperando al siguiente equipo…':(QldTurns.duration/1000)+' segundos por equipo · esperando el primer buzzeo';
     box.style.color=seconds!==null&&seconds<=5?'var(--danger,#f77)':'var(--text,#fff)';
     if(MODE==='conductor'&&connected&&seconds===0&&!advancing){
       advancing=true;const id=last.fixture.id,turn=last.turn;
@@ -35,7 +35,7 @@
     if(!players.length){toast('Cargá los equipos antes de abrir el buzzer');return;}
     const fixture={id,active:true,group:true,game:'qld',teams:teams.map(t=>String(t.index)),players};
     try{
-      await fbBuzzerRef.set({fixture,state:'countdown',queue:[],turn:0,winner:null,turnStartedAt:null,turnMs:30000,countdownStart:firebase.database.ServerValue.TIMESTAMP,countdownMs:BUZZ_COUNTDOWN_MS});
+      await fbBuzzerRef.set({fixture,state:'countdown',queue:[],turn:0,winner:null,turnStartedAt:null,turnMs:QldTurns.duration,countdownStart:firebase.database.ServerValue.TIMESTAMP,countdownMs:BUZZ_COUNTDOWN_MS});
       _buzzCountdownTimer=setTimeout(()=>fbBuzzerRef.transaction(cur=>{
         if(cur?.fixture?.id!==id||cur.state!=='countdown')return;
         return Object.assign({},cur,{state:'open'});
@@ -56,6 +56,19 @@
       if(String(teamIdx)!==last.winner.team){toast('Ahora responde '+last.winner.name);return;}
     }
     return oldAssign(teamIdx);
+  };
+  // Botón "✗ Falló": el conductor corta el turno apenas escucha la respuesta mala,
+  // sin esperar a que se agoten los 25 s. Pasa al siguiente equipo de la cola (si
+  // queda alguno) o cierra la pregunta como "nadie acertó".
+  let failing=false;
+  window.qldMarkFail=function(){
+    if(!fbBuzzerRef){toast('Todavía no se conectó el buzzer');return;}
+    if(!last.winner){toast('No hay ningún equipo respondiendo ahora mismo');return;}
+    if(failing)return;
+    failing=true;
+    const id=last.fixture.id,turn=last.turn;
+    fbBuzzerRef.transaction(cur=>QldTurns.fail(cur,id,turn,firebase.database.ServerValue.TIMESTAMP),undefined,false)
+      .catch(e=>toast('No se pudo marcar el error: '+e.message)).finally(()=>{failing=false;});
   };
   bind();
 })();

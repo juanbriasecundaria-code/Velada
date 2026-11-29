@@ -786,8 +786,9 @@ body { animation: appEnter .32s ease-out both; }
       <button class="act-btn purple" id="buzzer-btn" onclick="toggleBuzzer()">🔔 Abrir buzzer</button>
       <button class="act-btn ghost" onclick="openPlayers()">👥 Ver equipos</button>
     </div>
-    <div style="display:flex">
+    <div style="display:flex;gap:.5rem">
       <button class="act-btn green" style="flex:1" onclick="openAssign(false)">✓ Acertó</button>
+      <button class="act-btn red" style="flex:1" onclick="qldMarkFail()">✗ Falló</button>
     </div>
 
     <div class="assign-panel" id="assign-panel" style="display:none">

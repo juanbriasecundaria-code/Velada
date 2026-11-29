@@ -57,7 +57,7 @@
       next.queue = (Array.isArray(cur.queue) ? cur.queue.filter(Boolean) : []).concat(p.map(x => ({ name: x.name, team: x.team, ms: x.ms })));
       if (cur.fixture.game === 'qld') {   // ¿Quién lo dijo?: turnos de 30 s para cada equipo
         const turn = Number.isInteger(cur.turn) ? cur.turn : 0;
-        if (!cur.winner && next.queue[turn]) { next.winner = next.queue[turn]; next.turnStartedAt = stamp; next.turnMs = (root.QldTurns && root.QldTurns.duration) || 30000; }
+        if (!cur.winner && next.queue[turn]) { next.winner = next.queue[turn]; next.turnStartedAt = stamp; next.turnMs = (root.QldTurns && root.QldTurns.duration) || 25000; }
       }
       return next;
     }
