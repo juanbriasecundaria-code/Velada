@@ -762,6 +762,11 @@ body.guess-all-teams .part-gscore{font-size:clamp(28px,3.6vw,46px);line-height:1
   </div>
   <div class="g-board" id="g-board"></div>
   <div class="g-queue" id="g-queue"></div>
+  <div class="ist-row" id="deck-filter-row" style="padding:.5rem 1rem 0">
+    <button class="ist-btn on" id="df-all" onclick="setDeckFilter('all')">🎬🎵 Todas</button>
+    <button class="ist-btn" id="df-movie" onclick="setDeckFilter('movie')">🎬 Solo pelis</button>
+    <button class="ist-btn" id="df-song" onclick="setDeckFilter('song')">🎵 Solo canciones</button>
+  </div>
   <div class="cond-top-actions">
     <button class="cta-btn cta-btn-shuffle" onclick="shuffleDeck()">🔀 Barajar</button>
     <button class="cta-btn cta-btn-split" onclick="openSplitPanel()">🃏 3 Mazos</button>
@@ -1993,7 +1998,16 @@ function applyMode(m){
 }
 
 // ─── CONDUCTOR: NAVIGATION ───────────────────────────────────────
-function shuffleDeck(){stopTimer();phase='idle';activeBuzzer=null;revealed=false;order=deck.map((_,i)=>i);for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}cardIdx=0;saveOrder();renderCondCard();updateCount();syncPhaseUI();syncRevealUI();fbLock();showToast('🔀 '+order.length+' cartas barajadas');}
+let deckFilter='all'; // 'all' | 'movie' | 'song' — qué tipo de carta se juega esta sesión
+function setDeckFilter(type){
+  if(type!=='movie'&&type!=='song')type='all';
+  const idxs=deck.map((_,i)=>i).filter(i=>type==='all'||deck[i].type===type);
+  if(type!=='all'&&!idxs.length){showToast(type==='movie'?'⚠️ No hay películas en el mazo':'⚠️ No hay canciones en el mazo');return;}
+  deckFilter=type;
+  ['all','movie','song'].forEach(t=>{const b=document.getElementById('df-'+t);if(b)b.classList.toggle('on',t===type);});
+  shuffleDeck();
+}
+function shuffleDeck(){stopTimer();phase='idle';activeBuzzer=null;revealed=false;const idxs=deck.map((_,i)=>i).filter(i=>deckFilter==='all'||deck[i].type===deckFilter);order=idxs.length?idxs:deck.map((_,i)=>i);for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}cardIdx=0;saveOrder();renderCondCard();updateCount();syncPhaseUI();syncRevealUI();fbLock();const label=deckFilter==='movie'?'🎬 Solo películas':deckFilter==='song'?'🎵 Solo canciones':'🔀';showToast(`${label} — ${order.length} cartas barajadas`);}
 function discardCurrent(){
   // Remove the current card from the play order so it never comes back
   if(!order.length)return;
@@ -2870,7 +2884,7 @@ function syncRevealUI(){
     label.textContent='Oculto · buzzer bloqueado';
   }
 }
-function resetGame(){if(!confirm('¿Reiniciar puntaje y cartas?'))return;scoreA=0;scoreB=0;if(GROUP){gTeams.forEach(t=>{gScores[t]=0;});gSave();gResetQueue();gLastCorrect=null;}cardIdx=0;phase='idle';activeBuzzer=null;revealed=false;stopTimer();timerLeft=timerDefault;order=deck.map((_,i)=>i);saveScore();saveOrder();syncScoreUI();syncTimerUI();syncRevealUI();renderCondCard();updateCount();syncPhaseUI();sendState();fbLock();showToast('↺ Juego reiniciado');}
+function resetGame(){if(!confirm('¿Reiniciar puntaje y cartas?'))return;scoreA=0;scoreB=0;if(GROUP){gTeams.forEach(t=>{gScores[t]=0;});gSave();gResetQueue();gLastCorrect=null;}cardIdx=0;phase='idle';activeBuzzer=null;revealed=false;stopTimer();timerLeft=timerDefault;const idxs=deck.map((_,i)=>i).filter(i=>deckFilter==='all'||deck[i].type===deckFilter);order=idxs.length?idxs:deck.map((_,i)=>i);saveScore();saveOrder();syncScoreUI();syncTimerUI();syncRevealUI();renderCondCard();updateCount();syncPhaseUI();sendState();fbLock();showToast('↺ Juego reiniciado');}
 
 // ─── GUARDAR YA (forzar) ──────────────────────────────────────────
 // El mazo se guarda solo en Firebase con cada cambio. Este botón fuerza
