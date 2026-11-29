@@ -615,15 +615,25 @@ body { animation: appEnter .32s ease-out both; }
     container-type:size;
     width:100%;min-width:0;min-height:0;height:100%;overflow:hidden;
     display:flex;flex-direction:column;align-items:center;justify-content:center;
-    padding:3cqh 7%;gap:2.5cqh;
+    /* OJO: en el propio contenedor, cqh se resuelve contra el viewport (no contra la tarjeta),
+       por eso el padding/gap NO va en cqh: dejaba el contenido en ~0 px y las tarjetas se veían vacías. */
+    padding:4px 7%;gap:0;
   }
   .part-chip .team-avatar-img,.part-chip .team-avatar-fallback{
     width:34cqh !important;height:34cqh !important;font-size:15cqh !important;
   }
   .part-chip .team-avatar-duo{height:auto !important;margin:0 !important}
   .part-chip .team-avatar-img,.part-chip .team-avatar-fallback{margin:0 !important}
-  .part-chip-name{font-size:13cqh;line-height:1.1;margin:0}
-  .part-chip-pts{font-size:26cqh;line-height:1;margin:0}
+  .part-chip-name{font-size:13cqh;line-height:1.1;margin:3cqh 0 0}
+  .part-chip-pts{font-size:26cqh;line-height:1;margin:2cqh 0 0}
+  /* Muchos equipos (7 o más): la tarjeta pasa a fila (foto · nombre · puntos) y aprovecha el ancho. */
+  .part-score-inner.dense .part-chip{flex-direction:row;justify-content:flex-start;padding:4px 5%}
+  .part-score-inner.dense .part-chip .team-avatar-img,
+  .part-score-inner.dense .part-chip .team-avatar-fallback{width:66cqh !important;height:66cqh !important;font-size:28cqh !important;margin:0 0 0 -8cqh !important;flex-shrink:0}
+  .part-score-inner.dense .part-chip .team-avatar-img:first-child,
+  .part-score-inner.dense .part-chip .team-avatar-fallback:first-child{margin-left:0 !important}
+  .part-score-inner.dense .part-chip-name{flex:1;min-width:0;text-align:left;margin:0 0 0 4%;font-size:max(11px,22cqh);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .part-score-inner.dense .part-chip-pts{font-size:46cqh;margin:0 0 0 auto;padding-left:3%}
 
   .part-card{flex:0 0 auto;max-width:min(1500px, 60vw)}
   .part-media img,.part-media video{max-height:44vh}
@@ -1820,6 +1830,7 @@ function renderPartScores(){
       <div class="part-chip-pts">${pts}</div>
     </div>`;
   }).join('');
+  wrap.classList.toggle('dense', teams.length >= 7);
   if(wrap._h !== _h){ wrap.innerHTML = _h; wrap._h = _h; }   // no recargar fotos si no cambió
   fitParticipantWrap();
 }

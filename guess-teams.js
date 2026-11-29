@@ -13,8 +13,9 @@
     const photo=model.photos[name]||model.photos[full]||model.photos[nick];
     return photo?'<img class="guess-team-photo" src="'+esc(photo)+'" alt="'+esc(name)+'">':'<span class="guess-team-photo guess-team-initial">'+esc(name.trim()[0]||'?')+'</span>';
   }
+  function teamsOf(d){const g=d?.group||{};return (g.individual||!model.teams.length)?(g.teams||[]):model.teams;}
   function html(d){
-    const g=d?.group||{},teams=(g.individual||!model.teams.length)?(g.teams||[]):model.teams;
+    const g=d?.group||{},teams=teamsOf(d);
     const scores=g.scores||{},queue=g.queue||[],turn=d?.phase==='playing_g'?queue[g.turn]:null;
     return teams.map(t=>{
       const names=String(t).split('/').map(n=>n.trim()).filter(Boolean);
@@ -30,7 +31,7 @@
     // El marcador de dos equipos se usa solo para una partida manual sin roster.
     if(typeof MODE!=='undefined'&&MODE==='participant')document.body.classList.toggle('guess-group',enabled);
     const el=document.getElementById('p-gboard');
-    if(el){const h=enabled?html(d):'';if(el._h!==h){el.innerHTML=h;el._h=h;}} // no reconstruir (ni recargar fotos) si no cambió
+    if(el){el.classList.toggle('dense',enabled&&teamsOf(d).length>=7);const h=enabled?html(d):'';if(el._h!==h){el.innerHTML=h;el._h=h;}} // no reconstruir (ni recargar fotos) si no cambió
   }
   function bind(db){
     if(model.bound||!db)return;model.bound=true;
