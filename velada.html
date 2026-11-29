@@ -5226,6 +5226,143 @@ function shuffleArr(a) {
   return a;
 }
 
+// Generador "justo": todos juegan cada juego una vez; descansos parejos y sin descansar 2 rondas seguidas.
+function generateFairCoverageFixture(n, G, forb, timeBudgetMs) {
+  forb = forb || [];
+  const t0 = Date.now(), budget = timeBudgetMs || 700;
+  const slackTotal = (n * G) % 2;                 // cupos impares: un único partido "de relleno" inevitable
+  const totalMatches = Math.ceil(n * G / 2);
+  const mMax = Math.min(G, Math.floor(n / 2));
+  if (n < 2 || G < 1 || mMax < 1) return null;
+  const forbBad = (st, used) => forb.some(p => (p[0] === st && used.has(p[1])) || (p[1] === st && used.has(p[0])));
+  let seedState = 12345;
+  const rnd = () => { seedState = (seedState * 1664525 + 1013904223) >>> 0; return seedState / 4294967296; };
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+
+  function attempt(R, relaxRivals, extra) {
+    const totalM = Math.ceil((n * G + extra) / 2);
+    const need = Array.from({ length: n }, () => new Set(Array.from({ length: G }, (_, i) => i)));
+    const pc = {}, byeCount = new Array(n).fill(0), restedLast = new Set();
+    const fixture = []; let done = 0, slack = slackTotal + extra;
+    for (let r = 1; r <= R && done < totalM; r++) {
+      let m = Math.min(mMax, totalM - done);
+      let ok = false, matches = null, restSet = null;
+      const m0 = m;
+      for (let tries = 0; tries < 30 && !ok; tries++) {
+        m = (tries >= 8 && m0 > 1 && rnd() < 0.5) ? m0 - 1 : m0;
+        const restN = n - 2 * m;
+        // Quién descansa: primero los que ya no necesitan nada, después los que menos descansaron y no descansaron la ronda anterior.
+        const idsDone = [], rest = [];
+        for (let p = 0; p < n; p++) (need[p].size === 0 ? idsDone : rest).push(p);
+        const ordered = shuffle(rest.slice()).sort((a, b) => (restedLast.has(a) - restedLast.has(b)) || (byeCount[a] - byeCount[b]));
+        // Con "tries" altos se perturba el orden para explorar otras combinaciones.
+        if (tries > 4) shuffle(ordered);
+        let rs = idsDone.slice();
+        for (let i = 0; rs.length < restN && i < ordered.length; i++) rs.push(ordered[i]);
+        
+        const play = [];
+        for (let p = 0; p < n; p++) if (rs.indexOf(p) < 0) play.push(p);
+        if (play.length % 2) { continue; }
+        const used = new Set(), usedSt = new Set(), cur = []; let slackLeft = slack;
+        let nodes = 0;
+        const dfs = (left) => {
+          if (!left.length) return true;
+          if (++nodes > 4000) return false;
+          // jugador con menos opciones primero
+          let a = left[0], bestOpt = 1e9;
+          for (const x of left) { const opt = left.filter(y => y !== x && [...need[x]].some(s => need[y].has(s) && !usedSt.has(s))).length; if (opt < bestOpt) { bestOpt = opt; a = x; } }
+          const rest2 = left.filter(x => x !== a);
+          const partners = shuffle(rest2.slice()).sort((x, y) => (pc[Math.min(a, x) + '_' + Math.max(a, x)] || 0) - (pc[Math.min(a, y) + '_' + Math.max(a, y)] || 0));
+          for (const b of partners) {
+            const key = Math.min(a, b) + '_' + Math.max(a, b);
+            if (!relaxRivals && pc[key]) continue;
+            const sts = shuffle([...need[a]].filter(s => need[b].has(s) && !usedSt.has(s) && !forbBad(s, usedSt)));
+            for (const s of sts) {
+              usedSt.add(s); cur.push([a, b, s]);
+              if (dfs(rest2.filter(x => x !== b))) return true;
+              cur.pop(); usedSt.delete(s);
+            }
+            if (slackLeft > 0) {
+              const one = shuffle([...need[a]].filter(s => !need[b].has(s) && !usedSt.has(s) && !forbBad(s, usedSt)))
+                .concat(shuffle([...need[b]].filter(s => !need[a].has(s) && !usedSt.has(s) && !forbBad(s, usedSt))));
+              for (const s of one) {
+                slackLeft--; usedSt.add(s); cur.push([a, b, s]);
+                if (dfs(rest2.filter(x => x !== b))) return true;
+                cur.pop(); usedSt.delete(s); slackLeft++;
+              }
+            }
+          }
+          return false;
+        };
+        if (dfs(play)) { ok = true; matches = cur.slice(); restSet = rs; slack = slackLeft; }
+      }
+      if (!ok) return null;
+      matches.forEach(([a, b, s]) => {
+        need[a].delete(s); need[b].delete(s);
+        const k = Math.min(a, b) + '_' + Math.max(a, b); pc[k] = (pc[k] || 0) + 1;
+        fixture.push([r, a, b, s]); done++;
+      });
+      restedLast.clear(); restSet.forEach(p => { byeCount[p]++; restedLast.add(p); });
+      // Si queda algún descanso consecutivo inevitable, se acepta; se mide afuera.
+    }
+    if (need.some(s => s.size)) return null;
+    return fixture;
+  }
+
+  const Rmin = Math.ceil(totalMatches / mMax);
+  let best = null, bestScore = Infinity;
+  const slices = [];
+  for (let extra = 0; extra <= 6; extra += 2) for (let R = Rmin; R <= Rmin + 4; R++) slices.push([extra, R]);
+  const perFirst = budget * 0.5, perRest = Math.max(15, (budget * 0.5) / (slices.length - 1));
+  for (let si = 0; si < slices.length; si++) {
+    const [extra, R] = slices[si];
+    if (best && extra > 0) break;
+    const tEnd = Date.now() + (si === 0 ? perFirst : perRest);
+    for (let k = 0; k < 3000 && Date.now() < tEnd; k++) {
+      const fx = attempt(R, k > 120, extra);
+      if (!fx) continue;
+      const sc = scoreFixture(fx, n) + extra * 4;
+      if (sc < bestScore) { bestScore = sc; best = fx; }
+      if (sc === 0) return { fixture: best, byes: computeGenericByes(best, n) };
+    }
+    if (best && si === 0 && bestScore <= 20) break;
+    if (Date.now() - t0 > budget) break;
+  }
+  return best ? { fixture: best, byes: computeGenericByes(best, n) } : null;
+}
+// Puntaje: 0 = perfecto. Penaliza diferencia de descansos, descansos seguidos y rivales repetidos.
+function scoreFixture(fx, n) {
+  const R = fx.reduce((m, x) => Math.max(m, x[0]), 0);
+  const by = new Array(n).fill(0), consec = {}; let pen = 0;
+  const prev = new Set();
+  for (let r = 1; r <= R; r++) {
+    const pl = new Set(); fx.filter(m => m[0] === r).forEach(m => { pl.add(m[1]); pl.add(m[2]); });
+    const cur = new Set();
+    for (let p = 0; p < n; p++) if (!pl.has(p)) { by[p]++; cur.add(p); if (prev.has(p)) pen += 3; }
+    prev.clear(); cur.forEach(p => prev.add(p));
+  }
+  pen += (Math.max(...by) - Math.min(...by)) * 5;
+  const seen = {}; fx.forEach(m => { const k = Math.min(m[1], m[2]) + '_' + Math.max(m[1], m[2]); if (seen[k]) pen += 1; seen[k] = 1; });
+  return pen;
+}
+
+
+// ============================================================
+// REPARTO JUSTO: todos juegan todos los juegos, descansos iguales y sin descansar
+// dos rondas seguidas. Si no encuentra uno perfecto (por ej. cantidad impar de
+// participantes, o descansos forzados) cae al generador anterior.
+// ============================================================
+function generateCoverageFixture(n, numStations, forbiddenStationPairs, descansos) {
+  const forced = descansos && Object.keys(descansos).length;
+  if (!forced && n >= 2 && n <= 16 && numStations >= 1 && numStations <= 14 && n % 2 === 0) {
+    try {
+      const r = generateFairCoverageFixture(n, numStations, forbiddenStationPairs || [], 900);
+      if (r && r.fixture && r.fixture.length) return r;
+    } catch (e) { console.warn('Reparto justo falló, uso el generador anterior', e); }
+  }
+  return generateCoverageFixtureLegacy(n, numStations, forbiddenStationPairs, descansos);
+}
+
 // ============================================================
 // GENERADOR GENÉRICO: garantiza que TODOS pasen por TODAS las estaciones
 // ============================================================
@@ -5242,7 +5379,7 @@ function shuffleArr(a) {
 // 3) Último recurso: emparejar sin estación en común (avanza uno solo).
 // 4) Rellenar con partidos "de relleno" entre los que sobraron, para que el
 //    número de gente descansando por ronda sea el mínimo físico posible.
-function generateCoverageFixture(n, numStations, forbiddenStationPairs, descansos) {
+function generateCoverageFixtureLegacy(n, numStations, forbiddenStationPairs, descansos) {
   if (n < 2) return { fixture: [], byes: {} };
 
   const G = numStations;
