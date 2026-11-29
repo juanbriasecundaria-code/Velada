@@ -21,6 +21,7 @@
     fbDb.ref('.info/serverTimeOffset').on('value',s=>{offset=Number(s.val()||0);});
     fbDb.ref('.info/connected').on('value',s=>{connected=!!s.val();});
     fbBuzzerRef.on('value',s=>{last=s.val()||{};display();});
+    BuzzFair.watch(fbBuzzerRef,{now});
     if(!clock)clock=setInterval(display,150);
   }
   const oldInit=initFirebase;

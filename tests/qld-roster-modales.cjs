@@ -27,7 +27,7 @@ const extract=(s,a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)));
  for(const id of ['guess','argentinos','qld','impostor']){m.openCommonResultModal(id);const html=els['common-result-modal'].innerHTML;assert(html.includes('modal-player-btn common-result-card'));assert(html.includes('btn btn-ghost'));assert(html.includes('btn btn-primary'));assert(!html.includes('href='));assert(!html.includes('Abrir'));}
  m.openCommonResultModal('impostor');m.saveCommonResult();assert.equal(m.state.specialOverride[0],2);assert(m.commonRoundDone('impostor'));assert(!m.state.impostor.rounds.length);
  // No se anuncia un ganador provisional en el celular.
- assert(read('hub-rounds.js').includes('},false);'));assert(/\},false\);\n\}\n\n\/\/ ── SPLASH/.test(read('index.html')));
+ assert(read('hub-rounds.js').includes('},false);'));assert(/\},false\);\n  \};\n[\s\S]*?legacy\(\);\n\}\n\n\/\/ ── SPLASH/.test(read('index.html')));
  const qld=read('quien_lo_dijo.html');assert(qld.includes('qld-timer.js'));assert(qld.includes('qld-turns.js'));
  console.log('OK: QLD cola de tres equipos, reloj 30/30/30, duplicados, turnos obsoletos, espera del siguiente; roster previo de 2–5 grupos y sincronización remota; cuatro modales sin Abrir juego; Impostor individual; transacciones sin avisos optimistas.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

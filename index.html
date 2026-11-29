@@ -393,7 +393,7 @@ body { animation: appEnter .32s ease-out both; }
 .skip-splash #splash{display:none!important}
 
 </style>
-<script src="qld-turns.js?v=20261005d"></script><script src="buzzer-rounds.js?v=20261005e"></script>
+<script src="qld-turns.js?v=20261005d"></script><script src="buzzer-rounds.js?v=20261005e"></script><script src="buzz-fair.js?v=20261126a"></script>
 </head>
 <body>
 <script>if(new URLSearchParams(location.search).get('hub')) document.documentElement.classList.add('skip-splash');</script>
@@ -743,6 +743,7 @@ function selectGame(gameId){
   initFirebase(()=>{
     // Conectar al nodo del juego y escuchar los nombres en vivo
     if(bzListener){ fbRef && fbRef.off('value', bzListener); bzListener=null; }
+    if(fbRef) BuzzFair.unwatch(fbRef);
     stopNamesListener();
     fbRef = fbDb.ref(GAME_PATHS[gameId]);
     if(isIndividual){
@@ -902,6 +903,7 @@ function selectTeam(team){
 function goBack(to){
   // Detener listener activo
   if(bzListener && fbRef){ fbRef.off('value', bzListener); bzListener=null; }
+  if(fbRef) BuzzFair.unwatch(fbRef);
   hideBzCountdown();
 
   if(to==='game'){
@@ -1028,19 +1030,25 @@ function applyGroupBuzz(d, btn, statusEl){
   const pos = queue.findIndex(q=>q && q.team===side);
   const turn = (typeof d.turn === 'number' && d.turn >= 0) ? d.turn : 0;
   const cur = queue[turn] || null;
+  _bzMySide = side; _bzGoAt = BuzzFair.goAt(d);
+  if(state !== 'countdown') clearTimeout(_bzGoTimer);
   hideResult(); _resultShownFor = null;
   if(state === 'countdown'){
+    if(pos < 0 && bzHasMyTap(d)){ bzShowSent(btn, statusEl); return; }
+    if(_bzGoAt != null && nowServer() >= _bzGoAt){ _bzPhase = 'countdown'; bzScheduleGo(d, btn, statusEl); return; } // el YA ya pasó (mensaje tardío)
     _bzPhase = 'countdown'; _earlyTaps = 0; _gTurnBuzzed = null;
     btn.classList.add('locked'); btn.classList.remove('open','won-me');
     statusEl.textContent = 'Preparate…'; statusEl.className = 'bz-status';
     showBzCountdown(d.countdownStart, d.countdownMs);
+    bzScheduleGo(d, btn, statusEl);
     return;
   }
   hideBzCountdown();
+  if(state === 'open' && pos < 0 && bzHasMyTap(d)){ bzShowSent(btn, statusEl); return; }
   if(state === 'open' && pos < 0){
     var _eraOpen = (_bzPhase === 'open');
     _bzPhase = 'open';
-    if(!_eraOpen) _openedAt = nowServer();
+    if(!_eraOpen) _openedAt = (_bzGoAt != null && nowServer() - _bzGoAt < 8000) ? _bzGoAt : nowServer();
     _earlyTaps = 0;
     btn.classList.remove('locked','won-me'); btn.classList.add('open');
     statusEl.textContent = queue.length
@@ -1079,10 +1087,13 @@ function applyGroupBuzz(d, btn, statusEl){
 // ── BUZZER LISTENER ──────────────────────────────────────────────
 function startBuzzListener(){
   if(!fbRef) return;
+  BuzzFair.watch(fbRef, { now: nowServer });
   bzListener = fbRef.on('value', snap=>{
     const d = snap.val()||{};
     window._confirmedBuzzFixture=d.fixture?.id||null;window._confirmedBuzzId=d.buzzId||null;
     const state = d.state||'locked';
+    _bzGoAt = BuzzFair.goAt(d);
+    if(state !== 'countdown') clearTimeout(_bzGoTimer);
 
     // Sync nombres en caso de que el conductor los haya cambiado
     if(d.names){
@@ -1138,17 +1149,24 @@ function startBuzzListener(){
       }
     } else if(state==='countdown'){
       hideResult(); _resultShownFor = null;
-      _bzPhase = 'countdown';
-      _earlyTaps = 0;
-      btn.classList.add('locked');
-      btn.classList.remove('open','won-me');
-      statusEl.textContent = 'Preparate…';
-      statusEl.className = 'bz-status';
-      showBzCountdown(d.countdownStart, d.countdownMs);
+      if(bzHasMyTap(d)){ bzShowSent(btn, statusEl); }
+      else if(_bzGoAt != null && nowServer() >= _bzGoAt){ _bzPhase = 'countdown'; bzScheduleGo(d, btn, statusEl); }
+      else {
+        _bzPhase = 'countdown';
+        _earlyTaps = 0;
+        btn.classList.add('locked');
+        btn.classList.remove('open','won-me');
+        statusEl.textContent = 'Preparate…';
+        statusEl.className = 'bz-status';
+        showBzCountdown(d.countdownStart, d.countdownMs);
+        bzScheduleGo(d, btn, statusEl);
+      }
     } else if(state==='open'){
       hideResult(); _resultShownFor = null;
       hideBzCountdown();
-      if(d.blocked && d.blocked===bzTeam){
+      if(bzHasMyTap(d)){
+        bzShowSent(btn, statusEl);
+      } else if(d.blocked && d.blocked===bzTeam){
         _bzPhase = 'blocked';
         // Este equipo ya erró esta carta — le toca al otro
         btn.classList.add('locked');
@@ -1163,7 +1181,7 @@ function startBuzzListener(){
         // tiempo salía enorme.
         var _eraOpen = (_bzPhase === 'open');
         _bzPhase = 'open';
-        if(!_eraOpen) _openedAt = nowServer();
+        if(!_eraOpen) _openedAt = (_bzGoAt != null && nowServer() - _bzGoAt < 8000) ? _bzGoAt : nowServer();
         _earlyTaps = 0;
         btn.classList.remove('locked','won-me');
         btn.classList.add('open');
@@ -1455,12 +1473,36 @@ function showEarlyWarning(){
 }
 
 let _legacyBuzzPending=false;
+// Buzzer justo (ver buzz-fair.js): el "YA" es countdownStart+countdownMs en hora del servidor y la reacción
+// de cada toque se mide contra ese instante, no contra cuándo le llegó el mensaje "abierto" a cada celular.
+let _bzGoAt=null,_bzGoTimer=null,_bzSentKey=null,_bzMySide=null;
+function bzHasMyTap(d){const g=BuzzFair.goAt(d),t=d&&d.taps&&_bzSentKey&&d.taps[_bzSentKey];return !!(t&&g!=null&&t.goAt===g);}
+function bzShowSent(btn,statusEl){
+  _bzPhase='sent'; hideBzCountdown();
+  btn.classList.add('locked'); btn.classList.remove('open','won-me');
+  statusEl.textContent='Toque enviado · definiendo el orden…'; statusEl.className='bz-status';
+}
+function bzScheduleGo(d,btn,statusEl){
+  clearTimeout(_bzGoTimer);
+  const go=BuzzFair.goAt(d); _bzGoAt=go; if(go==null) return;
+  const fire=()=>{
+    if(_bzPhase!=='countdown' || _bzGoAt!==go) return;
+    _bzPhase='open'; _openedAt=go; _earlyTaps=0; hideBzCountdown();
+    btn.classList.remove('locked','won-me'); btn.classList.add('open');
+    statusEl.textContent='¡Tocá cuando sepas la respuesta!'; statusEl.className='bz-status open';
+    if(navigator.vibrate) navigator.vibrate(30);
+  };
+  const wait=go-nowServer();
+  if(wait<=0) fire(); else _bzGoTimer=setTimeout(fire,wait);
+}
 function doBuzz(){
   if(!fbRef || !bzTeam || _legacyBuzzPending) return;
   if(!window._remoteBuzzConnected){document.getElementById('bz-status').textContent='Sin conexión · esperá para buzzear';return;}
+  // Si ya pasó la hora del YA según el servidor, el toque vale aunque a este celu todavía no le llegó "abierto"
+  if(_bzPhase === 'countdown' && _bzGoAt != null && nowServer() >= _bzGoAt){ _bzPhase='open'; _openedAt=_bzGoAt; }
   // Todavía no abrió: avisamos en vez de ignorar el toque
   if(_bzPhase === 'waiting' || _bzPhase === 'countdown'){ showEarlyWarning(); return; }
-  if(_bzPhase === 'won' || _bzPhase === 'blocked') return;  // ya se resolvió
+  if(_bzPhase === 'won' || _bzPhase === 'blocked' || _bzPhase === 'sent') return;  // ya se resolvió
   const meta = GAME_META[currentGame] || {};
   const isIndividual = !!meta.individual;
   const tName = isIndividual ? bzTeam : (bzTeam==='a' ? nameA : nameB);
@@ -1470,7 +1512,8 @@ function doBuzz(){
   if(navigator.vibrate) navigator.vibrate(60);
 
   // Transacción atómica — solo gana el primero en llegar
-  const session=window._confirmedBuzzFixture,chosenGame=currentGame,chosenPlayer=bzTeam;_legacyBuzzPending=true;
+  const session=window._confirmedBuzzFixture,chosenGame=currentGame,chosenPlayer=bzTeam;
+  const legacy=()=>{_legacyBuzzPending=true;
   document.getElementById('bz-status').textContent='Enviando toque…';
   fbRef.transaction(current=>{
     if(!window._remoteBuzzConnected||currentGame!==chosenGame||bzTeam!==chosenPlayer)return;
@@ -1498,6 +1541,24 @@ function doBuzz(){
       checkSpeedRecord(_ms);    // ¿rompió el récord de la noche?
     }
   },false);
+  };
+  // Camino justo: escritura propia (sin competir) y orden por reacción medida contra el YA del servidor.
+  if(currentGame==='quien' && window._confirmedBuzzFixture && _bzGoAt!=null && _bzMySide!=null){
+    _legacyBuzzPending=true; _bzSentKey=BuzzFair.key(tName);
+    document.getElementById('bz-status').textContent='Enviando toque…';
+    BuzzFair.send(fbRef,{name:tName,team:_bzMySide,ms:_ms,goAt:_bzGoAt}).then(()=>{
+      _legacyBuzzPending=false;
+      if(currentGame!==chosenGame||bzTeam!==chosenPlayer||window._confirmedBuzzFixture!==session)return;
+      sfxTin(); checkSpeedRecord(_ms);
+    },err=>{
+      _legacyBuzzPending=false; _bzSentKey=null;
+      if(currentGame!==chosenGame||bzTeam!==chosenPlayer||window._confirmedBuzzFixture!==session)return;
+      if(String(err&&err.code||err).toUpperCase().includes('PERMISSION')) legacy();   // si las reglas no dejan escribir ahí, camino anterior
+      else document.getElementById('bz-status').textContent='No se pudo enviar el toque · revisá la conexión';
+    });
+    return;
+  }
+  legacy();
 }
 
 // ── SPLASH ───────────────────────────────────────────────────────

@@ -126,16 +126,33 @@
   doBuzz=function(){
     if(!managed())return oldBuzz();
     if(!connected || !ref || !player || !BuzzerRounds.allowed(match,player,bzTeam))return;
+    // Si ya pasó la hora del YA según el servidor, el toque vale aunque todavía no llegó "abierto" a este celu
+    if(_bzPhase==='countdown' && _bzGoAt!=null && nowServer()>=_bzGoAt){_bzPhase='open';_openedAt=_bzGoAt;}
     if(_bzPhase==='waiting' || _bzPhase==='countdown'){showEarlyWarning();return;}
     if(_bzPhase!=='open'||pendingBuzz)return;
     const id=match.id, who=player, side=bzTeam, ms=_openedAt?Math.max(0,nowServer()-_openedAt):null;
     bzMyName=who;const ticket=request,buzzId=window._confirmedBuzzId;pendingBuzz=true;
     document.getElementById('bz-status').textContent='Enviando toque…';
+    const legacy=()=>{pendingBuzz=true;
     ref.transaction(current=>{if(!connected||ticket!==request)return;return BuzzerRounds.buzz(current,id,who,side,ms,buzzId);},(err,committed,snap)=>{
       if(ticket!==request)return;pendingBuzz=false;
       if(err){document.getElementById('bz-status').textContent='No se pudo enviar. Revisá tu conexión.';return;}
       if(!committed && snap && bzListener)bzListener(snap);
       if(committed){sfxTin();checkSpeedRecord(ms);if(navigator.vibrate)navigator.vibrate(60);}
     },false);
+    };
+    // Camino justo: escritura propia y orden por reacción medida contra el YA del servidor (buzz-fair.js).
+    if(_bzGoAt!=null){
+      _bzSentKey=BuzzFair.key(who);
+      BuzzFair.send(ref,{name:who,team:side,ms,goAt:_bzGoAt}).then(()=>{
+        if(ticket!==request)return;pendingBuzz=false;sfxTin();checkSpeedRecord(ms);if(navigator.vibrate)navigator.vibrate(60);
+      },err=>{
+        if(ticket!==request)return;pendingBuzz=false;_bzSentKey=null;
+        if(String(err&&err.code||err).toUpperCase().includes('PERMISSION'))legacy();
+        else document.getElementById('bz-status').textContent='No se pudo enviar. Revisá tu conexión.';
+      });
+      return;
+    }
+    legacy();
   };
 })();
