@@ -2,12 +2,12 @@
 window.connectEruditoRound=function(ref){
   const query=new URLSearchParams(location.search);
   const tx=ref.transaction.bind(ref);
-  let match=null, identity=null, selectedId=null, connected=false, linkUsed=false;
+  let match=null, identity=null, identityLabel=null, selectedId=null, connected=false, linkUsed=false;
   const choices=document.createElement('div');choices.id='er-round-players';
   const title=document.createElement('div');title.id='er-fixture-title';title.style.cssText='text-align:center;font-weight:800;color:var(--accent);line-height:1.6;margin:16px 0';
   const pick=document.querySelector('.team-pick');pick.prepend(title,choices);
   document.getElementById('pick-a').style.display='none';document.getElementById('pick-b').style.display='none';
-  document.querySelector('.team-pick-sub').textContent='Elegí tu nombre';
+  document.querySelector('.team-pick-sub').textContent='Elegí tu equipo';
   const oldPick=pickTeam;
   function permitted(cur,id,name,side){return !!(connected&&cur&&cur.fixture&&cur.fixture.id===id&&BuzzerRounds.allowed(cur.fixture,name,side));}
   // All existing writes, including child updates, are checked against the same match.
@@ -36,29 +36,30 @@ window.connectEruditoRound=function(ref){
   };
   function choose(p){
     if(!connected||!match||!BuzzerRounds.allowed(match,p.name,p.side))return;
-    identity=p.name;selectedId=match.id;myTeam=p.side;
+    identity=p.name;identityLabel=(match.names&&match.names[p.side])||p.name;selectedId=match.id;myTeam=p.side;
     oldPick(p.side);
     updateBanner();
   }
   pickTeam=function(){ /* Side-only selection is intentionally disabled. */ };
   const oldLeave=leaveGame;
-  leaveGame=function(e){identity=null;selectedId=null;oldLeave(e);render();};
+  leaveGame=function(e){identity=null;identityLabel=null;selectedId=null;oldLeave(e);render();};
   function updateBanner(){
     const banner=roundHostBanner(match,'#scoreboard');
-    if(identity)banner.textContent+=' · Jugás como '+identity;
+    if(identity)banner.textContent+=' · Jugás con '+identityLabel;
     if(!connected)banner.textContent+=' · Reconectando…';
   }
   function render(){
     title.textContent=BuzzerRounds.caption(match);choices.replaceChildren();updateBanner();
     if(!connected){title.textContent+=' · Esperando conexión';return;}
     if(!match||!match.active)return;
-    match.players.forEach(p=>{
-      const b=document.createElement('button');b.className='team-pick-btn tp-'+p.side;
-      b.textContent=p.name+' · '+p.teamLabel;b.onclick=()=>choose(p);choices.append(b);
+    ['a','b'].forEach(side=>{
+      const first=match.players.find(p=>p.side===side);if(!first)return;
+      const b=document.createElement('button');b.className='team-pick-btn tp-'+side;
+      b.textContent=(match.names&&match.names[side])||first.teamLabel;b.onclick=()=>choose(first);choices.append(b);
     });
   }
   function leaveStale(){
-    identity=null;selectedId=null;myTeam=null;_prevPhase=null;_vsShown=false;
+    identity=null;identityLabel=null;selectedId=null;myTeam=null;_prevPhase=null;_vsShown=false;
     document.getElementById('answer-input').value='';
     ['win-overlay','reveal-overlay','correct-overlay','config-overlay','vs-overlay'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.remove('open');});
     showScreen('team');

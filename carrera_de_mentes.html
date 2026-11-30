@@ -90,7 +90,10 @@ let hojas={}, hojasRef=null, hojasId=null, hojasLoaded=false, lastPub='';
 const KEY=()=>'carrera_v1_'+(match&&match.id||'manual');
 function load(){try{const r=JSON.parse(localStorage.getItem(KEY()));if(r&&r.cells)return r;}catch(e){}return L.fresh(3);}
 function save(){try{localStorage.setItem(KEY(),JSON.stringify(S));}catch(e){}}
-const mySide=()=>{const p=match&&(match.players||[]).find(x=>x.name===q.get('player'));return p?p.side:'a';};
+const mySide=()=>{const t=q.get('team');if(t&&match&&match.names&&match.names[t])return t;const p=match&&(match.players||[]).find(x=>x.name===q.get('player'));return p?p.side:'a';};
+// Un celular por equipo elegido (sin nombre individual): id propio del dispositivo para no pisar la hoja del compañero.
+const devId=()=>{try{let d=localStorage.getItem('carrera_dev');if(!d){d=Math.random().toString(36).slice(2,8);localStorage.setItem('carrera_dev',d);}return d;}catch(e){return 'x';}};
+const meKey=()=>q.get('team')?('eq'+q.get('team')+'_'+devId()):q.get('player');
 const membersOf=side=>match?match.players.filter(p=>p.side===side).map(p=>p.name):[];
 function photo(side){
   const m=membersOf(side).slice().sort().join('|');
@@ -109,11 +112,11 @@ const safeKey=v=>String(v).replace(/[.$#\[\]\/]/g,'_');
 const rivalSide=()=>mySide()==='a'?'b':'a';
 // Equipo = la hoja con más coronas entre sus integrantes (no se suman: no se duplica si ambos marcan lo mismo).
 const teamCrowns=side=>Object.values(hojas).filter(h=>h&&h.side===side).reduce((m,h)=>Math.max(m,+h.crowns||0),0);
-const liveOn=()=>!!(db&&connected&&match&&match.active&&q.get('player')&&membersOf(mySide()).includes(q.get('player')));
+const liveOn=()=>!!(db&&connected&&match&&match.active&&(q.get('team')?membersOf(q.get('team')).length>0:(q.get('player')&&membersOf(mySide()).includes(q.get('player')))));
 const hojasPath=()=>BuzzerRounds.paths.carrera+'/hojas/'+safeKey(match.id);
 function publish(){
   if(!liveOn())return;
-  const me=q.get('player'), c=L.crowns(S.cells), sig=match.id+'|'+me+'|'+mySide()+'|'+c;
+  const me=meKey(), c=L.crowns(S.cells), sig=match.id+'|'+me+'|'+mySide()+'|'+c;
   if(sig===lastPub)return; lastPub=sig;
   db.ref(hojasPath()+'/'+safeKey(me)).set({side:mySide(),crowns:c,t:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{lastPub='';});
 }
@@ -163,7 +166,7 @@ function render(){
   setHtml('gate',stale?'El cruce cambió. <a href="index.html?game=carrera">Volvé a elegir tu nombre</a>':
     valid?'Ronda '+match.round+(connected?'':' · Sin conexión: la hoja se guarda en este celular'):'Partida manual · sin cruce asignado');
   setHtml('vs',valid?teamHtml('a')+'<i>VS</i>'+teamHtml('b'):'');
-  $('who').textContent=valid?'EQUIPO: '+match.names[mySide()]+(q.get('player')?' · '+q.get('player'):''):'NOMBRE: ________';
+  $('who').textContent=valid?'EQUIPO: '+match.names[mySide()]+(q.get('player')&&!q.get('team')?' · '+q.get('player'):''):'NOMBRE: ________';
   setRows(L.CATS.map((c,r)=>'<div class="row'+(S.cells[r].every(Boolean)?' full':'')+'" style="--c:'+c.c+'"><div class="ltr">'+c.k+'</div><div class="nm"><b><em>'+c.e+'</em>'+c.n.toUpperCase()+'</b><span>'+c.s+'</span></div><div class="boxes">'+
     S.cells[r].map((v,i)=>'<button class="box'+(v?' on':'')+'" data-r="'+r+'" data-i="'+i+'" aria-label="'+c.n+' casillero '+(i+1)+'">'+(v?'✕':'')+'</button>').join('')+'</div></div>'));
   const n=L.crowns(S.cells);

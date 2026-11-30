@@ -6,6 +6,16 @@
   box.id='fixture-caption';box.style.cssText='max-width:360px;text-align:center;margin:0 0 20px;line-height:1.5;font-weight:700;color:var(--accent)';
   document.getElementById('ts-section-label').before(box);
   function managed(){return !!BuzzerRounds.paths[currentGame];}
+  function teamMode(){return ['carrera','palabras','timesup','erudito'].includes(currentGame) && !!match && !!match.active && !match.group;}
+  function chooseTeam(side){
+    const first=(match.players||[]).find(p=>p.side===side);
+    if(!connected || !first || !BuzzerRounds.allowed(match,first.name,side))return;
+    const file={palabras:'palabras_a_tiempo.html',timesup:'times_up.html',erudito:'el_erudito.html',carrera:'carrera_de_mentes.html'}[currentGame];
+    // Un botón por equipo: se manda el equipo y, para validar el cruce, el primer integrante.
+    const query=new URLSearchParams({match:match.id,team:side});
+    if(currentGame!=='carrera')query.set('player',first.name);
+    location.href=file+'?'+query.toString();
+  }
   const oldPhotos=window.onQldPhotosUpdate;
   window.onQldPhotosUpdate=function(){if(managed())render();else if(oldPhotos)oldPhotos();};
   function avatarHtml(name){
@@ -28,11 +38,26 @@
   function render(){
     const wrap=document.getElementById('team-list-individual');wrap.replaceChildren();
     box.textContent=BuzzerRounds.caption(match);
-    document.getElementById('ts-section-label').textContent=match&&match.active?'¿Quién sos?':'El conductor activa el cruce desde el fixture';
+    document.getElementById('ts-section-label').textContent=match&&match.active?(teamMode()?'¿Cuál es tu equipo?':'¿Quién sos?'):'El conductor activa el cruce desde el fixture';
     const msg=document.getElementById('connecting-text');
     msg.style.display=connected?'none':'';msg.textContent='Sin conexión. Esperando reconexión…';
     document.getElementById('connecting-dot').style.display='none';
     if(!match || !match.active || !connected) return;
+    if(teamMode()){
+      // Juegos de a dos equipos: un solo botón por equipo (ej. "Thiago / Totti"), en vez de uno por persona.
+      ['a','b'].forEach(side=>{
+        const members=(match.players||[]).filter(p=>p.side===side);
+        if(!members.length)return;
+        const button=document.createElement('button');button.className='team-btn team-'+side;
+        button.style.cssText='display:flex;flex-direction:column;gap:6px;align-items:center;grid-column:1/-1';
+        const faces=document.createElement('div');faces.style.cssText='display:flex;justify-content:center;gap:8px';
+        members.forEach(m=>faces.insertAdjacentHTML('beforeend',avatarHtml(m.name)));
+        button.append(faces);
+        const n=document.createElement('span');n.textContent=match.names[side]||members.map(m=>m.name).join(' / ');button.append(n);
+        button.onclick=()=>chooseTeam(side);wrap.append(button);
+      });
+      return;
+    }
     let lastTeam=null;
     (match.players||[]).forEach(p=>{
       if(match.group && !match.individual && p.side!==lastTeam){

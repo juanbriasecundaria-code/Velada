@@ -74,7 +74,7 @@
     if(stale){
       gate.textContent='El cruce cambió. Volvé a elegir tu nombre. ';
       const a=document.createElement('a');a.href='index.html?game=palabras';a.textContent='Elegir participante';a.style.color='inherit';gate.append(a);
-    }else if(who){gate.textContent='Estás jugando como '+who.name;}
+    }else if(who){gate.textContent=query.get('team')&&match.names&&match.names[who.side]?'Estás jugando con '+match.names[who.side]:'Estás jugando como '+who.name;}
     else if(valid){gate.textContent='Partida grupal · '+match.players.map(p=>p.name).join(' vs. ');}
     else if(!visitor){gate.textContent='Buscando el próximo cruce de Palabras a Tiempo…';}
     if(!connected)gate.append(document.createTextNode(' · Sin conexión: esperando sincronización.'));
