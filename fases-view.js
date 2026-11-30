@@ -45,7 +45,7 @@
       });
     });
     // Apuestas: cada acierto suma 1 al equipo del apostador (o a él mismo en fases individuales).
-    // Si apuesta a un duelo propio y lo pierde, se le anulan todos los puntos de apuestas.
+    // Si apuesta a un duelo propio y lo pierde, se anulan solo los puntos de apuestas de esa ronda.
     var bx = (state && state.betsX && state.betsX[p.id]) || {}, indiv = p.tipo === 'individual', bs = {};
     Object.keys(bx).forEach(function (k) {
       var r = res[k]; if (!r || r.winner === 'empate') return;
@@ -53,11 +53,11 @@
       Object.keys(bx[k] || {}).forEach(function (who) {
         var pick = bx[k][who]; if (typeof pick !== 'number') return;
         var idx = ownerIdx(rows, who, indiv); if (idx < 0) return;
-        var t = bs[who] = bs[who] || { idx: idx, won: 0, blown: false };
-        if (pick === r.winner) t.won++; else if (m[1] === idx || m[2] === idx) t.blown = true;
+        var t = bs[who] = bs[who] || { idx: idx, won: {}, blown: {} };
+        if (pick === r.winner) t.won[m[0]] = (t.won[m[0]] || 0) + 1; else if (m[1] === idx || m[2] === idx) t.blown[m[0]] = true;
       });
     });
-    Object.keys(bs).forEach(function (who) { var t = bs[who], net = t.blown ? 0 : t.won; if (net) { rows[t.idx].pts += net; rows[t.idx].bets += net; } });
+    Object.keys(bs).forEach(function (who) { var t = bs[who], net = 0; Object.keys(t.won).forEach(function (rd) { if (!t.blown[rd]) net += t.won[rd]; }); if (net) { rows[t.idx].pts += net; rows[t.idx].bets += net; } });
     // Comodines de la ruleta (ya resueltos)
     ((state && state['comodines_' + p.id]) || []).forEach(function (c) {
       if (!c || c.status !== 'done' || !c.delta) return;

@@ -170,35 +170,38 @@
 
   // Apuestas de Fase 2: cada jugador (invitado) apuesta a los duelos de equipos.
   // Cada acierto suma 1 punto al EQUIPO del apostador (en Fase 2 se puntúa por equipo).
-  // Igual que en Fase 1: se puede apostar al propio equipo, pero si lo perdés se te
-  // anulan todos los puntos que hayas ganado apostando.
+  // Se puede apostar al propio equipo, pero si lo perdés se anulan SOLO los puntos de apuestas
+  // de esa ronda; los puntos ganados en otras rondas se mantienen.
   const betsF2 = state.betsF2 || {};
   PLAYERS.forEach(name => {
     const tIdx = teamIndexForPlayer(name);
     if (tIdx < 0 || !pts[tIdx]) return;
-    let won = 0, blown = false;
+    const rWon = {}, rBlown = {};   // puntos y "quemadas" por ronda
     Object.keys(betsF2).forEach(key => {
+      if (key.indexOf('g:') === 0) return;
       const res = state.f2[key];
       if (!res || res.winner === 'empate') return;
       const b = betsF2[key] && betsF2[key][name];
       if (typeof b !== 'number') return;
       const parts = key.split('-').map(Number);
       const isOwn = (parts[1] === tIdx || parts[2] === tIdx);
-      if (b === res.winner) won++;
-      else if (isOwn) blown = true;
+      const rk = 'r' + parts[0];
+      if (b === res.winner) rWon[rk] = (rWon[rk] || 0) + 1;
+      else if (isOwn) rBlown[rk] = true;
     });
     // Apuestas a rondas de todos juntos: +2 por acierto (+1 con solo 2 equipos).
-    // Mismo riesgo que en los duelos: apostar a tu propio equipo y no ganar anula tus puntos de apuestas.
+    // Mismo riesgo que en los duelos: apostar a tu propio equipo y no ganar anula los puntos de apuestas de esa ronda.
     Object.keys(betsF2).forEach(key => {
       if (key.indexOf('g:') !== 0) return;
       const b = betsF2[key] && betsF2[key][name];
       if (typeof b !== 'number') return;
       const w = ganadoresRondaGrupal(state, key.slice(2), TEAMS, QLD_POINTS);
       if (!w) return;
-      if (w.indexOf(b) >= 0) won += groupBetHitPts(TEAMS.length);
-      else if (b === tIdx) blown = true;
+      if (w.indexOf(b) >= 0) rWon[key] = (rWon[key] || 0) + groupBetHitPts(TEAMS.length);
+      else if (b === tIdx) rBlown[key] = true;
     });
-    const net = blown ? 0 : won;
+    let net = 0;
+    Object.keys(rWon).forEach(rk => { if (!rBlown[rk]) net += rWon[rk]; });
     if (net) pts[tIdx].betsF2 = (pts[tIdx].betsF2 || 0) + net;
   });
 

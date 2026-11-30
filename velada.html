@@ -7,7 +7,7 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>La Velada del Año</title>
-<script src="puntos.js?v=20261129a"></script>
+<script src="puntos.js?v=20261129b"></script>
 <!-- Tipografía con serifas para la portada del diario. Si no carga, Georgia
      (que está en todos los sistemas) cumple el mismo rol. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -8092,7 +8092,7 @@ function saveResult() {
     });
     const dly = comoMsgs.length ? 2800 : 1400;
     if (hits.length) setTimeout(() => showToast('🃏', 'Acertaron: ' + hits.map(n => n.split(' ')[0]).join(', ') + ' (+1)', false), dly);
-    if (blown.length) setTimeout(() => showToast('💥', blown.map(n => n.split(' ')[0]).join(', ') + ': apostó al suyo y perdió — apuestas anuladas', false), dly + 1400);
+    if (blown.length) setTimeout(() => showToast('💥', blown.map(n => n.split(' ')[0]).join(', ') + ': apostó al suyo y perdió — se anulan sus puntos de apuestas de esa ronda', false), dly + 1400);
   }
   updateNavProgress();
 }
@@ -19506,4 +19506,4 @@ document.addEventListener('keydown', function(e) {
 })();
 </script>
 <script src="ensayo-guiado.js?v=20261007fx7"></script>
-<script src="duplas-fotos.js?v=20261005d"></script><script src="fases-view.js?v=20261007fx7"></script><script src="fases-extra.js?v=20261129a"></script>
+<script src="duplas-fotos.js?v=20261005d"></script><script src="fases-view.js?v=20261129b"></script><script src="fases-extra.js?v=20261129b"></script>
