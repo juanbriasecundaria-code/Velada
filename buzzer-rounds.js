@@ -28,6 +28,22 @@
     if(!players.length || new Set(players.map(p=>p.name)).size!==players.length) throw new Error('Hay nombres repetidos en el cruce. Corregí los equipos antes de activarlo.');
     return {id,phase,round,game,key:round+'-'+a+'-'+b,names,players,active:true};
   }
+  // Cruce manual armado a mano por el conductor con 2 a 4 equipos (no sale del fixture automático).
+  // teamLabels: array de nombres de equipo, en el orden en que se quieran mostrar (lado a, b, c, d…).
+  function buildManual(game, teamLabels, ctx, id){
+    teamLabels=(teamLabels||[]).filter(Boolean);
+    if(!paths[game]) throw new Error('Juego inválido');
+    if(teamLabels.length<2 || teamLabels.length>4) throw new Error('Un cruce manual necesita entre 2 y 4 equipos.');
+    const sides=teamLabels.map((_,i)=>String.fromCharCode(97+i));
+    const names={}, players=[];
+    teamLabels.forEach((label,i)=>{
+      const side=sides[i];
+      names[side]=label;
+      members(label,ctx.players,ctx.fullNames||{}).forEach(name=>players.push({name,side,teamLabel:label}));
+    });
+    if(!players.length || new Set(players.map(p=>p.name)).size!==players.length) throw new Error('Hay nombres repetidos en el cruce. Corregí los equipos antes de activarlo.');
+    return {id,phase:'manual',round:'Manual',game,key:'manual-'+id,manual:true,teams:teamLabels.slice(),names,players,active:true};
+  }
   // Ronda grupal (Guess Movies & Songs): juegan todos los equipos juntos.
   // En este modo `side` es el nombre del equipo (no 'a'/'b').
   function buildGroup(round, ctx, id, game){
@@ -66,7 +82,11 @@
   }
   function caption(m){
     if(m&&m.active&&m.group) return 'Ronda '+m.round+' · Todos los equipos juntos';
-    return m&&m.active ? 'Ronda '+m.round+' · '+m.names.a+' vs. '+m.names.b : 'Esperando que el conductor active una ronda';
+    if(m&&m.active){
+      const list=Object.keys(m.names||{}).sort().map(k=>m.names[k]);
+      return 'Ronda '+m.round+' · '+list.join(' vs. ');
+    }
+    return 'Esperando que el conductor active una ronda';
   }
-  root.BuzzerRounds={newBuzzId:()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),paths,gameId,members,buildMatch,buildGroup,allowed,buzz,initial,caption};
+  root.BuzzerRounds={newBuzzId:()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),paths,gameId,members,buildMatch,buildManual,buildGroup,allowed,buzz,initial,caption};
 })(typeof window==='undefined'?globalThis:window);

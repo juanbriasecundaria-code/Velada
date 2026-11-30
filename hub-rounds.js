@@ -44,13 +44,13 @@
     document.getElementById('connecting-dot').style.display='none';
     if(!match || !match.active || !connected) return;
     if(teamMode()){
-      // Juegos de a dos equipos: un solo botón por equipo (ej. "Thiago / Totti"), en vez de uno por persona.
-      ['a','b'].forEach(side=>{
+      // Un solo botón por equipo (ej. "Thiago / Totti"); soporta 2 a 4 equipos (cruces manuales).
+      Object.keys(match.names||{a:1,b:1}).sort().forEach(side=>{
         const members=(match.players||[]).filter(p=>p.side===side);
         if(!members.length)return;
         const button=document.createElement('button');button.className='team-btn team-'+side;
         button.style.cssText='display:flex;flex-direction:column;gap:6px;align-items:center;grid-column:1/-1';
-        const faces=document.createElement('div');faces.style.cssText='display:flex;justify-content:center;gap:8px';
+        const faces=document.createElement('div');faces.style.cssText='display:flex;flex-wrap:wrap;justify-content:center;gap:8px';
         members.forEach(m=>faces.insertAdjacentHTML('beforeend',avatarHtml(m.name)));
         button.append(faces);
         const n=document.createElement('span');n.textContent=match.names[side]||members.map(m=>m.name).join(' / ');button.append(n);

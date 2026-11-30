@@ -14,8 +14,8 @@ body{padding:calc(52px + env(safe-area-inset-top)) 14px calc(24px + env(safe-are
 .hub-link{position:fixed;top:0;left:max(.6rem,env(safe-area-inset-left));height:44px;margin-top:env(safe-area-inset-top);display:inline-flex;align-items:center;z-index:50;font-size:12px;font-weight:700;color:var(--muted);text-decoration:none}
 #gate{font-size:12px;color:var(--muted);text-align:center;margin-bottom:10px;min-height:16px}
 #gate a{color:var(--gold)}
-.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-bottom:12px}
-.team{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:10px 8px;text-align:center;min-width:0}
+.vs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-bottom:12px}
+.team{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:10px 8px;text-align:center;min-width:0;flex:1 1 110px}
 .team.me{border-color:var(--gold);background:var(--gold-dim)}
 .team img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--border);display:block;margin:0 auto 6px}
 .team img.none{display:none}
@@ -34,9 +34,11 @@ body{padding:calc(52px + env(safe-area-inset-top)) 14px calc(24px + env(safe-are
 .box.on{background:var(--c)}
 .row.full .nm b::after{content:' 👑'}
 .foot{border-top:1px solid #14141c66;margin-top:6px;padding-top:7px;text-align:center;font-size:12px}
-.score{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0}
+.score{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:12px 0;flex-wrap:wrap}
 .score .crowns{font-size:26px;letter-spacing:2px}
-.rv{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.rv-list{display:flex;flex-direction:column;gap:6px;flex:1;min-width:150px}
+.rv{display:flex;align-items:center;justify-content:flex-end;gap:6px;font-size:13px;color:var(--muted)}
+.rv span{flex:1;text-align:right;overflow-wrap:anywhere}
 button.b{background:var(--surface2);color:var(--text);border:1.5px solid var(--border);border-radius:10px;padding:10px 14px;font:700 14px inherit;font-family:inherit;min-height:44px;cursor:pointer}
 button.b:disabled{opacity:.4}
 button.gold{background:var(--gold);color:#14141c;border-color:var(--gold)}
@@ -65,7 +67,7 @@ button.gold{background:var(--gold);color:#14141c;border-color:var(--gold)}
 <div id="cond" hidden>
 <div class="score">
   <div><div class="crowns" id="mine"></div><div style="font-size:12px;color:var(--muted)">Nuestras coronas</div></div>
-  <div class="rv"><span>Rival</span><button class="b" id="rvm">−</button><b id="rvn" style="font-size:20px;color:var(--text)">0</b><button class="b" id="rvp">+</button></div>
+  <div class="rv-list" id="rvlist"></div>
 </div>
 <div id="timer"></div>
 <div class="chips" id="chips"></div>
@@ -88,9 +90,10 @@ let COND=false; try{COND=sessionStorage.getItem('carrera_mode')==='conductor';}c
 let cfgRef=null, lastCfg='';
 let hojas={}, hojasRef=null, hojasId=null, hojasLoaded=false, lastPub='';
 const KEY=()=>'carrera_v1_'+(match&&match.id||'manual');
-function load(){try{const r=JSON.parse(localStorage.getItem(KEY()));if(r&&r.cells)return r;}catch(e){}return L.fresh(3);}
+function load(){try{const r=JSON.parse(localStorage.getItem(KEY()));if(r&&r.cells)return L.migrate(r);}catch(e){}return L.fresh(3);}
 function save(){try{localStorage.setItem(KEY(),JSON.stringify(S));}catch(e){}}
-const mySide=()=>{const t=q.get('team');if(t&&match&&match.names&&match.names[t])return t;const p=match&&(match.players||[]).find(x=>x.name===q.get('player'));return p?p.side:'a';};
+const sides=()=>match?Object.keys(match.names||{}).sort():['a','b'];
+const mySide=()=>{const t=q.get('team');if(t&&match&&match.names&&match.names[t])return t;const p=match&&(match.players||[]).find(x=>x.name===q.get('player'));return p?p.side:sides()[0];};
 // Un celular por equipo elegido (sin nombre individual): id propio del dispositivo para no pisar la hoja del compañero.
 const devId=()=>{try{let d=localStorage.getItem('carrera_dev');if(!d){d=Math.random().toString(36).slice(2,8);localStorage.setItem('carrera_dev',d);}return d;}catch(e){return 'x';}};
 const meKey=()=>q.get('team')?('eq'+q.get('team')+'_'+devId()):q.get('player');
@@ -109,7 +112,7 @@ function teamHtml(side){
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 // ── Coronas en vivo: cada celular publica SUS coronas; el rival las ve solas ──
 const safeKey=v=>String(v).replace(/[.$#\[\]\/]/g,'_');
-const rivalSide=()=>mySide()==='a'?'b':'a';
+const rivalSides=()=>sides().filter(s=>s!==mySide());
 // Equipo = la hoja con más coronas entre sus integrantes (no se suman: no se duplica si ambos marcan lo mismo).
 const teamCrowns=side=>Object.values(hojas).filter(h=>h&&h.side===side).reduce((m,h)=>Math.max(m,+h.crowns||0),0);
 const liveOn=()=>!!(db&&connected&&match&&match.active&&(q.get('team')?membersOf(q.get('team')).length>0:(q.get('player')&&membersOf(mySide()).includes(q.get('player')))));
@@ -122,8 +125,12 @@ function publish(){
 }
 function syncRival(){
   if(!liveOn()||!hojasLoaded)return;
-  const n=teamCrowns(rivalSide());
-  if(n!==S.rival){L.applyRival(S,n,Date.now());dismissed=false;save();}
+  let changed=false;
+  rivalSides().forEach(side=>{
+    const n=teamCrowns(side);
+    if(n!==(S.rivals[side]||0)){S=L.applyRival(S,side,n,Date.now());changed=true;}
+  });
+  if(changed){dismissed=false;save();}
 }
 const cfgPath=()=>BuzzerRounds.paths.carrera+'/config/'+safeKey(match.id);
 function publishCfg(){
@@ -165,21 +172,28 @@ function render(){
   const stale=visitor&&(!valid||q.get('match')!==match.id);
   setHtml('gate',stale?'El cruce cambió. <a href="index.html?game=carrera">Volvé a elegir tu nombre</a>':
     valid?'Ronda '+match.round+(connected?'':' · Sin conexión: la hoja se guarda en este celular'):'Partida manual · sin cruce asignado');
-  setHtml('vs',valid?teamHtml('a')+'<i>VS</i>'+teamHtml('b'):'');
+  setHtml('vs',valid?sides().map(teamHtml).join('<i>VS</i>'):'');
   $('who').textContent=valid?'EQUIPO: '+match.names[mySide()]+(q.get('player')&&!q.get('team')?' · '+q.get('player'):''):'NOMBRE: ________';
   setRows(L.CATS.map((c,r)=>'<div class="row'+(S.cells[r].every(Boolean)?' full':'')+'" style="--c:'+c.c+'"><div class="ltr">'+c.k+'</div><div class="nm"><b><em>'+c.e+'</em>'+c.n.toUpperCase()+'</b><span>'+c.s+'</span></div><div class="boxes">'+
     S.cells[r].map((v,i)=>'<button class="box'+(v?' on':'')+'" data-r="'+r+'" data-i="'+i+'" aria-label="'+c.n+' casillero '+(i+1)+'">'+(v?'✕':'')+'</button>').join('')+'</div></div>'));
   const n=L.crowns(S.cells);
   const auto=liveOn()&&hojasLoaded;
-  $('rvp').disabled=$('rvm').disabled=auto;document.querySelector('.rv span').textContent=auto?'Rival · en vivo':'Rival';
-  $('mine').textContent=n?'👑'.repeat(n):'—';$('rvn').textContent=S.rival;
+  setHtml('rvlist',rivalSides().map(side=>{
+    const label=(valid&&match.names&&match.names[side])||side;
+    return '<div class="rv"><span>'+esc(label)+(auto?' · en vivo':'')+'</span>'
+      +'<button class="b" data-rvside="'+side+'" data-rvd="-1"'+(auto?' disabled':'')+'>−</button>'
+      +'<b style="font-size:20px;color:var(--text)">'+(S.rivals[side]||0)+'</b>'
+      +'<button class="b" data-rvside="'+side+'" data-rvd="1"'+(auto?' disabled':'')+'>+</button></div>';
+  }).join(''));
+  $('mine').textContent=n?'👑'.repeat(n):'—';
   setHtml('chips','Coronas para ganar: '+[1,2,3,4,5].map(t=>'<button class="b'+(S.target===t?' sel':'')+'" data-t="'+t+'">'+t+'</button>').join('')+'<br style="flex-basis:100%">Tiempo: '+[0,5,10,15].map(m=>'<button class="b'+(S.mins===m?' sel':'')+'" data-m="'+m+'">'+(m?m+' min':'Sin límite')+'</button>').join(''));
   $('tbtn').disabled=!S.mins||!!S.endAt||!!S.over;$('undo').disabled=!S.hist.length;
   const o=S.over;
   if(o&&!dismissed){
     $('ov-i').textContent=o.kind==='win'?'👑':o.kind==='lose'?'😤':'🤝';
     $('ov-t').textContent=o.kind==='win'?'¡Ganaron!':o.kind==='lose'?'Ganó el rival':'Empate';
-    $('ov-p').textContent=L.crowns(S.cells)+' a '+S.rival+' en coronas'+(o.reason==='tiempo'?' · terminó el tiempo':'')+'. El conductor carga el resultado desde la velada.';
+    const rivalTxt=rivalSides().map(side=>((valid&&match.names&&match.names[side])||side)+': '+(S.rivals[side]||0)).join(' · ');
+    $('ov-p').textContent=L.crowns(S.cells)+' corona(s) propias · '+rivalTxt+(o.reason==='tiempo'?' · terminó el tiempo':'')+'. El conductor carga el resultado desde la velada.';
   }
   $('over').classList.toggle('show',!!o&&!dismissed);
   tick();publish();publishCfg();
@@ -196,8 +210,8 @@ document.addEventListener('click',e=>{
   if(b.dataset.r!=null)act(()=>L.toggle(S,+b.dataset.r,+b.dataset.i));
   else if(b.dataset.t)act(()=>{S.target=+b.dataset.t;L.settle(S,Date.now());});
   else if(b.dataset.m!=null)act(()=>{S.mins=+b.dataset.m;S.endAt=null;});
+  else if(b.dataset.rvside)act(()=>{S=L.setRival(S,b.dataset.rvside,+b.dataset.rvd);});
 });
-$('rvp').onclick=()=>act(()=>L.setRival(S,1));$('rvm').onclick=()=>act(()=>L.setRival(S,-1));
 $('undo').onclick=()=>act(()=>L.undo(S));
 $('tbtn').onclick=()=>act(()=>{S.endAt=Date.now()+S.mins*60000;});
 function restart(){if(S.hist.length&&!S.over&&!confirm('¿Reiniciar la hoja?'))return;act(()=>{S=L.restart(S);});}
@@ -220,7 +234,9 @@ $('rst').onclick=restart;$('ov-r').onclick=()=>act(()=>{S=L.restart(S);});$('ov-
     },()=>{$('gate').textContent='No se pudo leer la ronda. Revisá la conexión.';});
     // Cada celular publica su hoja (propias coronas) y el rival cargado. El conductor congela el resultado.
     BuzzerAutoLive.start({db,game:'carrera',legacyPath:BuzzerRounds.paths.carrera,getMatch:()=>match,
-      getScore:()=>liveOn()&&hojasLoaded?{a:teamCrowns('a'),b:teamCrowns('b')}:null});
+      // El espejo en vivo de otras pantallas solo conoce 2 lados (a/b); con 3-4 equipos
+      // muestra los dos primeros nomás. El resultado real se carga igual con todos los equipos.
+      getScore:()=>{if(!liveOn()||!hojasLoaded||!match)return null;const s=sides();if(s.length<2)return null;return {a:teamCrowns(s[0]),b:teamCrowns(s[1])};}});
     BuzzerAutoLive.watchReset('carrera',()=>db,()=>{S=L.restart(S);dismissed=false;save();render();});
   }catch(e){console.warn('Sin Firebase: modo manual',e);}
 })();
