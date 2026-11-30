@@ -2,7 +2,7 @@
    Así insertar rondas nunca cambia partidos, apuestas ni puntajes ya guardados. */
 (function(){
   window.ensureCommonRoundOrder=function(shuffle){
-    const ids=RoundPlan.ids(F2_FIXTURE,GAMES_F2);
+    const ids=RoundPlan.ids(F2_FIXTURE,GAMES_F2,RoundPlan.impostorOn?RoundPlan.impostorOn(state,'f2'):true);
     let order=Array.isArray(state.roundOrder)?state.roundOrder.filter(id=>ids.includes(id)):[];
     const missing=ids.filter(id=>!order.includes(id));
     if(!order.length || shuffle){
@@ -215,7 +215,7 @@
   };
   window.commonRoundDone=function(id){
     if(id.startsWith('duel:'))return F2_FIXTURE.filter(m=>m[0]===Number(id.slice(5))).every(m=>state.f2[m[0]+'-'+m[1]+'-'+m[2]]);
-    if(id==='impostor')return !!(state.impostorManualResult || state.impostor&&state.impostor.rounds&&state.impostor.rounds.length);
+    if(id==='impostor')return !!((RoundPlan.impostorClosed&&RoundPlan.impostorClosed(state,'f2')) || (state.impostorManualResult && Object.keys(state.specialOverride||{}).length>0));
     if(id==='qld')return !!Object.keys(state.qldTeamPoints||{}).length;
     return !!Object.keys((state[id+'Round']||{}).byTeam||{}).length || !!Object.keys(((state.individualRounds||{})[id]||{}).byPlayer||{}).length;
   };
@@ -257,7 +257,7 @@
   };
   window.commonAutoRowHtml=function(row){
     const res=row.resultado||{},data=res.byTeam||res.byGroup||{};
-    return '<div class="match-row" style="display:block"><b>R'+row.round+' · '+row.gameName+'</b><div style="margin-top:8px">'+(row.status==='auto'?Object.entries(data).map(([n,p])=>n+': +'+p+' pts').join(' · '):'Finalizá el juego para recibir el resultado. Impostor se registra desde su propia pantalla y solo suma al ranking individual.')+'</div></div>';
+    return '<div class="match-row" style="display:block"><b>R'+row.round+' · '+row.gameName+'</b><div style="margin-top:8px">'+(row.status==='auto'?Object.entries(data).map(([n,p])=>n+': +'+p+' pts').join(' · '):'Finalizá el juego para recibir el resultado. En Impostor, tocá «Terminar y cargar resultado» en su pantalla; solo suma al ranking individual.')+'</div></div>';
   };
   window.applyCommonAutoRow=function(row){
     if(row.status!=='auto')return false;

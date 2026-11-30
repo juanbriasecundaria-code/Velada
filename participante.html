@@ -903,7 +903,7 @@ function guestBetRoundLabel(bw){
 }
 function guestRoundDone(id){
   if(id.startsWith('duel:'))return F2_FIXTURE.filter(m=>m[0]===Number(id.slice(5))).every(m=>(latestState.f2||{})[m[0]+'-'+m[1]+'-'+m[2]]);
-  if(id==='impostor')return !!(latestState.impostor?.rounds||[]).length;
+  if(id==='impostor')return !!((RoundPlan.impostorClosed&&RoundPlan.impostorClosed(latestState,'f2'))||latestState.impostorManualResult);
   if(id==='qld')return !!Object.keys(latestState.qldTeamPoints||{}).length;
   return !!Object.keys(latestState[id+'Round']?.byTeam||{}).length;
 }

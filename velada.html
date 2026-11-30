@@ -4932,7 +4932,7 @@ function renderReglas() {
       <span class="section-title"><span class="dot-indicator fase2"></span>Fase grupal</span>
     </div>
     <div class="card">
-      <p class="rules-intro">Se conforman ${TEAMS.length} equipos por sorteo. Se juegan ${RoundPlan.order(state,F2_FIXTURE,GAMES_F2).length} rondas en orden aleatorio: duelos simultáneos y rondas con todos juntos. Todos los equipos juegan en cada ronda (${TEAMS.length % 2 === 1 ? 'salvo el que descansa por turno' : 'no hay descansos'}), pasando por las ${rc.f2.length} estaciones a lo largo de la fase, con rondas comunes de Guess, 100 Argentinos, Impostor y ¿Quién lo dijo? intercaladas aleatoriamente. Impostor puntúa solo en su ranking individual. Clasifica el equipo con mayor puntaje acumulado.</p>
+      <p class="rules-intro">Se conforman ${TEAMS.length} equipos por sorteo. Se juegan ${RoundPlan.order(state,F2_FIXTURE,GAMES_F2).length} rondas en orden aleatorio: duelos simultáneos y rondas con todos juntos. Todos los equipos juegan en cada ronda (${TEAMS.length % 2 === 1 ? 'salvo el que descansa por turno' : 'no hay descansos'}), pasando por las ${rc.f2.length} estaciones a lo largo de la fase, con rondas comunes de Guess, 100 Argentinos, ${RoundPlan.impostorOn(state,'f2')?'Impostor y ':''}¿Quién lo dijo? intercaladas aleatoriamente.${RoundPlan.impostorOn(state,'f2')?' Impostor puntúa solo en su ranking individual.':''} Clasifica el equipo con mayor puntaje acumulado.</p>
     </div>
     <!-- IMPOSTOR -->
 <div id="reglas-impostor" class="anchor-target"></div>
@@ -9686,11 +9686,13 @@ function resetEverything() {
       if (state.guessRound) state.guessRound = { byTeam: {} };
       state.individualRounds = {}; state.commonMode = 'teams';
       state.activeCommonRound = null;
+      state.impostorClosed = null;
       state.autoResultadosAplicados = {};
       try { bracketLimpiar(); } catch (e) {}
       // Ediciones manuales de celdas y de la columna 🕵️ IMP.
       state.cellPts = { f1: {}, f2: {} };
       state.specialOverride = {};
+      state.impostorManualResult = null;
       ensurePhases();
       // Impostor: ronda en curso/resultado (quién ganó, impostor elegido, descubiertos,
       // palabras usadas). Se conservan roster, categorías y palabras personalizadas.
@@ -10645,6 +10647,8 @@ function renderImpSetup() {
       <div style="font-size:20px;font-weight:700;letter-spacing:-0.5px;margin-bottom:0.25rem">Impostor</div>
       <div style="font-size:13px;color:var(--muted);margin-bottom:1.5rem;line-height:1.6">Todos reciben la misma palabra secreta en su carta, <b style="color:var(--text)">excepto uno</b> que es el impostor y tiene que camuflarse. Si no lo descubren, se repite la votación con la misma palabra hasta que lo encuentren.</div>
 
+      ${impCloseCardHtml()}
+
       ${pastImpostorsHtml}
 
       <div style="font-size:11px;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;color:var(--muted);margin-bottom:0.15rem">Categorías de palabras</div>
@@ -11065,6 +11069,127 @@ function continueSameRound() {
   renderImpResult();
 }
 
+// ── IMPOSTOR POR FASE ───────────────────────────────────────────────
+// Cada fase decide si incluye el Impostor (phase.impostor). Las rondas se etiquetan
+// con la fase en la que se jugaron y, al terminar, "Terminar y cargar resultado"
+// cierra el Impostor en ESA fase (state.impostorClosed[faseId]).
+function impEligiblePhases() {
+  try { return getPhases().filter(p => p.id !== 'f1'); } catch (e) { return []; }
+}
+function impPhaseOn(id) { return RoundPlan.impostorOn(state, id); }
+function impPhaseClosed(id) {
+  if (id === 'f2' && state.impostorManualResult && Object.keys(state.specialOverride || {}).length) return { manual: true };
+  return RoundPlan.impostorClosed(state, id);
+}
+function impPhaseRounds(id) {
+  return ((state.impostor && state.impostor.rounds) || []).filter(r => (r.phase || 'f2') === id).length;
+}
+function impPlayingPhase() {
+  const on = impEligiblePhases().filter(p => impPhaseOn(p.id));
+  if (!on.length) return null;
+  if (state.impostorPhase && on.some(p => p.id === state.impostorPhase)) return state.impostorPhase;
+  return (on.find(p => !impPhaseClosed(p.id)) || on[0]).id;
+}
+function impPhaseLabel(id) {
+  let nombre = id === 'f2' ? 'Fase grupal' : id, num = 0;
+  try { const ph = phaseById(id); if (ph && ph.nombre) nombre = ph.nombre; } catch (e) {}
+  if (id === 'f2') { try { num = (typeof commonRoundNumber === 'function') ? commonRoundNumber('impostor') : 0; } catch (e) {} }
+  return { nombre, num };
+}
+function impTabFor(id) { return id === 'f2' ? 'fase2' : 'fx-' + id; }
+function impClosedMap() {
+  let c = state.impostorClosed;
+  if (c && typeof c.ts === 'number') c = { f2: c };            // formato viejo
+  if (!c || typeof c !== 'object') c = {};
+  state.impostorClosed = c;
+  return c;
+}
+function impRefreshAll() {
+  try { renderImpostor(); } catch (e) {}
+  try { renderFase2(); } catch (e) {}
+  try { if (window.FasesExtra) FasesExtra.render(); } catch (e) {}
+  try { if (typeof renderReglas === 'function') renderReglas(); } catch (e) {}
+  try { if (typeof renderFinal === 'function') renderFinal(); } catch (e) {}
+}
+function impCloseCardHtml() {
+  const phases = impEligiblePhases();
+  const playing = impPlayingPhase();
+  const nOn = phases.filter(p => impPhaseOn(p.id)).length;
+  const rows = phases.map(p => {
+    const on = impPhaseOn(p.id), lab = impPhaseLabel(p.id);
+    const played = impPhaseRounds(p.id), closed = impPhaseClosed(p.id);
+    let right = '';
+    if (on) {
+      const where = lab.num ? ` (Ronda ${lab.num})` : '';
+      right = closed
+        ? `<span style="font-size:12px;color:var(--success)">✓ Cargado${where}</span>` +
+          (closed.manual ? '' : ` <button class="btn btn-ghost" style="font-size:11px;padding:0.3rem 0.6rem" onclick="reopenImpostor('${p.id}')">Reabrir</button>`)
+        : `<button class="btn btn-primary" style="font-size:12px;padding:0.4rem 0.8rem" onclick="closeImpostorInPhase('${p.id}')" ${played?'':'disabled'}>🏁 Terminar y cargar</button>`;
+    }
+    const playingChip = (on && nOn > 1)
+      ? `<button type="button" onclick="setImpostorPlayingPhase('${p.id}')" class="imp-cat-btn ${playing===p.id?'sel':''}" style="padding:0.2rem 0.6rem;font-size:11px">${playing===p.id?'● Jugando acá':'Jugar acá'}</button>`
+      : '';
+    return `<div style="display:flex;align-items:center;justify-content:space-between;gap:0.6rem;flex-wrap:wrap;padding:0.55rem 0;border-top:0.5px solid var(--border)">
+      <label style="display:flex;align-items:center;gap:0.5rem;font-size:13px;cursor:pointer">
+        <input type="checkbox" ${on?'checked':''} onchange="setImpostorInPhase('${p.id}',this.checked)">
+        <span>${p.emoji || ''} ${lab.nombre}</span>
+        ${on ? `<span style="font-size:11px;color:var(--muted)">${played} ronda${played===1?'':'s'}</span>` : ''}
+      </label>
+      <span style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap">${playingChip}${right}</span>
+    </div>`;
+  }).join('');
+  const sub = nOn
+    ? (nOn > 1 ? `Se juega en ${nOn} fases. Elegí en cuál estás jugando y cargá cada una al terminar.` : 'Al terminar de jugar, cargá el resultado en la fase.')
+    : 'Ninguna fase incluye el Impostor todavía. Tildá en cuáles se juega.';
+  return `<div class="card" style="padding:0.85rem 1rem;margin-bottom:1.25rem">
+    <div style="font-size:13px;font-weight:600">🕵️ El Impostor en las fases</div>
+    <div style="font-size:12px;color:var(--muted);margin:2px 0 0.5rem">${sub}</div>
+    ${rows || '<div style="font-size:12px;color:var(--muted)">No hay fases.</div>'}
+  </div>`;
+}
+function setImpostorInPhase(id, on) {
+  const ph = phaseById(id); if (!ph) return;
+  if (!on && (impPhaseRounds(id) > 0 || RoundPlan.impostorClosed(state, id))) {
+    if (!confirm('Esta fase ya tiene rondas de Impostor jugadas. Si la sacás, deja de aparecer el Impostor en su fixture (los puntos ya jugados se mantienen en el ranking individual). ¿Seguir?')) { renderImpostor(); return; }
+  }
+  ph.impostor = !!on;
+  if (!on) {
+    const m = impClosedMap(); delete m[id];
+    if (state.impostorPhase === id) state.impostorPhase = null;
+    if (id === 'f2' && state.activeCommonRound && state.activeCommonRound.id === 'impostor') state.activeCommonRound = null;
+  }
+  saveState();
+  impRefreshAll();
+  showToast('🕵️', `Impostor ${on ? 'incluido en' : 'quitado de'} ${impPhaseLabel(id).nombre}`, false);
+}
+function setImpostorPlayingPhase(id) {
+  state.impostorPhase = id; saveState(); renderImpostor();
+}
+function closeImpostorInPhase(pid) {
+  document.querySelectorAll('.cover-overlay').forEach(e => e.remove());
+  pid = (typeof pid === 'string' && pid) ? pid : impPlayingPhase();
+  if (!pid) { showToast('⚠️', 'Ninguna fase incluye el Impostor. Tildá una en la pantalla del Impostor.', false); return; }
+  const played = impPhaseRounds(pid);
+  if (!played) { showToast('⚠️', 'Todavía no se jugó ninguna ronda de Impostor en esa fase', false); return; }
+  if (impGame.phase === 'cards' || impGame.phase === 'result') {
+    if (!confirm('Hay una ronda en curso que todavía no se registró. Si seguís, esa ronda NO cuenta. ¿Terminar igual?')) return;
+    impGame.phase = 'setup'; impGame.accusedIdx = null; saveImpGame();
+  }
+  const lab = impPhaseLabel(pid);
+  impClosedMap()[pid] = { ts: Date.now(), rounds: played };
+  if (pid === 'f2' && state.activeCommonRound && state.activeCommonRound.id === 'impostor') state.activeCommonRound = null;
+  saveState();
+  impRefreshAll();
+  showToast('✓', `Impostor cargado en ${lab.nombre}${lab.num ? ' (Ronda ' + lab.num + ')' : ''}`, true);
+  goTab(impTabFor(pid));
+}
+function reopenImpostor(pid) {
+  delete impClosedMap()[pid];
+  saveState();
+  impRefreshAll();
+  showToast('↩️', 'Impostor reabierto', false);
+}
+
 function goToImpSetup() {
   document.querySelectorAll('.cover-overlay').forEach(e => e.remove());
   impGame.phase = 'setup';
@@ -11301,6 +11426,12 @@ function goToVoting() {
   });
 }
 
+// Oportunidades de descubrir al impostor: ~1/3 de los jugadores, mínimo 2.
+// 4→2, 6→2, 9→3, 12→4, 15→5
+function impMaxVotes(n) {
+  return Math.max(2, Math.round((n || 0) / 3));
+}
+
 // ---- RESULT / VOTING ----
 function renderImpResult() {
   impGame.phase = 'result';
@@ -11315,7 +11446,7 @@ function renderImpResult() {
     return `<button class="vote-player-btn ${acc===i?'sel':''}" onclick="accuseCardPlayer(${i})">${impAvatar(n, 40)}<span>${n.split(' ')[0]}</span></button>`;
   }).join('');
 
-  const maxVotes = Math.ceil(impGame.roundPlayers.length / 2);
+  const maxVotes = impMaxVotes(impGame.roundPlayers.length);
   const usedVotes = impGame.failedVotes || 0;
   const remainingVotes = maxVotes - usedVotes;
   const votesNote = `<span class="score-pill ${remainingVotes<=1?'lose':'bonus'}" style="${remainingVotes<=1?'color:var(--danger);background:rgba(255,95,95,0.12)':''}">🎯 ${remainingVotes} oportunidad${remainingVotes===1?'':'es'} de ${maxVotes}</span>`;
@@ -11348,7 +11479,7 @@ function accuseCardPlayer(i) {
 
 // Confirmar votación: revela directamente el resultado.
 // Si erraron, descuenta una oportunidad y sigue la ronda.
-// Las oportunidades = ceil(jugadores / 2).
+// Las oportunidades = impMaxVotes(jugadores) (~1/3, mínimo 2).
 function confirmVote() {
   if (impGame.accusedIdx === null) return;
   revealImpResult();
@@ -11410,7 +11541,7 @@ function revealImpResult() {
     // Voto fallido — descontar oportunidad y sacar al inocente eliminado de la ruleta y la votación
     if (!impGame.eliminatedIdxs.includes(acc)) impGame.eliminatedIdxs.push(acc);
     impGame.failedVotes = (impGame.failedVotes || 0) + 1;
-    const maxVotes = Math.ceil(impGame.roundPlayers.length / 2);
+    const maxVotes = impMaxVotes(impGame.roundPlayers.length);
     const remaining = maxVotes - impGame.failedVotes;
     const realNames = impGame.impostorIdxs.filter(i => !impGame.caughtIdxs.includes(i)).map(i => impGame.roundPlayers[i]);
     saveImpGame();
@@ -11466,6 +11597,7 @@ function finalizeImpGame(legacyMode) {
       mode: legacyMode,
       accusedName,
       players: [...impGame.roundPlayers],
+      phase: impPlayingPhase() || undefined,
     };
   } else {
     // Ronda con doble impostor — formato nuevo, soporta captura total o parcial.
@@ -11479,6 +11611,7 @@ function finalizeImpGame(legacyMode) {
       caughtNames,
       escapedNames,
       players: [...impGame.roundPlayers],
+      phase: impPlayingPhase() || undefined,
     };
   }
   state.impostor.rounds.push(rd);
@@ -11609,6 +11742,7 @@ function renderImpRoundDone(rd) {
     <div class="cover-sub">${sub}</div>
     <div class="card" style="padding:0.75rem 1rem;margin:1rem 0;max-width:380px;width:100%;text-align:left">${ptsHtml}</div>
     <button class="btn btn-primary" style="padding:0.875rem 1.75rem;font-size:14px;background:var(--gold);border-color:var(--gold);color:#111" onclick="goToImpSetup()">Nueva ronda →</button>
+    <button class="btn btn-ghost" style="margin-top:0.6rem;font-size:12px" onclick="closeImpostorInPhase()">🏁 Terminar Impostor y cargar resultado</button>
   `;
   document.body.appendChild(cover);
 }
@@ -11617,6 +11751,9 @@ function renderImpRoundDone(rd) {
 // Solo se llama desde "Reiniciar toda la noche" en Reglas.
 function resetImpGameFull() {
   state.impostor = { rounds: [] };
+  state.impostorClosed = null;
+  state.impostorPhase = null;
+  state.impostorManualResult = null;
   state.impGame = null;
   impGame = defaultImpGame();
   saveState();

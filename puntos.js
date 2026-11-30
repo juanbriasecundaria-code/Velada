@@ -47,14 +47,28 @@
       const matches=(fixture||[]).filter(m=>m[0]===Number(id.slice(5)));
       return matches.length>0 && matches.every(m=>(games||[])[m[3]]==='Mario Party') && !(fixture||[]).some(m=>m[0]!==Number(id.slice(5)) && (games||[])[m[3]]==='Mario Party');
     },
-    ids: function(fixture,games) {
+    // ¿La fase incluye el Impostor? Se decide por fase (phase.impostor). Sin dato guardado:
+    // la Fase grupal (f2) lo incluye, como siempre; las fases nuevas no.
+    impostorOn: function(state,phaseId) {
+      const p=((state&&state.phases)||[]).find(x=>x&&x.id===phaseId);
+      if(p&&typeof p.impostor==='boolean')return p.impostor;
+      return phaseId==='f2';
+    },
+    // Cierre del Impostor en una fase (mapa por fase; el formato viejo {ts,...} valía para f2).
+    impostorClosed: function(state,phaseId) {
+      const c=state&&state.impostorClosed;
+      if(!c||typeof c!=='object')return null;
+      if(typeof c.ts==='number')return phaseId==='f2'?c:null;
+      return c[phaseId]||null;
+    },
+    ids: function(fixture,games,withImpostor) {
       const ids=Array.from(new Set((fixture||[]).map(m=>'duel:'+m[0]))).sort((a,b)=>Number(a.slice(5))-Number(b.slice(5)));
       if((games||[]).includes('Guess Movie/Song'))ids.push('guess');
       if((games||[]).includes('100 Argentinos Dicen'))ids.push('argentinos');
-      return ids.concat(['impostor','qld']);
+      return ids.concat(withImpostor===false?[]:['impostor']).concat(['qld']);
     },
     order: function(state,fixture,games) {
-      const ids=this.ids(fixture,games), saved=Array.isArray(state.roundOrder)?state.roundOrder:[];
+      const ids=this.ids(fixture,games,this.impostorOn(state,'f2')), saved=Array.isArray(state.roundOrder)?state.roundOrder:[];
       return saved.filter((id,i)=>ids.includes(id)&&saved.indexOf(id)===i).concat(ids.filter(id=>!saved.includes(id)));
     }
   };

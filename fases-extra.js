@@ -103,6 +103,10 @@
       '<div class="stat-card"><div class="stat-num">' + (fixture.length - done) + '</div><div class="stat-label">Pendientes</div></div>' +
       '<div class="stat-card"><div class="stat-num">' + (rk[0] ? rk[0].pts : 0) + '</div><div class="stat-label">Puntaje líder</div></div></div>';
 
+    if (typeof RoundPlan !== 'undefined' && RoundPlan.impostorOn(state, p.id)) {
+      var ic = RoundPlan.impostorClosed(state, p.id), ip = (state.impostor && state.impostor.rounds || []).filter(function (r) { return r.phase === p.id; }).length;
+      h += '<div class="card" style="padding:0.7rem 0.9rem;margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;gap:0.6rem;flex-wrap:wrap"><span style="font-size:13px">🕵️ Esta fase incluye el <b>Impostor</b> · ' + (ic ? '<span style="color:var(--success)">✓ Cargado</span>' : ip + ' ronda' + (ip === 1 ? '' : 's') + ' jugada' + (ip === 1 ? '' : 's') + ' · pendiente') + '</span><button class="btn btn-ghost" style="font-size:12px" onclick="goTab(\'impostor\')">Ir al Impostor →</button></div>';
+    }
     // ── Configuración (mismo panel colapsable que la Fase grupal) ──
     h += '<details class="control-panel" id="fx-config-' + p.id + '" style="margin-bottom:1.25rem"' + (cfgOpen[p.id] ? ' open' : '') + ' ontoggle="FasesExtra.cfgOpen(\'' + p.id + '\',this.open)"><summary><span class="control-panel-title">🎛️ Configuración de ' + esc(p.nombre) +
       '<span class="control-panel-sub" style="display:block;font-weight:500">' + (p.tipo === 'individual' ? 'Individual' : 'Grupal') + ' · juegos, clasificación y puntos</span></span><span class="rule-chevron">▾</span></summary><div class="control-panel-body">';
