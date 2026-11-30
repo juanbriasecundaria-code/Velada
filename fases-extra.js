@@ -315,7 +315,7 @@
       commit();
     },
     openBets: function (id) { var p = phaseById(id), r = p && pendingRound(p); if (!r) { showToast('🏁', 'No quedan rondas pendientes'); return; } state.betWindowX = state.betWindowX || {}; state.betWindowX[id] = { open: true, round: r, ts: Date.now() }; commit('Apuestas abiertas · Ronda ' + r); },
-    closeBets: function (id) { var w = betWin(id); state.betWindowX = state.betWindowX || {}; state.betWindowX[id] = { open: false, round: w.round || 0, ts: Date.now() }; commit('Apuestas cerradas'); },
+    closeBets: function (id) { var w = betWin(id), prev = Object.assign({}, w); state.betWindowX = state.betWindowX || {}; state.betWindowX[id] = { open: false, round: w.round || 0, ts: Date.now() }; commit('Apuestas cerradas'); if (prev.open && typeof publishBetReveal === 'function') publishBetReveal(id, prev); },
     setModo: function (id, v) { var p = phaseById(id); if (!p || hasResults(p)) { render(); return; } p.modo = v === 'todos' ? 'todos' : 'cobertura'; p.fixture = []; commit(); },
     addAdjust: function (id) {
       var p = phaseById(id); if (!p) return; var i = +document.getElementById('fx-adj-n-' + id).value, pts = parseInt(document.getElementById('fx-adj-p-' + id).value, 10) || 0;

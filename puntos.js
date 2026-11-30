@@ -105,6 +105,63 @@
     return pts;
   }
 
+  // Puntos de apuestas de UN jugador en la Fase grupal (duelos + rondas de todos juntos).
+  // Se puede apostar al propio equipo, pero si lo perdés se anulan SOLO los puntos de apuestas
+  // de esa ronda; los de otras rondas se mantienen. Un duelo empatado no suma ni resta.
+  function betStatsF2(state, name, tIdx, TEAMS, QLD_POINTS) {
+    const betsF2 = state.betsF2 || {}, f2 = state.f2 || {};
+    const rWon = {}, rBlown = {};
+    let hits = 0, misses = 0;
+    Object.keys(betsF2).forEach(key => {
+      const b = betsF2[key] && betsF2[key][name];
+      if (typeof b !== 'number') return;
+      if (key.indexOf('g:') === 0) {
+        const w = ganadoresRondaGrupal(state, key.slice(2), TEAMS, QLD_POINTS);
+        if (!w) return;
+        if (w.indexOf(b) >= 0) { hits++; rWon[key] = (rWon[key] || 0) + groupBetHitPts(TEAMS.length); }
+        else { misses++; if (b === tIdx) rBlown[key] = true; }
+        return;
+      }
+      const res = f2[key];
+      if (!res || res.winner === 'empate') return;
+      const parts = key.split('-').map(Number);
+      const rk = 'r' + parts[0];
+      if (b === res.winner) { hits++; rWon[rk] = (rWon[rk] || 0) + 1; }
+      else { misses++; if (parts[1] === tIdx || parts[2] === tIdx) rBlown[rk] = true; }
+    });
+    let net = 0, lost = 0;
+    Object.keys(rWon).forEach(rk => { if (rBlown[rk]) lost += rWon[rk]; else net += rWon[rk]; });
+    return { net: net, lost: lost, hits: hits, misses: misses };
+  }
+
+  // Ranking de apostadores (para el premio "Mejor apostador"): Fase grupal + fases nuevas.
+  // ctx: { state, players, teams, qldTeamPoints, fullNames, teamIndexForPlayer }
+  // Devuelve [{ name, net, lost, hits, misses }] de mejor a peor (solo quienes tienen apuestas resueltas).
+  function apostadores(ctx) {
+    const st = prep(ctx).st;
+    const PLAYERS = ctx.players || [], TEAMS = ctx.teams || [];
+    const QLD = ctx.qldTeamPoints || st.qldTeamPoints || {};
+    const tfp = ctx.teamIndexForPlayer || indiceEquipoDefault(ctx.fullNames, TEAMS);
+    const by = {};
+    PLAYERS.forEach(name => {
+      const tIdx = tfp(name);
+      if (tIdx < 0) return;
+      const r = betStatsF2(st, name, tIdx, TEAMS, QLD);
+      if (r.hits + r.misses) by[name] = r;
+    });
+    if (root.FasesView && root.FasesView.betStats && root.FasesView.extras) {
+      root.FasesView.extras(st).forEach(p => {
+        const m = root.FasesView.betStats(p, st, PLAYERS, TEAMS);
+        Object.keys(m).forEach(who => {
+          const r = by[who] = by[who] || { net: 0, lost: 0, hits: 0, misses: 0 };
+          r.net += m[who].net; r.lost += m[who].lost; r.hits += m[who].hits; r.misses += m[who].misses;
+        });
+      });
+    }
+    return Object.keys(by).map(n => ({ name: n, net: by[n].net, lost: by[n].lost, hits: by[n].hits, misses: by[n].misses }))
+      .sort((a, b) => b.net - a.net || b.hits - a.hits || a.misses - b.misses || String(a.name).localeCompare(String(b.name)));
+  }
+
   // ctx: { state, players, teams, f2Fixture, f2Byes, rules, qldTeamPoints, fullNames, teamIndexForPlayer }
   function equipos(ctx) {
     const { st: state, rules: RULES_CONFIG } = prep(ctx);
@@ -176,32 +233,7 @@
   PLAYERS.forEach(name => {
     const tIdx = teamIndexForPlayer(name);
     if (tIdx < 0 || !pts[tIdx]) return;
-    const rWon = {}, rBlown = {};   // puntos y "quemadas" por ronda
-    Object.keys(betsF2).forEach(key => {
-      if (key.indexOf('g:') === 0) return;
-      const res = state.f2[key];
-      if (!res || res.winner === 'empate') return;
-      const b = betsF2[key] && betsF2[key][name];
-      if (typeof b !== 'number') return;
-      const parts = key.split('-').map(Number);
-      const isOwn = (parts[1] === tIdx || parts[2] === tIdx);
-      const rk = 'r' + parts[0];
-      if (b === res.winner) rWon[rk] = (rWon[rk] || 0) + 1;
-      else if (isOwn) rBlown[rk] = true;
-    });
-    // Apuestas a rondas de todos juntos: +2 por acierto (+1 con solo 2 equipos).
-    // Mismo riesgo que en los duelos: apostar a tu propio equipo y no ganar anula los puntos de apuestas de esa ronda.
-    Object.keys(betsF2).forEach(key => {
-      if (key.indexOf('g:') !== 0) return;
-      const b = betsF2[key] && betsF2[key][name];
-      if (typeof b !== 'number') return;
-      const w = ganadoresRondaGrupal(state, key.slice(2), TEAMS, QLD_POINTS);
-      if (!w) return;
-      if (w.indexOf(b) >= 0) rWon[key] = (rWon[key] || 0) + groupBetHitPts(TEAMS.length);
-      else if (b === tIdx) rBlown[key] = true;
-    });
-    let net = 0;
-    Object.keys(rWon).forEach(rk => { if (!rBlown[rk]) net += rWon[rk]; });
+    const net = betStatsF2(state, name, tIdx, TEAMS, QLD_POINTS).net;
     if (net) pts[tIdx].betsF2 = (pts[tIdx].betsF2 || 0) + net;
   });
 
@@ -270,5 +302,5 @@
   return pts;
   }
 
-  root.Puntos = { jugadores: jugadores, equipos: equipos, version: 3, ganadoresRondaGrupal: ganadoresRondaGrupal, groupBetHitPts: groupBetHitPts, BET_GROUP_IDS: BET_GROUP_IDS };
+  root.Puntos = { jugadores: jugadores, equipos: equipos, version: 3, ganadoresRondaGrupal: ganadoresRondaGrupal, groupBetHitPts: groupBetHitPts, apostadores: apostadores, BET_GROUP_IDS: BET_GROUP_IDS };
 })(typeof window !== 'undefined' ? window : globalThis);

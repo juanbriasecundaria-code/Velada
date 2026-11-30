@@ -27,6 +27,29 @@
     }
     return -1;
   }
+  // Puntos de apuestas por apostador en una fase: { nombre: { idx, net, lost, hits, misses } }.
+  // Los empates no suman ni restan. Perder tu propio duelo anula solo los puntos de esa ronda.
+  function betStats(p, state, PL, TM) {
+    var res = (state && state[p.id]) || {}, rows = names(p, PL, TM).map(function (n) { return { n: n }; });
+    var bx = (state && state.betsX && state.betsX[p.id]) || {}, indiv = p.tipo === 'individual', bs = {}, out = {};
+    Object.keys(bx).forEach(function (k) {
+      var r = res[k]; if (!r || r.winner === 'empate') return;
+      var m = (p.fixture || []).filter(function (f) { return key(f) === k; })[0]; if (!m) return;
+      Object.keys(bx[k] || {}).forEach(function (who) {
+        var pick = bx[k][who]; if (typeof pick !== 'number') return;
+        var idx = ownerIdx(rows, who, indiv); if (idx < 0) return;
+        var t = bs[who] = bs[who] || { idx: idx, won: {}, blown: {}, hits: 0, misses: 0 };
+        if (pick === r.winner) { t.won[m[0]] = (t.won[m[0]] || 0) + 1; t.hits++; }
+        else { t.misses++; if (m[1] === idx || m[2] === idx) t.blown[m[0]] = true; }
+      });
+    });
+    Object.keys(bs).forEach(function (who) {
+      var t = bs[who], net = 0, lost = 0;
+      Object.keys(t.won).forEach(function (rd) { if (t.blown[rd]) lost += t.won[rd]; else net += t.won[rd]; });
+      out[who] = { idx: t.idx, net: net, lost: lost, hits: t.hits, misses: t.misses };
+    });
+    return out;
+  }
   function rank(p, state, PL, TM) {
     var P = pts(p), res = (state && state[p.id]) || {}, rows = names(p, PL, TM).map(function (n, i) { return { i: i, n: n, pj: 0, g: 0, e: 0, p: 0, pts: 0, bets: 0, como: 0 }; });
     (p.fixture || []).forEach(function (m) {
@@ -46,18 +69,8 @@
     });
     // Apuestas: cada acierto suma 1 al equipo del apostador (o a él mismo en fases individuales).
     // Si apuesta a un duelo propio y lo pierde, se anulan solo los puntos de apuestas de esa ronda.
-    var bx = (state && state.betsX && state.betsX[p.id]) || {}, indiv = p.tipo === 'individual', bs = {};
-    Object.keys(bx).forEach(function (k) {
-      var r = res[k]; if (!r || r.winner === 'empate') return;
-      var m = (p.fixture || []).filter(function (f) { return key(f) === k; })[0]; if (!m) return;
-      Object.keys(bx[k] || {}).forEach(function (who) {
-        var pick = bx[k][who]; if (typeof pick !== 'number') return;
-        var idx = ownerIdx(rows, who, indiv); if (idx < 0) return;
-        var t = bs[who] = bs[who] || { idx: idx, won: {}, blown: {} };
-        if (pick === r.winner) t.won[m[0]] = (t.won[m[0]] || 0) + 1; else if (m[1] === idx || m[2] === idx) t.blown[m[0]] = true;
-      });
-    });
-    Object.keys(bs).forEach(function (who) { var t = bs[who], net = 0; Object.keys(t.won).forEach(function (rd) { if (!t.blown[rd]) net += t.won[rd]; }); if (net) { rows[t.idx].pts += net; rows[t.idx].bets += net; } });
+    var bsx = betStats(p, state, PL, TM);
+    Object.keys(bsx).forEach(function (who) { var t = bsx[who]; if (t.net) { rows[t.idx].pts += t.net; rows[t.idx].bets += t.net; } });
     // Comodines de la ruleta (ya resueltos)
     ((state && state['comodines_' + p.id]) || []).forEach(function (c) {
       if (!c || c.status !== 'done' || !c.delta) return;
@@ -90,5 +103,5 @@
     var ex = extras(state); if (!ex.length) return '';
     return ex.map(function (p) { return '<div class="gh-card" style="margin-top:1rem;padding:.9rem;border-radius:14px;background:var(--surface,rgba(255,255,255,.04));border:1px solid var(--border2,rgba(255,255,255,.12))">' + html(p, state, PL, TM, opt) + '</div>'; }).join('');
   }
-  root.FasesView = { ownerIdx: ownerIdx, extras: extras, rank: rank, progress: progress, html: html, cards: cards, pts: pts, names: names, roundPts: roundPts, roundList: roundList, cellOv: cellOv };
+  root.FasesView = { betStats: betStats, ownerIdx: ownerIdx, extras: extras, rank: rank, progress: progress, html: html, cards: cards, pts: pts, names: names, roundPts: roundPts, roundList: roundList, cellOv: cellOv };
 })(typeof window !== 'undefined' ? window : globalThis);

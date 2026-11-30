@@ -7,7 +7,7 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>La Velada del Año</title>
-<script src="puntos.js?v=20261129b"></script>
+<script src="puntos.js?v=20261129c"></script>
 <!-- Tipografía con serifas para la portada del diario. Si no carga, Georgia
      (que está en todos los sistemas) cumple el mismo rol. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -4067,7 +4067,7 @@ body.solo-impostor #tv-btn{ opacity:.42 }
 </style>
 <style>.hub-link{position:fixed;top:max(0.75rem,env(safe-area-inset-top));left:max(0.75rem,env(safe-area-inset-left));z-index:99999;font-size:11px;font-weight:700;color:rgba(240,239,232,0.7);background:rgba(10,10,14,0.6);border:1px solid rgba(255,255,255,0.1);border-radius:99px;padding:0.38rem 0.85rem;text-decoration:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);letter-spacing:0.04em;transition:color 0.15s,border-color 0.15s;white-space:nowrap}.hub-link:hover{color:#f0efe8;border-color:rgba(255,255,255,0.25)}body:has(.ceremony.show) .hub-link{display:none}</style><script src="team-maps.js?v=20261005d"></script><script src="buzzer-rounds.js?v=20261005e"></script>
 <script src="velada-rounds.js?v=20261129a"></script>
-<script src="common-rounds.js?v=20261129c"></script>
+<script src="common-rounds.js?v=20261129d"></script>
 </head>
 <body>
 <script>
@@ -8069,6 +8069,17 @@ function saveResult() {
     if (modalCtx.bonus && modalCtx.winner !== 'empate') store[modalCtx.key].bp = bonusPtsExtra(_pc.games[_m ? _m[3] : -1]); else delete store[modalCtx.key].bonus;
   }
   const comoMsgs = resolvePendingComodines(modalCtx.phase, modalCtx.key, modalCtx.winner, modalCtx.bonus);
+  // Empate: la TV y el conductor avisan que las apuestas de ese duelo no suman ni restan (no es un error).
+  let _empateBets = 0;
+  if (modalCtx.winner === 'empate') {
+    try {
+      const bk = modalCtx.phase === 'f1' ? (state.bets || {})[modalCtx.key]
+        : modalCtx.phase === 'f2' ? (state.betsF2 || {})[modalCtx.key]
+        : (((state.betsX || {})[modalCtx.phase]) || {})[modalCtx.key];
+      _empateBets = Object.keys(bk || {}).length;
+    } catch (e) {}
+    state.empateAviso = { ts: Date.now(), a: String(modalCtx.nameA || ''), b: String(modalCtx.nameB || ''), bets: _empateBets, phase: modalCtx.phase };
+  }
   saveState();
   closeModal();
   playResultSound(modalCtx.winner === 'empate' ? 'empate' : (modalCtx.bonus ? 'bonus' : 'win'));
@@ -8079,6 +8090,9 @@ function saveResult() {
   showToast('✓', 'Guardado · ' + winnerName + (modalCtx.bonus ? ' +bonus' : ''), true);
   if (comoMsgs && comoMsgs.length) {
     setTimeout(() => showToast('🎰', comoMsgs.join(' · '), false), 1400);
+  }
+  if (modalCtx.winner === 'empate' && _empateBets > 0) {
+    setTimeout(() => showToast('🤝', 'Empate: las apuestas de este duelo no suman ni restan', false), comoMsgs && comoMsgs.length ? 2800 : 1400);
   }
   // Apuestas de este duelo: quién acertó y quién se quemó apostando al propio
   if (modalCtx.phase === 'f1' && modalCtx.winner !== 'empate') {
@@ -8931,8 +8945,10 @@ function openBetsF2() {
 }
 function closeBetsF2() {
   const r = (state.betWindowF2 && state.betWindowF2.round) || 0;
+  const _prevW = Object.assign({}, state.betWindowF2 || {});
   state.betWindowF2 = { open: false, round: r, ts: Date.now() };
   saveState(); renderFase2();
+  if (_prevW.open && typeof publishBetReveal === 'function') publishBetReveal('f2', _prevW);
   showToast('🔒', 'Apuestas cerradas' + (r ? ' · Ronda ' + r : ''), true);
 }
 function renderBetControlF2() {
@@ -9659,6 +9675,7 @@ function resetEverything() {
       state.betsOverrideF2 = {};
       state.betWindow = { open: false, round: 0 };
       state.betWindowF2 = { open: false, round: 0 };
+      state.betReveal = null; state.empateAviso = null;
       state.qldOverride = {};
       state.qldTeamPoints = {}; window._qldTeamPoints = {};
       state.commonCellPts = {};
@@ -9703,6 +9720,7 @@ function resetBets() {
       state.betsX = {}; state.betWindowX = {};
       state.betWindow = { open: false, round: 0 };
       state.betWindowF2 = { open: false, round: 0 };
+      state.betReveal = null; state.empateAviso = null;
       saveState();
       // Los invitados leen/escriben sus apuestas en documentos Firebase
       // aparte ('ndj/bets' y 'ndj/betsF2', no el doc general 'ndj/state'),
@@ -18207,6 +18225,25 @@ function computeMotes() {
     }
   }
 
+  // ── Premio "Mejor apostador": quien más puntos sumó apostando (Fase grupal + fases nuevas) ──
+  try {
+    if (typeof Puntos !== 'undefined' && Puntos.apostadores) {
+      const ap = Puntos.apostadores({
+        state: state, players: PLAYERS, teams: TEAMS,
+        qldTeamPoints: state.qldTeamPoints || window._qldTeamPoints || {}, teamIndexForPlayer: teamIndexForPlayer
+      });
+      const top = ap[0];
+      if (top && top.net >= 2) {
+        const best = ap.filter(x => x.net === top.net && x.hits === top.hits && x.misses === top.misses).slice(0, 3);
+        best.forEach(x => motes.push({
+          emoji: '🔮', type: 'honor', title: 'El Oráculo',
+          player: x.name,
+          reason: `Mejor apostador de la noche${best.length > 1 ? ' (empatado)' : ''}: ${x.net} punto${x.net === 1 ? '' : 's'} apostando, ${x.hits} acierto${x.hits === 1 ? '' : 's'}. Ve el futuro.`,
+        }));
+      }
+    }
+  } catch (e) { console.warn('Mote Mejor apostador:', e); }
+
   // Dedup: si un jugador ya tiene un mote de honor/shame, no acumular más de 2 motes del mismo tipo
   // (dejamos todos igual — más gracioso)
   return motes;
@@ -19506,4 +19543,4 @@ document.addEventListener('keydown', function(e) {
 })();
 </script>
 <script src="ensayo-guiado.js?v=20261007fx7"></script>
-<script src="duplas-fotos.js?v=20261005d"></script><script src="fases-view.js?v=20261129b"></script><script src="fases-extra.js?v=20261129b"></script>
+<script src="duplas-fotos.js?v=20261005d"></script><script src="fases-view.js?v=20261129c"></script><script src="fases-extra.js?v=20261129c"></script>

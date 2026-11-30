@@ -107,14 +107,55 @@
   }
   // Cierra todas las ventanas abiertas (no borra apuestas). Devuelve las fases que cambiaron.
   window.closeAllBetWindows=function(quiet){
-    const changed=[];
-    betWindows().forEach(([ph,w])=>{if(w&&w.open){w.open=false;w.ts=Date.now();changed.push(ph);}});
+    const changed=[], snaps=[];
+    betWindows().forEach(([ph,w])=>{if(w&&w.open){w.open=false;w.ts=Date.now();changed.push(ph);snaps.push([ph,Object.assign({},w)]);}});
     if(changed.length){
       saveState();
+      snaps.forEach(([ph,w])=>{try{publishBetReveal(ph,w);}catch(e){}});
       changed.forEach(ph=>{try{if(typeof rerenderPhase==='function')rerenderPhase(ph);}catch(e){}});
       if(!quiet&&typeof showToast==='function')showToast('🔒','Apuestas cerradas',true);
     }
     return changed;
+  };
+  /* ── Revelación de apuestas en la TV ─────────────────────────────────────────
+     Al cerrarse una ventana de apuestas se publica en state.betReveal cuántos apostaron a cada
+     lado (solo números, nunca quién apostó qué). La TV (tv.html) lo lee del estado y lo muestra. */
+  window.betRevealFor=function(phase,w){
+    try{
+      if(!w||phase==='f1')return null;
+      const store=phase==='f2'?(state.betsF2||{}):((state.betsX||{})[phase]||{});
+      const ctx=phaseCtx(phase), roster=ctx.roster||[], who={};
+      let rows=[], title='';
+      if(w.common){
+        const bets=store['g:'+w.common]||{}, counts=roster.map(()=>0);
+        Object.keys(bets).forEach(n=>{const i=bets[n];if(typeof i==='number'&&counts[i]!==undefined){counts[i]++;who[n]=1;}});
+        title=BET_GROUP_NAMES[w.common]||w.common;
+        if(Object.keys(who).length)rows=[{group:true,teams:roster.map((n,i)=>({n:String(n),c:counts[i]}))}];
+      }else{
+        (ctx.fixture||[]).filter(m=>m[0]===w.round).forEach(m=>{
+          const bets=store[m[0]+'-'+m[1]+'-'+m[2]]||{};let ca=0,cb=0;
+          Object.keys(bets).forEach(n=>{if(bets[n]===m[1]){ca++;who[n]=1;}else if(bets[n]===m[2]){cb++;who[n]=1;}});
+          if(ca+cb)rows.push({a:String(roster[m[1]]),b:String(roster[m[2]]),ca:ca,cb:cb,game:String((ctx.games||[])[m[3]]||'')});
+        });
+        title='Ronda '+w.round+(ctx.label?' · '+ctx.label:'');
+      }
+      if(!rows.length)return null;
+      return {ts:Date.now(),phase:phase,title:title,kind:w.common?'group':'duel',rows:rows,bettors:Object.keys(who).length};
+    }catch(e){console.error(e);return null;}
+  };
+  // Trae las apuestas más frescas de Firebase (los celulares escriben ahí) antes de contar.
+  function refreshRemoteBets(){
+    if(typeof window._fbRead!=='function')return Promise.resolve();
+    const one=(name,fn)=>Promise.resolve().then(()=>window._fbRead(name)).then(d=>{if(!d)return;const r=JSON.parse(d);if(r&&typeof r==='object')fn(r);}).catch(()=>{});
+    const all=Promise.all([
+      one('betsF2',r=>{state.betsF2=state.betsF2||{};Object.keys(r).forEach(k=>{state.betsF2[k]=Object.assign(state.betsF2[k]||{},r[k]);});}),
+      one('betsX',r=>{state.betsX=state.betsX||{};Object.keys(r).forEach(pid=>{state.betsX[pid]=state.betsX[pid]||{};Object.keys(r[pid]||{}).forEach(k=>{state.betsX[pid][k]=Object.assign(state.betsX[pid][k]||{},r[pid][k]);});});})
+    ]);
+    return Promise.race([all,new Promise(res=>setTimeout(res,2500))]);
+  }
+  window.publishBetReveal=function(phase,w){
+    const w0=Object.assign({},w);
+    refreshRemoteBets().then(()=>{const rv=betRevealFor(phase,w0);if(rv){state.betReveal=rv;saveState();}}).catch(()=>{});
   };
   function newWindow(extra){const ts=Date.now();return Object.assign({open:true,ts:ts,closesAt:ts+BET_WINDOW_MS},extra);}
   window.openBetsForRound=function(phase,round){
@@ -148,10 +189,11 @@
   if(typeof setInterval==='function'&&typeof document!=='undefined'&&!window._betTicker){
     window._betTicker=setInterval(function(){
       try{
-        const now=Date.now(), closed=[];
-        betWindows().forEach(([ph,w])=>{if(w&&w.open&&w.closesAt&&now>=w.closesAt){w.open=false;w.ts=now;closed.push(ph);}});
+        const now=Date.now(), closed=[], snaps=[];
+        betWindows().forEach(([ph,w])=>{if(w&&w.open&&w.closesAt&&now>=w.closesAt){w.open=false;w.ts=now;closed.push(ph);snaps.push([ph,Object.assign({},w)]);}});
         if(closed.length){
           saveState();
+          snaps.forEach(([ph,w])=>{try{publishBetReveal(ph,w);}catch(e){}});
           closed.forEach(ph=>{try{rerenderPhase(ph);}catch(e){}});
           if(typeof showToast==='function')showToast('🔒','Se cerraron las apuestas (pasó el minuto)',true);
         }

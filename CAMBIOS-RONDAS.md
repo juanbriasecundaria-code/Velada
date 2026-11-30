@@ -105,3 +105,9 @@ Pruebas: `node tests/fases-juegos.cjs` cubre bonus automático, ranking con bonu
 
 ## Apuestas: perder lo propio solo anula esa ronda
 Antes, si apostabas a tu propio duelo y lo perdías se anulaban **todos** tus puntos de apuestas de la fase. Ahora solo se anulan los de **esa ronda**; los puntos de apuestas de otras rondas no se tocan. Aplica a la Fase grupal (duelos y rondas de todos juntos) y a las fases nuevas. Archivos: `puntos.js`, `fases-view.js`, `participante.html`, `velada.html`, `fases-extra.js`. Prueba: `node tests/apuestas-por-ronda.cjs`.
+
+## TV: revelación de apuestas, "Mejor apostador" y aviso de empate
+- **Revelación en la TV.** Al cerrarse la ventana de apuestas (por tiempo, a mano o al activar otra ronda) la TV muestra durante ~14 s cuántos apostaron a cada lado ("5 · Ana/Beto — Cami/Dani · 2"), por duelo o por equipo en las rondas de todos juntos. Solo viajan números, nunca quién apostó qué. Si nadie apostó, no aparece. El panel cuenta las apuestas más frescas de Firebase justo antes de publicar (`state.betReveal`). Impostor no tiene apuestas, así que no usa esto.
+- **Mejor apostador.** Nuevo mote **🔮 El Oráculo** en los motes de la noche: quien más puntos sumó apostando (Fase grupal + fases nuevas; las rondas anuladas por perder el propio duelo no cuentan). Hace falta al menos 2 puntos; si hay empate exacto (puntos, aciertos y errores) reciben el mote hasta 3 personas. La cuenta está en `Puntos.apostadores(ctx)`.
+- **Empate claro.** Al cargar un duelo empatado el panel avisa con un toast, la TV muestra un cartel "🤝 Empate: A vs B — las apuestas de este duelo no suman ni restan" (solo menciona las apuestas si hubo) y en los celulares la fila dice "🤝 empate · no suma ni resta". El texto de ayuda de las apuestas también lo explica.
+Archivos: `puntos.js`, `fases-view.js`, `common-rounds.js`, `fases-extra.js`, `velada.html`, `tv.html`, `participante.html`. Prueba: `node tests/apuestas-tv-empate-oraculo.cjs`.

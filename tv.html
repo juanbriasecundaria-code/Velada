@@ -982,6 +982,35 @@
     backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
   }
 
+  /* ── REVELACIÓN DE APUESTAS y AVISO DE EMPATE en el TV ── */
+  .tv-bets-overlay{
+    position:fixed; inset:0; z-index:8900; display:none;
+    align-items:center; justify-content:center;
+    background:radial-gradient(circle at 50% 40%, rgba(24,22,12,0.93), rgba(4,4,7,0.97));
+    backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px);
+  }
+  .tv-bets-overlay.open{ display:flex; animation:tvBetsIn .45s ease-out; }
+  @keyframes tvBetsIn{ from{opacity:0; transform:scale(.97)} to{opacity:1; transform:none} }
+  .tv-bets-box{ width:min(92vw,1100px); max-height:92vh; overflow:hidden; display:flex; flex-direction:column; gap:clamp(10px,2vh,26px); align-items:stretch; color:var(--text,#f0efe8); }
+  .tv-bets-eyebrow{ text-align:center; font-size:clamp(13px,1.5vw,20px); font-weight:900; letter-spacing:.3em; text-transform:uppercase; color:var(--gold,#f5c842); text-shadow:0 0 18px rgba(245,200,66,.5); }
+  .tv-bets-title{ text-align:center; font-size:clamp(22px,3.4vw,48px); font-weight:900; line-height:1.1; }
+  .tv-bets-row{ display:grid; grid-template-columns:1fr minmax(120px,34%) 1fr; align-items:center; gap:clamp(8px,1.4vw,22px); padding:clamp(8px,1.4vh,16px) clamp(10px,1.6vw,22px); border-radius:16px; border:1.5px solid rgba(255,255,255,.12); background:rgba(255,255,255,.04); }
+  .tv-bets-side{ display:flex; align-items:baseline; gap:.5em; font-size:clamp(16px,2.2vw,32px); font-weight:800; min-width:0; }
+  .tv-bets-side .n{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .tv-bets-side b{ font-size:1.9em; line-height:1; color:var(--accent,#c8f060); font-variant-numeric:tabular-nums; }
+  .tv-bets-side.a{ justify-content:flex-start; } .tv-bets-side.b{ justify-content:flex-end; text-align:right; }
+  .tv-bets-bar{ display:flex; height:clamp(12px,2vh,22px); border-radius:99px; overflow:hidden; background:rgba(255,255,255,.08); }
+  .tv-bets-bar i{ display:block; height:100%; background:var(--accent,#c8f060); transition:width .9s cubic-bezier(.2,.8,.2,1); width:0; }
+  .tv-bets-bar i.b{ background:var(--gold,#f5c842); }
+  .tv-bets-game{ grid-column:1/-1; text-align:center; font-size:clamp(11px,1.1vw,15px); opacity:.55; letter-spacing:.08em; margin-top:-.3em; }
+  .tv-bets-grp{ display:grid; grid-template-columns:minmax(120px,30%) 1fr auto; align-items:center; gap:clamp(8px,1.4vw,20px); padding:clamp(6px,1.1vh,13px) clamp(10px,1.6vw,22px); border-radius:14px; border:1.5px solid rgba(255,255,255,.12); background:rgba(255,255,255,.04); font-size:clamp(16px,2.1vw,30px); font-weight:800; }
+  .tv-bets-grp .n{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .tv-bets-grp b{ font-size:1.6em; color:var(--accent,#c8f060); font-variant-numeric:tabular-nums; min-width:1.2em; text-align:right; }
+  .tv-bets-foot{ text-align:center; font-size:clamp(13px,1.6vw,22px); opacity:.75; }
+  .tv-notice{ position:fixed; left:50%; top:3.5vh; transform:translate(-50%,-30px); z-index:9100; opacity:0; pointer-events:none; max-width:min(92vw,1000px); padding:clamp(10px,1.6vh,18px) clamp(16px,2.4vw,34px); border-radius:18px; background:rgba(20,20,26,.96); border:2px solid var(--gold,#f5c842); box-shadow:0 12px 50px rgba(0,0,0,.6), 0 0 30px rgba(245,200,66,.25); color:var(--text,#f0efe8); text-align:center; font-size:clamp(15px,2vw,28px); font-weight:800; transition:opacity .35s, transform .35s; }
+  .tv-notice.open{ opacity:1; transform:translate(-50%,0); }
+  .tv-notice small{ display:block; margin-top:.25em; font-size:.62em; font-weight:600; opacity:.8; }
+
   /* ── RULETA DE COMODINES en el TV ── */
   .tv-ruleta-overlay{
     position:fixed; inset:0; z-index:9000; display:none;
@@ -1258,6 +1287,10 @@
   </div>
 </div>
 
+<!-- ── REVELACIÓN DE APUESTAS (al cerrarse la ventana) y AVISO DE EMPATE ── -->
+<div class="tv-bets-overlay" id="tv-bets-overlay"><div class="tv-bets-box" id="tv-bets-box"></div></div>
+<div class="tv-notice" id="tv-notice" role="status" aria-live="polite"></div>
+
 <!-- ── RULETA DE COMODINES (aparece cuando el conductor la gira) ── -->
 <div class="tv-ruleta-overlay" id="tv-ruleta-overlay">
   <div class="tv-ruleta-box">
@@ -1288,8 +1321,8 @@
   </div>
 </div>
 
-<script src="puntos.js?v=20261129b"></script>
-<script src="fases-view.js?v=20261129b"></script>
+<script src="puntos.js?v=20261129c"></script>
+<script src="fases-view.js?v=20261129c"></script>
 <script>
 // ── SEMILLA DEL MODO TV ─────────────────────────────────────────────
 // velada.html la manda en la URL (#s=...) y además la deja en localStorage.
@@ -2185,6 +2218,50 @@ function renderFxTV() {
     if (el && el._h !== h) { el.innerHTML = h; el._h = h; }
   }
 }
+// ── Revelación de apuestas + aviso de empate ────────────────────────
+// El panel publica state.betReveal (solo conteos, nunca quién apostó qué) al cerrar la ventana
+// de apuestas, y state.empateAviso al cargar un duelo empatado. Se muestran una sola vez por ts.
+let _tvBetRevealTs = 0, _tvBetRevealTimer = null, _tvEmpateTs = 0, _tvNoticeTimer = null;
+function _tvEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function tvBetReveal(state) {
+  const rv = state && state.betReveal;
+  if (!rv || !rv.ts || rv.ts === _tvBetRevealTs) return;
+  _tvBetRevealTs = rv.ts;
+  if (Math.abs(Date.now() - rv.ts) > 90000) return;            // dato viejo (recarga de la TV)
+  const box = document.getElementById('tv-bets-box'), ov = document.getElementById('tv-bets-overlay');
+  if (!box || !ov || !Array.isArray(rv.rows) || !rv.rows.length) return;
+  let rows = '';
+  if (rv.kind === 'group') {
+    const teams = (rv.rows[0] && rv.rows[0].teams) || [], mx = Math.max(1, ...teams.map(x => x.c));
+    rows = teams.map(x => '<div class="tv-bets-grp"><span class="n">' + _tvEsc(x.n) + '</span><div class="tv-bets-bar"><i data-w="' + Math.round(x.c / mx * 100) + '"></i></div><b>' + x.c + '</b></div>').join('');
+  } else {
+    rows = rv.rows.map(r => {
+      const tot = Math.max(1, r.ca + r.cb);
+      return '<div class="tv-bets-row"><div class="tv-bets-side a"><span class="n">' + _tvEsc(r.a) + '</span><b>' + r.ca + '</b></div>' +
+        '<div class="tv-bets-bar"><i data-w="' + Math.round(r.ca / tot * 100) + '"></i><i class="b" data-w="' + Math.round(r.cb / tot * 100) + '"></i></div>' +
+        '<div class="tv-bets-side b"><b>' + r.cb + '</b><span class="n">' + _tvEsc(r.b) + '</span></div>' +
+        (r.game ? '<div class="tv-bets-game">' + _tvEsc(r.game) + '</div>' : '') + '</div>';
+    }).join('');
+  }
+  box.innerHTML = '<div class="tv-bets-eyebrow">🃏 Apuestas cerradas</div><div class="tv-bets-title">' + _tvEsc(rv.title) + '</div>' + rows +
+    '<div class="tv-bets-foot">' + (rv.bettors || 0) + ' apostaron · ¡a ver quién acertó!</div>';
+  ov.classList.add('open');
+  requestAnimationFrame(() => requestAnimationFrame(() => box.querySelectorAll('.tv-bets-bar i').forEach(i => { i.style.width = i.getAttribute('data-w') + '%'; })));
+  clearTimeout(_tvBetRevealTimer);
+  _tvBetRevealTimer = setTimeout(() => ov.classList.remove('open'), 14000);
+}
+function tvEmpateAviso(state) {
+  const e = state && state.empateAviso;
+  if (!e || !e.ts || e.ts === _tvEmpateTs) return;
+  _tvEmpateTs = e.ts;
+  if (Math.abs(Date.now() - e.ts) > 90000) return;
+  const el = document.getElementById('tv-notice'); if (!el) return;
+  el.innerHTML = '🤝 Empate' + (e.a && e.b ? ': ' + _tvEsc(e.a) + ' vs ' + _tvEsc(e.b) : '') +
+    (e.bets ? '<small>Las apuestas de este duelo no suman ni restan</small>' : '');
+  el.classList.add('open');
+  clearTimeout(_tvNoticeTimer);
+  _tvNoticeTimer = setTimeout(() => el.classList.remove('open'), 9000);
+}
 function renderTV() {
   try { setTimeout(renderFxTV, 0); } catch (e) {}
   let state={f1:{},f2:{},impostor:{rounds:[]}};
@@ -2258,6 +2335,7 @@ function renderTV() {
   renderTicker(state, PLAYERS, TEAMS);
   // El relator lee siempre el último snapshot (state es local a renderTV)
   window._tvLastState   = state;
+  try { tvBetReveal(state); tvEmpateAviso(state); } catch (e) { console.warn(e); }
   window._tvLastPlayers = PLAYERS;
   window._tvLastTeams   = TEAMS;
   window._tvLastPhotos  = photos;
