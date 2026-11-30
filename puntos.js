@@ -15,6 +15,32 @@
       return value;
     }
   };
+  // Apuestas en rondas donde juegan todos juntos (Guess, 100 Argentinos, ¿Quién lo dijo?).
+  // La apuesta se guarda en betsF2 con clave 'g:<id>' = { apostador: idxEquipo }.
+  // Gana quien apostó a un equipo que terminó primero (si empatan arriba, ganan los dos).
+  var BET_GROUP_IDS = ['guess', 'argentinos', 'qld'];
+  // Puntos por acierto: 1 con 2 equipos, 2 con 3 o más (adivinar entre muchos es más difícil).
+  function groupBetHitPts(nTeams) { return nTeams >= 3 ? 2 : 1; }
+  // Devuelve los índices de equipo ganadores o null si todavía no hay resultado (o todos empatan).
+  function ganadoresRondaGrupal(state, id, teams, qldPoints) {
+    state = state || {}; teams = teams || [];
+    var ov = state.commonCellPts || {}, qld = qldPoints || state.qldTeamPoints || {}, qldOv = state.qldOverride || {};
+    var vals = teams.map(function (n, i) {
+      var v;
+      if (id === 'qld') v = Object.prototype.hasOwnProperty.call(qldOv, i) ? Number(qldOv[i]) : qld[i];
+      else v = ((state[id + 'Round'] || {}).byTeam || {})[n];
+      var o = ov[n + '||' + id];
+      if (o !== undefined && o !== null && o !== '') v = Number(o);
+      return typeof v === 'number' && isFinite(v) ? v : null;
+    });
+    var known = vals.filter(function (v) { return v !== null; });
+    if (!known.length || teams.length < 2) return null;
+    var max = Math.max.apply(null, known);
+    if (id === 'qld' && max <= 0) return null;
+    var win = [];
+    vals.forEach(function (v, i) { if (v === max) win.push(i); });
+    return win.length === teams.length ? null : win;
+  }
   root.RoundPlan = {
     isMarioRound: function(id,fixture,games) {
       if(!id.startsWith('duel:'))return false;
@@ -161,6 +187,17 @@
       if (b === res.winner) won++;
       else if (isOwn) blown = true;
     });
+    // Apuestas a rondas de todos juntos: +2 por acierto (+1 con solo 2 equipos).
+    // Mismo riesgo que en los duelos: apostar a tu propio equipo y no ganar anula tus puntos de apuestas.
+    Object.keys(betsF2).forEach(key => {
+      if (key.indexOf('g:') !== 0) return;
+      const b = betsF2[key] && betsF2[key][name];
+      if (typeof b !== 'number') return;
+      const w = ganadoresRondaGrupal(state, key.slice(2), TEAMS, QLD_POINTS);
+      if (!w) return;
+      if (w.indexOf(b) >= 0) won += groupBetHitPts(TEAMS.length);
+      else if (b === tIdx) blown = true;
+    });
     const net = blown ? 0 : won;
     if (net) pts[tIdx].betsF2 = (pts[tIdx].betsF2 || 0) + net;
   });
@@ -230,5 +267,5 @@
   return pts;
   }
 
-  root.Puntos = { jugadores: jugadores, equipos: equipos, version: 2 };
+  root.Puntos = { jugadores: jugadores, equipos: equipos, version: 3, ganadoresRondaGrupal: ganadoresRondaGrupal, groupBetHitPts: groupBetHitPts, BET_GROUP_IDS: BET_GROUP_IDS };
 })(typeof window !== 'undefined' ? window : globalThis);

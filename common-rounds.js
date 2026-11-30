@@ -89,6 +89,78 @@
       +'<button class="fixture-edit-toggle" style="'+st+'" title="Mover a una posición" onclick="event.stopPropagation();movePhaseRoundTo('+ph+','+round+')">⇅</button>'
       +'</span>';
   };
+  /* ── Apuestas automáticas al activar una ronda ───────────────────────────────
+     Al activar una ronda se abren sus apuestas y se cierran solas al minuto (BET_WINDOW_MS).
+     También se cierran todas las ventanas abiertas cuando se activa cualquier otra ronda.
+     · Rondas con duelos (f1, f2, fases extra): se apuesta al ganador de cada duelo.
+     · Rondas de todos juntos (Guess, 100 Argentinos, ¿Quién lo dijo?): se apuesta al equipo ganador
+       (clave 'g:<id>' en betsF2). Impostor y las rondas individuales no tienen apuestas. */
+  window.BET_WINDOW_MS=60000;
+  window.BET_GROUP_NAMES={guess:'Guess Movies/Songs',argentinos:'100 Argentinos Dicen',qld:'¿Quién lo dijo?'};
+  window.betCountdownSpan=function(bw){
+    return bw&&bw.open&&bw.closesAt?' <b data-bet-countdown="'+bw.closesAt+'" style="color:var(--gold)">⏱ '+Math.max(0,Math.ceil((bw.closesAt-Date.now())/1000))+' s</b>':'';
+  };
+  function betWindows(){
+    const out=[['f1',state.betWindow],['f2',state.betWindowF2]];
+    Object.keys(state.betWindowX||{}).forEach(id=>out.push([id,state.betWindowX[id]]));
+    return out;
+  }
+  // Cierra todas las ventanas abiertas (no borra apuestas). Devuelve las fases que cambiaron.
+  window.closeAllBetWindows=function(quiet){
+    const changed=[];
+    betWindows().forEach(([ph,w])=>{if(w&&w.open){w.open=false;w.ts=Date.now();changed.push(ph);}});
+    if(changed.length){
+      saveState();
+      changed.forEach(ph=>{try{if(typeof rerenderPhase==='function')rerenderPhase(ph);}catch(e){}});
+      if(!quiet&&typeof showToast==='function')showToast('🔒','Apuestas cerradas',true);
+    }
+    return changed;
+  };
+  function newWindow(extra){const ts=Date.now();return Object.assign({open:true,ts:ts,closesAt:ts+BET_WINDOW_MS},extra);}
+  window.openBetsForRound=function(phase,round){
+    try{
+      closeAllBetWindows(true);
+      const ctx=phaseCtx(phase), fixture=ctx.fixture||[], store=ctx.store||{};
+      const pending=fixture.some(m=>m[0]===round&&!store[m[0]+'-'+m[1]+'-'+m[2]]);
+      if(!pending)return false;
+      const w=newWindow({round:round});
+      if(phase==='f1')state.betWindow=w;
+      else if(phase==='f2')state.betWindowF2=w;
+      else{state.betWindowX=state.betWindowX||{};state.betWindowX[phase]=w;}
+      saveState();
+      if(typeof rerenderPhase==='function')rerenderPhase(phase);
+      if(typeof showToast==='function')showToast('🔓','Apuestas ABIERTAS 1 minuto · Ronda '+round,true);
+      return true;
+    }catch(e){console.error(e);return false;}
+  };
+  window.openBetsForCommon=function(id){
+    try{
+      closeAllBetWindows(true);
+      if(!BET_GROUP_NAMES[id]||(typeof isIndividualRound==='function'&&isIndividualRound(id))||commonRoundDone(id)||TEAMS.length<2)return false;
+      state.betWindowF2=newWindow({round:0,common:id});
+      saveState();
+      if(typeof rerenderPhase==='function')rerenderPhase('f2');
+      if(typeof showToast==='function')showToast('🔓','Apuestas ABIERTAS 1 minuto · '+BET_GROUP_NAMES[id],true);
+      return true;
+    }catch(e){console.error(e);return false;}
+  };
+  // Cierre automático al vencer el minuto + cuenta regresiva viva en pantalla.
+  if(typeof setInterval==='function'&&typeof document!=='undefined'&&!window._betTicker){
+    window._betTicker=setInterval(function(){
+      try{
+        const now=Date.now(), closed=[];
+        betWindows().forEach(([ph,w])=>{if(w&&w.open&&w.closesAt&&now>=w.closesAt){w.open=false;w.ts=now;closed.push(ph);}});
+        if(closed.length){
+          saveState();
+          closed.forEach(ph=>{try{rerenderPhase(ph);}catch(e){}});
+          if(typeof showToast==='function')showToast('🔒','Se cerraron las apuestas (pasó el minuto)',true);
+        }
+        document.querySelectorAll('[data-bet-countdown]').forEach(el=>{
+          el.textContent='⏱ '+Math.max(0,Math.ceil((Number(el.getAttribute('data-bet-countdown'))-now)/1000))+' s';
+        });
+      }catch(e){}
+    },1000);
+  }
   window.roundMoveButtons=function(id){
     const order=ensureCommonRoundOrder(), i=order.indexOf(id), last=order.length-1;
     const st='margin-left:6px;padding:2px 9px;min-width:30px';
@@ -125,6 +197,9 @@
       updates['velada/activeRound']={id,round,token};
       await window._rtdb.ref().update(updates);state.activeMatches=[];state.activeCommonRound={id,round};saveState();
       showToast('▶','Ronda '+round+' activada',true);
+      if(id.startsWith('duel:'))openBetsForRound('f2',Number(id.slice(5)));
+      else if(BET_GROUP_NAMES[id])openBetsForCommon(id);
+      else closeAllBetWindows(true);
     }catch(e){showToast('⚠️',e.message,false);}finally{button.disabled=false;}
   };
   window.commonAutoRows=function(){

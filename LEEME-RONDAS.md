@@ -116,3 +116,18 @@ Los resultados, apuestas y puntajes están guardados por ronda y no por número,
 ### Fase 1 y fases extra (f3, f4…)
 
 Las rondas de la Fase 1 y de las fases extra también tienen **▲ ▼ ⇅**. Ahí los resultados y apuestas se guardan con el número de ronda, así que mover una ronda la **renumera** (los números 1..N se reparten en el nuevo orden) y solo se permite mientras la fase **no tenga resultados ni apuestas cargados** en las rondas afectadas. Si ya hay resultados, los botones desaparecen (el fixture queda fijo, igual que el editor de enfrentamientos); si hay apuestas, avisa y no mueve nada. Al mover se desactiva la selección de cruces publicada de esa fase: volvé a tocar «Activar ronda N». Archivos cambiados: `common-rounds.js`, `fases-extra.js` y `velada.html`.
+
+## Apuestas automáticas al activar una ronda
+
+Al tocar **▶ Activar ronda N** se abren solas las apuestas de esa ronda, con **1 minuto** para apostar. Se cierran (1) al pasar el minuto, aunque nadie haya apostado, y (2) al activar cualquier otra ronda. La cuenta regresiva se ve en el panel y en el celular. Si el panel se recarga, el cierre por tiempo se sigue aplicando.
+
+- **Rondas con duelos** (Fase 1, Fase grupal, fases extra, Mario Party): se apuesta al ganador de cada duelo, +1 punto por acierto (igual que antes). En las fases extra el botón «Activar ronda» aparece ahora en todas las rondas, sean o no juegos digitales: si no hay juegos vinculados, solo abre las apuestas.
+- **Rondas de todos juntos** (Guess Movies/Songs, 100 Argentinos Dicen, ¿Quién lo dijo?): se apuesta **qué equipo gana la ronda**. Acierto = **+2 puntos** para el equipo del apostador (+1 si hay solo 2 equipos). Si hay empate arriba ganan los que apostaron a cualquiera de los empatados; si empatan todos no cuenta. Se puede apostar al propio equipo (⭐), con el mismo riesgo que en los duelos: si no gana, se anulan los puntos de apuestas de ese equipo/jugador.
+- **Sin apuestas:** Impostor y las rondas en modo individual. Al activarlas se cierra cualquier ventana abierta.
+- Las apuestas grupales se guardan en `betsF2` con clave `g:guess`, `g:argentinos` o `g:qld`, y puntúan en `puntos.js` (la usan el panel, la TV y los celulares).
+- Los botones manuales «Abrir/Cerrar apuestas» siguen funcionando; abrir a mano no tiene temporizador.
+- El celular rechaza apuestas fuera de ventana (con 8 s de tolerancia por diferencia de relojes); además el panel marca la ventana como cerrada. Para que el cierre por tiempo se registre en la base, el panel tiene que estar abierto.
+- También se corrigió que «Abrir apuestas» tomara la primera ronda por número y no por el orden elegido, y que el panel mostrara el número interno de la ronda en vez del visible.
+
+Archivos: `common-rounds.js`, `velada-rounds.js`, `fases-extra.js`, `puntos.js`, `participante.html`, `velada.html`. Pruebas: `node tests/reordenar-rondas.cjs` y `node tests/participante-apuestas.cjs`.
+

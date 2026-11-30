@@ -7,7 +7,7 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>La Velada del Año</title>
-<script src="puntos.js?v=20261019"></script>
+<script src="puntos.js?v=20261129a"></script>
 <!-- Tipografía con serifas para la portada del diario. Si no carga, Georgia
      (que está en todos los sistemas) cumple el mismo rol. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -4066,8 +4066,8 @@ body.solo-impostor #tv-btn{ opacity:.42 }
   cursor:pointer; font-family:inherit; padding:1px }
 </style>
 <style>.hub-link{position:fixed;top:max(0.75rem,env(safe-area-inset-top));left:max(0.75rem,env(safe-area-inset-left));z-index:99999;font-size:11px;font-weight:700;color:rgba(240,239,232,0.7);background:rgba(10,10,14,0.6);border:1px solid rgba(255,255,255,0.1);border-radius:99px;padding:0.38rem 0.85rem;text-decoration:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);letter-spacing:0.04em;transition:color 0.15s,border-color 0.15s;white-space:nowrap}.hub-link:hover{color:#f0efe8;border-color:rgba(255,255,255,0.25)}body:has(.ceremony.show) .hub-link{display:none}</style><script src="team-maps.js?v=20261005d"></script><script src="buzzer-rounds.js?v=20261005e"></script>
-<script src="velada-rounds.js?v=20261007fx7"></script>
-<script src="common-rounds.js?v=20261129b"></script>
+<script src="velada-rounds.js?v=20261129a"></script>
+<script src="common-rounds.js?v=20261129c"></script>
 </head>
 <body>
 <script>
@@ -8823,7 +8823,7 @@ function showNextRoundIntro(phase) {
 
 // Equivalente de firstPendingRound para Fase grupal
 function firstPendingRoundF2() {
-  const rounds = [...new Set(F2_FIXTURE.map(m => m[0]))].sort((a, b) => a - b);
+  const rounds = ensureCommonRoundOrder().filter(id => id.startsWith('duel:')).map(id => Number(id.slice(5)));
   for (const r of rounds) {
     if (F2_FIXTURE.some(m => m[0] === r && !state.f2[m[0] + '-' + m[1] + '-' + m[2]])) return r;
   }
@@ -8880,7 +8880,7 @@ function renderBetControl() {
     body = `
       <div style="font-size:12px;color:var(--muted);margin:0.5rem 0 0.7rem;line-height:1.5">
         Los invitados pueden apostar los duelos de la <b style="color:var(--gold)">Ronda ${bw.round}</b>.
-        Cerralas antes de empezar a jugar.${bettors ? ` <b style="color:var(--success)">${bettors} ya apostaron.</b>` : ''}
+        Cerralas antes de empezar a jugar.${betCountdownSpan(bw)}${bettors ? ` <b style="color:var(--success)">${bettors} ya apostaron.</b>` : ''}
       </div>
       <button onclick="closeBets()" style="width:100%;padding:0.8rem;border-radius:var(--radius);border:1.5px solid var(--danger);background:rgba(255,95,95,0.12);color:var(--danger);font-family:inherit;font-size:14px;font-weight:800;cursor:pointer">🔒 Cerrar apuestas de la Ronda ${bw.round}</button>`;
   } else if (nextR) {
@@ -8944,8 +8944,8 @@ function renderBetControlF2() {
 
   // Contamos cuántos apostaron en la ronda abierta
   let bettors = 0;
-  if (open && bw.round) {
-    const keys = F2_FIXTURE.filter(m => m[0] === bw.round).map(m => m[0] + '-' + m[1] + '-' + m[2]);
+  if (open && (bw.round || bw.common)) {
+    const keys = bw.common ? ['g:' + bw.common] : F2_FIXTURE.filter(m => m[0] === bw.round).map(m => m[0] + '-' + m[1] + '-' + m[2]);
     const who = new Set();
     keys.forEach(k => Object.keys((state.betsF2 || {})[k] || {}).forEach(n => who.add(n)));
     bettors = who.size;
@@ -8958,8 +8958,8 @@ function renderBetControlF2() {
   if (open) {
     body = `
       <div style="font-size:12px;color:var(--muted);margin:0.5rem 0 0.7rem;line-height:1.5">
-        Los invitados pueden apostar los duelos de la <b style="color:var(--info)">Ronda ${bw.round}</b>.
-        Cerralas antes de empezar a jugar.${bettors ? ` <b style="color:var(--success)">${bettors} ya apostaron.</b>` : ''}
+        ${bw.common ? `Los invitados pueden apostar quién gana <b style="color:var(--info)">${BET_GROUP_NAMES[bw.common] || bw.common}</b> (Ronda ${commonRoundNumber(bw.common)}).` : `Los invitados pueden apostar los duelos de la <b style="color:var(--info)">Ronda ${commonRoundNumber('duel:' + bw.round)}</b>.`}
+        Se cierran solas al minuto o al activar otra ronda.${betCountdownSpan(bw)}${bettors ? ` <b style="color:var(--success)">${bettors} ya apostaron.</b>` : ''}
       </div>
       <button onclick="closeBetsF2()" style="width:100%;padding:0.8rem;border-radius:var(--radius);border:1.5px solid var(--danger);background:rgba(255,95,95,0.12);color:var(--danger);font-family:inherit;font-size:14px;font-weight:800;cursor:pointer">🔒 Cerrar apuestas de la Ronda ${bw.round}</button>`;
   } else if (nextR) {
@@ -8980,7 +8980,7 @@ function renderBetControlF2() {
     <div class="card" style="margin-bottom:0.75rem;border-color:${open ? 'var(--info)' : 'var(--border2)'}">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem">
         <span style="font-size:12px;font-weight:700;color:${open ? 'var(--info)' : 'var(--muted)'}">🃏 Apuestas ${open ? '· ABIERTAS' : '· cerradas'}</span>
-        <span style="font-size:10px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;padding:3px 9px;border-radius:99px;background:${open ? 'rgba(96,180,240,0.15)' : 'var(--surface2)'};color:${open ? 'var(--info)' : 'var(--muted)'}">${open ? 'Ronda ' + bw.round : 'en pausa'}</span>
+        <span style="font-size:10px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;padding:3px 9px;border-radius:99px;background:${open ? 'rgba(96,180,240,0.15)' : 'var(--surface2)'};color:${open ? 'var(--info)' : 'var(--muted)'}">${open ? 'Ronda ' + (bw.common ? commonRoundNumber(bw.common) : commonRoundNumber('duel:' + bw.round)) : 'en pausa'}</span>
       </div>
       ${body}
     </div>`;

@@ -7,7 +7,7 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Estadísticas — La Velada del Año</title>
-<script src="puntos.js?v=20261019"></script>
+<script src="puntos.js?v=20261129a"></script>
 <script src="fases-view.js?v=20261007fx7"></script>
 <meta name="theme-color" content="#c8f060">
 <meta name="mobile-web-app-capable" content="yes">
@@ -765,6 +765,31 @@ async function mergeNdjDoc(key, fallback, mutate) {
   });
 }
 
+// ── Ventana de apuestas de 1 minuto ──
+// El conductor abre la ventana al activar la ronda y la cierra sola al minuto (closesAt).
+// En pantalla se oculta apenas vence; al guardar se tolera unos segundos de diferencia de relojes.
+const BET_GRACE_MS = 8000;
+const BET_GROUP_NAMES = { guess: 'Guess Movies/Songs', argentinos: '100 Argentinos Dicen', qld: '¿Quién lo dijo?' };
+function betIsOpen(bw) { return !!(bw && bw['open'] && !(bw.closesAt && Date.now() >= bw.closesAt)); }
+function betTxOpen(bw) { return !!(bw && bw['open'] && !(bw.closesAt && Date.now() > bw.closesAt + BET_GRACE_MS)); }
+function betCountdownHtml(bw) {
+  return betIsOpen(bw) && bw.closesAt
+    ? ' · <b class="gh-b-countdown" data-bet-countdown="' + bw.closesAt + '">⏱ ' + Math.max(0, Math.ceil((bw.closesAt - Date.now()) / 1000)) + ' s</b>' : '';
+}
+let _betExpiredRendered = false;
+setInterval(function () {
+  try {
+    const now = Date.now(); let exp = false;
+    document.querySelectorAll('[data-bet-countdown]').forEach(function (el) {
+      const t = Number(el.getAttribute('data-bet-countdown'));
+      el.textContent = '⏱ ' + Math.max(0, Math.ceil((t - now) / 1000)) + ' s';
+      if (now >= t) exp = true;
+    });
+    if (exp && !_betExpiredRendered) { _betExpiredRendered = true; if (typeof render === 'function') render(); }
+    if (!exp) _betExpiredRendered = false;
+  } catch (e) {}
+}, 1000);
+
 // Confirma la apuesta contra el estado actual del conductor en una sola
 // transacción: si cerró la ronda, no guarda una elección tardía.
 async function saveBetAtomically(type, key, myName, pick) {
@@ -776,7 +801,10 @@ async function saveBetAtomically(type, key, myName, pick) {
     if (!stateSnap.exists()) throw new Error('Sin estado publicado');
     const current = JSON.parse(stateSnap.data().data);
     const bw = current[type === 'f1' ? 'betWindow' : 'betWindowF2'] || {};
-    if (!bw.open || Number(key.split('-')[0]) !== bw.round || (current[type] || {})[key])
+    const isG = String(key).indexOf('g:') === 0;
+    // Rondas de todos juntos: se apuesta al equipo ganador; ya no se puede si hay resultado cargado.
+    const gClosed = isG && (!(window.Puntos && Puntos.ganadoresRondaGrupal) || Puntos.ganadoresRondaGrupal(current, key.slice(2), TEAMS) !== null);
+    if (!betTxOpen(bw) || (isG ? (bw.common !== key.slice(2) || gClosed) : (Number(key.split('-')[0]) !== bw.round || (current[type] || {})[key])))
       throw new Error('La apuesta ya está cerrada para este duelo');
     const all = betSnap.exists() ? JSON.parse(betSnap.data().data || '{}') : {};
     all[key] = all[key] || {};
@@ -864,6 +892,13 @@ function teamIndexForPlayer(playerName) {
 function guestRoundNumber(raw){
   const order=RoundPlan.order(latestState,F2_FIXTURE,(latestRules?.f2||[]).map(g=>g.name));
   const i=order.indexOf('duel:'+raw);return i<0?raw:i+1;
+}
+function guestCommonRoundNumber(id){
+  const order=RoundPlan.order(latestState,F2_FIXTURE,(latestRules?.f2||[]).map(g=>g.name));
+  const i=order.indexOf(id);return i<0?'?':i+1;
+}
+function guestBetRoundLabel(bw){
+  return bw.common?guestCommonRoundNumber(bw.common)+' · '+(BET_GROUP_NAMES[bw.common]||bw.common):guestRoundNumber(bw.round);
 }
 function guestRoundDone(id){
   if(id.startsWith('duel:'))return F2_FIXTURE.filter(m=>m[0]===Number(id.slice(5))).every(m=>(latestState.f2||{})[m[0]+'-'+m[1]+'-'+m[2]]);
@@ -1734,7 +1769,7 @@ function nocheAvanzada() {
 function apuestasAbiertas() {
   const bw = latestState.betWindow || {};
   const bw2 = latestState.betWindowF2 || {};
-  return !!(bw.open || bw2.open);
+  return !!(betIsOpen(bw) || betIsOpen(bw2));
 }
 
 
@@ -2097,7 +2132,7 @@ function renderBetCard(myName, myIdx) {
     const nB = String(PLAYERS[m[2]] || '?').split(' ')[0];
     const game = gameNameF1(m[3]);
     // Solo se puede apostar la ronda que el conductor tenga abierta
-    const bettable = bw.open && m[0] === bw.round && !res;
+    const bettable = betIsOpen(bw) && m[0] === bw.round && !res;
 
     if (res) {
       let mark = '<span class="gh-b-none">sin apuesta</span>';
@@ -2138,14 +2173,14 @@ function renderBetCard(myName, myIdx) {
   // o todavía bloqueados) queda colapsado debajo, para no obligar a
   // scrollear entre 30 duelos para encontrar dónde apostar.
   const fixture = F1_FIXTURE || [];
-  const openMatches = bw.open ? fixture.filter(m => m[0] === bw.round) : [];
-  const restMatches = bw.open ? fixture.filter(m => m[0] !== bw.round) : fixture;
+  const openMatches = betIsOpen(bw) ? fixture.filter(m => m[0] === bw.round) : [];
+  const restMatches = betIsOpen(bw) ? fixture.filter(m => m[0] !== bw.round) : fixture;
 
   const openRows = openMatches.map(buildRow).join('');
   const restRows = restMatches.map(buildRow).join('');
 
-  const banner = bw.open
-    ? `<div class="gh-b-window open">🔓 Apuestas abiertas · <b>Ronda ${guestRoundNumber(bw.round)}</b></div>`
+  const banner = betIsOpen(bw)
+    ? `<div class="gh-b-window open">🔓 Apuestas abiertas · <b>Ronda ${guestRoundNumber(bw.round)}</b>${betCountdownHtml(bw)}</div>`
     : `<div class="gh-b-window">🔒 Apuestas cerradas — esperá a que el conductor las abra</div>`;
 
   const resume = t.blown
@@ -2161,14 +2196,14 @@ function renderBetCard(myName, myIdx) {
       </details>`
     : '';
 
-  const badge = bw.open
+  const badge = betIsOpen(bw)
     ? `<span class="gh-acc-badge on">🔓 Ronda ${guestRoundNumber(bw.round)}</span>`
     : `<span class="gh-acc-badge">🔒 Cerradas</span>`;
   const hint = t.blown
     ? `${t.hits} anulado${t.hits === 1 ? '' : 's'}`
     : `${t.hits} acierto${t.hits === 1 ? '' : 's'} · +${t.net} pts`;
 
-  return `<details class="gh-acc" data-acc-key="bets-f1"${accOpen('bets-f1', bw.open) ? ' open' : ''}>
+  return `<details class="gh-acc" data-acc-key="bets-f1"${accOpen('bets-f1', betIsOpen(bw)) ? ' open' : ''}>
     <summary class="gh-acc-summary">
       <span class="gh-acc-summary-left">
         <span class="gh-acc-icon">🃏</span>
@@ -2199,7 +2234,7 @@ function wireBetCard(myName, myIdx) {
       // Revalidar por si el conductor cerró las apuestas mientras tanto
       const bw = latestState.betWindow || { open: false, round: 0 };
       const kr = Number(String(key).split('-')[0]);
-      if (!bw.open || kr !== bw.round) {
+      if (!betIsOpen(bw) || kr !== bw.round) {
         if (status) status.textContent = '🔒 Las apuestas de esa ronda están cerradas.';
         render();
         return;
@@ -2230,19 +2265,27 @@ function wireBetCard(myName, myIdx) {
 function myBetTallyF2(myName) {
   const bets = latestState.betsF2 || {};
   const myTeamIdx = teamIndexForPlayer(myName);
-  let hits = 0, misses = 0, blown = false, pending = 0;
+  let hits = 0, misses = 0, blown = false, pending = 0, points = 0;
   Object.keys(bets).forEach(key => {
     const b = bets[key][myName];
     if (typeof b !== 'number') return;
+    if (key.indexOf('g:') === 0) {
+      // Ronda de todos juntos: gana quien apostó a un equipo que terminó primero (+2, o +1 con 2 equipos).
+      const w = Puntos.ganadoresRondaGrupal(latestState, key.slice(2), TEAMS);
+      if (!w) { pending++; return; }
+      if (w.indexOf(b) >= 0) { hits++; points += Puntos.groupBetHitPts(TEAMS.length); }
+      else { misses++; if (b === myTeamIdx) blown = true; }
+      return;
+    }
     const res = (latestState.f2 || {})[key];
     if (!res) { pending++; return; }
     if (res.winner === 'empate') return;
     const p = key.split('-').map(Number);
     const own = (p[1] === myTeamIdx || p[2] === myTeamIdx);
-    if (res.winner === b) hits++;
+    if (res.winner === b) { hits++; points += 1; }
     else { misses++; if (own) blown = true; }
   });
-  return { hits: hits, misses: misses, blown: blown, pending: pending, net: blown ? 0 : hits };
+  return { hits: hits, misses: misses, blown: blown, pending: pending, net: blown ? 0 : points };
 }
 
 function renderBetCardF2(myName, myTeamIdx) {
@@ -2259,7 +2302,7 @@ function renderBetCardF2(myName, myTeamIdx) {
     const nB = String(TEAMS[m[2]] || '?').split('/')[0].trim();
     const game = gameNameF2(m[3]);
     // Solo se puede apostar la ronda que el conductor tenga abierta
-    const bettable = bw.open && m[0] === bw.round && !res;
+    const bettable = betIsOpen(bw) && m[0] === bw.round && !res;
 
     if (res) {
       let mark = '<span class="gh-b-none">sin apuesta</span>';
@@ -2295,24 +2338,52 @@ function renderBetCardF2(myName, myTeamIdx) {
     </div>`;
   };
 
+  // Rondas de todos juntos (Guess, 100 Argentinos, ¿Quién lo dijo?): se apuesta al equipo ganador.
+  const shortT = t => String(t || '?').split('/')[0].trim();
+  const buildGroupRow = id => {
+    const key = 'g:' + id, mine = (bets[key] || {})[myName];
+    const w = Puntos.ganadoresRondaGrupal(latestState, id, TEAMS);
+    const bettable = betIsOpen(bw) && bw.common === id && !w;
+    const name = BET_GROUP_NAMES[id] || id, nr = guestCommonRoundNumber(id);
+    const info = `<div class="gh-b-info"><span class="gh-b-vs">¿Quién gana ${escapeHtml(name)}?</span>
+      <span class="gh-b-game">R${nr} · juegan todos los equipos${w ? ' · ganó ' + escapeHtml(w.map(x => shortT(TEAMS[x])).join(' / ')) : ''}</span></div>`;
+    if (!bettable) {
+      let mk;
+      if (w) {
+        if (typeof mine !== 'number') mk = '<span class="gh-b-none">sin apuesta</span>';
+        else if (w.indexOf(mine) >= 0) mk = '<span class="gh-b-hit" aria-label="Acertaste">✓ +' + Puntos.groupBetHitPts(TEAMS.length) + '</span>';
+        else mk = mine === myTeamIdx ? '<span class="gh-b-blown">✕ perdiste el tuyo</span>' : '<span class="gh-b-miss">✕</span>';
+      } else {
+        mk = '<span class="gh-b-locked">🔒' + (typeof mine === 'number' ? ' ' + escapeHtml(shortT(TEAMS[mine])) : '') + '</span>';
+      }
+      return `<div class="gh-b-row locked">${info}<div class="gh-b-mark">${mk}</div></div>`;
+    }
+    const btns = TEAMS.map((t, idx) => `<button class="gh-b-opt gh-b-opt-f2${mine === idx ? ' picked' : ''}" data-key="${key}" data-bet="${idx}">${escapeHtml(shortT(t))}${idx === myTeamIdx ? ' ⭐' : ''}</button>`).join('');
+    return `<div class="gh-b-row">${info}<div class="gh-b-opts" style="flex-wrap:wrap;gap:6px">${btns}</div></div>`;
+  };
+  const groupOpenRow = (betIsOpen(bw) && bw.common) ? buildGroupRow(bw.common) : '';
+  const groupPastRows = Object.keys(BET_GROUP_NAMES)
+    .filter(id => !(betIsOpen(bw) && bw.common === id) && (typeof (bets['g:' + id] || {})[myName] === 'number' || Puntos.ganadoresRondaGrupal(latestState, id, TEAMS)))
+    .map(buildGroupRow).join('');
+
   // Mismo criterio que en Impostor: la ronda abierta primero y siempre
   // visible, el resto colapsado debajo.
   const fixture = F2_FIXTURE || [];
-  const openMatches = bw.open ? fixture.filter(m => m[0] === bw.round) : [];
-  const restMatches = bw.open ? fixture.filter(m => m[0] !== bw.round) : fixture;
+  const openMatches = betIsOpen(bw) ? fixture.filter(m => m[0] === bw.round) : [];
+  const restMatches = betIsOpen(bw) ? fixture.filter(m => m[0] !== bw.round) : fixture;
 
-  const openRows = openMatches.map(buildRow).join('');
-  const restRows = restMatches.map(buildRow).join('');
+  const openRows = groupOpenRow + openMatches.map(buildRow).join('');
+  const restRows = groupPastRows + restMatches.map(buildRow).join('');
 
-  const banner = bw.open
-    ? `<div class="gh-b-window open">🔓 Apuestas abiertas · <b>Ronda ${guestRoundNumber(bw.round)}</b></div>`
+  const banner = betIsOpen(bw)
+    ? `<div class="gh-b-window open">🔓 Apuestas abiertas · <b>Ronda ${escapeHtml(String(guestBetRoundLabel(bw)))}</b>${betCountdownHtml(bw)}</div>`
     : `<div class="gh-b-window">🔒 Apuestas cerradas — esperá a que el conductor las abra</div>`;
 
   const resume = t.blown
     ? `<div class="gh-b-summary blown">💥 Apostaste al duelo de tu equipo y lo perdiste: se te anularon ${t.hits} punto${t.hits === 1 ? '' : 's'}.</div>`
     : `<div class="gh-b-summary">Aciertos: <b>${t.hits}</b> · Puntos ganados para tu equipo: <b>+${t.net}</b>${t.pending ? ' · ' + t.pending + ' pendiente' + (t.pending === 1 ? '' : 's') : ''}</div>`;
 
-  const restSection = restMatches.length
+  const restSection = (restMatches.length || groupPastRows)
     ? `<details class="gh-toggle-wrap" data-acc-key="bets-rest-f2"${accOpen('bets-rest-f2', false) ? ' open' : ''}>
         <summary class="gh-toggle">
           <span class="card-label">Ver duelos anteriores</span><span class="gh-toggle-arrow">▶</span>
@@ -2321,14 +2392,14 @@ function renderBetCardF2(myName, myTeamIdx) {
       </details>`
     : '';
 
-  const badge = bw.open
-    ? `<span class="gh-acc-badge on">🔓 Ronda ${guestRoundNumber(bw.round)}</span>`
+  const badge = betIsOpen(bw)
+    ? `<span class="gh-acc-badge on">🔓 Ronda ${escapeHtml(String(bw.common ? guestCommonRoundNumber(bw.common) : guestRoundNumber(bw.round)))}</span>`
     : `<span class="gh-acc-badge">🔒 Cerradas</span>`;
   const hint = t.blown
     ? `${t.hits} anulado${t.hits === 1 ? '' : 's'}`
     : `${t.hits} acierto${t.hits === 1 ? '' : 's'} · +${t.net} pts`;
 
-  return `<details class="gh-acc info" data-acc-key="bets-f2"${accOpen('bets-f2', bw.open) ? ' open' : ''}>
+  return `<details class="gh-acc info" data-acc-key="bets-f2"${accOpen('bets-f2', betIsOpen(bw)) ? ' open' : ''}>
     <summary class="gh-acc-summary">
       <span class="gh-acc-summary-left">
         <span class="gh-acc-icon">🃏</span>
@@ -2337,12 +2408,12 @@ function renderBetCardF2(myName, myTeamIdx) {
       <span class="gh-acc-summary-right">${badge}<span class="gh-acc-chevron" aria-hidden="true">▶</span></span>
     </summary>
     <div class="gh-acc-body">
-      <div class="gh-bet-sub">Cada acierto suma <b>1 punto a tu equipo</b>.<br>
+      <div class="gh-bet-sub">Cada acierto suma <b>1 punto a tu equipo</b> en los duelos y <b>2 puntos</b> si apostás quién gana una ronda de todos los equipos. Tenés <b>1 minuto</b> desde que arranca la ronda.<br>
         ⚠️ Podés apostar al duelo de tu propio equipo, pero si lo perdés <b>se le borran todos los puntos de apuestas a tu equipo</b>.</div>
       ${banner}
       ${resume}
       ${betFeedback.f2 ? `<div class="gh-bet-feedback${betFeedback.f2.startsWith('✓') ? '' : ' error'}">${escapeHtml(betFeedback.f2)}</div>` : ''}
-      <div class="gh-b-list">${openRows || '<div class="gh-b-none" style="padding:0.6rem 0">Todavía no hay duelos para apostar en esta ronda.</div>'}</div>
+      <div class="gh-b-list">${openRows || '<div class="gh-b-none" style="padding:0.6rem 0">Todavía no hay nada para apostar: las apuestas se abren al arrancar cada ronda.</div>'}</div>
       ${restSection}
       <div class="gh-bet-status" id="gh-bet-status-f2"></div>
     </div>
@@ -2359,7 +2430,8 @@ function wireBetCardF2(myName) {
       // Revalidar por si el conductor cerró las apuestas mientras tanto
       const bw = latestState.betWindowF2 || { open: false, round: 0 };
       const kr = Number(String(key).split('-')[0]);
-      if (!bw.open || kr !== bw.round) {
+      const isG = String(key).indexOf('g:') === 0;
+      if (!betIsOpen(bw) || (isG ? bw.common !== String(key).slice(2) : kr !== bw.round)) {
         if (status) status.textContent = '🔒 Las apuestas de esa ronda están cerradas.';
         render();
         return;
@@ -2396,7 +2468,7 @@ async function saveBetX(pid, key, myName, pick) {
     if (!stateSnap.exists()) throw new Error('Sin estado publicado');
     const current = JSON.parse(stateSnap.data().data);
     const bw = (current.betWindowX || {})[pid] || {};
-    if (!bw.open || Number(key.split('-')[0]) !== bw.round || (current[pid] || {})[key])
+    if (!betTxOpen(bw) || Number(key.split('-')[0]) !== bw.round || (current[pid] || {})[key])
       throw new Error('La apuesta ya está cerrada para este duelo');
     const all = betSnap.exists() ? JSON.parse(betSnap.data().data || '{}') : {};
     all[pid] = all[pid] || {}; all[pid][key] = all[pid][key] || {};
@@ -2429,7 +2501,7 @@ function renderBetCardsX(myName) {
     const bw = (latestState.betWindowX || {})[ph.id] || { open: false, round: 0 };
     const bets = (latestState.betsX || {})[ph.id] || {}, res = latestState[ph.id] || {}, names = betRosterX(ph), me = myIdxX(ph, myName);
     const indiv = ph.tipo === 'individual';
-    if (!bw.open && !Object.keys(bets).length) return '';
+    if (!betIsOpen(bw) && !Object.keys(bets).length) return '';
     if (!indiv && me < 0) return '';
     const t = myBetTallyX(ph, myName), fb = betFeedback['x' + ph.id] || '';
     const short = i => String(names[i] || '?').split('/')[0].trim();
@@ -2442,18 +2514,18 @@ function renderBetCardsX(myName) {
         if (typeof mine === 'number') mark = r.winner === 'empate' ? '<span class="gh-b-none">empate</span>' : r.winner === mine ? '<span class="gh-b-hit">✓ +1</span>' : (own ? '<span class="gh-b-blown">✕ perdiste el tuyo</span>' : '<span class="gh-b-miss">✕</span>');
         return `<div class="gh-b-row done${own ? ' own' : ''}">${info}<div class="gh-b-mark">${mark}</div></div>`;
       }
-      if (!(bw.open && m[0] === bw.round)) return `<div class="gh-b-row locked${own ? ' own' : ''}">${info}<div class="gh-b-mark"><span class="gh-b-locked">🔒${typeof mine === 'number' ? ' ' + escapeHtml(short(mine)) : ''}</span></div></div>`;
+      if (!(betIsOpen(bw) && m[0] === bw.round)) return `<div class="gh-b-row locked${own ? ' own' : ''}">${info}<div class="gh-b-mark"><span class="gh-b-locked">🔒${typeof mine === 'number' ? ' ' + escapeHtml(short(mine)) : ''}</span></div></div>`;
       const btn = i => `<button class="gh-b-opt gh-b-opt-x${mine === i ? ' picked' : ''}" data-ph="${escapeHtml(ph.id)}" data-key="${key}" data-bet="${i}">${escapeHtml(short(i))}</button>`;
       return `<div class="gh-b-row${own ? ' own' : ''}">${info}<div class="gh-b-opts">${btn(m[1])}${btn(m[2])}</div></div>`;
     };
-    const open = ph.fixture.filter(m => bw.open && m[0] === bw.round).map(row).join('');
-    const rest = ph.fixture.filter(m => !(bw.open && m[0] === bw.round)).map(row).join('');
-    const banner = bw.open ? `<div class="gh-b-window open">🔓 Apuestas abiertas · <b>Ronda ${bw.round}</b></div>` : `<div class="gh-b-window">🔒 Apuestas cerradas — esperá a que el conductor las abra</div>`;
+    const open = ph.fixture.filter(m => betIsOpen(bw) && m[0] === bw.round).map(row).join('');
+    const rest = ph.fixture.filter(m => !(betIsOpen(bw) && m[0] === bw.round)).map(row).join('');
+    const banner = betIsOpen(bw) ? `<div class="gh-b-window open">🔓 Apuestas abiertas · <b>Ronda ${bw.round}</b>${betCountdownHtml(bw)}</div>` : `<div class="gh-b-window">🔒 Apuestas cerradas — esperá a que el conductor las abra</div>`;
     const resume = t.blown ? `<div class="gh-b-summary blown">💥 Apostaste a tu propio duelo y lo perdiste: se te anularon ${t.hits} punto${t.hits === 1 ? '' : 's'}.</div>`
       : `<div class="gh-b-summary">Aciertos: <b>${t.hits}</b> · Puntos ganados${indiv ? '' : ' para tu equipo'}: <b>+${t.net}</b>${t.pending ? ' · ' + t.pending + ' pendiente' + (t.pending === 1 ? '' : 's') : ''}</div>`;
-    return `<details class="gh-acc info" data-acc-key="bets-x-${escapeHtml(ph.id)}"${accOpen('bets-x-' + ph.id, bw.open) ? ' open' : ''}>
+    return `<details class="gh-acc info" data-acc-key="bets-x-${escapeHtml(ph.id)}"${accOpen('bets-x-' + ph.id, betIsOpen(bw)) ? ' open' : ''}>
       <summary class="gh-acc-summary"><span class="gh-acc-summary-left"><span class="gh-acc-icon">🃏</span><span class="gh-acc-title-wrap"><span class="gh-acc-title">Apuestas · ${escapeHtml(ph.nombre)}</span><span class="gh-acc-hint">${t.hits} acierto${t.hits === 1 ? '' : 's'} · +${t.net} pts</span></span></span>
-      <span class="gh-acc-summary-right"><span class="gh-acc-badge${bw.open ? ' on' : ''}">${bw.open ? '🔓 Ronda ' + bw.round : '🔒 Cerradas'}</span><span class="gh-acc-chevron" aria-hidden="true">▶</span></span></summary>
+      <span class="gh-acc-summary-right"><span class="gh-acc-badge${betIsOpen(bw) ? ' on' : ''}">${betIsOpen(bw) ? '🔓 Ronda ' + bw.round : '🔒 Cerradas'}</span><span class="gh-acc-chevron" aria-hidden="true">▶</span></span></summary>
       <div class="gh-acc-body">
         <div class="gh-bet-sub">Cada acierto suma <b>1 punto ${indiv ? 'para vos' : 'a tu equipo'}</b>.<br>⚠️ Si apostás a tu propio duelo y lo perdés, <b>se anulan todos tus puntos de apuestas</b> en esta fase.</div>
         ${banner}${resume}
@@ -2468,7 +2540,7 @@ function wireBetCardsX(myName) {
     b.addEventListener('click', async () => {
       const pid = b.getAttribute('data-ph'), key = b.getAttribute('data-key'), pick = Number(b.getAttribute('data-bet'));
       const bw = (latestState.betWindowX || {})[pid] || { open: false, round: 0 };
-      if (!bw.open || Number(String(key).split('-')[0]) !== bw.round) { betFeedback['x' + pid] = '🔒 Las apuestas de esa ronda están cerradas.'; render(); return; }
+      if (!betIsOpen(bw) || Number(String(key).split('-')[0]) !== bw.round) { betFeedback['x' + pid] = '🔒 Las apuestas de esa ronda están cerradas.'; render(); return; }
       b.disabled = true;
       try {
         const all = await saveBetX(pid, key, myName, pick);

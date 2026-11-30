@@ -20,7 +20,7 @@
     const db=window._rtdb;
     if(!db || !db.ref().update){showToast('⚠️','Todavía no hay conexión. Probá de nuevo en unos segundos.',false);return;}
     const pd=phaseData(phase), context=pd.ctx, filtered=matches.filter(m=>BuzzerRounds.gameId(context.games[m[3]]));
-    if(!filtered.length){showToast('ℹ️','No hay juegos vinculados en esa ronda.',false);return;}
+    if(!filtered.length){const ob=matches.length&&typeof openBetsForRound==='function'&&openBetsForRound(phase,matches[0][0]);if(!ob)showToast('ℹ️','No hay juegos vinculados en esa ronda.',false);else showToast('ℹ️','No hay juegos vinculados: solo se abrieron las apuestas de la ronda.',false);return;}
     const games=filtered.map(m=>BuzzerRounds.gameId(context.games[m[3]]));
     if(new Set(games).size!==games.length){showToast('⚠️','Hay dos cruces del mismo juego. Activá cada cruce por separado.',false);return;}
     if(!confirm('¿Activar '+(wholeRound?'la ronda '+pd.label(filtered[0][0]):'este cruce')+' en los celulares?\n\nSe cambia la selección de participantes y se reinicia el marcador de los juegos activados. Los resultados del fixture no se modifican.')) return;
@@ -47,6 +47,7 @@
       state.activeMatches = filtered.map(m => ({ phase, key: m[0]+'-'+m[1]+'-'+m[2] }));
       saveState();
       showToast('🔔','Ronda '+pd.label(filtered[0][0])+' publicada. Los celulares ya pueden elegir su nombre.',false);
+      if(typeof openBetsForRound==='function')openBetsForRound(phase,filtered[0][0]);
     }catch(e){showToast('⚠️','No se pudo activar: '+e.message,false);}
     finally{busy=false;if(button)button.disabled=false;}
   }
@@ -95,6 +96,7 @@
       await db.ref().update(updates);
       state.activeMatches=[];state.activeCommonRound={id:'argentinos',round};saveState();
       showToast('🎤','Ronda '+round+' lista: abrí 100 Argentinos y armá los grupos de juego.',false);
+      if(typeof openBetsForCommon==='function')openBetsForCommon('argentinos');
     }catch(e){showToast('⚠️','No se pudo activar: '+e.message,false);}
     finally{if(button)button.disabled=false;}
   };
@@ -148,6 +150,7 @@
       await db.ref().update(updates);
       state.activeMatches=[];state.activeCommonRound={id:'guess',round};saveState();
       showToast('🎬','Ronda '+round+' publicada. Los celulares ya pueden elegir su nombre y el buzzer queda listo.',false);
+      if(typeof openBetsForCommon==='function')openBetsForCommon('guess');
     }catch(e){showToast('⚠️','No se pudo activar: '+e.message,false);}
     finally{if(button)button.disabled=false;}
   };

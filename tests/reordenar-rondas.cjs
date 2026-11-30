@@ -61,3 +61,71 @@ console.log('OK: reordenar rondas (subir, bajar, bordes, resultados intactos, bo
   assert.strictEqual(JSON.stringify(sb.F1_FIXTURE),antes);
   console.log('OK: Fase 1 y fases extra (renumerar, descansos, bloqueo por resultados y apuestas).');
 }
+
+// ---- Apuestas: se abren al activar una ronda ----
+{
+  const fs=require('fs'),vm=require('vm'),assert=require('assert');
+  const sb={console,JSON,Math,Array,Object,Number,String,Set,Date};sb.window=sb;
+  sb.state={f1:{},f2:{'2-0-1':{winner:0}},betsX:{}};
+  const fx2=[[1,0,1,0],[2,0,1,0]];
+  sb.phaseCtx=ph=>ph==='f2'?{fixture:fx2,store:sb.state.f2}:ph==='f1'?{fixture:[[1,0,1,0]],store:sb.state.f1}:{fixture:[[1,0,1,0]],store:{}};
+  sb.saveState=()=>{};sb.showToast=()=>{};sb.rerenderPhase=()=>{};
+  sb.RoundPlan={ids:()=>[],isMarioRound:()=>false};sb.F2_FIXTURE=[];sb.GAMES_F2=[];
+  vm.createContext(sb);
+  vm.runInContext(fs.readFileSync(__dirname+'/../common-rounds.js','utf8'),sb);
+  assert.strictEqual(sb.openBetsForRound('f2',1),true);
+  assert.strictEqual(sb.state.betWindowF2.open,true);assert.strictEqual(sb.state.betWindowF2.round,1);
+  assert.strictEqual(sb.openBetsForRound('f2',2),false);           // ronda ya jugada: no abre
+  assert.strictEqual(sb.state.betWindowF2.round,1);
+  assert.strictEqual(sb.openBetsForRound('f1',1),true);assert.strictEqual(sb.state.betWindow.round,1);
+  assert.strictEqual(sb.openBetsForRound('fx',1),true);assert.strictEqual(sb.state.betWindowX.fx.open,true);
+  console.log('OK: apuestas se abren al activar la ronda (f1, f2 y fases extra; no en rondas ya jugadas).');
+}
+
+// ---- Apuestas en rondas de todos juntos + ventana de 1 minuto ----
+{
+  const fs=require('fs'),vm=require('vm'),assert=require('assert');
+  // 1) puntaje (puntos.js)
+  const P=vm.createContext({console,JSON,Math,Array,Object,Number,String,Set});P.globalThis=P;
+  vm.runInContext(fs.readFileSync(__dirname+'/../puntos.js','utf8'),P);
+  const Puntos=vm.runInContext('(typeof window!=="undefined"?window:globalThis).Puntos||globalThis.Puntos',P);
+  const teams=['A','B','C','D'];
+  const base=()=>({state:{f1:{},f2:{},guessRound:{byTeam:{A:3,B:1,C:0,D:0}},betsF2:{}},players:teams.slice(),teams:teams.slice(),f2Fixture:[],f2Byes:{},rules:null,qldTeamPoints:{},fullNames:{},teamIndexForPlayer:n=>teams.indexOf(n),games:['Guess Movie/Song']});
+  const run=c=>Puntos.equipos(c).map(p=>p.betsF2||0);
+  assert.strictEqual(JSON.stringify(Puntos.ganadoresRondaGrupal(base().state,'guess',teams)),'[0]');
+  let c=base();c.state.betsF2={'g:guess':{B:0,C:1,D:0}};          // B apuesta a A (gana), C a B (pierde), D a A (gana)
+  assert.strictEqual(JSON.stringify(run(c)),JSON.stringify([0,2,0,2]),'+2 por acierto');
+  c=base();c.state.betsF2={'g:guess':{C:2}};                      // C apuesta a su propio equipo y pierde → anula
+  c.state.betsF2['g:qld']={C:2};
+  assert.strictEqual(run(c)[2],0);
+  c=base();c.state.guessRound.byTeam={A:3,B:3,C:0,D:0};c.state.betsF2={'g:guess':{C:0,D:1,A:3}};   // empate arriba: ganan ambos
+  assert.strictEqual(JSON.stringify(run(c)),JSON.stringify([0,0,2,2]));
+  assert.strictEqual(Puntos.ganadoresRondaGrupal({guessRound:{byTeam:{A:1,B:1,C:1,D:1}}},'guess',teams),null,'todos empatados: no cuenta');
+  assert.strictEqual(Puntos.ganadoresRondaGrupal({},'guess',teams),null,'sin resultado: no cuenta');
+  c=base();c.teams=['A','B'];c.players=['A','B'];c.state.guessRound.byTeam={A:3,B:0};c.state.betsF2={'g:guess':{B:0}};
+  assert.strictEqual(run(c)[1],1,'con 2 equipos vale 1');
+
+  // 2) conductor: ventanas, cierre al activar otra ronda y cierre automático al minuto
+  const sb={console,JSON,Math,Array,Object,Number,String,Set,Date};sb.window=sb;
+  let tick=null;sb.setInterval=f=>{tick=f;return 1;};sb.document={querySelectorAll:()=>[]};
+  sb.state={f1:{},f2:{},betsX:{}};sb.TEAMS=['A','B','C'];sb.PLAYERS=['a','b','c'];
+  sb.phaseCtx=ph=>({fixture:ph==='f2'?[[1,0,1,0],[2,0,2,0]]:[[1,0,1,0]],store:ph==='f2'?sb.state.f2:sb.state.f1});
+  sb.saveState=()=>{};sb.showToast=()=>{};sb.rerenderPhase=()=>{};
+  sb.RoundPlan={ids:()=>[],isMarioRound:()=>false};sb.F2_FIXTURE=[];sb.GAMES_F2=[];
+  vm.createContext(sb);vm.runInContext(fs.readFileSync(__dirname+'/../common-rounds.js','utf8'),sb);
+  assert.strictEqual(sb.openBetsForRound('f2',1),true);
+  const w=sb.state.betWindowF2;assert.ok(w.open&&w.closesAt-w.ts===60000,'dura 1 minuto');
+  assert.strictEqual(sb.openBetsForCommon('guess'),true);          // activar otra ronda cierra la anterior
+  assert.strictEqual(sb.state.betWindowF2.common,'guess');assert.strictEqual(sb.state.betWindowF2.round,0);
+  assert.strictEqual(sb.openBetsForCommon('impostor'),false);      // Impostor no tiene apuestas: y cierra las abiertas
+  assert.strictEqual(sb.state.betWindowF2.open,false);
+  sb.state.individualMode=true;sb.state.commonMode='individual';
+  assert.strictEqual(sb.openBetsForCommon('guess'),false,'ronda individual: sin apuestas');
+  sb.state.commonMode='teams';
+  assert.strictEqual(sb.openBetsForCommon('argentinos'),true);
+  sb.state.betWindowF2.closesAt=Date.now()-1;                      // pasó el minuto
+  tick();assert.strictEqual(sb.state.betWindowF2.open,false,'el temporizador la cierra');
+  sb.state.argentinosRound={byTeam:{A:3}};                          // ronda ya con resultado: no abre
+  assert.strictEqual(sb.openBetsForCommon('argentinos'),false);
+  console.log('OK: apuestas grupales (puntos 2/1, empates, riesgo propio equipo) y ventana de 1 minuto (abre, cierra al activar otra ronda y por tiempo).');
+}
