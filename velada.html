@@ -4854,7 +4854,7 @@ function renderReglas() {
         <!-- ── ADMIN ── -->
         <div class="card" style="border-color:rgba(255,95,95,0.3)">
           <div class="control-panel-section-title" style="color:var(--danger)">⚠️ Zona de administración</div>
-          <p class="rules-intro" style="margin-bottom:1rem">Esto pone en 0 los puntos de todos los equipos (fase grupal, Impostor, comodines, apuestas y ajustes manuales). El roster, los fixtures, las estaciones/colores y las reglas configuradas quedan tal cual están. Útil para hacer pruebas antes del evento o para reutilizar la app en una próxima velada del año sin perder la configuración.</p>
+          <p class="rules-intro" style="margin-bottom:1rem">Esto pone en 0 los puntos de todos los equipos (fase grupal, Impostor con su ronda en curso, comodines, apuestas y ajustes manuales) y borra los ganadores del podio. El roster, los fixtures, las estaciones/colores y las reglas configuradas quedan tal cual están. Útil para hacer pruebas antes del evento o para reutilizar la app en una próxima velada del año sin perder la configuración.</p>
           <button class="btn btn-danger" style="width:100%;padding:0.875rem;font-size:14px;border-color:var(--danger)" onclick="resetEverything()">🔄 Reiniciar puntos de la noche</button>
           <p class="rules-intro" style="margin:1rem 0 0.6rem">Esto borra solo las apuestas de los invitados y cierra la ventana de apuestas abierta. No toca los resultados de los partidos ni el resto de los puntajes — útil si hubo que reiniciar una ronda de apuestas o hacer una prueba.</p>
           <button class="btn btn-danger" style="width:100%;padding:0.7rem;font-size:13px" onclick="resetBets()">🃏 Reiniciar apuestas</button>
@@ -9650,7 +9650,7 @@ function resetDigitalGameScores() {
 function resetEverything() {
   showConfirmModal(
     '¿Reiniciar los puntos de la noche?',
-    'Pone en 0 los puntos de la velada y los marcadores de 100 Argentinos, Palabras a Tiempo, Time\'s Up, Guess Movie/Song y El Erudito. También borra los resultados automáticos de prueba. Conserva roster, fixtures, estaciones y reglas. No se puede deshacer.',
+    'Pone en 0 los puntos de la velada (incluido el Impostor: rondas, ronda en curso y quién ganó), borra los ganadores del podio y los marcadores de 100 Argentinos, Palabras a Tiempo, Time\'s Up, Guess Movie/Song y El Erudito. También borra los resultados automáticos de prueba. Conserva roster, fixtures, estaciones y reglas. No se puede deshacer.',
     () => {
       // Resultados de partidos (de acá sale el puntaje de Impostor / Fase grupal)
       state.f1 = {};
@@ -9688,6 +9688,29 @@ function resetEverything() {
       state.activeCommonRound = null;
       state.autoResultadosAplicados = {};
       try { bracketLimpiar(); } catch (e) {}
+      // Ediciones manuales de celdas y de la columna 🕵️ IMP.
+      state.cellPts = { f1: {}, f2: {} };
+      state.specialOverride = {};
+      ensurePhases();
+      // Impostor: ronda en curso/resultado (quién ganó, impostor elegido, descubiertos,
+      // palabras usadas). Se conservan roster, categorías y palabras personalizadas.
+      try {
+        impGame.phase = 'setup';
+        impGame.usedWordIndices = []; impGame.usedWords = [];
+        impGame.selectedWord = null; impGame.roundPlayers = [];
+        impGame.impostorIdxs = []; impGame.caughtIdxs = []; impGame.eliminatedIdxs = [];
+        impGame.currentCardStep = 0; impGame.accusedIdx = null; impGame.failedVotes = 0;
+        document.querySelectorAll('.cover-overlay').forEach(e => e.remove());
+        saveImpGame();
+      } catch (e) { console.warn('No se pudo reiniciar el Impostor en curso', e); }
+      // Ganadores de la noche: campeón, 2º, 3º y 4º puesto del podio
+      try {
+        if (typeof FINAL_CONFIG !== 'undefined' && FINAL_CONFIG)     { FINAL_CONFIG.ganador = '';   saveFinalConfig(); }
+        if (typeof SEGUNDO_CONFIG !== 'undefined' && SEGUNDO_CONFIG) { SEGUNDO_CONFIG.ganador = ''; saveSegundoConfig(); }
+        if (typeof TERCER_CONFIG !== 'undefined' && TERCER_CONFIG)   { TERCER_CONFIG.ganador = '';  saveTercerConfig(); }
+        if (typeof CUARTO_CONFIG !== 'undefined' && CUARTO_CONFIG)   { CUARTO_CONFIG.ganador = '';  saveCuartoConfig(); }
+        delete state.finalPublic;
+      } catch (e) { console.warn('No se pudo limpiar el podio', e); }
       state.lastTab = 'reglas';
       saveState();
       resetDigitalGameScores();
