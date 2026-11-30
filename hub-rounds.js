@@ -50,7 +50,7 @@
         if(!members.length)return;
         const button=document.createElement('button');button.className='team-btn team-'+side;
         button.style.cssText='display:flex;flex-direction:column;gap:6px;align-items:center;grid-column:1/-1';
-        const faces=document.createElement('div');faces.style.cssText='display:flex;justify-content:center;gap:8px';
+        const faces=document.createElement('div');faces.style.cssText='display:flex;flex-wrap:wrap;justify-content:center;gap:8px';
         members.forEach(m=>faces.insertAdjacentHTML('beforeend',avatarHtml(m.name)));
         button.append(faces);
         const n=document.createElement('span');n.textContent=match.names[side]||members.map(m=>m.name).join(' / ');button.append(n);
