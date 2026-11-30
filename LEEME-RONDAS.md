@@ -106,3 +106,9 @@ Solo cambia `100_Argentinos_Dicen.html`.
 ## Fixture de Fase 2 sin límite de juegos
 
 La cantidad de juegos de Fase 2 ya no está fijada en 6. Cada juego agregado en **Reglas** entra en el fixture: con equipos sin resultados se regenera el fixture completo y cada equipo pasa por todas las estaciones; con resultados ya cargados se respetan las rondas jugadas y se agregan rondas nuevas al final solo para los juegos nuevos. 100 Argentinos y Guess Movie/Song siguen con ronda propia. Probado con simulación para 2 a 10 equipos y hasta 40 juegos; falta verificarlo en la página con Firebase real.
+
+## Reordenar rondas a mano
+
+En **Fase grupal → Fixture**, cada ronda (cruces, Guess, 100 Argentinos, Impostor y ¿Quién lo dijo?) tiene ahora tres botones junto a «▶ Activar ronda N»: **▲** sube la ronda, **▼** la baja y **⇅** la manda directo a la posición que escribas. El orden se guarda en `state.roundOrder` y se publica a Firebase como el resto del fixture.
+
+Los resultados, apuestas y puntajes están guardados por ronda y no por número, así que mover una ronda solo cambia su número visible y el orden en que se juega; no pierde nada cargado. Si regenerás el fixture con 🎲 se vuelve a sortear el orden. Prueba: `node tests/reordenar-rondas.cjs`. Archivos cambiados: `common-rounds.js` y `velada.html`.

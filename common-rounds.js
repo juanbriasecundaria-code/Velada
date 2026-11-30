@@ -15,6 +15,42 @@
     return order;
   };
   window.commonRoundNumber=id=>ensureCommonRoundOrder().indexOf(id)+1;
+  /* Reordenar rondas a mano: mueve una ronda una posición arriba (-1) o abajo (+1).
+     Los resultados, apuestas y puntajes están guardados por id de ronda (no por número),
+     así que cambiar el orden solo cambia el número visible y el orden en que se juegan. */
+  window.moveCommonRound=function(id,dir){
+    const order=ensureCommonRoundOrder().slice(), i=order.indexOf(id), j=i+dir;
+    if(i<0||j<0||j>=order.length)return;
+    [order[i],order[j]]=[order[j],order[i]];
+    state.roundOrder=order;
+    saveState();
+    try{renderFase2();}catch(e){console.error(e);}
+    try{if(typeof updateNavProgress==='function')updateNavProgress();}catch(e){}
+    if(typeof showToast==='function')showToast('↕️','Ronda movida a la posición '+(j+1),false);
+  };
+  window.moveCommonRoundTo=function(id){
+    const order=ensureCommonRoundOrder().slice(), i=order.indexOf(id);
+    if(i<0)return;
+    const v=prompt('¿A qué posición querés mover esta ronda? (1 a '+order.length+')',String(i+1));
+    if(v===null)return;
+    const n=Math.round(Number(v));
+    if(!(n>=1&&n<=order.length)){if(typeof showToast==='function')showToast('⚠️','Poné un número entre 1 y '+order.length,false);return;}
+    order.splice(i,1);order.splice(n-1,0,id);
+    state.roundOrder=order;
+    saveState();
+    try{renderFase2();}catch(e){console.error(e);}
+    try{if(typeof updateNavProgress==='function')updateNavProgress();}catch(e){}
+  };
+  window.roundMoveButtons=function(id){
+    const order=ensureCommonRoundOrder(), i=order.indexOf(id), last=order.length-1;
+    const st='margin-left:6px;padding:2px 9px;min-width:30px';
+    const q=id.replace(/'/g,"\\'");
+    return '<span class="round-move" style="white-space:nowrap">'
+      +'<button class="fixture-edit-toggle" style="'+st+(i<=0?';opacity:.35':'')+'" '+(i<=0?'disabled ':'')+'title="Subir esta ronda" onclick="event.stopPropagation();moveCommonRound(\''+q+'\',-1)">▲</button>'
+      +'<button class="fixture-edit-toggle" style="'+st+(i>=last?';opacity:.35':'')+'" '+(i>=last?'disabled ':'')+'title="Bajar esta ronda" onclick="event.stopPropagation();moveCommonRound(\''+q+'\',1)">▼</button>'
+      +'<button class="fixture-edit-toggle" style="'+st+'" title="Mover a una posición" onclick="event.stopPropagation();moveCommonRoundTo(\''+q+'\')">⇅</button>'
+      +'</span>';
+  };
   window.commonRoundDone=function(id){
     if(id.startsWith('duel:'))return F2_FIXTURE.filter(m=>m[0]===Number(id.slice(5))).every(m=>state.f2[m[0]+'-'+m[1]+'-'+m[2]]);
     if(id==='impostor')return !!(state.impostorManualResult || state.impostor&&state.impostor.rounds&&state.impostor.rounds.length);
@@ -27,7 +63,7 @@
     const activate=id==='guess'||id==='argentinos'?action+'('+n+',this)':action+'(\''+id+'\','+n+',this)';
     const colors={guess:'#bf8cff',argentinos:'#f0bc54',impostor:'#ef7979',qld:'#6bc5ec'};
     const roster=id==='impostor'?'Ranking individual':TEAMS.map(commonEscape).join(' · ');
-    return '<div class="fixture-round"><div class="round-label">Ronda '+n+' <span class="bye-tag">'+names[id]+' · '+(id==='impostor'?'individual · no suma al ranking grupal':isIndividualRound(id)?'todos juntos · individual · ranking aparte':'todos los equipos juntos')+'</span><button class="fixture-edit-toggle" onclick="'+activate+'">▶ Activar ronda '+n+'</button></div><div class="match-row '+(commonRoundDone(id)?'done':'')+'" onclick="openCommonResultModal(\''+id+'\')"><span class="match-game-badge" style="color:'+colors[id]+';background:'+colors[id]+'22">'+names[id]+'</span><span class="match-players">'+roster+'</span><span class="match-result">'+(commonRoundDone(id)?'✓ Cargado':(window._commonResults||{})[id]?'Resultado disponible':'Abrir / cargar')+'</span></div></div>';
+    return '<div class="fixture-round"><div class="round-label">Ronda '+n+' <span class="bye-tag">'+names[id]+' · '+(id==='impostor'?'individual · no suma al ranking grupal':isIndividualRound(id)?'todos juntos · individual · ranking aparte':'todos los equipos juntos')+'</span><button class="fixture-edit-toggle" onclick="'+activate+'">▶ Activar ronda '+n+'</button>'+roundMoveButtons(id)+'</div><div class="match-row '+(commonRoundDone(id)?'done':'')+'" onclick="openCommonResultModal(\''+id+'\')"><span class="match-game-badge" style="color:'+colors[id]+';background:'+colors[id]+'22">'+names[id]+'</span><span class="match-players">'+roster+'</span><span class="match-result">'+(commonRoundDone(id)?'✓ Cargado':(window._commonResults||{})[id]?'Resultado disponible':'Abrir / cargar')+'</span></div></div>';
   };
   window.activateCommonRound=async function(id,round,button){
     if(!window._rtdb){showToast('⚠️','Esperá la conexión con Firebase',false);return;}
