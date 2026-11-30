@@ -2116,12 +2116,14 @@ function setPhase(p) {
     _setText('phase-text', !round.buzzWinner
       ? '🔔 ¿QUIÉN TOCÓ PRIMERO? Tocá los equipos en el orden en que apretaron el buzzer'
       : round.responder
-        ? `Responde ${nameOf(round.responder)}${isDuel() ? '' : ' (' + (round.buzzOrder.indexOf(round.responder) + 1) + 'º en el buzzer)'} · tocá la respuesta que dijo, o ✕ si no está`
+        ? `Responde ${memberLabel(round.responder)}${isDuel() ? '' : ' (' + (round.buzzOrder.indexOf(round.responder) + 1) + 'º en el buzzer)'} · tocá la respuesta que dijo, o ✕ si no está`
         : 'Falló el anterior · tocá el buzzer del que apretó después, o ✕ si nadie más apretó');
     if (strikeBtn) strikeBtn.textContent = '✕ Erró';
   } else if (p === 'faceoff2') {
     icon.textContent = '🔔';
-    _setText('phase-text', `${nameOf(round.responder)} puede robar el tablero: solo vale la #1 · tocala, o ✕ si falla`);
+    _setText('phase-text', (round.foRank && round.buzzWinner && round.foRank[round.buzzWinner] === null)
+      ? `${memberLabel(round.responder)} responde: cualquier acierto se queda el tablero · tocala, o ✕ si falla`
+      : `${memberLabel(round.responder)} puede robar el tablero: solo vale la #1 · tocala, o ✕ si falla`);
     if (strikeBtn) strikeBtn.textContent = '✕ Erró';
   } else if (p === 'choice') {
     banner.classList.add(round.controlTeam === 'a' ? 'tone-blue' : 'tone-gold');
@@ -2274,7 +2276,8 @@ function tapSlot(i) {
     revealSlot(i, team);
     round.foRank[team] = rank;
     showAnswerFlash(rank, pts);
-    startPlay(rank === 1 ? team : round.buzzWinner);
+    // Si el primero había errado, cualquier acierto del segundo se queda el tablero
+    startPlay((rank === 1 || round.foRank[round.buzzWinner] === null) ? team : round.buzzWinner);
     return;
   }
 
@@ -2380,6 +2383,26 @@ function undoReveal() {
   if (navigator.vibrate) navigator.vibrate(20);
 }
 
+// Fallaron todos en el duelo: no se asigna el tablero. Se sigue con la MISMA pregunta y
+// juegan los siguientes integrantes (J1→J2→J3…, al final vuelve a J1) hasta que alguien acierte.
+function retryFaceoff() {
+  if (!round) return;
+  stopRoundTimer();
+  const next = {};
+  round.teams.forEach(t => {
+    const size = teamSizes[t] || 1;
+    next[t] = ((round.members && round.members[t] || 1) % size) + 1;
+  });
+  round.members = next;
+  round.buzzOrder = []; round.foIdx = 0; round.buzzWinner = null; round.responder = null; round.foRank = {};
+  const multi = round.teams.some(t => (teamSizes[t] || 1) > 1);
+  if (MODE === 'conductor' && fbRef) { try { fbLock(); } catch (e) {} }   // buzzer bloqueado hasta que el conductor lo habilite de nuevo
+  setPhase('faceoff');
+  syncScoreUI();
+  try { writeSync(); } catch (e) {}
+  showToast('Fallaron todos · misma pregunta' + (multi ? ' · ahora ' + round.teams.map(t => nameOf(t) + ' J' + next[t]).join(' / ') : ''), 3600);
+}
+
 // Nadie sacó la respuesta que buscábamos: juega el tablero el que apretó primero
 function resolveFaceoff() {
   startPlay(round.buzzOrder[0] || round.teams[0]);
@@ -2449,10 +2472,10 @@ function doStrike() {
       return;
     }
     // 3+ equipos: sigue el siguiente en el orden del buzzer
-    if (!round.responder) { resolveFaceoff(); return; }   // nadie más apretó: juega el primero
+    if (!round.responder) { retryFaceoff(); return; }   // nadie más apretó: nadie acertó → siguientes jugadores
     round.foRank[round.responder] = null;
     round.foIdx++;
-    if (round.foIdx >= round.teams.length) { resolveFaceoff(); return; }   // fallaron todos: juega el primero
+    if (round.foIdx >= round.teams.length) { retryFaceoff(); return; }   // fallaron todos → siguientes jugadores
     round.responder = round.buzzOrder[round.foIdx] || null;
     setPhase('faceoff');
     return;
@@ -2462,6 +2485,8 @@ function doStrike() {
     round.foRank[round.responder] = null;
     playBuzzer();
     if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
+    // Si el primero también erró → fallaron ambos: misma pregunta, juegan los siguientes jugadores
+    if (round.foRank[round.buzzWinner] === null) { retryFaceoff(); return; }
     startPlay(round.buzzWinner);
     return;
   }
