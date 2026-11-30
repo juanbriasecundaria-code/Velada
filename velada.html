@@ -4067,7 +4067,7 @@ body.solo-impostor #tv-btn{ opacity:.42 }
 </style>
 <style>.hub-link{position:fixed;top:max(0.75rem,env(safe-area-inset-top));left:max(0.75rem,env(safe-area-inset-left));z-index:99999;font-size:11px;font-weight:700;color:rgba(240,239,232,0.7);background:rgba(10,10,14,0.6);border:1px solid rgba(255,255,255,0.1);border-radius:99px;padding:0.38rem 0.85rem;text-decoration:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);letter-spacing:0.04em;transition:color 0.15s,border-color 0.15s;white-space:nowrap}.hub-link:hover{color:#f0efe8;border-color:rgba(255,255,255,0.25)}body:has(.ceremony.show) .hub-link{display:none}</style><script src="team-maps.js?v=20261005d"></script><script src="buzzer-rounds.js?v=20261005e"></script>
 <script src="velada-rounds.js?v=20261007fx7"></script>
-<script src="common-rounds.js?v=20261129a"></script>
+<script src="common-rounds.js?v=20261129b"></script>
 </head>
 <body>
 <script>
@@ -7253,7 +7253,7 @@ function renderFixtureF1() {
           return `<span class="bye-tag">😴 Descansa: ${PLAYERS[idx]}${missingTxt}</span>`;
         }).join(' ')
       : '';
-    html += `<div class="fixture-round"><div class="round-label">Ronda ${r} ${byeTag} ${buzzerRoundButton('f1',r)}</div>`;
+    html += `<div class="fixture-round"><div class="round-label">Ronda ${r} ${byeTag} ${buzzerRoundButton('f1',r)}${phaseRoundMoveButtons('f1',r,r-1,numRoundsF1)}</div>`;
 
     matches.forEach(([round, a, b, g]) => {
       const key = `${round}-${a}-${b}`;
@@ -19506,4 +19506,4 @@ document.addEventListener('keydown', function(e) {
 })();
 </script>
 <script src="ensayo-guiado.js?v=20261007fx7"></script>
-<script src="duplas-fotos.js?v=20261005d"></script><script src="fases-view.js?v=20261007fx7"></script><script src="fases-extra.js?v=20261007fx8"></script>
+<script src="duplas-fotos.js?v=20261005d"></script><script src="fases-view.js?v=20261007fx7"></script><script src="fases-extra.js?v=20261129a"></script>

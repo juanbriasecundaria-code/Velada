@@ -112,3 +112,7 @@ La cantidad de juegos de Fase 2 ya no está fijada en 6. Cada juego agregado en 
 En **Fase grupal → Fixture**, cada ronda (cruces, Guess, 100 Argentinos, Impostor y ¿Quién lo dijo?) tiene ahora tres botones junto a «▶ Activar ronda N»: **▲** sube la ronda, **▼** la baja y **⇅** la manda directo a la posición que escribas. El orden se guarda en `state.roundOrder` y se publica a Firebase como el resto del fixture.
 
 Los resultados, apuestas y puntajes están guardados por ronda y no por número, así que mover una ronda solo cambia su número visible y el orden en que se juega; no pierde nada cargado. Si regenerás el fixture con 🎲 se vuelve a sortear el orden. Prueba: `node tests/reordenar-rondas.cjs`. Archivos cambiados: `common-rounds.js` y `velada.html`.
+
+### Fase 1 y fases extra (f3, f4…)
+
+Las rondas de la Fase 1 y de las fases extra también tienen **▲ ▼ ⇅**. Ahí los resultados y apuestas se guardan con el número de ronda, así que mover una ronda la **renumera** (los números 1..N se reparten en el nuevo orden) y solo se permite mientras la fase **no tenga resultados ni apuestas cargados** en las rondas afectadas. Si ya hay resultados, los botones desaparecen (el fixture queda fijo, igual que el editor de enfrentamientos); si hay apuestas, avisa y no mueve nada. Al mover se desactiva la selección de cruces publicada de esa fase: volvé a tocar «Activar ronda N». Archivos cambiados: `common-rounds.js`, `fases-extra.js` y `velada.html`.

@@ -41,6 +41,54 @@
     try{renderFase2();}catch(e){console.error(e);}
     try{if(typeof updateNavProgress==='function')updateNavProgress();}catch(e){}
   };
+  /* Fase 1 y fases extra (f3, f4…): las claves de resultados llevan el número de ronda,
+     así que mover una ronda la RENUMERA (los números 1..N se reparten en el nuevo orden).
+     Por seguridad solo se permite mientras la fase no tenga resultados ni apuestas cargadas. */
+  window.movePhaseRound=function(phase,round,newPos){
+    const warn=m=>{if(typeof showToast==='function')showToast('⚠️',m,false);};
+    const ctx=phaseCtx(phase), fixture=ctx.fixture;
+    const nums=Array.from(new Set(fixture.map(m=>m[0]))).sort((a,b)=>a-b);
+    const i=nums.indexOf(round), j=Math.max(0,Math.min(nums.length-1,newPos));
+    if(i<0||i===j)return;
+    if(Object.keys(ctx.store||{}).length){warn('Ya hay resultados cargados en esta fase: el orden quedó fijo.');return;}
+    const lo=Math.min(i,j), hi=Math.max(i,j), affected=new Set(nums.slice(lo,hi+1));
+    const betsStore=phase==='f1'?(state.bets||{}):(((state.betsX||{})[phase])||{});
+    const hasBets=fixture.some(m=>affected.has(m[0])&&Object.keys(betsStore[m[0]+'-'+m[1]+'-'+m[2]]||{}).length);
+    if(hasBets){warn('Hay apuestas cargadas en esas rondas: no se pueden mover.');return;}
+    const order=nums.slice();order.splice(i,1);order.splice(j,0,round);
+    const map={};order.forEach((oldR,k)=>{map[oldR]=nums[k];});
+    fixture.forEach(m=>{m[0]=map[m[0]];});
+    if(phase==='f1'){
+      F1_BYES=computeF1Byes(F1_FIXTURE,PLAYERS.length);
+      state.f1FixtureSnapshot={fixture:F1_FIXTURE,byes:F1_BYES};
+    }else{
+      const p=typeof phaseById==='function'&&phaseById(phase);
+      if(p&&p.byes&&Object.keys(p.byes).length){const nb={};Object.keys(p.byes).forEach(k=>{nb[map[k]!==undefined?map[k]:k]=p.byes[k];});p.byes=nb;}
+    }
+    if(Array.isArray(state.activeMatches))state.activeMatches=state.activeMatches.filter(a=>a.phase!==phase);
+    saveState();
+    if(typeof rerenderPhase==='function')rerenderPhase(phase);
+    if(typeof showToast==='function')showToast('↕️','Ronda movida a la posición '+(j+1),false);
+  };
+  window.movePhaseRoundTo=function(phase,round){
+    const nums=Array.from(new Set(phaseCtx(phase).fixture.map(m=>m[0]))).sort((a,b)=>a-b);
+    const v=prompt('¿A qué posición querés mover esta ronda? (1 a '+nums.length+')',String(nums.indexOf(round)+1));
+    if(v===null)return;
+    const n=Math.round(Number(v));
+    if(!(n>=1&&n<=nums.length)){if(typeof showToast==='function')showToast('⚠️','Poné un número entre 1 y '+nums.length,false);return;}
+    movePhaseRound(phase,round,n-1);
+  };
+  // Botones ▲▼⇅ de una ronda de fase (pos = posición actual, base 0).
+  window.phaseRoundMoveButtons=function(phase,round,pos,total){
+    const ctx=phaseCtx(phase);
+    if(Object.keys(ctx.store||{}).length)return '';
+    const st='margin-left:6px;padding:2px 9px;min-width:30px', ph="'"+phase+"'";
+    return '<span class="round-move" style="white-space:nowrap">'
+      +'<button class="fixture-edit-toggle" style="'+st+(pos<=0?';opacity:.35':'')+'" '+(pos<=0?'disabled ':'')+'title="Subir esta ronda" onclick="event.stopPropagation();movePhaseRound('+ph+','+round+','+(pos-1)+')">▲</button>'
+      +'<button class="fixture-edit-toggle" style="'+st+(pos>=total-1?';opacity:.35':'')+'" '+(pos>=total-1?'disabled ':'')+'title="Bajar esta ronda" onclick="event.stopPropagation();movePhaseRound('+ph+','+round+','+(pos+1)+')">▼</button>'
+      +'<button class="fixture-edit-toggle" style="'+st+'" title="Mover a una posición" onclick="event.stopPropagation();movePhaseRoundTo('+ph+','+round+')">⇅</button>'
+      +'</span>';
+  };
   window.roundMoveButtons=function(id){
     const order=ensureCommonRoundOrder(), i=order.indexOf(id), last=order.length-1;
     const st='margin-left:6px;padding:2px 9px;min-width:30px';

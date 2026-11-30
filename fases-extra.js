@@ -156,7 +156,7 @@
       var ms = fixture.filter(function (m) { return m[0] === r; }), playing = {};
       ms.forEach(function (m) { playing[m[1]] = 1; playing[m[2]] = 1; });
       var byes = names.map(function (nm, i) { return playing[i] ? '' : '<span class="bye-tag">😴 Descansa: ' + first(nm) + '</span>'; }).join(' ');
-      h += '<div class="fixture-round"><div class="round-label">Ronda ' + (n + 1) + ' ' + byes + (ms.some(digital) ? '<button class="fixture-edit-toggle" style="margin-left:10px" onclick="activateBuzzerRound(\'' + p.id + '\',' + r + ',this)">▶ Activar ronda ' + (n + 1) + '</button>' : '') + '</div>';
+      h += '<div class="fixture-round"><div class="round-label">Ronda ' + (n + 1) + ' ' + byes + (ms.some(digital) ? '<button class="fixture-edit-toggle" style="margin-left:10px" onclick="activateBuzzerRound(\'' + p.id + '\',' + r + ',this)">▶ Activar ronda ' + (n + 1) + '</button>' : '') + (typeof phaseRoundMoveButtons === 'function' ? phaseRoundMoveButtons(p.id, r, n, rounds.length) : '') + '</div>';
       ms.forEach(function (m) {
         var k = key(m), cur = res[k], g = games[m[3]] || '?', c = gameColors(g), A = names[m[1]], B = names[m[2]], mi = fixture.indexOf(m), sid = 'fe-' + p.id + '-';
         if (editing) {
