@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Biri Biri Digital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#faf7f2; --ink:#161513; --muted:#8a8378; --paper:#fff;
+  --red:#d7262c; --red-deep:#b3161b; --green:#1f9d55; --green-deep:#147a40;
+  color-scheme: light;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,Segoe UI,Roboto,sans-serif;
+  display:flex;flex-direction:column;overflow:hidden}
+h1,h2{font-family:'Fredoka',-apple-system,sans-serif}
+#app{flex:1;display:flex;flex-direction:column;min-height:0}
+.screen{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:24px;text-align:center;gap:14px;overflow:auto}
+.wordmark{display:flex;align-items:center;gap:10px;margin-bottom:2px}
+.wordmark .badge{background:var(--ink);color:#fff;width:44px;height:44px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;flex:0 0 44px}
+h1.title{font-size:2.5rem;margin:0;letter-spacing:-1.5px;font-weight:700;color:var(--ink);text-transform:uppercase}
+.icon{display:inline-flex;vertical-align:middle}
+.icon svg{width:100%;height:100%}
+.rolecard .icon{color:var(--red);flex:0 0 auto}
+.voteicon{display:inline-flex;width:14px;height:14px;color:var(--green)}
+p.sub{color:var(--muted);margin:0 0 6px;font-size:.95rem;max-width:320px}
+input,textarea{width:100%;max-width:380px;background:var(--paper);border:2px solid var(--ink);color:var(--ink);
+  border-radius:12px;padding:13px;font-size:1rem;font-family:inherit}
+button{border:none;border-radius:14px;padding:15px 20px;font-size:1rem;font-weight:700;
+  cursor:pointer;color:#fff;background:var(--ink);width:100%;max-width:380px;font-family:'Fredoka',sans-serif}
+button.ghost{background:#fff;color:var(--ink);border:2.5px solid var(--ink)}
+button.small{width:auto;max-width:none;padding:7px 12px;font-size:.78rem;border-radius:10px;border-width:2px}
+button:disabled{opacity:.35;cursor:default}
+.backbtn{max-width:130px;padding:9px 12px;font-size:.82rem;align-self:flex-start;margin-bottom:4px}
+.rolebtns{display:flex;flex-direction:column;gap:10px;width:100%;max-width:380px}
+.rolecard{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:16px;
+  box-shadow:4px 4px 0 var(--ink);text-align:left;color:var(--ink);font-weight:700;font-size:1.02rem;
+  display:flex;align-items:center;gap:10px}
+.codeInput{text-transform:uppercase;text-align:center;letter-spacing:4px;font-weight:700}
+.codepill{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--ink);
+  border-radius:12px;padding:8px 10px;font-size:.85rem;max-width:380px;width:100%;justify-content:center}
+.codepill b{color:var(--red);letter-spacing:2px}
+.spinner{width:38px;height:38px;border:4px solid #e4ddd0;border-top-color:var(--red);border-radius:50%;
+  animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.addrow{display:flex;gap:8px;width:100%;max-width:380px}
+.addrow input{flex:1}
+.addrow button{width:52px;flex:0 0 52px;padding:0;font-size:1.5rem;line-height:1}
+.cardlist{width:100%;max-width:380px;max-height:30vh;overflow:auto;display:flex;flex-direction:column;gap:7px}
+.cardlist .row{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #e4ddd0;
+  border-radius:10px;padding:7px 9px;text-align:left}
+.cardlist .row .txt{flex:1;font-size:.88rem;cursor:text}
+.cardlist .row .editInp{padding:8px;font-size:.88rem}
+.reorder{display:flex;flex-direction:column;gap:2px}
+.mini{width:24px;height:20px;padding:0;background:#f1ece2;color:var(--ink);font-size:.75rem;border-radius:5px;
+  max-width:none;line-height:1}
+.cardlist .row .rm{width:26px;height:26px;flex:0 0 26px;border-radius:50%;background:#f1ece2;
+  color:var(--ink);font-weight:700;padding:0;font-size:.9rem;max-width:none}
+#dealerCard{font-size:1.5rem;font-weight:700;line-height:1.35;max-width:380px;min-height:170px;width:100%;
+  display:flex;align-items:center;justify-content:center;background:#fff;border-radius:22px;padding:34px 26px 26px;
+  border:1px solid #ececec;box-shadow:0 10px 26px rgba(0,0,0,.14);position:relative;color:var(--ink)}
+.cardnum{position:absolute;top:-14px;left:18px;width:34px;height:34px;border-radius:50%;background:var(--red);
+  color:#fff;font-weight:700;font-size:1rem;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 3px 6px rgba(0,0,0,.25)}
+.counter{color:var(--muted);font-size:.9rem;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px}
+.result{font-size:.9rem;font-weight:700}
+.result .f{color:var(--green)}
+.result .c{color:var(--red)}
+.players{max-width:380px;width:100%;text-align:left;font-size:.88rem;color:var(--muted);max-height:100px;overflow:auto}
+.players div{display:flex;justify-content:space-between;padding:3px 0}
+.players div .voteicon{color:var(--green)}
+.myvote{display:flex;gap:10px;width:100%;max-width:380px}
+.paddlebtn{flex:1;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:12px 6px;
+  font-weight:700;font-size:.95rem;font-family:'Fredoka',sans-serif}
+.paddlebtn.favor{color:var(--green)}
+.paddlebtn.contra{color:var(--red)}
+.paddlebtn.on.favor{background:var(--green);color:#fff}
+.paddlebtn.on.contra{background:var(--red);color:#fff}
+.rowbtns{display:flex;gap:8px;width:100%;max-width:380px}
+.rowbtns button{flex:1}
+#chooseScreen{gap:18px}
+.choosecards{display:flex;flex-direction:column;gap:14px;width:100%;max-width:340px}
+.bigpaddle{background:#fff;border:4px solid var(--ink);border-radius:20px;padding:26px 16px;
+  font-size:1.6rem;font-weight:700;font-family:'Fredoka',sans-serif;box-shadow:5px 5px 0 var(--ink)}
+.bigpaddle.favor{color:var(--green)}
+.bigpaddle.contra{color:var(--red)}
+#full{position:fixed;inset:0;display:none;align-items:center;justify-content:center;
+  flex-direction:column;gap:0;background:#1b1a18}
+#full.show{display:flex}
+.paddleCard{width:82vw;max-width:340px;aspect-ratio:3/4.2;border:8px solid #111;border-radius:30px;
+  display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;
+  font-family:'Fredoka',sans-serif;font-weight:700;font-size:2.7rem;line-height:1.1;color:#fff;
+  box-shadow:0 12px 0 rgba(0,0,0,.3)}
+.paddleCard.favor{background:var(--green)}
+.paddleCard.contra{background:var(--red)}
+.handle{width:38px;height:130px;background:#111;border-radius:0 0 12px 12px;margin-top:-6px}
+#full small{margin-top:22px;font-size:1rem;font-weight:500;color:#cfcac0;font-family:-apple-system,sans-serif}
+.note{color:var(--muted);font-size:.78rem;max-width:340px}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const app = document.getElementById('app');
+const DEALER_PASSWORD = '100';
+let room = null, game = null, role = null, name = '', roomCode = '', pendingCode = '';
+let listenersAttached = false, cardListenerAttached = false;
+let pendingCards = [], deck = [], deckPtr = 0, round = 0, cardsShown = 0, currentText = '';
+let myVote = null, editingIndex = -1, showResult = false;
+let peers = {};
+let audioCtx = null;
+
+
+// ---------- Backend de salas (Firebase Realtime Database) ----------
+// Misma conexión Firebase que usa el HUB (index.html) y el resto de los juegos.
+const FIREBASE_CONFIG = {
+  apiKey:"AIzaSyB37WkRQqBWVYkZ84AE2u17pAOs_9ZCgCg",
+  authDomain:"guessmovie-905e2.firebaseapp.com",
+  databaseURL:"https://guessmovie-905e2-default-rtdb.firebaseio.com",
+  projectId:"guessmovie-905e2",
+  storageBucket:"guessmovie-905e2.firebasestorage.app",
+  messagingSenderId:"313601369235",
+  appId:"1:313601369235:web:f8b28a2ec187a934fa1966"
+};
+let connectError = 'No se pudo conectar. Probá recargar la página.';
+
+async function createRoom(){
+  try{
+    if(typeof firebase === 'undefined'){ connectError = 'No cargó Firebase. Revisá tu conexión a internet.'; return null; }
+    if(!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+    const db = firebase.database();
+    await new Promise((res, rej)=>{
+      const ref = db.ref('.info/connected');
+      let h = null;
+      const t = setTimeout(()=>{ ref.off('value', h); rej(new Error('timeout')); }, 10000);
+      h = ref.on('value', s=>{ if(s.val()===true){ clearTimeout(t); ref.off('value', h); res(); } });
+    });
+    return { join(code){ return makeGame(db, code); } };
+  }catch(e){
+    console.error(e);
+    connectError = 'No se pudo conectar a la base de datos. Revisá la config de Firebase y tu internet.';
+    return null;
+  }
+}
+
+function makeGame(db, code){
+  const base = db.ref('velada/biribiri/rooms/' + code);
+  const myId = 'p' + Math.random().toString(36).slice(2, 10);
+  const myRef = base.child('peers/' + myId);
+  const subs = [];
+  let last = null;
+  const sub = (ref, cb)=>{ const h = ref.on('value', cb); subs.push([ref, h]); };
+  // si se corta y vuelve la conexión, re-registrar presencia
+  sub(db.ref('.info/connected'), s=>{
+    if(s.val()===true && last){ myRef.onDisconnect().remove(); myRef.set(last); }
+  });
+  return {
+    presence(data){
+      last = data;
+      myRef.onDisconnect().remove();
+      myRef.set(data);
+    },
+    onPeers(cb){
+      sub(base.child('peers'), s=>{
+        const v = s.val() || {};
+        cb(Object.keys(v).map(k=>Object.assign({id:k}, v[k])));
+      });
+    },
+    on(evt, cb){
+      sub(base.child('events/' + evt), s=>{ const v = s.val(); if(v) cb(v); });
+    },
+    emit(evt, data){ base.child('events/' + evt).set(data); },
+    reset(){ base.child('events').remove(); },
+    leave(){
+      subs.forEach(([r,h])=>r.off('value', h));
+      subs.length = 0; last = null;
+      myRef.remove();
+    }
+  };
+}
+
+function render(html){ app.innerHTML = html; }
+function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+const ICONS = {
+  cards:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="13" height="13" rx="2"/><path d="M7 8V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-3"/></svg>',
+  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.3 3-5.4 6.5-5.4s6.5 2.1 6.5 5.4"/><circle cx="18" cy="9" r="2.4"/><path d="M15 20.3c.3-2.7 2.2-4.5 5-4.5"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg>'
+};
+function ic(nm, size){ size=size||22; return `<span class="icon" style="width:${size}px;height:${size}px">${ICONS[nm]}</span>`; }
+function genCode(){ return String(Math.floor(1000+Math.random()*9000)); }
+function saveDeck(){ try{ localStorage.setItem('biriBiriDeck', JSON.stringify(pendingCards)); }catch(e){} }
+function loadDeck(){ try{ const s=JSON.parse(localStorage.getItem('biriBiriDeck')||'[]'); if(Array.isArray(s)) return s; }catch(e){} return []; }
+function unlockAudio(){ if(audioCtx) return; try{ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+function notify(){
+  try{ if(navigator.vibrate) navigator.vibrate(200); }catch(e){}
+  try{
+    if(!audioCtx) return;
+    const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.frequency.value=880; o.connect(g); g.connect(audioCtx.destination);
+    g.gain.setValueAtTime(0.16, audioCtx.currentTime);
+    o.start(); o.stop(audioCtx.currentTime+0.18);
+  }catch(e){}
+}
+function backBtn(){ return '<button class="ghost backbtn" id="bBack">&larr; Volver</button>'; }
+function wireBack(){ const b=document.getElementById('bBack'); if(b) b.onclick = goBack; }
+function wireCopy(){
+  const b = document.getElementById('bCopy'); if(!b) return;
+  b.onclick = ()=>{
+    const txt = b.textContent;
+    navigator.clipboard && navigator.clipboard.writeText(location.href)
+      .then(()=>{ b.textContent='¡Copiado!'; setTimeout(()=> b.textContent=txt, 1500); })
+      .catch(()=>{});
+  };
+}
+function goBack(){
+  try{ if(game && game.leave) game.leave(); }catch(e){}
+  role=null; game=null; listenersAttached=false; cardListenerAttached=false; peers={};
+  renderLanding();
+}
+
+// ---------- Landing ----------
+function renderLanding(){
+  const hashCode = location.hash.replace('#','').toUpperCase();
+  render(`
+    <div class="screen">
+      <div class="wordmark"><div class="badge">${ic('cards',24)}</div><h1 class="title">Biri Biri</h1></div>
+      <p class="sub">El juego donde todos tienen algo que decir — versión celular</p>
+      <input id="nameInp" placeholder="Tu nombre" maxlength="18" value="${esc(name)}">
+      <input id="codeInp" class="codeInput" placeholder="Código de sala" maxlength="6" value="${esc(hashCode)}">
+      <p class="note">Quien reparte puede dejarlo vacío (se genera uno). Para unirte a una sala, pedí el código.</p>
+      <div class="rolebtns">
+        <button class="rolecard" id="bDealer">${ic('cards',20)} Soy quien reparte las cartas</button>
+        <button class="rolecard" id="bPlayer">${ic('user',20)} Soy jugador/a</button>
+      </div>
+      <p class="note" id="landErr" style="color:var(--red);display:none">Escribí el código de la sala para unirte</p>
+      <a class="note" href="index.html" style="display:block;text-align:center;color:var(--muted);text-decoration:none">&larr; Volver al HUB</a>
+    </div>`);
+  document.getElementById('bDealer').onclick = ()=>{
+    unlockAudio();
+    name = document.getElementById('nameInp').value.trim() || 'Repartidor/a';
+    pendingCode = document.getElementById('codeInp').value.trim().toUpperCase();
+    renderDealerPassword();
+  };
+  document.getElementById('bPlayer').onclick = ()=>{
+    unlockAudio();
+    name = document.getElementById('nameInp').value.trim() || 'Jugador/a';
+    const code = document.getElementById('codeInp').value.trim().toUpperCase();
+    if(!code){ document.getElementById('landErr').style.display='block'; return; }
+    pendingCode = code;
+    start('player');
+  };
+}
+
+function renderDealerPassword(){
+  render(`
+    <div class="screen">
+      ${backBtn()}
+      <div class="wordmark"><div class="badge">${ic('lock',22)}</div></div>
+      <h1 class="title" style="font-size:1.4rem">Contraseña de repartidor/a</h1>
+      <p class="sub">Para evitar repartos accidentales</p>
+      <input id="pwInp" type="password" inputmode="numeric" placeholder="Contraseña">
+      <p class="note" id="pwErr" style="color:var(--red);display:none">Contraseña incorrecta</p>
+      <button id="bPwGo">Entrar</button>
+    </div>`);
+  wireBack();
+  const pwInp = document.getElementById('pwInp');
+  const tryGo = ()=>{
+    if(pwInp.value.trim() === DEALER_PASSWORD){ start('dealer'); }
+    else { document.getElementById('pwErr').style.display='block'; }
+  };
+  document.getElementById('bPwGo').onclick = tryGo;
+  pwInp.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); tryGo(); } });
+}
+
+function renderConnecting(){
+  render(`<div class="screen"><div class="spinner"></div><p class="sub">Conectando…</p></div>`);
+}
+
+async function start(r){
+  role = r;
+  if(!room){
+    renderConnecting();
+    const slowTimer = setTimeout(()=>{
+      const p = document.querySelector('.screen .sub');
+      if(p) p.textContent = 'Está tardando más de lo normal… seguí esperando, no cierres la página.';
+    }, 7000);
+    try{ room = await createRoom(); } finally { clearTimeout(slowTimer); }
+  }
+  if(!room){ render(`<div class="screen"><p>${esc(connectError)}</p><button class="ghost" id="bBack">&larr; Volver</button></div>`); wireBack(); room=null; return; }
+  try{
+    roomCode = pendingCode || (r==='dealer' ? genCode() : '');
+    game = room.join(roomCode || 'general');
+    if(r==='dealer') game.reset();
+    if(!listenersAttached){ game.onPeers(onPeers); listenersAttached = true; }
+    if(r==='player' && !cardListenerAttached){ game.on('card', onCard); cardListenerAttached = true; }
+    game.presence({name, role, round, voted:false, choice:null});
+    try{ history.replaceState(null, '', '#'+roomCode); }catch(e){}
+    if(r==='dealer') renderDealerSetup(); else renderPlayerWait();
+  }catch(err){
+    render(`<div class="screen"><p>Ocurrió un error al conectar a la sala. Probá recargar la página.</p></div>`);
+  }
+}
+
+// ---------- Dealer: card builder ----------
+function renderDealerSetup(){
+  if(!pendingCards.length) pendingCards = loadDeck();
+  render(`
+    <div class="screen">
+      ${backBtn()}
+      <div class="codepill">Sala <b>${esc(roomCode)}</b> <button class="ghost small" id="bCopy">Copiar link</button></div>
+      <h1 class="title" style="font-size:1.5rem">Cargá las cartas</h1>
+      <p class="sub">Agregá una consigna a la vez con el +. Tocá una para editarla.</p>
+      <div class="addrow">
+        <input id="cardInput" placeholder="Ej: Hay mentiras piadosas que está bien decir" maxlength="140">
+        <button id="bAdd">+</button>
+      </div>
+      <div class="cardlist" id="cardList"></div>
+      <button id="bGo" disabled>Empezar a repartir →</button>
+    </div>`);
+  wireBack(); wireCopy();
+  const inp = document.getElementById('cardInput');
+  const addIt = ()=>{
+    const v = inp.value.trim();
+    if(!v) return;
+    pendingCards.push(v); saveDeck();
+    inp.value='';
+    renderCardList();
+    inp.focus();
+  };
+  document.getElementById('bAdd').onclick = addIt;
+  inp.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); addIt(); } });
+  document.getElementById('bGo').onclick = ()=>{
+    if(!pendingCards.length) return;
+    deck = pendingCards.slice();
+    shuffleDeck();
+    renderDealerGame();
+    nextCard();
+  };
+  renderCardList();
+}
+function renderCardList(){
+  const list = document.getElementById('cardList');
+  const go = document.getElementById('bGo');
+  if(list){
+    list.innerHTML = pendingCards.map((c,i)=>{
+      if(i===editingIndex) return `<div class="row"><input class="editInp" data-i="${i}" value="${esc(c)}"></div>`;
+      return `<div class="row">
+        <div class="reorder">
+          <button class="mini" data-act="up" data-i="${i}">↑</button>
+          <button class="mini" data-act="down" data-i="${i}">↓</button>
+        </div>
+        <div class="txt" data-act="edit" data-i="${i}">${esc(c)}</div>
+        <button class="rm" data-act="rm" data-i="${i}">×</button>
+      </div>`;
+    }).join('') || `<div class="row" style="color:var(--muted);justify-content:center">Todavía no agregaste ninguna</div>`;
+    if(editingIndex>=0){
+      const ei = list.querySelector('.editInp');
+      if(ei){
+        ei.focus(); ei.select();
+        const commit = ()=>{ const v=ei.value.trim(); if(v) pendingCards[editingIndex]=v; editingIndex=-1; saveDeck(); renderCardList(); };
+        ei.addEventListener('blur', commit);
+        ei.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); commit(); } });
+      }
+    } else {
+      list.querySelectorAll('[data-act]').forEach(b=>{
+        b.onclick = ()=>{
+          const i = +b.dataset.i, act = b.dataset.act;
+          if(act==='rm'){ pendingCards.splice(i,1); saveDeck(); }
+          else if(act==='up' && i>0){ [pendingCards[i-1],pendingCards[i]]=[pendingCards[i],pendingCards[i-1]]; saveDeck(); }
+          else if(act==='down' && i<pendingCards.length-1){ [pendingCards[i+1],pendingCards[i]]=[pendingCards[i],pendingCards[i+1]]; saveDeck(); }
+          else if(act==='edit'){ editingIndex=i; }
+          renderCardList();
+        };
+      });
+    }
+  }
+  if(go){ go.disabled = pendingCards.length===0; go.textContent = `Empezar a repartir → (${pendingCards.length})`; }
+}
+
+function shuffleDeck(){
+  deck = deck.slice();
+  for(let i=deck.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [deck[i],deck[j]]=[deck[j],deck[i]]; }
+  deckPtr = 0;
+}
+function nextCard(){
+  if(deckPtr>=deck.length) shuffleDeck();
+  currentText = deck[deckPtr++];
+  round = (Number.isFinite(round) ? round : 0) + 1;
+  cardsShown++;
+  myVote = null; showResult = false;
+  game.emit('card', {round, text: currentText});
+  game.presence({name, role, round, voted:false, choice:null});
+  updateDealerView();
+}
+function renderDealerGame(){
+  render(`
+    <div class="screen">
+      <div class="codepill">Sala <b>${esc(roomCode)}</b> <button class="ghost small" id="bCopy">Copiar link</button></div>
+      <div id="dealerCard"><span class="cardnum">${cardsShown+1}</span><span id="dealerCardTxt"></span></div>
+      <div class="counter" id="tally"></div>
+      <div class="result" id="result"></div>
+      <div class="rowbtns">
+        <button class="ghost" id="bResult">Ver resultado</button>
+        <button id="bNext">Siguiente carta →</button>
+      </div>
+      <div class="myvote">
+        <button class="paddlebtn favor" id="mvFavor">A FAVOR</button>
+        <button class="paddlebtn contra" id="mvContra">EN CONTRA</button>
+      </div>
+      <div class="players" id="playersList"></div>
+    </div>`);
+  wireCopy();
+  document.getElementById('bNext').onclick = nextCard;
+  document.getElementById('bResult').onclick = ()=>{ showResult = true; updateDealerView(); };
+  document.getElementById('mvFavor').onclick = ()=>castVote('favor');
+  document.getElementById('mvContra').onclick = ()=>castVote('contra');
+}
+function updateDealerView(){
+  const d = document.getElementById('dealerCardTxt'); if(d) d.textContent = currentText;
+  const n = document.querySelector('#dealerCard .cardnum'); if(n) n.textContent = `${cardsShown}`;
+  const playerPeers = Object.values(peers).filter(p=>p.role==='player');
+  const votedCount = playerPeers.filter(p=>p.round===round && p.voted).length + (myVote?1:0);
+  const total = playerPeers.length + 1;
+  const t = document.getElementById('tally'); if(t) t.innerHTML = `${ic('users',15)} ${votedCount}/${total} votaron esta carta`;
+  const r = document.getElementById('result');
+  if(r){
+    if(showResult){
+      const favor = playerPeers.filter(p=>p.round===round && p.choice==='favor').length + (myVote==='favor'?1:0);
+      const contra = playerPeers.filter(p=>p.round===round && p.choice==='contra').length + (myVote==='contra'?1:0);
+      r.innerHTML = `<span class="f">${favor} a favor</span> · <span class="c">${contra} en contra</span>`;
+    } else r.innerHTML = '';
+  }
+  const list = document.getElementById('playersList');
+  if(list){
+    const counts = {};
+    playerPeers.forEach(p=>{ counts[p.name||'Jugador/a'] = (counts[p.name||'Jugador/a']||0)+1; });
+    const seen = {};
+    list.innerHTML = playerPeers.map(p=>{
+      let label = p.name || 'Jugador/a';
+      if(counts[label]>1){ seen[label]=(seen[label]||0)+1; label += ` (${seen[label]})`; }
+      const voted = p.round===round && p.voted;
+      return `<div><span>${esc(label)}</span><span>${voted ? `<span class="voteicon">${ICONS.check}</span>` : '…'}</span></div>`;
+    }).join('') || '<div>Esperando jugadores…</div>';
+  }
+  const fb=document.getElementById('mvFavor'), cb=document.getElementById('mvContra');
+  if(fb&&cb){ fb.classList.toggle('on', myVote==='favor'); cb.classList.toggle('on', myVote==='contra'); }
+}
+function castVote(v){
+  myVote = v;
+  game.presence({name, role, round, voted:true, choice:v});
+  updateDealerView();
+}
+
+// ---------- Player ----------
+function renderPlayerWait(){
+  render(`<div class="screen">
+    ${backBtn()}
+    <div class="codepill">Sala <b>${esc(roomCode)}</b></div>
+    <div class="wordmark"><div class="badge">${ic('cards',22)}</div></div>
+    <h1 class="title" style="font-size:1.5rem">¡Listo, ${esc(name)}!</h1>
+    <p class="sub">Esperando que repartan la primera carta…</p></div>`);
+  wireBack();
+}
+function renderChoose(){
+  render(`
+    <div class="screen" id="chooseScreen">
+      ${backBtn()}
+      <h1 class="title" style="font-size:1.4rem">Elegí tu postura</h1>
+      <div class="choosecards">
+        <button class="bigpaddle favor" id="pFavor">A FAVOR</button>
+        <button class="bigpaddle contra" id="pContra">EN CONTRA</button>
+      </div>
+    </div>
+    <div id="full"><div class="paddleCard" id="fullLabel"></div><div class="handle"></div><small>Tocá para volver a elegir</small></div>`);
+  document.getElementById('pFavor').onclick = ()=>playerVote('favor');
+  document.getElementById('pContra').onclick = ()=>playerVote('contra');
+  document.getElementById('full').onclick = ()=>{
+    document.getElementById('full').classList.remove('show');
+  };
+  wireBack();
+}
+function playerVote(v){
+  myVote = v;
+  game.presence({name, role, round, voted:true, choice:v});
+  const full = document.getElementById('full');
+  const label = document.getElementById('fullLabel');
+  full.classList.add('show');
+  label.classList.remove('favor','contra');
+  label.classList.add(v);
+  label.textContent = v==='favor' ? 'A FAVOR' : 'EN CONTRA';
+}
+
+// ---------- Shared events ----------
+function onCard(msg){
+  if(!msg || typeof msg.round !== 'number' || !Number.isFinite(msg.round) || msg.round<=round) return;
+  round = msg.round; currentText = msg.text; myVote = null;
+  if(role==='player'){
+    game.presence({name, role, round, voted:false, choice:null});
+    renderChoose();
+    notify();
+  }
+}
+function onPeers(list){
+  peers = {};
+  (list||[]).forEach(p=>{ if(p && p.id!==undefined) peers[p.id]=p; else peers[Math.random()]=p; });
+  if(role==='dealer') updateDealerView();
+}
+
+renderLanding();
+</script>
+</body>
+</html>
