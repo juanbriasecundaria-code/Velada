@@ -746,6 +746,54 @@ body.guess-all-teams .part-gscore{font-size:clamp(28px,3.6vw,46px);line-height:1
   box-shadow:0 0 0 3px #000,0 10px 30px rgba(0,0,0,.6);animation:giroDisco 6s linear infinite}
 @keyframes giroDisco{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#splash:before,#splash:after,#mode-gate:before,#mode-gate:after,#mode-gate .gate-part:before{animation:none}}
+
+/* ===== v3 · Sala de cine (conductor y pantalla del TV) ===== */
+/* Atajos: por defecto abajo a la derecha, para no tapar el marcador */
+.kb-dock{top:auto;bottom:14px;max-height:min(62dvh,560px)}
+/* Marcador tipo cartelera */
+.score-bar{background:linear-gradient(180deg,#16131c,#0f0d14);border-bottom:3px solid #f5c842;position:relative}
+.score-bar:after,.part-sb:after{content:"";position:absolute;left:0;right:0;bottom:-11px;height:8px;pointer-events:none;
+  background:repeating-linear-gradient(90deg,#f1e4b8 0 14px,transparent 14px 26px) 0 50%/auto 6px repeat-x}
+.sbt{border-radius:14px}
+.sbt-score{font-size:2.8rem;text-shadow:0 0 24px currentColor}
+.sbt-a .sbt-score{color:#bfe3ff}.sbt-b .sbt-score{color:#ffe9a3}
+.sbt-name{font-size:12px;letter-spacing:.14em}
+.sb-vs,.part-sb-vs{font-weight:900;letter-spacing:.2em;color:#f5c842}
+@media (min-width:900px){
+  .cond-body{padding-top:1.4rem}
+  .cond-card,.timer-wrap,.nav-row,.action-row,.fb-panel{max-width:640px}
+}
+/* Carta como fotograma de película: perforaciones a los lados */
+.cond-card{border:0;border-radius:6px;background:#0b0a0f;padding:0 26px;box-shadow:0 14px 50px rgba(0,0,0,.6),0 0 0 2px #2a2630}
+.cond-card:before,.cond-card:after{content:"";position:absolute;top:0;bottom:0;width:26px;z-index:3;pointer-events:none;
+  background:repeating-linear-gradient(180deg,#f1e4b8 0 12px,transparent 12px 24px) 50% 0/12px auto repeat-y,#0b0a0f}
+.cond-card:before{left:0}.cond-card:after{right:0}
+.cond-card-top{left:2.6rem;right:2.6rem}
+.cond-card.phase-a{box-shadow:0 14px 50px rgba(0,0,0,.6),0 0 0 3px rgba(96,180,240,.7)}
+.cond-card.phase-b{box-shadow:0 14px 50px rgba(0,0,0,.6),0 0 0 3px rgba(245,200,66,.8)}
+.cond-card.phase-reveal{box-shadow:0 14px 50px rgba(0,0,0,.6),0 0 0 3px rgba(76,219,122,.8)}
+/* Cronómetro grande */
+.timer-display{border-radius:14px;background:radial-gradient(circle at 50% 0%,#1d1a26,#111018)}
+.timer-num{font-size:3rem;text-shadow:0 0 20px rgba(200,240,96,.45)}
+/* Pantalla del TV */
+.theater-bg:before,.theater-bg:after{content:"";position:absolute;top:-10%;width:60%;height:130%;pointer-events:none;mix-blend-mode:screen;opacity:.55;transform-origin:50% 0;
+  background:conic-gradient(from 165deg at 50% 0,transparent 0 150deg,rgba(255,236,160,.16) 165deg,transparent 180deg)}
+.theater-bg:before{left:-8%;animation:hazTv 9s ease-in-out infinite alternate}
+.theater-bg:after{right:-8%;animation:hazTv 11s ease-in-out infinite alternate-reverse}
+@keyframes hazTv{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.part-sb{background:linear-gradient(180deg,rgba(22,19,28,.95),rgba(12,10,16,.9));border-bottom:3px solid #f5c842;position:relative}
+.part-sbt{border-radius:16px}
+.part-sbt-score{text-shadow:0 0 30px currentColor}
+.part-sbt-a .part-sbt-score{color:#bfe3ff}.part-sbt-b .part-sbt-score{color:#ffe9a3}
+.part-sbt-name{letter-spacing:.16em}
+.part-idle{display:flex;flex-direction:column;align-items:center;gap:1.2rem}
+.part-idle-icon{font-size:clamp(5rem,14vw,10rem);line-height:1;filter:drop-shadow(0 12px 30px rgba(245,200,66,.35));animation:clapIdle 2.6s ease-in-out infinite}
+@keyframes clapIdle{0%,100%{transform:rotate(-5deg) scale(1)}50%{transform:rotate(5deg) scale(1.06)}}
+.part-idle-text{font-size:clamp(1rem,2.4vw,1.8rem);font-weight:900;letter-spacing:.3em;text-transform:uppercase;color:#f5c842;opacity:.85;animation:pulseTxt 2s ease-in-out infinite}
+@keyframes pulseTxt{50%{opacity:.4}}
+.part-poster{box-shadow:0 0 0 6px #f5c842,0 0 0 10px #15121a,0 20px 120px rgba(0,0,0,.9)}
+.part-poster.is-frame,.part-poster.crop-mode{box-shadow:0 0 0 6px #f5c842,0 0 0 10px #15121a,0 20px 120px rgba(0,0,0,.9)}
+@media (prefers-reduced-motion:reduce){.theater-bg:before,.theater-bg:after,.part-idle-icon,.part-idle-text{animation:none}}
 </style><script src="team-maps.js?v=20261005d"></script><script src="buzzer-rounds.js?v=20261211r"></script><script src="buzz-fair.js?v=20261126a"></script><script src="auto-live.js?v=20261005d"></script>
 <script src="round-host.js?v=20261005d"></script>
 <script src="guess-rounds.js?v=20261005d"></script>
