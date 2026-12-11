@@ -539,6 +539,11 @@ function renderCardList(){
 function shuffleDeck(){
   deck = deck.slice();
   for(let i=deck.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [deck[i],deck[j]]=[deck[j],deck[i]]; }
+  // Evita que, al volver a dar toda la vuelta al mazo, la primera carta nueva sea la misma que la última mostrada
+  if(currentText && deck.length>1 && deck[0]===currentText){
+    const j = 1 + Math.floor(Math.random()*(deck.length-1));
+    [deck[0], deck[j]] = [deck[j], deck[0]];
+  }
   deckPtr = 0;
 }
 // Guarda en el historial cómo terminó la carta actual (voto 1, voto final, quién convenció)
