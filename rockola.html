@@ -32,6 +32,9 @@ code{word-break:break-all}
 .hueco.rob{background:var(--mal);color:#fff;border-style:solid}
 fieldset{border:2px solid var(--tinta);border-radius:12px;margin:8px 0}
 [hidden]{display:none}
+#celus{margin:12px 0}#celus summary{cursor:pointer;font-weight:bold}
+.qr{display:inline-block;text-align:center;margin:8px 16px 8px 0}
+.qr canvas,.qr img{background:#fff;padding:6px;border-radius:8px}
 </style>
 </head>
 <body>
@@ -51,6 +54,12 @@ fieldset{border:2px solid var(--tinta);border-radius:12px;margin:8px 0}
   <label>Equipo 2<input id="n1" value="Equipo 2"></label>
   <label>Cartas para ganar<input id="meta" type="number" min="3" max="20" value="10"></label>
   <fieldset id="mazos"><legend>Mazos (se mezclan los marcados)</legend></fieldset>
+  <details id="celus" open>
+    <summary>📱 Celulares (opcional)</summary>
+    <p>Cada equipo escanea su QR y toca desde el celular dónde va la canción. Sala: <b id="celus-sala">…</b><br>
+    O entrar a <code id="celus-url"></code> y escribir el código.</p>
+    <div id="celus-qr"></div>
+  </details>
   <button id="empezar">Empezar partida</button>
   <button id="salir">Desconectar</button>
 </section>
@@ -67,6 +76,22 @@ fieldset{border:2px solid var(--tinta);border-radius:12px;margin:8px 0}
   <button id="pausa">Pausa</button>
   <button id="nueva">Nueva partida</button>
 </section>
+
+<div id="celu" hidden>
+  <section id="celu-cod" hidden>
+    <label>Código de la sala<input id="celu-c" maxlength="4" autocapitalize="characters" autocomplete="off"></label>
+    <button id="celu-ir">Entrar</button>
+  </section>
+  <section id="celu-eq" hidden>
+    <p>¿Qué equipo son?</p>
+    <button id="celu-e0">Equipo 1</button><button id="celu-e1">Equipo 2</button>
+  </section>
+  <div class="equipo" id="celu-juego" hidden>
+    <h2 id="celu-nom"></h2>
+    <p id="celu-msg" role="status"></p>
+    <div class="linea" id="celu-linea"></div>
+  </div>
+</div>
 
 <div id="equipos"></div>
 <p id="aviso" role="status"></p>
@@ -221,6 +246,7 @@ async function siguiente(pago){
     method:'PUT', body:JSON.stringify({uris:[tema.uri]})
   });
   if(pago) eq[turno].f--;
+  ronda = Date.now();
   sel = null; rob = null; modo = 'propio'; gano = false; resultado = ''; fase = 'eligiendo';
   aviso('');
   pintar();
@@ -318,6 +344,7 @@ function pintar(){
     caja.append(h, linea);
     return caja;
   }));
+  publicar();
 }
 
 const seguro = f => () => Promise.resolve().then(f).catch(e => aviso(e.message));
@@ -340,10 +367,187 @@ $('gano').onclick = () => { gano = true; if(eq[turno].f < MAX) eq[turno].f++; pi
 $('revelar').onclick = seguro(revelar);
 $('cont').onclick = seguro(continuar);
 $('pausa').onclick = seguro(() => api('/me/player/pause', {method:'PUT'}));
-$('nueva').onclick = () => { $('juego').hidden = true; $('config').hidden = false; $('equipos').replaceChildren(); aviso(''); };
+$('nueva').onclick = () => { $('juego').hidden = true; $('config').hidden = false; $('equipos').replaceChildren(); aviso(''); esperar(); };
 $('salir').onclick = () => { localStorage.removeItem('rk_token'); location.reload(); };
 
+// ===== Celulares (opcional): Realtime Database del proyecto guessmovie-905e2, rama rockola/<sala> =====
+const qs = new URLSearchParams(location.search);
+const MODO_CELU = qs.has('sala') || qs.has('celu');
+const FB_CFG = {
+  apiKey:'AIzaSyB37WkRQqBWVYkZ84AE2u17pAOs_9ZCgCg',
+  authDomain:'guessmovie-905e2.firebaseapp.com',
+  databaseURL:'https://guessmovie-905e2-default-rtdb.firebaseio.com',
+  projectId:'guessmovie-905e2',
+  appId:'1:313601369235:web:f8b28a2ec187a934fa1966'
+};
+const FB_V = 'https://www.gstatic.com/firebasejs/10.12.0/';
+let rt = null, sala = null, ronda = 0, ncel = [0, 0];
+async function fb(){
+  if(rt) return rt;
+  const [{initializeApp}, d] = await Promise.all([import(FB_V + 'firebase-app.js'), import(FB_V + 'firebase-database.js')]);
+  rt = {...d, db:d.getDatabase(initializeApp(FB_CFG, 'rockola'))};
+  return rt;
+}
+// fin fb
+const rf = p => rt.ref(rt.db, p);
+const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+const nuevaSala = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), x => LETRAS[x % LETRAS.length]).join('');
+
+// --- Anfitrión (la compu/tele) ---
+function cargarQR(){
+  return new Promise((ok, no) => {
+    if(window.QRCode) return ok();
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+    s.onload = ok;
+    s.onerror = () => no(new Error('No se pudo cargar el generador de QR.'));
+    document.head.append(s);
+  });
+}
+
+function rotular(){
+  [0, 1].forEach(i => {
+    const t = $('celus-t' + i);
+    if(t) t.textContent = ($('n' + i).value.trim() || 'Equipo ' + (i + 1)) + ' · ' + ncel[i] + (ncel[i] === 1 ? ' celular' : ' celulares');
+  });
+}
+
+async function dibujarQR(){
+  const caja = $('celus-qr');
+  caja.replaceChildren();
+  [0, 1].forEach(i => {
+    const d = document.createElement('div'), t = document.createElement('b'), q = document.createElement('div');
+    d.className = 'qr'; t.id = 'celus-t' + i; q.id = 'celus-q' + i;
+    d.append(t, q);
+    caja.append(d);
+  });
+  rotular();
+  await cargarQR();
+  [0, 1].forEach(i => new QRCode($('celus-q' + i), {text:URI + '?sala=' + sala + '&eq=' + i, width:160, height:160}));
+}
+
+function contarCelus(v){
+  v = v || {};
+  ncel = [0, 1].map(i => Object.keys(v['e' + i] || {}).length);
+  rotular();
+}
+
+function onVoto(v){
+  if(!v || fase !== 'eligiendo' || ganador !== null || v.ronda !== ronda || v.eq !== turno) return;
+  if(!(v.k >= 0 && v.k <= eq[turno].l.length)) return;
+  sel = v.k;
+  if(rob === sel) rob = null;
+  pintar();
+}
+
+function esperar(){
+  if(sala && rt) rt.set(rf('rockola/' + sala + '/estado'), {fase:'espera'}).catch(() => {});
+}
+
+function publicar(){
+  if(!sala || !rt) return;
+  rt.set(rf('rockola/' + sala + '/estado'), {
+    ronda, turno, fase, sel, meta, ganador,
+    carta: fase === 'revelado' && c ? {t:c.t, a:c.a, y:c.y} : null,
+    res: fase === 'revelado' ? resultado : '',
+    eq: eq.map(q => ({n:q.n, f:q.f, l:q.l.map(x => ({t:x.t, a:x.a, y:x.y}))}))
+  }).catch(() => {});
+}
+
+async function limpiarSalas(){
+  try{
+    const todo = (await rt.get(rf('rockola'))).val() || {};
+    const viejo = Date.now() - 12 * 3600 * 1000;
+    await Promise.all(Object.entries(todo)
+      .filter(([k, v]) => k !== sala && v && v.creada && v.creada < viejo)
+      .map(([k]) => rt.remove(rf('rockola/' + k))));
+  }catch(e){}
+}
+
+async function iniciarCelus(){
+  if(sala) return;
+  $('celus-url').textContent = URI + '?celu';
+  if(location.protocol === 'file:'){
+    $('celus-sala').textContent = '—';
+    $('celus-qr').textContent = 'Para usar celulares hay que abrir Rockola desde su dirección publicada (https), no desde un archivo.';
+    return;
+  }
+  await fb();
+  const cod = nuevaSala();
+  await rt.set(rf('rockola/' + cod + '/creada'), Date.now());
+  sala = cod;
+  $('celus-sala').textContent = sala;
+  rt.onValue(rf('rockola/' + sala + '/celus'), s => contarCelus(s.val()));
+  rt.onValue(rf('rockola/' + sala + '/voto'), s => onVoto(s.val()));
+  esperar();
+  limpiarSalas();
+  dibujarQR().catch(e => aviso(e.message));
+}
+
+['n0', 'n1'].forEach(id => $(id).addEventListener('input', rotular));
+addEventListener('pagehide', () => { if(sala && rt) rt.remove(rf('rockola/' + sala)); });
+
+// --- Celular de cada equipo (rockola.html?sala=ABCD&eq=0) ---
+$('celu-ir').onclick = () => { location.search = '?sala=' + $('celu-c').value.trim().toUpperCase(); };
+[0, 1].forEach(i => { $('celu-e' + i).onclick = () => { location.search = '?sala=' + qs.get('sala') + '&eq=' + i; }; });
+
+function pintarCelu(s, e, cod){
+  const msg = $('celu-msg'), linea = $('celu-linea');
+  if(!s || s.fase === 'espera' || !s.eq){
+    $('celu-nom').textContent = 'Equipo ' + (e + 1);
+    msg.textContent = 'Esperando que empiece la partida…';
+    linea.replaceChildren();
+    return;
+  }
+  const q = s.eq[e], l = q.l || [], mio = s.turno === e && s.ganador == null;
+  const elige = mio && s.fase === 'eligiendo';
+  $('celu-nom').textContent = q.n + ' · ' + l.length + '/' + s.meta + ' · ' + (q.f ? '🪙'.repeat(q.f) : 'sin fichas');
+  if(s.ganador != null) msg.textContent = '🏆 ¡Ganó ' + s.eq[s.ganador].n + '!';
+  else if(s.fase === 'listo') msg.textContent = mio ? 'Es tu turno. Esperá la canción.' : 'Turno de ' + s.eq[s.turno].n + '.';
+  else if(s.fase === 'eligiendo') msg.textContent = mio ? '🎵 Sonando… tocá dónde va.' : '🎵 Sonando… juega ' + s.eq[s.turno].n + '.';
+  else msg.textContent = (s.carta ? s.carta.t + ', de ' + s.carta.a + ' (' + s.carta.y + ') ' : '') + (s.res || '');
+  const nodos = [];
+  for(let k = 0; k <= l.length; k++){
+    const b = document.createElement('button');
+    b.className = 'hueco' + (elige && s.sel === k ? ' sel' : '');
+    b.textContent = '＋';
+    b.setAttribute('aria-label', 'Poner la canción en la posición ' + (k + 1));
+    b.disabled = !elige;
+    b.onclick = () => rt.set(rf('rockola/' + cod + '/voto'), {ronda:s.ronda, eq:e, k, t:Date.now()}).catch(err => aviso(err.message));
+    nodos.push(b);
+    if(k < l.length) nodos.push(nota(l[k]));
+  }
+  linea.replaceChildren(...nodos);
+}
+
+async function modoCelu(){
+  document.querySelectorAll('main > section').forEach(x => x.hidden = true);
+  $('celu').hidden = false;
+  const cod = (qs.get('sala') || '').toUpperCase(), e = qs.get('eq');
+  if(!/^[A-Z]{4}$/.test(cod)){
+    $('celu-cod').hidden = false;
+    if(qs.get('sala')) aviso('Ese código no es válido. Son 4 letras.');
+    return;
+  }
+  if(e !== '0' && e !== '1'){ $('celu-eq').hidden = false; return; }
+  await fb();
+  if(!(await rt.get(rf('rockola/' + cod + '/creada'))).val()){
+    $('celu-cod').hidden = false;
+    return aviso('No existe la sala ' + cod + '. Revisá el código.');
+  }
+  $('celu-juego').hidden = false;
+  const id = Math.random().toString(36).slice(2, 8);
+  rt.onValue(rf('.info/connected'), s => {
+    if(!s.val()) return;
+    const p = rf('rockola/' + cod + '/celus/e' + e + '/' + id);
+    rt.onDisconnect(p).remove();
+    rt.set(p, true);
+  });
+  rt.onValue(rf('rockola/' + cod + '/estado'), s => pintarCelu(s.val(), +e, cod));
+}
+
 (async () => {
+  if(MODO_CELU) return modoCelu();
   $('uri').textContent = URI;
   $('cid').value = localStorage.getItem('rk_cid') || '';
   const p = new URLSearchParams(location.search);
@@ -357,6 +561,7 @@ $('salir').onclick = () => { localStorage.removeItem('rk_token'); location.reloa
   if(leer()){
     $('login').hidden = true;
     $('config').hidden = false;
+    iniciarCelus().catch(e => aviso('Celulares no disponibles: ' + e.message));
     await dispositivos();
   }
 })().catch(e => aviso(e.message));
