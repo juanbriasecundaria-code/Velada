@@ -101,21 +101,20 @@ button:disabled{opacity:.35;cursor:default}
 .halves{flex:1;display:flex;flex-direction:column;min-height:0}
 @media (orientation:landscape){ .halves{flex-direction:row} .half{font-size:min(11vw,18vh)} }
 .paddle{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  color:#fff;text-align:center;background:#1c1b19;cursor:pointer;padding:16px}
+  color:var(--ink);text-align:center;background:#fff;cursor:pointer;padding:16px}
 .paddleShape{display:flex;flex-direction:column;align-items:center}
-.paddleHead{width:min(78vw,420px);aspect-ratio:3/4;border-radius:40px;display:flex;align-items:center;justify-content:center;
-  padding:10%;box-shadow:0 24px 50px rgba(0,0,0,.5);position:relative;z-index:2}
+.paddleHead{width:min(78vw,420px);aspect-ratio:3/4;border-radius:32px;display:flex;align-items:center;justify-content:center;
+  padding:10%;border:5px solid var(--ink);box-shadow:8px 8px 0 var(--ink);position:relative;z-index:2}
 .paddleHead.favor{background:var(--green)}
 .paddleHead.contra{background:var(--red)}
-.paddleHandle{width:17%;max-width:62px;height:18vh;max-height:140px;min-height:56px;
-  background:linear-gradient(180deg,#5a554c,#352f28);border-radius:0 0 16px 16px;margin-top:-22px;z-index:1;
-  box-shadow:0 14px 26px rgba(0,0,0,.4), inset 2px 0 4px rgba(255,255,255,.1)}
+.paddleHandle{width:16%;max-width:58px;height:16vh;max-height:120px;min-height:50px;
+  background:var(--ink);border-radius:0 0 14px 14px;margin-top:-5px;z-index:1}
 .paddleQ{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);left:18px;right:18px;font-size:1rem;font-weight:600;
-  line-height:1.3;opacity:.85;color:#fff}
+  line-height:1.3;opacity:.85;color:var(--ink)}
 .paddleTxt{font-family:'Fredoka',sans-serif;font-weight:700;line-height:.95;color:#fff}
 .paddle.favor .paddleTxt{font-size:min(14vw,58px)}
 .paddle.contra .paddleTxt{font-size:min(12vw,48px)}
-.paddleNote{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);left:16px;right:16px;font-size:.95rem;opacity:.75;color:#cfc9bc}
+.paddleNote{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);left:16px;right:16px;font-size:.95rem;opacity:.75;color:var(--muted)}
 .paddleCtl{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 60px);left:16px;right:16px;display:flex;justify-content:center}
 .flipbtn{background:#fff;color:var(--ink);max-width:440px;border-radius:16px;padding:15px 18px;font-size:1rem;
   font-family:-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25)}
@@ -233,7 +232,16 @@ const ICONS = {
   user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',
   lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
   users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.3 3-5.4 6.5-5.4s6.5 2.1 6.5 5.4"/><circle cx="18" cy="9" r="2.4"/><path d="M15 20.3c.3-2.7 2.2-4.5 5-4.5"/></svg>',
-  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg>'
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 9 17 20 6"/></svg>',
+  flag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v18"/><path d="M5 4h12l-2.2 4L17 12H5"/></svg>',
+  chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-8.4 8.4c-1.3 0-2.6-.3-3.7-.9L3 21l1.9-5.3a8.4 8.4 0 1 1 16.1-4.2Z"/></svg>',
+  repeat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2.5 21 6.5 17 10.5"/><path d="M3 11.5v-1a4 4 0 0 1 4-4h14"/><path d="M7 21.5 3 17.5 7 13.5"/><path d="M21 12.5v1a4 4 0 0 1-4 4H3"/></svg>',
+  trophy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 5h2.5a3 3 0 0 1-3 4.5"/><path d="M7 5H4.5a3 3 0 0 0 3 4.5"/><path d="M12 14v3"/><path d="M8.5 20.5h7"/><path d="M12 17v3.5"/></svg>',
+  target:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".6" fill="currentColor" stroke="none"/></svg>',
+  flame:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c1.1 2.8-1.8 4-1.8 7a3.8 3.8 0 0 0 7.6 0c0-.8-.3-1.6-.8-2 .7 3.6-1.1 5.5-2.8 5.5a3.6 3.6 0 0 1-3.6-3.6c0-2.8 2.5-3.8 1.4-6.9Z"/></svg>',
+  heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7-4.2-9.3-8.3C1.2 9 2.6 5.3 6 5.3c2 0 3.4 1.1 4 2.4.6-1.3 2-2.4 4-2.4 3.4 0 4.8 3.7 3.3 6.9C19 16.3 12 20.5 12 20.5Z"/></svg>',
+  bolt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2.5 4.5 14h6l-1 7.5 9-11.5h-6l1-7.5Z"/></svg>',
+  undo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M3.5 13a8.5 8.5 0 1 0 2.8-6.6L3 9"/></svg>'
 };
 function ic(nm, size){ size=size||22; return `<span class="icon" style="width:${size}px;height:${size}px">${ICONS[nm]}</span>`; }
 function genCode(){ return String(Math.floor(1000+Math.random()*9000)); }
@@ -592,7 +600,7 @@ function renderDealerGame(){
         <button class="paddlebtn contra" id="mvContra">EN CONTRA</button>
       </div>
       <div class="players" id="playersList"></div>
-      <button class="ghost small" id="bEnd">🏁 Terminar y ver resumen</button>
+      <button class="ghost small" id="bEnd">${ic('flag',14)} Terminar y ver resumen</button>
       <p class="note" id="endMsg" style="display:none"></p>
     </div>`);
   wireCopy();
@@ -624,14 +632,14 @@ function updateDealerView(){
   const t = document.getElementById('tally');
   if(t){
     if(phase==='vote') t.innerHTML = `${ic('users',15)} ${votedCount}/${total} votaron esta carta`;
-    else if(phase==='debate') t.innerHTML = `🗣️ Votos cerrados — ¡a debatir!`;
-    else t.innerHTML = `🔁 Segunda votación`;
+    else if(phase==='debate') t.innerHTML = `${ic('chat',15)} Votos cerrados — ¡a debatir!`;
+    else t.innerHTML = `${ic('repeat',15)} Segunda votación`;
   }
   const r = document.getElementById('result');
   if(r){
     if(showResult){
       const {f, c} = countsNow();
-      r.innerHTML = `<span class="f">${f} a favor</span> · <span class="c">${c} en contra</span>` + (phase==='revote' ? ` · 🔁 ${flips} ${flips===1?'cambió':'cambiaron'}` : '');
+      r.innerHTML = `<span class="f">${f} a favor</span> · <span class="c">${c} en contra</span>` + (phase==='revote' ? ` · ${ic('repeat',13)} ${flips} ${flips===1?'cambió':'cambiaron'}` : '');
     } else r.innerHTML = '';
   }
   const list = document.getElementById('playersList');
@@ -646,7 +654,7 @@ function updateDealerView(){
       let st;
       if(phase==='vote') st = voted ? `<span class="voteicon">${ICONS.check}</span>` : '…';
       else if(!voted) st = '—';
-      else st = `<i class="dot ${p.choice==='favor'?'f':'c'}"></i>` + (isFlip(p) ? ` 🔁${p.by?' por '+esc(p.by):''}` : '');
+      else st = `<i class="dot ${p.choice==='favor'?'f':'c'}"></i>` + (isFlip(p) ? ` ${ic('repeat',12)}${p.by?' por '+esc(p.by):''}` : '');
       return `<div><span>${esc(label)}</span><span>${st}</span></div>`;
     }).join('') || '<div>Esperando jugadores…</div>';
   }
@@ -657,7 +665,7 @@ function updateDealerView(){
     fb.disabled = cb.disabled = locked;
   }
   const bp = document.getElementById('bPhase');
-  if(bp) bp.textContent = phase==='vote' ? 'Cerrar votos y debatir' : phase==='debate' ? 'Segunda votación 🔁' : 'Siguiente carta →';
+  if(bp) bp.innerHTML = phase==='vote' ? 'Cerrar votos y debatir' : phase==='debate' ? `Segunda votación ${ic('repeat',14)}` : 'Siguiente carta →';
 }
 function castVote(v){
   if(phase==='debate') return;
@@ -703,11 +711,11 @@ function wireAward(){
 function renderDealerAward(){
   render(`
     <div class="screen">
-      <h1 class="title" style="font-size:1.5rem">🏆 Mejor defensa</h1>
+      <h1 class="title" style="font-size:1.5rem">${ic('trophy',24)} Mejor defensa</h1>
       <p class="sub">Todos eligen en su celular quién defendió mejor su postura. Elegí vos también (no vale votarte a vos).</p>
       ${awardList(myAward)}
       <div class="counter" id="awStatus"></div>
-      <button id="bShowSum">Mostrar resumen 🏆</button>
+      <button id="bShowSum">Mostrar resumen ${ic('trophy',16)}</button>
       <button class="ghost" id="bResume">← Seguir jugando</button>
     </div>`);
   wireAward();
@@ -802,13 +810,13 @@ function renderSummary(){
   const S = lastSummary || {cards:0};
   const sec = (emoji, label, val, det)=> `<div class="sumcard"><div class="lbl">${emoji} ${label}</div><div class="val">${val}</div>${det?`<div class="det">${det}</div>`:''}</div>`;
   const parts = [];
-  if(S.defensa) parts.push(sec('🏆','Mejor defensa', nm2(S.defensa), `${S.defensa.n} ${S.defensa.n===1?'voto':'votos'}`));
-  if(S.convincente) parts.push(sec('🎯','Más convincente', nm2(S.convincente), `Logró ${S.convincente.n} ${S.convincente.n===1?'cambio':'cambios'} de postura`));
-  if(S.polemica) parts.push(sec('🔥','Carta más polémica', esc(S.polemica.text), `${S.polemica.f} a favor · ${S.polemica.c} en contra`));
-  if(S.solitario) parts.push(sec('🐺','Más solitario/a', nm2(S.solitario), `Votó distinto al resto ${S.solitario.n} ${S.solitario.n===1?'vez':'veces'}`));
-  if(S.afin) parts.push(sec('💞','Dúo más afín', `${esc(S.afin.a)} y ${esc(S.afin.b)}`, `Coincidieron en el ${S.afin.pct}% de ${S.afin.n} cartas`));
-  if(S.opuesto) parts.push(sec('⚡','Dúo más opuesto', `${esc(S.opuesto.a)} y ${esc(S.opuesto.b)}`, `Coincidieron solo en el ${S.opuesto.pct}% de ${S.opuesto.n} cartas`));
-  if(S.influenciable) parts.push(sec('🔁','Se dejó convencer más', nm2(S.influenciable), `Cambió de postura ${S.influenciable.n} ${S.influenciable.n===1?'vez':'veces'} (${S.flips} cambios en total)`));
+  if(S.defensa) parts.push(sec(ic('trophy',16),'Mejor defensa', nm2(S.defensa), `${S.defensa.n} ${S.defensa.n===1?'voto':'votos'}`));
+  if(S.convincente) parts.push(sec(ic('target',16),'Más convincente', nm2(S.convincente), `Logró ${S.convincente.n} ${S.convincente.n===1?'cambio':'cambios'} de postura`));
+  if(S.polemica) parts.push(sec(ic('flame',16),'Carta más polémica', esc(S.polemica.text), `${S.polemica.f} a favor · ${S.polemica.c} en contra`));
+  if(S.solitario) parts.push(sec(ic('user',16),'Más solitario/a', nm2(S.solitario), `Votó distinto al resto ${S.solitario.n} ${S.solitario.n===1?'vez':'veces'}`));
+  if(S.afin) parts.push(sec(ic('heart',16),'Dúo más afín', `${esc(S.afin.a)} y ${esc(S.afin.b)}`, `Coincidieron en el ${S.afin.pct}% de ${S.afin.n} cartas`));
+  if(S.opuesto) parts.push(sec(ic('bolt',16),'Dúo más opuesto', `${esc(S.opuesto.a)} y ${esc(S.opuesto.b)}`, `Coincidieron solo en el ${S.opuesto.pct}% de ${S.opuesto.n} cartas`));
+  if(S.influenciable) parts.push(sec(ic('repeat',16),'Se dejó convencer más', nm2(S.influenciable), `Cambió de postura ${S.influenciable.n} ${S.influenciable.n===1?'vez':'veces'} (${S.flips} cambios en total)`));
   const people = (S.personas||[]).map(p=>
     `<div class="persona"><b>${esc(p.name)}</b><span>${p.pf}% a favor · ${100-p.pf}% en contra</span>`
     + (p.afin ? `<span>Más afín: ${esc(p.afin.name)} (${p.afin.pct}%)</span>` : '')
@@ -819,7 +827,7 @@ function renderSummary(){
       <h1 class="title" style="font-size:1.7rem">Resumen de la noche</h1>
       <p class="sub">${S.cards} ${S.cards===1?'carta jugada':'cartas jugadas'}</p>
       ${parts.join('') || '<p class="note">No hay suficientes datos para armar el resumen.</p>'}
-      ${people ? `<div class="sumcard"><div class="lbl">👥 Por persona</div>${people}</div>` : ''}
+      ${people ? `<div class="sumcard"><div class="lbl">${ic('users',14)} Por persona</div>${people}</div>` : ''}
       ${role==='dealer' ? '<button id="bResume">← Seguir jugando</button>' : ''}
       <button class="ghost" id="bBack">&larr; Salir</button>
     </div>`);
@@ -842,7 +850,7 @@ function renderLate(){
     ${backBtn()}
     <div class="wordmark"><div class="badge">${ic('cards',22)}</div></div>
     <h1 class="title" style="font-size:1.4rem">Esta carta ya se votó</h1>
-    <p class="sub">Esperá la próxima 🙂</p></div>`);
+    <p class="sub">Esperá la próxima</p></div>`);
   wireBack();
 }
 function renderPlayerScreen(){
@@ -887,10 +895,10 @@ function renderPaddle(){
     const other = myLock==='favor' ? 'EN CONTRA' : 'A FAVOR';
     if(myVote===myLock){
       note = 'Segunda votación · si no tocás nada, mantenés tu postura';
-      ctl = `<button class="flipbtn" id="bFlip">🔁 Me convencieron: pasarme a ${other}</button>`;
+      ctl = `<button class="flipbtn" id="bFlip">${ic('repeat',15)} Me convencieron: pasarme a ${other}</button>`;
     } else {
       note = 'Cambiaste de postura' + (myBy ? ` · te convenció ${esc(myBy)}` : '');
-      ctl = `<button class="flipbtn" id="bFlip">↩ Volver a mi postura original</button>`;
+      ctl = `<button class="flipbtn" id="bFlip">${ic('undo',15)} Volver a mi postura original</button>`;
     }
   }
   render(`
@@ -920,10 +928,10 @@ function renderAward(){
   render(`
     <div class="screen">
       ${backBtn()}
-      <h1 class="title" style="font-size:1.5rem">🏆 Mejor defensa</h1>
+      <h1 class="title" style="font-size:1.5rem">${ic('trophy',24)} Mejor defensa</h1>
       <p class="sub">¿Quién defendió mejor su postura esta noche? No vale votarte a vos.</p>
       ${awardList(myAward)}
-      <p class="note">${myAward ? 'Listo ✓ Esperá el resumen. Podés cambiar tu elección.' : 'Tocá un nombre para elegir.'}</p>
+      <p class="note">${myAward ? `Listo ${ic('check',13)} Esperá el resumen. Podés cambiar tu elección.` : 'Tocá un nombre para elegir.'}</p>
     </div>`);
   wireAward(); wireBack();
 }
