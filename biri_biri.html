@@ -104,6 +104,13 @@ button:disabled{opacity:.35;cursor:default}
 @media (orientation:landscape){ .halves{flex-direction:row} .half{font-size:min(11vw,18vh)} }
 .paddle{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;
   color:var(--ink);text-align:center;background:#fff;cursor:pointer;padding:16px}
+.revealOv{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:var(--ink);color:#fff;font-family:'Fredoka',sans-serif;text-align:center;padding:20px}
+.revealOv.favor{background:var(--green)} .revealOv.contra{background:var(--red)} .revealOv.depende{background:var(--amber)}
+.revealOv .num{font-size:min(45vw,40vh);font-weight:700;line-height:1;animation:revPop .9s ease-out}
+.revealOv .big{font-size:min(15vw,12vh);font-weight:700;line-height:1.05;animation:revPop .5s ease-out}
+.revealOv .sub2{font-size:1.2rem;font-weight:600;margin-top:14px;opacity:.95}
+@keyframes revPop{from{transform:scale(1.6);opacity:0}to{transform:scale(1);opacity:1}}
 .paddleShape{display:flex;flex-direction:column;align-items:center}
 .paddleHead{width:min(78vw,420px);aspect-ratio:3/4;border-radius:32px;display:flex;align-items:center;justify-content:center;
   padding:10%;border:5px solid var(--ink);box-shadow:8px 8px 0 var(--ink);position:relative;z-index:2}
@@ -191,6 +198,46 @@ function setVoteChoice(v){
     if(!depUsed[round]){ if(depLeft()<=0) return false; depUsed[round]=true; myReto = pickReto(); }
   } else if(depUsed[round]){ delete depUsed[round]; myReto = null; }
   myVote = v; return true;
+}
+// En el debate: si el que votó DEPENDE se pasa a un lado, recupera ese uso; si se queda (o vuelve), lo gasta
+function depDebate(v){
+  if(phase!=='debate' || myLock!=='depende') return;
+  if(v==='depende') depUsed[round] = true; else delete depUsed[round];
+}
+// ---------- Revelación dramática + unanimidad ----------
+const VLBL = {favor:'A FAVOR', contra:'EN CONTRA', depende:'DEPENDE'};
+let revealTimers = [], unanRound = 0, unanChoice = null, unanLeft = 0;
+function clearReveal(){
+  revealTimers.forEach(clearTimeout); revealTimers = [];
+  const o = document.getElementById('revealOv'); if(o) o.remove();
+}
+// Cuenta 3-2-1 y después pantalla completa del color de tu voto (o "¡Unanimidad!")
+function runReveal(vote, unan, done){
+  clearReveal();
+  const o = document.createElement('div'); o.id = 'revealOv'; o.className = 'revealOv';
+  document.body.appendChild(o);
+  const step = n=>{ o.className = 'revealOv'; o.innerHTML = `<div class="num">${n}</div>`; };
+  step(3);
+  revealTimers.push(setTimeout(()=>step(2), 1000));
+  revealTimers.push(setTimeout(()=>step(1), 2000));
+  revealTimers.push(setTimeout(()=>{
+    o.className = 'revealOv ' + (vote||'');
+    if(unan) o.innerHTML = `<div class="big">¡UNANIMIDAD!</div><div class="sub2">Todos votaron ${VLBL[unan]}</div>`;
+    else o.innerHTML = `<div class="big">${vote ? VLBL[vote] : 'Votos cerrados'}</div><div class="sub2">¡Arriba la paleta!</div>`;
+    try{ if(navigator.vibrate) navigator.vibrate(120); }catch(e){}
+  }, 3000));
+  revealTimers.push(setTimeout(()=>{ clearReveal(); if(done) done(); }, 5500));
+}
+// Si hubo unanimidad, el repartidor pasa solo a la siguiente carta
+function startUnanCountdown(r){
+  let n = 4;
+  const tick = ()=>{
+    if(round!==r || phase!=='debate') return;
+    if(n<=0){ nextCard(); return; }
+    unanLeft = n; updateDealerView(); n--;
+    revealTimers.push(setTimeout(tick, 1000));
+  };
+  tick();
 }
 let audioCtx = null;
 
@@ -702,6 +749,7 @@ function snapshotRound(){
   if(Object.keys(votes).length) roundLog.push({text: currentText, votes});
 }
 function nextCard(){
+  clearReveal(); unanRound = 0; unanChoice = null;
   snapshotRound();
   if(deckPtr>=deck.length) shuffleDeck();
   currentText = deck[deckPtr++];
@@ -722,11 +770,20 @@ function lockNow(){
   if(myVote) lockVotes[name] = myVote;
 }
 function advancePhase(){
-  if(phase==='vote'){ lockNow(); phase='debate'; showResult=true; }
-  else if(phase==='debate'){ phase='revote'; }
-  else { nextCard(); return; }
-  game.emit('phase', {round, phase, t:Date.now()});
+  if(phase!=='vote'){ nextCard(); return; }
+  lockNow();
+  const vs = Object.values(lockVotes);
+  const unan = vs.length>=2 && vs.every(x=>x===vs[0]) ? vs[0] : null;
+  unanRound = unan ? round : 0; unanChoice = unan;
+  phase = 'debate'; showResult = false;
+  game.emit('phase', {round, phase, t:Date.now(), unan});
   updateDealerView();
+  const r = round;
+  runReveal(myVote, unan, ()=>{
+    if(round!==r) return;
+    showResult = true; updateDealerView();
+    if(unan) startUnanCountdown(r);
+  });
 }
 function renderDealerGame(){
   render(`
@@ -784,14 +841,15 @@ function updateDealerView(){
   const t = document.getElementById('tally');
   if(t){
     if(phase==='vote') t.innerHTML = `${ic('users',15)} ${votedCount}/${total} votaron esta carta`;
-    else if(phase==='debate') t.innerHTML = `${ic('chat',15)} Votos cerrados — ¡a debatir!`;
-    else t.innerHTML = `${ic('repeat',15)} Segunda votación`;
+    else if(!showResult) t.innerHTML = `${ic('chat',15)} Revelando votos…`;
+    else if(unanRound===round) t.innerHTML = `${ic('check',15)} ¡Unanimidad! Siguiente carta en ${unanLeft}…`;
+    else t.innerHTML = `${ic('chat',15)} Votos cerrados — ¡a debatir! Si te convencen, cambiá de lado`;
   }
   const r = document.getElementById('result');
   if(r){
     if(showResult){
       const {f, c, d} = countsNow();
-      r.innerHTML = `<span class="f">${f} a favor</span> · <span class="c">${c} en contra</span>` + (d ? ` · <span class="d">${d} depende</span>` : '') + (phase==='revote' ? ` · ${ic('repeat',13)} ${flips} ${flips===1?'cambió':'cambiaron'}` : '');
+      r.innerHTML = `<span class="f">${f} a favor</span> · <span class="c">${c} en contra</span>` + (d ? ` · <span class="d">${d} depende</span>` : '') + (phase==='debate' ? ` · ${ic('repeat',13)} ${flips} ${flips===1?'cambió':'cambiaron'}` : '');
     } else r.innerHTML = '';
   }
   const list = document.getElementById('playersList');
@@ -814,30 +872,29 @@ function updateDealerView(){
   const fb=document.getElementById('mvFavor'), cb=document.getElementById('mvContra'), db=document.getElementById('mvDep');
   if(fb&&cb){
     fb.classList.toggle('on', myVote==='favor'); cb.classList.toggle('on', myVote==='contra');
-    const locked = phase==='debate' || (phase==='revote' && !myLock);
+    const locked = phase==='debate' && !myLock;
     fb.disabled = cb.disabled = locked;
     if(db){
       db.classList.toggle('on', myVote==='depende');
       db.innerHTML = `DEPENDE (${depLeft()})`;
-      db.disabled = phase!=='vote' || (myVote!=='depende' && depLeft()<=0);
+      db.disabled = phase==='debate' ? myLock!=='depende' : (phase!=='vote' || (myVote!=='depende' && depLeft()<=0));
     }
   }
   const mr = document.getElementById('myReto');
   if(mr){
     const show = myReto && (myVote==='depende' || myLock==='depende');
     mr.style.display = show ? 'block' : 'none';
-    if(show) mr.innerHTML = `${ic('target',15)} Tu reto: ${esc(myReto)}` + (phase==='revote' && myVote==='depende' ? '<br>Ahora elegí A FAVOR o EN CONTRA' : '');
+    if(show) mr.innerHTML = `${ic('target',15)} Tu reto: ${esc(myReto)}` + (phase==='debate' && myVote==='depende' ? '<br>Si te quedás en DEPENDE gastás un uso; si elegís un lado, no' : '');
   }
   const bp = document.getElementById('bPhase');
-  if(bp) bp.innerHTML = phase==='vote' ? 'Cerrar votos y debatir' : phase==='debate' ? `Segunda votación ${ic('repeat',14)}` : 'Siguiente carta →';
+  if(bp) bp.innerHTML = phase==='vote' ? 'Cerrar votos y debatir' : 'Siguiente carta →';
 }
 function castVote(v){
-  if(phase==='debate') return;
-  if(v==='depende' && phase!=='vote') return;
-  if(phase==='revote'){
+  if(v==='depende' && !(phase==='vote' || (phase==='debate' && myLock==='depende'))) return;
+  if(phase==='debate'){
     if(!myLock || v===myVote) return;
-    if(v===myLock){ myVote = v; myBy = null; pushPresence(); updateDealerView(); return; }
-    askPersuader(by=>{ myVote = v; myBy = by; pushPresence(); updateDealerView(); });
+    if(v===myLock){ depDebate(v); myVote = v; myBy = null; pushPresence(); updateDealerView(); return; }
+    askPersuader(by=>{ depDebate(v); myVote = v; myBy = by; pushPresence(); updateDealerView(); });
     return;
   }
   if(!setVoteChoice(v)) return;
@@ -1027,7 +1084,6 @@ function renderPlayerScreen(){
   if(endStage==='summary') return renderSummary();
   if(!currentText) return renderPlayerWait();
   if(phase==='vote') return myVote ? renderPaddle() : renderChoose();
-  if(phase==='debate') return myVote ? renderPaddle() : renderLate();
   return (myLock||myVote) ? renderPaddle() : renderLate();
 }
 function renderChoose(){
@@ -1060,23 +1116,25 @@ function renderPaddle(){
   const lbl = v==='favor' ? 'A<br>FAVOR' : v==='contra' ? 'EN<br>CONTRA' : 'DE-<br>PENDE';
   let note = '', ctl = '', two = false;
   const retoTxt = myReto && (myVote==='depende' || myLock==='depende') ? `<div class="reto">${ic('target',15)} Tu reto: ${esc(myReto)}</div>` : '';
-  if(phase==='revote' && myLock==='depende'){
+  if(phase==='debate' && unanRound===round){
+    note = `¡Unanimidad! Todos votaron ${VLBL[unanChoice]||''} · ya viene la siguiente carta`;
+  }
+  else if(phase==='debate' && myLock==='depende'){
     two = true;
     if(myVote==='depende'){
-      note = 'Segunda votación · tenés que elegir un lado';
+      note = 'Votos cerrados · ¡a debatir! Si te quedás en DEPENDE gastás un uso; si elegís un lado, no';
       ctl = `<button class="flipbtn" id="bDepF">A FAVOR</button><button class="flipbtn" id="bDepC">EN CONTRA</button>`;
     } else {
       const other = myVote==='favor' ? 'contra' : 'favor';
-      note = 'Elegiste un lado' + (myBy ? ` · te convenció ${esc(myBy)}` : '');
-      ctl = `<button class="flipbtn" id="bDepSw">${ic('repeat',15)} Pasarme a ${other==='favor'?'A FAVOR':'EN CONTRA'}</button>`;
+      note = `Elegiste un lado · recuperaste el uso de DEPENDE (te quedan ${depLeft()})` + (myBy ? ` · te convenció ${esc(myBy)}` : '');
+      ctl = `<button class="flipbtn" id="bDepSw">${ic('repeat',15)} Pasarme a ${other==='favor'?'A FAVOR':'EN CONTRA'}</button><button class="flipbtn" id="bDepBack">${ic('undo',15)} Volver a DEPENDE</button>`;
     }
   }
   else if(phase==='vote') note = 'Tocá para cambiar tu voto';
-  else if(phase==='debate') note = 'Votos cerrados · ¡a debatir!';
   else {
     const other = myLock==='favor' ? 'EN CONTRA' : 'A FAVOR';
     if(myVote===myLock){
-      note = 'Segunda votación · si no tocás nada, mantenés tu postura';
+      note = 'Votos cerrados · ¡a debatir! Si te convencen, cambiá de lado';
       ctl = `<button class="flipbtn" id="bFlip">${ic('repeat',15)} Me convencieron: pasarme a ${other}</button>`;
     } else {
       note = 'Cambiaste de postura' + (myBy ? ` · te convenció ${esc(myBy)}` : '');
@@ -1100,13 +1158,15 @@ function renderPaddle(){
   };
   if(phase==='vote'){
     document.getElementById('paddle').onclick = ()=> renderChoose();
-  } else if(phase==='revote' && myLock==='depende'){
-    const pick = nv=> askPersuader(by=>{ myVote = nv; myBy = by; pushPresence(); renderPaddle(); });
+  } else if(phase==='debate' && myLock==='depende'){
+    const pick = nv=> askPersuader(by=>{ depDebate(nv); myVote = nv; myBy = by; pushPresence(); renderPaddle(); });
     const a=document.getElementById('bDepF'), b=document.getElementById('bDepC'), sw=document.getElementById('bDepSw');
     if(a) a.onclick = e=>{ e.stopPropagation(); pick('favor'); };
     if(b) b.onclick = e=>{ e.stopPropagation(); pick('contra'); };
     if(sw) sw.onclick = e=>{ e.stopPropagation(); pick(myVote==='favor'?'contra':'favor'); };
-  } else if(phase==='revote'){
+    const bk=document.getElementById('bDepBack');
+    if(bk) bk.onclick = e=>{ e.stopPropagation(); depDebate('depende'); myVote = 'depende'; myBy = null; pushPresence(); renderPaddle(); };
+  } else if(phase==='debate'){
     const bf = document.getElementById('bFlip');
     if(bf) bf.onclick = ()=>{
       if(myVote===myLock){
@@ -1133,12 +1193,11 @@ function renderAward(){
 function onCard(msg){
   if(!msg || typeof msg.round !== 'number' || !Number.isFinite(msg.round) || msg.round<=round) return;
   round = msg.round; currentText = msg.text; myVote = null; myBy = null; myLock = null; phase = 'vote'; myReto = null;
-  endStage = null;
+  endStage = null; clearReveal(); unanRound = 0; unanChoice = null;
   if(role==='player'){
     pushPresence();
     if(phaseMsg && phaseMsg.round===round && phaseMsg.phase!=='vote'){ applyPhase(true); return; }
     renderChoose();
-    notify();
   }
 }
 function onPhase(msg){
@@ -1150,12 +1209,15 @@ function applyPhase(fromCard){
   if(!phaseMsg || phaseMsg.round!==round) return;
   const prev = phase;
   phase = phaseMsg.phase;
-  if(phase==='debate') myLock = myVote;
-  if(phase==='revote' && myLock==null) myLock = myVote;
+  if(phase==='debate' && myLock==null) myLock = myVote;
+  if(phase==='debate'){ unanChoice = phaseMsg.unan || null; unanRound = unanChoice ? round : 0; }
   if(endStage) return;
   if(phase===prev && !fromCard) return;
   renderPlayerScreen();
-  if(phase==='revote') notify();
+  if(phase==='debate' && prev==='vote' && !fromCard){
+    const r = round;
+    runReveal(myVote, unanChoice, ()=>{ if(round===r && !endStage) renderPlayerScreen(); });
+  }
 }
 function onEnd(msg){
   if(role!=='player' || !msg || !msg.stage) return;
