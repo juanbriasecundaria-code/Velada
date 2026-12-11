@@ -674,6 +674,26 @@ body { animation: appEnter .32s ease-out both; }
 .qb-sel{width:100%;background:var(--surface);border:1.5px solid var(--border2);border-radius:8px;color:var(--text);font-family:inherit;font-size:12px;padding:.4rem .5rem}
 .qb-two{display:flex;gap:.4rem}
 .qb-chk{display:flex;align-items:center;gap:.4rem;font-size:12px;font-weight:700;color:var(--text)}
+
+/* ===== v2 · Globos de diálogo ===== */
+#gate{gap:2.4rem;overflow:hidden;background:radial-gradient(ellipse 80% 60% at 20% 20%,rgba(192,96,232,.18),transparent 60%),radial-gradient(ellipse 70% 60% at 85% 85%,rgba(245,200,66,.16),transparent 60%),var(--bg)}
+#gate:before,#gate:after{position:absolute;font-family:Georgia,serif;font-weight:900;line-height:.7;pointer-events:none}
+#gate:before{content:"\201C";left:3vw;top:-2vw;font-size:42vw;color:rgba(192,96,232,.09)}
+#gate:after{content:"\201D";right:3vw;bottom:-14vw;font-size:42vw;color:rgba(245,200,66,.09)}
+#gate .gate-head,#gate .gate-choices{position:relative;z-index:2}
+.gate-title{font-size:clamp(2.4rem,6vw,4rem);letter-spacing:-.03em}
+.gate-eye{font-size:12px}
+.gate-sub{font-size:14px}
+.gate-choices{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:2.2rem;max-width:880px}
+.gate-pass{order:3;flex:1 0 100%;justify-content:center}
+#gate .gate-btn{position:relative;width:min(380px,86vw);min-height:170px;padding:1.6rem 1.8rem;font-size:28px;font-weight:900;border:0;gap:.45rem;justify-content:center;
+  box-shadow:0 16px 40px rgba(0,0,0,.5);transition:transform .18s}
+#gate .gate-btn:hover{transform:translateY(-6px) rotate(-.8deg)}
+#gate .gate-btn-sub{font-size:13px;font-weight:700;opacity:.8}
+#gate .gate-cond{background:linear-gradient(145deg,#c64ff0,#8a2fc0);color:#fff;border-radius:30px 30px 30px 6px}
+#gate .gate-cond:after{content:"";position:absolute;left:22px;bottom:-22px;border:14px solid transparent;border-top:24px solid #8a2fc0;border-left-width:4px}
+#gate .gate-part{background:linear-gradient(145deg,#ffd95a,#f0b429);color:#2a1d00;border-radius:30px 30px 6px 30px;margin-top:1.4rem}
+#gate .gate-part:after{content:"";position:absolute;right:22px;bottom:-22px;border:14px solid transparent;border-top:24px solid #f0b429;border-right-width:4px}
 </style>
 <script src="qld-turns.js?v=20261005d"></script><script src="buzz-fair.js?v=20261126a"></script></head>
 <body>

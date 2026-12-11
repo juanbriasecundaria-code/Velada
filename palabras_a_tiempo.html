@@ -856,7 +856,23 @@ body.vb-clean .vb-peek { display: flex; }
   font-size:10px;font-weight:800;color:var(--muted);letter-spacing:.1em;
   text-transform:uppercase;margin:0 .5rem}
 </style>
-<style>.hub-link{position:fixed;top:0;left:max(.6rem,env(safe-area-inset-left));height:44px;margin-top:env(safe-area-inset-top);display:inline-flex;align-items:center;z-index:9992;font-size:11px;font-weight:700;color:rgba(240,239,232,0.7);background:transparent;border:none;padding:0 .3rem;text-decoration:none;letter-spacing:0.04em;transition:color 0.15s;white-space:nowrap}.hub-link:hover{color:#f0efe8}</style><script src="buzzer-rounds.js?v=20261211r"></script><script src="auto-live.js?v=20261005d"></script>
+<style>.hub-link{position:fixed;top:0;left:max(.6rem,env(safe-area-inset-left));height:44px;margin-top:env(safe-area-inset-top);display:inline-flex;align-items:center;z-index:9992;font-size:11px;font-weight:700;color:rgba(240,239,232,0.7);background:transparent;border:none;padding:0 .3rem;text-decoration:none;letter-spacing:0.04em;transition:color 0.15s;white-space:nowrap}.hub-link:hover{color:#f0efe8}
+/* ===== v2 · Fichas de letras ===== */
+.pat-word-rain{opacity:.08!important}
+.pat-title .pt-1,.pat-title .pt-2{display:flex;flex-wrap:nowrap;justify-content:center;gap:.14em;background:none;-webkit-text-fill-color:initial;-webkit-text-stroke:0;color:inherit;text-shadow:none;letter-spacing:0}
+.pat-title{line-height:1.25;margin-bottom:.9rem}
+.pat-title .pt-2{margin-top:.28em;font-size:clamp(1.3rem,6.6vw,2.2rem)}
+.pat-title .pt-1{font-size:clamp(1.7rem,9vw,3rem)}
+.pat-title .tl{position:relative;font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:1.18em;height:1.28em;border-radius:.16em;
+  background:linear-gradient(160deg,#f7e8bd,#e3c982);color:#3a2812;-webkit-text-fill-color:#3a2812;font-weight:900;
+  box-shadow:0 .1em 0 #a8843e,0 .2em .4em rgba(0,0,0,.5);transform:rotate(var(--r,0deg));animation:tlIn .5s cubic-bezier(.2,.9,.3,1.3) backwards;animation-delay:var(--d,0s)}
+.pat-title .tl:after{content:attr(data-v);position:absolute;right:.12em;bottom:.08em;font-size:.32em;font-weight:800;opacity:.7}
+.pat-title .pt-2 .tl{background:linear-gradient(160deg,#c8f060,#9fd03a);box-shadow:0 .1em 0 #5f8a14,0 .2em .4em rgba(0,0,0,.5);color:#1c2a05;-webkit-text-fill-color:#1c2a05}
+.pat-title .sp{display:inline-block;width:.45em}
+@keyframes tlIn{from{opacity:0;transform:translateY(-1.2em) rotate(calc(var(--r,0deg) * 4))}}
+@media (min-width:900px){.pat-title .pt-1{font-size:clamp(3rem,5vw,4.4rem)}.pat-title .pt-2{font-size:clamp(2rem,3.4vw,3rem)}}
+@media (prefers-reduced-motion:reduce){.pat-title .tl{animation:none}}
+</style><script src="buzzer-rounds.js?v=20261211r"></script><script src="auto-live.js?v=20261005d"></script>
 <script src="round-host.js?v=20261005d"></script>
 </head>
 <body>
@@ -2300,6 +2316,24 @@ BuzzerAutoLive.watchReset('palabras',()=>window._palabrasDb,()=>{
   score={a:0,b:0};roundsLog=[];roundBaseline=null;
   saveScore();saveState();syncScoreUI();syncUI();
 });
+
+(function(){
+  var VAL={A:1,E:1,O:1,I:1,S:1,N:1,R:1,L:1,T:1,U:1,D:2,G:2,C:3,B:3,M:3,P:3,H:4,F:4,V:4,Y:4,J:8,Q:5,Z:10};
+  document.querySelectorAll('.pat-title').forEach(function(h){
+    h.setAttribute('aria-label','Palabras a Tiempo');
+    var n=0;
+    h.querySelectorAll('.pt-1,.pt-2').forEach(function(sp){
+      var t=sp.textContent; sp.textContent=''; sp.setAttribute('aria-hidden','true');
+      Array.from(t).forEach(function(ch){
+        var e=document.createElement('i');
+        if(ch===' '){e.className='sp';}
+        else{e.className='tl';e.textContent=ch;e.dataset.v=VAL[ch.toUpperCase()]||2;
+          e.style.setProperty('--r',(((n*37)%9)-4)*0.6+'deg');e.style.setProperty('--d',(n*0.04)+'s');n++;}
+        sp.appendChild(e);
+      });
+    });
+  });
+})();
 </script>
 </body>
 </html>
