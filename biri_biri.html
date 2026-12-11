@@ -19,8 +19,10 @@ body{background:var(--bg);color:var(--ink);font-family:-apple-system,Segoe UI,Ro
   display:flex;flex-direction:column;overflow:hidden}
 h1,h2{font-family:'Fredoka',-apple-system,sans-serif}
 #app{flex:1;display:flex;flex-direction:column;min-height:0}
-.screen{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+.screen{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
   padding:24px;text-align:center;gap:14px;overflow:auto}
+.screen>:first-child{margin-top:auto}
+.screen>:last-child{margin-bottom:auto}
 .wordmark{display:flex;align-items:center;gap:10px;margin-bottom:2px}
 .wordmark .badge{background:var(--ink);color:#fff;width:44px;height:44px;border-radius:12px;
   display:flex;align-items:center;justify-content:center;flex:0 0 44px}
@@ -76,31 +78,56 @@ button:disabled{opacity:.35;cursor:default}
 .players div{display:flex;justify-content:space-between;padding:3px 0}
 .players div .voteicon{color:var(--green)}
 .myvote{display:flex;gap:10px;width:100%;max-width:380px}
-.paddlebtn{flex:1;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:12px 6px;
-  font-weight:700;font-size:.95rem;font-family:'Fredoka',sans-serif}
+.paddlebtn{flex:1;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:18px 6px;
+  font-weight:700;font-size:1.05rem;font-family:'Fredoka',sans-serif}
+.paddlebtn:disabled{opacity:.45}
 .paddlebtn.favor{color:var(--green)}
 .paddlebtn.contra{color:var(--red)}
 .paddlebtn.on.favor{background:var(--green);color:#fff}
 .paddlebtn.on.contra{background:var(--red);color:#fff}
 .rowbtns{display:flex;gap:8px;width:100%;max-width:380px}
 .rowbtns button{flex:1}
-#chooseScreen{gap:18px}
-.choosecards{display:flex;flex-direction:column;gap:14px;width:100%;max-width:340px}
-.bigpaddle{background:#fff;border:4px solid var(--ink);border-radius:20px;padding:26px 16px;
-  font-size:1.6rem;font-weight:700;font-family:'Fredoka',sans-serif;box-shadow:5px 5px 0 var(--ink)}
-.bigpaddle.favor{color:var(--green)}
-.bigpaddle.contra{color:var(--red)}
-#full{position:fixed;inset:0;display:none;align-items:center;justify-content:center;
-  flex-direction:column;gap:0;background:#1b1a18}
-#full.show{display:flex}
-.paddleCard{width:82vw;max-width:340px;aspect-ratio:3/4.2;border:8px solid #111;border-radius:30px;
-  display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;
-  font-family:'Fredoka',sans-serif;font-weight:700;font-size:2.7rem;line-height:1.1;color:#fff;
-  box-shadow:0 12px 0 rgba(0,0,0,.3)}
-.paddleCard.favor{background:var(--green)}
-.paddleCard.contra{background:var(--red)}
-.handle{width:38px;height:130px;background:#111;border-radius:0 0 12px 12px;margin-top:-6px}
-#full small{margin-top:22px;font-size:1rem;font-weight:500;color:#cfcac0;font-family:-apple-system,sans-serif}
+.half{flex:1;width:auto;max-width:none;border-radius:0;padding:0;color:#fff;font-weight:700;
+  font-family:'Fredoka',sans-serif;font-size:min(15vw,10vh);letter-spacing:.02em;display:flex;align-items:center;justify-content:center}
+.half.favor{background:var(--green)}
+.half.contra{background:var(--red)}
+.half:active{filter:brightness(.9)}
+.chooseWrap{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg)}
+.chooseHead{padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 14px;display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center}
+.chooseHead .qtxt{font-family:'Fredoka',sans-serif;font-weight:600;font-size:1.3rem;line-height:1.25;max-width:520px}
+.halves{flex:1;display:flex;flex-direction:column;min-height:0}
+@media (orientation:landscape){ .halves{flex-direction:row} .half{font-size:min(11vw,18vh)} }
+.paddle{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  color:#fff;text-align:center;background:var(--green);cursor:pointer;padding:16px}
+.paddle.contra{background:var(--red)}
+.paddleQ{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);left:18px;right:18px;font-size:1rem;font-weight:600;
+  line-height:1.3;opacity:.92}
+.paddleTxt{font-family:'Fredoka',sans-serif;font-weight:700;line-height:.95}
+.paddle.favor .paddleTxt{font-size:min(26vw,30vh)}
+.paddle.contra .paddleTxt{font-size:min(21vw,26vh)}
+.paddleNote{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);left:16px;right:16px;font-size:.95rem;opacity:.92}
+.paddleCtl{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 60px);left:16px;right:16px;display:flex;justify-content:center}
+.flipbtn{background:#fff;color:var(--ink);max-width:440px;border-radius:16px;padding:15px 18px;font-size:1rem;
+  font-family:-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.modal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:440px;border-radius:22px 22px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom,0px) + 18px);
+  max-height:80vh;overflow:auto;text-align:center}
+.sheet h2{margin:0 0 12px;font-size:1.3rem}
+.opts{display:flex;flex-direction:column;gap:8px;width:100%;max-width:380px;margin:0 auto}
+.opt{background:#fff;color:var(--ink);border:2.5px solid var(--ink);padding:13px 16px;border-radius:14px;max-width:none}
+.opt.sel{background:var(--ink);color:#fff}
+.opt.alt{background:#f1ece2;border-color:#f1ece2}
+.opt.ghostopt{background:transparent;border-color:transparent;color:var(--muted)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:middle}
+.dot.f{background:var(--green)} .dot.c{background:var(--red)}
+.sumcard{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:12px 14px;text-align:left;width:100%;
+  max-width:380px;box-shadow:4px 4px 0 var(--ink)}
+.sumcard .lbl{font-size:.74rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.sumcard .val{font-family:'Fredoka',sans-serif;font-size:1.25rem;font-weight:700;line-height:1.25;margin:3px 0}
+.sumcard .det{font-size:.85rem;color:var(--muted)}
+.persona{display:flex;flex-direction:column;gap:1px;padding:8px 0;border-top:1px solid #eee3d3;font-size:.85rem}
+.persona:first-of-type{border-top:none}
+.persona span{color:var(--muted)}
 .note{color:var(--muted);font-size:.78rem;max-width:340px}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
@@ -115,6 +142,8 @@ let room = null, game = null, role = null, name = '', roomCode = '', pendingCode
 let listenersAttached = false, cardListenerAttached = false;
 let pendingCards = [], deck = [], deckPtr = 0, round = 0, cardsShown = 0, currentText = '';
 let myVote = null, editingIndex = -1, showResult = false;
+let phase = 'vote', lockVotes = {}, roundLog = [], lastSnapRound = 0, myBy = null, myLock = null;
+let endStage = null, lastEndNonce = null, awardNonce = 0, myAward = null, phaseMsg = null, lastSummary = null, namesKey = '';
 let peers = {};
 let audioCtx = null;
 
@@ -166,7 +195,7 @@ function makeGame(db, code){
     presence(data){
       last = data;
       myRef.onDisconnect().remove();
-      myRef.set(data);
+      myRef.set(JSON.parse(JSON.stringify(data)));
     },
     onPeers(cb){
       sub(base.child('peers'), s=>{
@@ -177,7 +206,7 @@ function makeGame(db, code){
     on(evt, cb){
       sub(base.child('events/' + evt), s=>{ const v = s.val(); if(v) cb(v); });
     },
-    emit(evt, data){ base.child('events/' + evt).set(data); },
+    emit(evt, data){ base.child('events/' + evt).set(JSON.parse(JSON.stringify(data))); },
     reset(){ base.child('events').remove(); },
     leave(){
       subs.forEach(([r,h])=>r.off('value', h));
@@ -224,7 +253,8 @@ function wireCopy(){
 }
 function goBack(){
   try{ if(game && game.leave) game.leave(); }catch(e){}
-  role=null; game=null; listenersAttached=false; cardListenerAttached=false; peers={};
+  role=null; game=null; listenersAttached=false; cardListenerAttached=false;
+  resetGameState();
   renderLanding();
 }
 
@@ -300,15 +330,63 @@ async function start(r){
   try{
     roomCode = pendingCode || (r==='dealer' ? genCode() : '');
     game = room.join(roomCode || 'general');
+    resetGameState();
     if(r==='dealer') game.reset();
     if(!listenersAttached){ game.onPeers(onPeers); listenersAttached = true; }
-    if(r==='player' && !cardListenerAttached){ game.on('card', onCard); cardListenerAttached = true; }
-    game.presence({name, role, round, voted:false, choice:null});
+    if(r==='player' && !cardListenerAttached){
+      game.on('card', onCard); game.on('phase', onPhase); game.on('end', onEnd);
+      cardListenerAttached = true;
+    }
+    pushPresence();
     try{ history.replaceState(null, '', '#'+roomCode); }catch(e){}
     if(r==='dealer') renderDealerSetup(); else renderPlayerWait();
   }catch(err){
     render(`<div class="screen"><p>Ocurrió un error al conectar a la sala. Probá recargar la página.</p></div>`);
   }
+}
+
+// ---------- Helpers de partida ----------
+function resetGameState(){
+  round=0; cardsShown=0; deckPtr=0; currentText=''; myVote=null; myBy=null; myLock=null; showResult=false;
+  phase='vote'; lockVotes={}; roundLog=[]; lastSnapRound=0; endStage=null; lastEndNonce=null;
+  awardNonce=0; myAward=null; phaseMsg=null; lastSummary=null; namesKey=''; peers={};
+}
+function pushPresence(){
+  if(!game) return;
+  game.presence({name, role, round, voted:!!myVote, choice:myVote||null, by:myBy||null, award:myAward||null, awardN:awardNonce||null});
+}
+function normCard(s){ return String(s).toLowerCase().replace(/\s+/g,' ').trim(); }
+function parseDeck(text){
+  let arr = null;
+  try{ const j = JSON.parse(text); arr = Array.isArray(j) ? j : (j && Array.isArray(j.cards) ? j.cards : null); }catch(e){}
+  if(!arr) arr = String(text).split(/\r?\n/);
+  return arr
+    .map(x=> typeof x==='string' ? x : (x && typeof x.text==='string' ? x.text : ''))
+    .map(s=> s.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '').trim().slice(0,140))
+    .filter(Boolean);
+}
+function otherNames(){
+  const out = [];
+  Object.values(peers).forEach(p=>{ const n = p.name || 'Jugador/a'; if(n!==name && !out.includes(n)) out.push(n); });
+  return out;
+}
+// Ventana "¿Quién te convenció?" — cb(nombre) o cb(null) si fue "nadie en particular"; cancelar no llama a cb
+function askPersuader(cb){
+  const names = otherNames();
+  const m = document.createElement('div');
+  m.className = 'modal';
+  m.innerHTML = `<div class="sheet"><h2>¿Quién te convenció?</h2><div class="opts">`
+    + names.map((n,i)=>`<button class="opt" data-i="${i}">${esc(n)}</button>`).join('')
+    + `<button class="opt alt" data-i="-1">Nadie en particular</button>`
+    + `<button class="opt ghostopt" data-i="-2">Cancelar</button></div></div>`;
+  document.body.appendChild(m);
+  m.onclick = e=>{
+    const b = e.target.closest('[data-i]');
+    if(!b && e.target!==m) return;
+    const i = b ? +b.dataset.i : -2;
+    m.remove();
+    if(i>=0) cb(names[i]); else if(i===-1) cb(null);
+  };
 }
 
 // ---------- Dealer: card builder ----------
@@ -319,15 +397,22 @@ function renderDealerSetup(){
       ${backBtn()}
       <div class="codepill">Sala <b>${esc(roomCode)}</b> <button class="ghost small" id="bCopy">Copiar link</button></div>
       <h1 class="title" style="font-size:1.5rem">Cargá las cartas</h1>
-      <p class="sub">Agregá una consigna a la vez con el +. Tocá una para editarla.</p>
+      <p class="sub">Agregá una consigna a la vez con el +. Tocá una para editarla. Se guardan solas en este dispositivo.</p>
       <div class="addrow">
         <input id="cardInput" placeholder="Ej: Hay mentiras piadosas que está bien decir" maxlength="140">
         <button id="bAdd">+</button>
       </div>
       <div class="cardlist" id="cardList"></div>
+      <div class="rowbtns">
+        <button class="ghost small" id="bExport">⬇ Exportar</button>
+        <button class="ghost small" id="bImport">⬆ Importar</button>
+      </div>
+      <p class="note" id="deckNote">Exportá las cartas a un archivo para tener respaldo o pasarlas a otro celular.</p>
+      <input type="file" id="fileInp" accept=".json,.txt,text/plain,application/json" style="display:none">
       <button id="bGo" disabled>Empezar a repartir →</button>
     </div>`);
   wireBack(); wireCopy();
+  const note = t=>{ const n=document.getElementById('deckNote'); if(n) n.textContent=t; };
   const inp = document.getElementById('cardInput');
   const addIt = ()=>{
     const v = inp.value.trim();
@@ -339,6 +424,34 @@ function renderDealerSetup(){
   };
   document.getElementById('bAdd').onclick = addIt;
   inp.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); addIt(); } });
+  document.getElementById('bExport').onclick = ()=>{
+    if(!pendingCards.length){ note('No hay cartas para exportar todavía.'); return; }
+    const data = JSON.stringify({app:'biri-biri', version:1, exported:new Date().toISOString(), cards:pendingCards}, null, 2);
+    const url = URL.createObjectURL(new Blob([data], {type:'application/json'}));
+    const a = document.createElement('a');
+    a.href = url; a.download = 'biri-biri-cartas.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 1500);
+    note(`Exportadas ${pendingCards.length} cartas (biri-biri-cartas.json).`);
+  };
+  const fileInp = document.getElementById('fileInp');
+  document.getElementById('bImport').onclick = ()=> fileInp.click();
+  fileInp.onchange = e=>{
+    const f = e.target.files && e.target.files[0];
+    if(!f) return;
+    const rd = new FileReader();
+    rd.onload = ()=>{
+      const items = parseDeck(String(rd.result||''));
+      const have = new Set(pendingCards.map(normCard));
+      let added = 0, dup = 0;
+      items.forEach(t=>{ const k = normCard(t); if(have.has(k)){ dup++; } else { have.add(k); pendingCards.push(t); added++; } });
+      saveDeck(); renderCardList();
+      note(items.length ? `Importadas ${added} cartas` + (dup ? ` · ${dup} repetidas omitidas` : '') : 'El archivo no tenía cartas.');
+    };
+    rd.onerror = ()=> note('No se pudo leer el archivo.');
+    rd.readAsText(f);
+    e.target.value = '';
+  };
   document.getElementById('bGo').onclick = ()=>{
     if(!pendingCards.length) return;
     deck = pendingCards.slice();
@@ -387,19 +500,53 @@ function renderCardList(){
   if(go){ go.disabled = pendingCards.length===0; go.textContent = `Empezar a repartir → (${pendingCards.length})`; }
 }
 
+// ---------- Dealer: partida ----------
 function shuffleDeck(){
   deck = deck.slice();
   for(let i=deck.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [deck[i],deck[j]]=[deck[j],deck[i]]; }
   deckPtr = 0;
 }
+// Guarda en el historial cómo terminó la carta actual (voto 1, voto final, quién convenció)
+function snapshotRound(){
+  if(!currentText || round===lastSnapRound) return;
+  const cur = {};
+  Object.values(peers).filter(p=>p.role==='player' && p.round===round && p.voted && p.choice).forEach(p=>{
+    cur[p.name||'Jugador/a'] = {c:p.choice, by:p.by||null};
+  });
+  if(myVote) cur[name] = {c:myVote, by:myBy};
+  const votes = {};
+  Object.keys(cur).forEach(n=>{
+    const c2 = cur[n].c, c1 = lockVotes[n] || c2;
+    votes[n] = {c1, c2, by: c1!==c2 ? cur[n].by : null};
+  });
+  lastSnapRound = round;
+  if(Object.keys(votes).length) roundLog.push({text: currentText, votes});
+}
 function nextCard(){
+  snapshotRound();
   if(deckPtr>=deck.length) shuffleDeck();
   currentText = deck[deckPtr++];
   round = (Number.isFinite(round) ? round : 0) + 1;
   cardsShown++;
-  myVote = null; showResult = false;
+  myVote = null; myBy = null; myLock = null; lockVotes = {}; showResult = false; phase = 'vote';
   game.emit('card', {round, text: currentText});
-  game.presence({name, role, round, voted:false, choice:null});
+  game.emit('phase', {round, phase:'vote', t:Date.now()});
+  pushPresence();
+  updateDealerView();
+}
+function lockNow(){
+  lockVotes = {};
+  Object.values(peers).filter(p=>p.role==='player' && p.round===round && p.voted && p.choice).forEach(p=>{
+    lockVotes[p.name||'Jugador/a'] = p.choice;
+  });
+  myLock = myVote;
+  if(myVote) lockVotes[name] = myVote;
+}
+function advancePhase(){
+  if(phase==='vote'){ lockNow(); phase='debate'; showResult=true; }
+  else if(phase==='debate'){ phase='revote'; }
+  else { nextCard(); return; }
+  game.emit('phase', {round, phase, t:Date.now()});
   updateDealerView();
 }
 function renderDealerGame(){
@@ -410,34 +557,54 @@ function renderDealerGame(){
       <div class="counter" id="tally"></div>
       <div class="result" id="result"></div>
       <div class="rowbtns">
-        <button class="ghost" id="bResult">Ver resultado</button>
-        <button id="bNext">Siguiente carta →</button>
+        <button id="bPhase" style="flex:2"></button>
+        <button class="ghost" id="bSkip">Saltar carta</button>
       </div>
       <div class="myvote">
         <button class="paddlebtn favor" id="mvFavor">A FAVOR</button>
         <button class="paddlebtn contra" id="mvContra">EN CONTRA</button>
       </div>
       <div class="players" id="playersList"></div>
+      <button class="ghost small" id="bEnd">🏁 Terminar y ver resumen</button>
+      <p class="note" id="endMsg" style="display:none"></p>
     </div>`);
   wireCopy();
-  document.getElementById('bNext').onclick = nextCard;
-  document.getElementById('bResult').onclick = ()=>{ showResult = true; updateDealerView(); };
+  document.getElementById('bPhase').onclick = advancePhase;
+  document.getElementById('bSkip').onclick = nextCard;
   document.getElementById('mvFavor').onclick = ()=>castVote('favor');
   document.getElementById('mvContra').onclick = ()=>castVote('contra');
+  document.getElementById('bEnd').onclick = ()=>{
+    if(!confirm('¿Terminar la partida y ver el resumen?')) return;
+    startAward();
+  };
+}
+function countsNow(){
+  const pp = Object.values(peers).filter(p=>p.role==='player' && p.round===round && p.voted && p.choice);
+  let f = pp.filter(p=>p.choice==='favor').length, c = pp.length - f;
+  if(myVote==='favor') f++; else if(myVote==='contra') c++;
+  return {f, c};
 }
 function updateDealerView(){
+  if(endStage==='award'){ updateAwardStatus(); return; }
   const d = document.getElementById('dealerCardTxt'); if(d) d.textContent = currentText;
   const n = document.querySelector('#dealerCard .cardnum'); if(n) n.textContent = `${cardsShown}`;
   const playerPeers = Object.values(peers).filter(p=>p.role==='player');
-  const votedCount = playerPeers.filter(p=>p.round===round && p.voted).length + (myVote?1:0);
+  const cur = playerPeers.filter(p=>p.round===round);
+  const votedCount = cur.filter(p=>p.voted).length + (myVote?1:0);
   const total = playerPeers.length + 1;
-  const t = document.getElementById('tally'); if(t) t.innerHTML = `${ic('users',15)} ${votedCount}/${total} votaron esta carta`;
+  const isFlip = p=> lockVotes[p.name||'Jugador/a'] && p.choice && p.choice!==lockVotes[p.name||'Jugador/a'];
+  const flips = cur.filter(isFlip).length + ((myLock && myVote && myVote!==myLock) ? 1 : 0);
+  const t = document.getElementById('tally');
+  if(t){
+    if(phase==='vote') t.innerHTML = `${ic('users',15)} ${votedCount}/${total} votaron esta carta`;
+    else if(phase==='debate') t.innerHTML = `🗣️ Votos cerrados — ¡a debatir!`;
+    else t.innerHTML = `🔁 Segunda votación`;
+  }
   const r = document.getElementById('result');
   if(r){
     if(showResult){
-      const favor = playerPeers.filter(p=>p.round===round && p.choice==='favor').length + (myVote==='favor'?1:0);
-      const contra = playerPeers.filter(p=>p.round===round && p.choice==='contra').length + (myVote==='contra'?1:0);
-      r.innerHTML = `<span class="f">${favor} a favor</span> · <span class="c">${contra} en contra</span>`;
+      const {f, c} = countsNow();
+      r.innerHTML = `<span class="f">${f} a favor</span> · <span class="c">${c} en contra</span>` + (phase==='revote' ? ` · 🔁 ${flips} ${flips===1?'cambió':'cambiaron'}` : '');
     } else r.innerHTML = '';
   }
   const list = document.getElementById('playersList');
@@ -449,16 +616,188 @@ function updateDealerView(){
       let label = p.name || 'Jugador/a';
       if(counts[label]>1){ seen[label]=(seen[label]||0)+1; label += ` (${seen[label]})`; }
       const voted = p.round===round && p.voted;
-      return `<div><span>${esc(label)}</span><span>${voted ? `<span class="voteicon">${ICONS.check}</span>` : '…'}</span></div>`;
+      let st;
+      if(phase==='vote') st = voted ? `<span class="voteicon">${ICONS.check}</span>` : '…';
+      else if(!voted) st = '—';
+      else st = `<i class="dot ${p.choice==='favor'?'f':'c'}"></i>` + (isFlip(p) ? ` 🔁${p.by?' por '+esc(p.by):''}` : '');
+      return `<div><span>${esc(label)}</span><span>${st}</span></div>`;
     }).join('') || '<div>Esperando jugadores…</div>';
   }
   const fb=document.getElementById('mvFavor'), cb=document.getElementById('mvContra');
-  if(fb&&cb){ fb.classList.toggle('on', myVote==='favor'); cb.classList.toggle('on', myVote==='contra'); }
+  if(fb&&cb){
+    fb.classList.toggle('on', myVote==='favor'); cb.classList.toggle('on', myVote==='contra');
+    const locked = phase==='debate' || (phase==='revote' && !myLock);
+    fb.disabled = cb.disabled = locked;
+  }
+  const bp = document.getElementById('bPhase');
+  if(bp) bp.textContent = phase==='vote' ? 'Cerrar votos y debatir' : phase==='debate' ? 'Segunda votación 🔁' : 'Siguiente carta →';
 }
 function castVote(v){
+  if(phase==='debate') return;
+  if(phase==='revote'){
+    if(!myLock || v===myVote) return;
+    if(v===myLock){ myVote = v; myBy = null; pushPresence(); updateDealerView(); return; }
+    askPersuader(by=>{ myVote = v; myBy = by; pushPresence(); updateDealerView(); });
+    return;
+  }
   myVote = v;
-  game.presence({name, role, round, voted:true, choice:v});
+  pushPresence();
   updateDealerView();
+}
+
+// ---------- Fin de partida: mejor defensa + resumen ----------
+function startAward(){
+  snapshotRound();
+  if(!roundLog.length){
+    const m = document.getElementById('endMsg');
+    if(m){ m.style.display='block'; m.textContent = 'Todavía no hay votos para resumir.'; }
+    return;
+  }
+  endStage = 'award'; awardNonce = Date.now(); myAward = null;
+  pushPresence();
+  game.emit('end', {stage:'award', nonce:'a'+awardNonce, awardN:awardNonce});
+  renderDealerAward();
+}
+function awardList(selected){
+  const names = otherNames();
+  if(!names.length) return '<p class="note">No hay otras personas para votar.</p>';
+  return `<div class="opts" id="awList">` + names.map(n=>
+    `<button class="opt${n===selected?' sel':''}" data-aw="${esc(n)}">${esc(n)}</button>`).join('') + `</div>`;
+}
+function wireAward(){
+  document.querySelectorAll('#awList [data-aw]').forEach(b=>{
+    b.onclick = ()=>{
+      myAward = b.dataset.aw;
+      pushPresence();
+      if(role==='dealer') renderDealerAward(); else renderAward();
+    };
+  });
+}
+function renderDealerAward(){
+  render(`
+    <div class="screen">
+      <h1 class="title" style="font-size:1.5rem">🏆 Mejor defensa</h1>
+      <p class="sub">Todos eligen en su celular quién defendió mejor su postura. Elegí vos también (no vale votarte a vos).</p>
+      ${awardList(myAward)}
+      <div class="counter" id="awStatus"></div>
+      <button id="bShowSum">Mostrar resumen 🏆</button>
+      <button class="ghost" id="bResume">← Seguir jugando</button>
+    </div>`);
+  wireAward();
+  document.getElementById('bShowSum').onclick = showSummary;
+  document.getElementById('bResume').onclick = resumePlay;
+  updateAwardStatus();
+}
+function updateAwardStatus(){
+  const s = document.getElementById('awStatus'); if(!s) return;
+  const pp = Object.values(peers).filter(p=>p.role==='player');
+  const done = pp.filter(p=>p.awardN===awardNonce && p.award).length + (myAward?1:0);
+  s.innerHTML = `${ic('users',15)} ${done}/${pp.length+1} eligieron`;
+}
+function resumePlay(){
+  endStage = null; myAward = null; awardNonce = 0;
+  game.emit('end', {stage:'resume', nonce:'r'+Date.now()});
+  pushPresence();
+  renderDealerGame();
+  updateDealerView();
+}
+function topBy(obj){
+  let max = 0;
+  Object.values(obj).forEach(v=>{ if(v>max) max=v; });
+  if(!max) return null;
+  return {names:Object.keys(obj).filter(k=>obj[k]===max), n:max};
+}
+function computeSummary(awards){
+  const H = roundLog, S = {cards:H.length};
+  const people = {}, solo = {}, convinced = {}, influenced = {}, cardStats = [];
+  let flips = 0;
+  H.forEach(h=>{
+    const ents = Object.entries(h.votes), n = ents.length;
+    const f = ents.filter(([,v])=>v.c2==='favor').length, c = n - f;
+    cardStats.push({text:h.text, f, c, n});
+    ents.forEach(([nm,v])=>{
+      const p = people[nm] || (people[nm] = {n:0, f:0});
+      p.n++; if(v.c2==='favor') p.f++;
+      if(v.c1!==v.c2){ flips++; influenced[nm] = (influenced[nm]||0)+1; if(v.by) convinced[v.by] = (convinced[v.by]||0)+1; }
+      if(n>=3 && f!==c){ const minor = f<c ? 'favor' : 'contra'; if(v.c2===minor) solo[nm] = (solo[nm]||0)+1; }
+    });
+  });
+  // carta más polémica: la más pareja
+  let pool = cardStats.filter(s=>s.n>=3);
+  if(!pool.length) pool = cardStats.filter(s=>s.n>=2);
+  pool = pool.filter(s=>s.f>0 && s.c>0);
+  if(pool.length){
+    pool.sort((a,b)=> Math.abs(a.f-a.c)/a.n - Math.abs(b.f-b.c)/b.n || b.n-a.n);
+    S.polemica = {text:pool[0].text, f:pool[0].f, c:pool[0].c};
+  }
+  // afinidad entre personas
+  const names = Object.keys(people), minCommon = Math.min(3, H.length), pairs = [];
+  for(let i=0;i<names.length;i++) for(let j=i+1;j<names.length;j++){
+    let common = 0, same = 0;
+    H.forEach(h=>{ const a=h.votes[names[i]], b=h.votes[names[j]]; if(a&&b){ common++; if(a.c2===b.c2) same++; } });
+    if(common>=minCommon) pairs.push({a:names[i], b:names[j], n:common, pct:Math.round(100*same/common)});
+  }
+  if(pairs.length){
+    const best = pairs.slice().sort((x,y)=> y.pct-x.pct || y.n-x.n)[0];
+    const worst = pairs.slice().sort((x,y)=> x.pct-y.pct || y.n-x.n)[0];
+    S.afin = best;
+    if(worst.pct < best.pct) S.opuesto = worst;
+  }
+  S.personas = names.sort().map(nm=>{
+    const mine = pairs.filter(p=>p.a===nm || p.b===nm).map(p=>({o: p.a===nm ? p.b : p.a, pct:p.pct, n:p.n}));
+    const o = {name:nm, n:people[nm].n, pf:Math.round(100*people[nm].f/people[nm].n)};
+    if(mine.length){
+      const b = mine.slice().sort((x,y)=> y.pct-x.pct || y.n-x.n)[0];
+      const w = mine.slice().sort((x,y)=> x.pct-y.pct || y.n-x.n)[0];
+      o.afin = {name:b.o, pct:b.pct};
+      if(w.pct < b.pct) o.opuesto = {name:w.o, pct:w.pct};
+    }
+    return o;
+  });
+  S.flips = flips;
+  S.solitario = topBy(solo);
+  S.convincente = topBy(convinced);
+  S.influenciable = topBy(influenced);
+  S.defensa = topBy(awards);
+  return JSON.parse(JSON.stringify(S));
+}
+function showSummary(){
+  const tally = {};
+  Object.values(peers).filter(p=>p.role==='player' && p.awardN===awardNonce && p.award).forEach(p=>{ tally[p.award] = (tally[p.award]||0)+1; });
+  if(myAward) tally[myAward] = (tally[myAward]||0)+1;
+  lastSummary = computeSummary(tally);
+  endStage = 'summary';
+  game.emit('end', {stage:'summary', nonce:'s'+Date.now(), summary:lastSummary});
+  renderSummary();
+}
+function nm2(s){ return (s.names||[]).map(esc).join(' y '); }
+function renderSummary(){
+  const S = lastSummary || {cards:0};
+  const sec = (emoji, label, val, det)=> `<div class="sumcard"><div class="lbl">${emoji} ${label}</div><div class="val">${val}</div>${det?`<div class="det">${det}</div>`:''}</div>`;
+  const parts = [];
+  if(S.defensa) parts.push(sec('🏆','Mejor defensa', nm2(S.defensa), `${S.defensa.n} ${S.defensa.n===1?'voto':'votos'}`));
+  if(S.convincente) parts.push(sec('🎯','Más convincente', nm2(S.convincente), `Logró ${S.convincente.n} ${S.convincente.n===1?'cambio':'cambios'} de postura`));
+  if(S.polemica) parts.push(sec('🔥','Carta más polémica', esc(S.polemica.text), `${S.polemica.f} a favor · ${S.polemica.c} en contra`));
+  if(S.solitario) parts.push(sec('🐺','Más solitario/a', nm2(S.solitario), `Votó distinto al resto ${S.solitario.n} ${S.solitario.n===1?'vez':'veces'}`));
+  if(S.afin) parts.push(sec('💞','Dúo más afín', `${esc(S.afin.a)} y ${esc(S.afin.b)}`, `Coincidieron en el ${S.afin.pct}% de ${S.afin.n} cartas`));
+  if(S.opuesto) parts.push(sec('⚡','Dúo más opuesto', `${esc(S.opuesto.a)} y ${esc(S.opuesto.b)}`, `Coincidieron solo en el ${S.opuesto.pct}% de ${S.opuesto.n} cartas`));
+  if(S.influenciable) parts.push(sec('🔁','Se dejó convencer más', nm2(S.influenciable), `Cambió de postura ${S.influenciable.n} ${S.influenciable.n===1?'vez':'veces'} (${S.flips} cambios en total)`));
+  const people = (S.personas||[]).map(p=>
+    `<div class="persona"><b>${esc(p.name)}</b><span>${p.pf}% a favor · ${100-p.pf}% en contra</span>`
+    + (p.afin ? `<span>Más afín: ${esc(p.afin.name)} (${p.afin.pct}%)</span>` : '')
+    + (p.opuesto ? `<span>Más opuesto/a: ${esc(p.opuesto.name)} (${p.opuesto.pct}%)</span>` : '')
+    + `</div>`).join('');
+  render(`
+    <div class="screen">
+      <h1 class="title" style="font-size:1.7rem">Resumen de la noche</h1>
+      <p class="sub">${S.cards} ${S.cards===1?'carta jugada':'cartas jugadas'}</p>
+      ${parts.join('') || '<p class="note">No hay suficientes datos para armar el resumen.</p>'}
+      ${people ? `<div class="sumcard"><div class="lbl">👥 Por persona</div>${people}</div>` : ''}
+      ${role==='dealer' ? '<button id="bResume">← Seguir jugando</button>' : ''}
+      <button class="ghost" id="bBack">&larr; Salir</button>
+    </div>`);
+  wireBack();
+  const br = document.getElementById('bResume'); if(br) br.onclick = resumePlay;
 }
 
 // ---------- Player ----------
@@ -471,52 +810,149 @@ function renderPlayerWait(){
     <p class="sub">Esperando que repartan la primera carta…</p></div>`);
   wireBack();
 }
+function renderLate(){
+  render(`<div class="screen">
+    ${backBtn()}
+    <div class="wordmark"><div class="badge">${ic('cards',22)}</div></div>
+    <h1 class="title" style="font-size:1.4rem">Esta carta ya se votó</h1>
+    <p class="sub">Esperá la próxima 🙂</p></div>`);
+  wireBack();
+}
+function renderPlayerScreen(){
+  if(role!=='player') return;
+  if(endStage==='award') return renderAward();
+  if(endStage==='summary') return renderSummary();
+  if(!currentText) return renderPlayerWait();
+  if(phase==='vote') return myVote ? renderPaddle() : renderChoose();
+  if(phase==='debate') return myVote ? renderPaddle() : renderLate();
+  return (myLock||myVote) ? renderPaddle() : renderLate();
+}
 function renderChoose(){
   render(`
-    <div class="screen" id="chooseScreen">
-      ${backBtn()}
-      <h1 class="title" style="font-size:1.4rem">Elegí tu postura</h1>
-      <div class="choosecards">
-        <button class="bigpaddle favor" id="pFavor">A FAVOR</button>
-        <button class="bigpaddle contra" id="pContra">EN CONTRA</button>
+    <div class="chooseWrap">
+      <div class="chooseHead">
+        ${backBtn()}
+        <div class="qtxt">${esc(currentText)}</div>
       </div>
-    </div>
-    <div id="full"><div class="paddleCard" id="fullLabel"></div><div class="handle"></div><small>Tocá para volver a elegir</small></div>`);
+      <div class="halves">
+        <button class="half favor" id="pFavor">A FAVOR</button>
+        <button class="half contra" id="pContra">EN CONTRA</button>
+      </div>
+    </div>`);
   document.getElementById('pFavor').onclick = ()=>playerVote('favor');
   document.getElementById('pContra').onclick = ()=>playerVote('contra');
-  document.getElementById('full').onclick = ()=>{
-    document.getElementById('full').classList.remove('show');
-  };
   wireBack();
 }
 function playerVote(v){
+  if(phase!=='vote') return;
   myVote = v;
-  game.presence({name, role, round, voted:true, choice:v});
-  const full = document.getElementById('full');
-  const label = document.getElementById('fullLabel');
-  full.classList.add('show');
-  label.classList.remove('favor','contra');
-  label.classList.add(v);
-  label.textContent = v==='favor' ? 'A FAVOR' : 'EN CONTRA';
+  pushPresence();
+  renderPaddle();
+}
+function renderPaddle(){
+  const v = myVote, cls = v==='favor' ? 'favor' : 'contra';
+  const lbl = v==='favor' ? 'A<br>FAVOR' : 'EN<br>CONTRA';
+  let note = '', ctl = '';
+  if(phase==='vote') note = 'Tocá para cambiar tu voto';
+  else if(phase==='debate') note = 'Votos cerrados · ¡a debatir!';
+  else {
+    const other = myLock==='favor' ? 'EN CONTRA' : 'A FAVOR';
+    if(myVote===myLock){
+      note = 'Segunda votación · si no tocás nada, mantenés tu postura';
+      ctl = `<button class="flipbtn" id="bFlip">🔁 Me convencieron: pasarme a ${other}</button>`;
+    } else {
+      note = 'Cambiaste de postura' + (myBy ? ` · te convenció ${esc(myBy)}` : '');
+      ctl = `<button class="flipbtn" id="bFlip">↩ Volver a mi postura original</button>`;
+    }
+  }
+  render(`
+    <div class="paddle ${cls}" id="paddle">
+      <div class="paddleQ">${esc(currentText)}</div>
+      <div class="paddleTxt">${lbl}</div>
+      ${ctl ? `<div class="paddleCtl">${ctl}</div>` : ''}
+      <div class="paddleNote">${note}</div>
+    </div>`);
+  if(phase==='vote'){
+    document.getElementById('paddle').onclick = ()=> renderChoose();
+  } else if(phase==='revote'){
+    const bf = document.getElementById('bFlip');
+    if(bf) bf.onclick = ()=>{
+      if(myVote===myLock){
+        const nv = myLock==='favor' ? 'contra' : 'favor';
+        askPersuader(by=>{ myVote = nv; myBy = by; pushPresence(); renderPaddle(); });
+      } else { myVote = myLock; myBy = null; pushPresence(); renderPaddle(); }
+    };
+  }
+}
+function renderAward(){
+  namesKey = JSON.stringify(otherNames());
+  render(`
+    <div class="screen">
+      ${backBtn()}
+      <h1 class="title" style="font-size:1.5rem">🏆 Mejor defensa</h1>
+      <p class="sub">¿Quién defendió mejor su postura esta noche? No vale votarte a vos.</p>
+      ${awardList(myAward)}
+      <p class="note">${myAward ? 'Listo ✓ Esperá el resumen. Podés cambiar tu elección.' : 'Tocá un nombre para elegir.'}</p>
+    </div>`);
+  wireAward(); wireBack();
 }
 
-// ---------- Shared events ----------
+// ---------- Eventos compartidos ----------
 function onCard(msg){
   if(!msg || typeof msg.round !== 'number' || !Number.isFinite(msg.round) || msg.round<=round) return;
-  round = msg.round; currentText = msg.text; myVote = null;
+  round = msg.round; currentText = msg.text; myVote = null; myBy = null; myLock = null; phase = 'vote';
+  endStage = null;
   if(role==='player'){
-    game.presence({name, role, round, voted:false, choice:null});
+    pushPresence();
+    if(phaseMsg && phaseMsg.round===round && phaseMsg.phase!=='vote'){ applyPhase(true); return; }
     renderChoose();
     notify();
+  }
+}
+function onPhase(msg){
+  if(!msg || typeof msg.round !== 'number') return;
+  phaseMsg = msg;
+  if(role==='player' && msg.round===round) applyPhase(false);
+}
+function applyPhase(fromCard){
+  if(!phaseMsg || phaseMsg.round!==round) return;
+  const prev = phase;
+  phase = phaseMsg.phase;
+  if(phase==='debate') myLock = myVote;
+  if(phase==='revote' && myLock==null) myLock = myVote;
+  if(endStage) return;
+  if(phase===prev && !fromCard) return;
+  renderPlayerScreen();
+  if(phase==='revote') notify();
+}
+function onEnd(msg){
+  if(role!=='player' || !msg || !msg.stage) return;
+  if(msg.nonce && msg.nonce===lastEndNonce) return;
+  lastEndNonce = msg.nonce || null;
+  if(msg.stage==='award'){
+    endStage = 'award'; awardNonce = msg.awardN || 0; myAward = null;
+    pushPresence(); renderAward(); notify();
+  } else if(msg.stage==='summary'){
+    endStage = 'summary'; lastSummary = msg.summary || {cards:0};
+    renderSummary();
+  } else if(msg.stage==='resume'){
+    endStage = null; myAward = null; awardNonce = 0;
+    pushPresence();
+    renderPlayerScreen();
   }
 }
 function onPeers(list){
   peers = {};
   (list||[]).forEach(p=>{ if(p && p.id!==undefined) peers[p.id]=p; else peers[Math.random()]=p; });
   if(role==='dealer') updateDealerView();
+  else if(role==='player' && endStage==='award'){
+    const k = JSON.stringify(otherNames());
+    if(k!==namesKey) renderAward();
+  }
 }
 
 renderLanding();
+
 </script>
 </body>
 </html>
