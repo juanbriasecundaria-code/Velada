@@ -3,51 +3,237 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2a1210">
 <title>Rockola</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600;700&family=Limelight&display=swap" rel="stylesheet">
 <style>
-:root{--fondo:#2b1245;--panel:#f6e7c8;--tinta:#24103a;--boton:#ffb000;--luz:#5ee6d0;--mal:#ff6b6b}
+:root{
+  --sala:#2a1210;
+  --nogal:linear-gradient(180deg,#76421f,#592c14);
+  --grano:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 2px,transparent 2px 9px);
+  --marfil:#efe1ba;
+  --rojo:#a3202a;
+  --ambar:#ffb53d;
+  --tinta:#2b1208;
+  --cromo:linear-gradient(180deg,#f6f8fa,#aab1b8 45%,#e9edf0 55%,#8b929a);
+  --display:"Limelight","Rye",Georgia,serif;
+  --texto:"Josefin Sans","Trebuchet MS",sans-serif;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--fondo);color:var(--panel);font:17px/1.5 "Trebuchet MS",sans-serif}
-main{max-width:980px;margin:auto;padding:24px 16px}
-h1{font:italic 900 52px/1 Georgia,serif;color:var(--boton);margin:0 0 20px}
-section{background:var(--panel);color:var(--tinta);border-radius:60px 60px 14px 14px;padding:36px 20px 20px;margin-bottom:16px}
-input,select{width:100%;padding:10px;font:inherit;margin:4px 0 10px}
-button{font:bold 17px "Trebuchet MS",sans-serif;background:var(--boton);color:var(--tinta);border:2px solid var(--tinta);border-radius:30px;padding:10px 18px;margin:4px 2px;cursor:pointer}
-button:focus-visible{outline:3px solid var(--luz)}
-button:disabled{opacity:.4;cursor:default}
-code{word-break:break-all}
-#carta{font:bold 26px Georgia,serif;text-align:center;min-height:72px;margin:0 0 8px}
-#carta.ok{color:#127a4a}#carta.mal{color:#b3261e}
-#aviso{color:var(--luz);min-height:48px}
-.equipo{background:#3d2160;border:3px solid transparent;border-radius:14px;padding:12px;margin-bottom:12px}
-.equipo.activo{border-color:var(--boton)}
-.equipo h2{margin:0 0 8px;font:bold 20px Georgia,serif;color:var(--boton)}
-.linea{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
-.nota{background:var(--panel);color:var(--tinta);border-radius:10px;padding:6px 10px;text-align:center;min-width:76px}
-.nota b{display:block;font:900 22px Georgia,serif}
-.nota small{display:block;font-size:12px;line-height:1.2}
-.hueco{margin:0;padding:6px 10px;min-width:34px;background:transparent;color:var(--luz);border:2px dashed var(--luz)}
-.hueco.sel{background:var(--luz);color:var(--tinta);border-style:solid}
-.hueco:disabled{visibility:hidden}
-.hueco.rob{background:var(--mal);color:#fff;border-style:solid}
-fieldset{border:2px solid var(--tinta);border-radius:12px;margin:8px 0}
-[hidden]{display:none}
-#celus{margin:12px 0}#celus summary{cursor:pointer;font-weight:bold}
-.qr{display:inline-block;text-align:center;margin:8px 16px 8px 0}
+[hidden]{display:none!important}
+html{font-size:17px}
+@media (min-width:1500px){html{font-size:20px}}
+body{margin:0;min-height:100vh;color:var(--marfil);font:1rem/1.5 var(--texto);
+  background:radial-gradient(ellipse at 50% 25%,#4d1c15 0,var(--sala) 55%,#190907 100%) fixed}
+main{max-width:980px;margin:auto;padding:1.5rem 1rem 3rem}
+.jugando main{max-width:none}
+h1{font:400 clamp(2.6rem,9vw,4.6rem)/1 var(--display);color:var(--ambar);text-align:center;margin:0 0 1.5rem;
+  text-shadow:0 0 .25em rgba(255,181,61,.65),0 0 .9em rgba(255,96,40,.45)}
+.jugando h1,.celu h1{display:none}
+
+/* ---------- Paneles de configuración: un tubo de marfil con raya roja ---------- */
+.panel{--r:clamp(44px,12vw,92px);
+  background:var(--grano),var(--nogal);color:var(--marfil);
+  border:12px solid var(--marfil);border-radius:var(--r) var(--r) 18px 18px;
+  padding:2.6rem 1.6rem 1.6rem;margin:0 0 1.4rem;
+  box-shadow:inset 0 0 0 4px var(--rojo),inset 0 0 0 10px var(--marfil),inset 0 0 40px rgba(0,0,0,.5),0 18px 40px rgba(0,0,0,.55)}
+label{display:block;font-weight:700}
+input,select{width:100%;padding:.65em .9em;font:inherit;color:var(--tinta);background:#fbf4de;
+  border:2px solid #b8a574;border-radius:.6rem;margin:.3rem 0 1rem}
+input[type=checkbox]{accent-color:var(--rojo)}
+code{word-break:break-all;background:rgba(0,0,0,.4);color:#ffd99a;padding:.1em .4em;border-radius:.3em}
+fieldset{border:2px solid rgba(239,225,186,.35);border-radius:.8rem;margin:.6rem 0 1rem;padding:.6rem 1rem}
+legend{padding:0 .4rem;font-weight:700}
+#mazos{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.1rem 1rem}
+#celus{margin:1rem 0}
+#celus summary{cursor:pointer;font-weight:700}
+.qr{display:inline-block;text-align:center;margin:.6rem 1rem .6rem 0;font-weight:700}
 .qr canvas,.qr img{background:#fff;padding:6px;border-radius:8px}
+
+/* ---------- Botones ---------- */
+button{font:700 1rem var(--texto);color:var(--tinta);cursor:pointer;
+  background:linear-gradient(#f8eed2,#dcc999);border:2px solid #a8946a;border-radius:999px;
+  padding:.6em 1.2em;margin:.25rem .15rem;
+  box-shadow:0 3px 0 #7b6a45,0 6px 10px rgba(0,0,0,.35);transition:transform .08s,box-shadow .08s}
+button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #7b6a45,0 2px 4px rgba(0,0,0,.35)}
+button.principal{color:#fff4dc;text-shadow:0 1px 0 rgba(0,0,0,.45);
+  background:linear-gradient(#c2323a,#8f171f);border-color:#5f0d13;box-shadow:0 3px 0 #4c0a10,0 6px 10px rgba(0,0,0,.4)}
+button:disabled{opacity:.4;cursor:default;filter:saturate(.4)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button.chico{background:transparent;color:var(--marfil);border:1px solid rgba(239,225,186,.45);box-shadow:none;
+  font-weight:600;font-size:.9rem;padding:.4em 1em}
+
+/* ---------- Avisos ---------- */
+#aviso{color:#ffd99a;min-height:1.5em;margin:.8rem 0 0;text-align:center}
+#aviso:empty{min-height:0;margin:0}
+
+/* ---------- Casilleros de la línea del tiempo ---------- */
+.linea{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}
+.nota{position:relative;background:linear-gradient(#f8eed2,#e2d1a3);color:var(--tinta);border-radius:.7rem;
+  padding:.5rem .8rem;min-width:7.2rem;max-width:11rem;text-align:center;
+  box-shadow:0 2px 0 #9c8a5c,0 4px 8px rgba(0,0,0,.35)}
+.nota::after{content:"";position:absolute;top:.35rem;right:.35rem;width:.7rem;height:.7rem;border-radius:50%;
+  background:radial-gradient(circle,var(--rojo) 0 28%,#1b0e08 32%)}
+.nota b{display:block;font:400 1.6rem/1.1 var(--display);color:var(--rojo)}
+.nota small{display:block;font-size:.85rem;line-height:1.25}
+.hueco{margin:0;padding:0;min-width:2.8rem;height:2.8rem;font-size:1.4rem;line-height:1;
+  background:transparent;color:var(--ambar);border:2px dashed var(--ambar);border-radius:999px;box-shadow:none}
+.hueco.sel{background:var(--ambar);color:var(--tinta);border-style:solid}
+.hueco.rob{background:#ff6b5b;color:#fff;border-color:#ff6b5b;border-style:solid}
+.hueco:disabled{visibility:hidden}
+.equipo{background:rgba(0,0,0,.28);border:3px solid rgba(239,225,186,.22);border-radius:1rem;padding:.9rem 1rem 1rem;margin-bottom:1rem}
+.equipo.activo{border-color:var(--ambar);box-shadow:0 0 1.5rem rgba(255,181,61,.35)}
+.equipo h2{font:400 1.5rem/1.2 var(--display);color:var(--ambar);margin:0 0 .7rem}
+
+/* ---------- Lámparas y fichas (se miden en em, las usan la tele y el celu) ---------- */
+.lamparas,.fichas{display:flex;flex-wrap:wrap;gap:.3em;align-items:center}
+.lamp{width:.95em;height:.95em;border-radius:50%;background:#bfae86;box-shadow:inset 0 0 0 .15em #8f7d57}
+.lamp.on{background:radial-gradient(circle at 35% 30%,#ff6a5f,#b5121c 70%);box-shadow:0 0 .6em rgba(230,30,30,.85)}
+.ficha{width:1.2em;height:1.2em;border-radius:50%;border:.15em solid #b78a2c}
+.ficha.on{background:radial-gradient(circle at 35% 30%,#ffe9a0,#d9a21f 60%,#9a6a0f);box-shadow:0 .05em .15em rgba(0,0,0,.5)}
+
+/* ---------- LA ROCOLA (pantalla de la tele) ---------- */
+#juego{--u:min(.94vw,.64vh)}
+.sala{display:grid;grid-template-columns:1fr;justify-items:center;gap:2rem}
+.sala.con-lineas{grid-template-columns:auto minmax(0,1fr);align-items:start;justify-items:stretch;gap:3vw}
+@media (max-width:900px){.sala.con-lineas{grid-template-columns:1fr;justify-items:center}}
+.vitrina{display:flex;flex-direction:column;align-items:center}
+#equipos{width:100%;max-width:70rem}
+
+.rockola{--t1:max(12px,calc(var(--u)*2.2));--t2:max(14px,calc(var(--u)*2.6));--t3:max(20px,calc(var(--u)*4.4));
+  position:relative;width:calc(var(--u)*100);margin:calc(var(--u)*2) auto calc(var(--u)*14);
+  padding:calc(var(--u)*8) calc(var(--u)*8) calc(var(--u)*4);
+  border:calc(var(--u)*3) solid var(--marfil);
+  border-radius:calc(var(--u)*50) calc(var(--u)*50) calc(var(--u)*2) calc(var(--u)*2);
+  background:var(--grano),var(--nogal);color:var(--marfil);
+  box-shadow:inset 0 0 0 calc(var(--u)*1.5) var(--rojo),inset 0 0 0 calc(var(--u)*4.5) var(--marfil),
+    inset 0 0 calc(var(--u)*8) rgba(0,0,0,.5),0 calc(var(--u)*3) calc(var(--u)*8) rgba(0,0,0,.6)}
+.rockola.fin{animation:brillo 1.6s ease-in-out infinite alternate}
+@keyframes brillo{to{box-shadow:inset 0 0 0 calc(var(--u)*1.5) var(--rojo),inset 0 0 0 calc(var(--u)*4.5) var(--marfil),
+  inset 0 0 calc(var(--u)*8) rgba(0,0,0,.5),0 0 calc(var(--u)*10) rgba(255,181,61,.85)}}
+
+.corona{position:absolute;z-index:2;top:calc(var(--u)*-4.5);left:50%;transform:translateX(-50%);
+  width:calc(var(--u)*24);height:calc(var(--u)*7);border-radius:calc(var(--u)*1.2) calc(var(--u)*1.2) calc(var(--u)*3.5) calc(var(--u)*3.5);
+  background:var(--cromo);box-shadow:0 calc(var(--u)*.6) calc(var(--u)*1.5) rgba(0,0,0,.55);
+  display:flex;align-items:center;justify-content:center;
+  font:400 calc(var(--u)*3)/1 var(--display);color:var(--rojo)}
+.broche{position:absolute;z-index:2;top:calc(var(--u)*46);width:calc(var(--u)*8);height:calc(var(--u)*14);border-radius:calc(var(--u)*1.2);
+  background:repeating-linear-gradient(180deg,#f2f5f7 0 calc(var(--u)*1.1),#8f969e calc(var(--u)*1.1) calc(var(--u)*2.2));
+  box-shadow:0 calc(var(--u)*.5) calc(var(--u)*1.2) rgba(0,0,0,.55)}
+.broche.izq{left:calc(var(--u)*-3)}
+.broche.der{right:calc(var(--u)*-3)}
+.pie{position:absolute;z-index:2;bottom:calc(var(--u)*-13);width:calc(var(--u)*15);height:calc(var(--u)*16);
+  border-radius:calc(var(--u)*.8) calc(var(--u)*.8) calc(var(--u)*1.4) calc(var(--u)*1.4);
+  background:repeating-linear-gradient(0deg,#0d0806 0 calc(var(--u)*1.2),#2e2622 calc(var(--u)*1.2) calc(var(--u)*1.6));
+  box-shadow:0 calc(var(--u)*1) calc(var(--u)*2) rgba(0,0,0,.6)}
+.pie.izq{left:calc(var(--u)*-1)}
+.pie.der{right:calc(var(--u)*-1)}
+
+.cupula{position:relative;height:calc(var(--u)*39);overflow:hidden;
+  border-radius:calc(var(--u)*39) calc(var(--u)*39) 0 0;
+  background:linear-gradient(115deg,rgba(255,255,255,.24) 0 11%,transparent 11.5%),
+    radial-gradient(ellipse at 50% 100%,#ffd58a 0,#d98a22 35%,#6b300c 75%,#2a1004 100%);
+  box-shadow:inset 0 0 calc(var(--u)*3) rgba(0,0,0,.7),0 0 0 calc(var(--u)*.7) #c3c9cf,0 0 0 calc(var(--u)*1.2) #6d747b}
+.cupula::before,.cupula::after{content:"";position:absolute;bottom:calc(var(--u)*2);width:calc(var(--u)*12);height:calc(var(--u)*15);
+  background:repeating-linear-gradient(90deg,#1b0e07 0 calc(var(--u)*.5),rgba(255,213,138,.35) calc(var(--u)*.5) calc(var(--u)*1.1))}
+.cupula::before{left:calc(var(--u)*5)}
+.cupula::after{right:calc(var(--u)*5)}
+.disco{position:absolute;z-index:1;left:50%;bottom:calc(var(--u)*2);width:calc(var(--u)*32);height:calc(var(--u)*32);margin-left:calc(var(--u)*-16);
+  border-radius:50%;
+  background:conic-gradient(from 0deg,transparent 0 20%,rgba(255,255,255,.16) 25%,transparent 30% 70%,rgba(255,255,255,.16) 75%,transparent 80%),
+    repeating-radial-gradient(circle,#15100d 0 calc(var(--u)*.35),#2c2622 calc(var(--u)*.35) calc(var(--u)*.6));
+  box-shadow:0 calc(var(--u)*.6) calc(var(--u)*2) rgba(0,0,0,.6)}
+.sonando .disco{animation:giro 2.4s linear infinite}
+@keyframes giro{to{transform:rotate(360deg)}}
+.etiqueta{position:absolute;z-index:2;left:50%;bottom:calc(var(--u)*12.5);width:calc(var(--u)*11);height:calc(var(--u)*11);margin-left:calc(var(--u)*-5.5);
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle,#1b0e08 0 6%,var(--rojo) 8%);color:#fff4dc;
+  font:400 calc(var(--u)*3.4)/1 var(--display);box-shadow:0 0 0 calc(var(--u)*.3) #1b0e08}
+.etiqueta.rev{animation:aparece .45s ease-out}
+@keyframes aparece{from{transform:scale(.55);opacity:0}}
+
+.visor{margin-top:calc(var(--u)*3);padding:calc(var(--u)*2) calc(var(--u)*3);min-height:calc(var(--u)*17);
+  display:flex;flex-direction:column;justify-content:center;text-align:center;
+  background:linear-gradient(#1a0a04,#2e1508);border-radius:calc(var(--u)*2);
+  box-shadow:inset 0 0 calc(var(--u)*2.5) #000,0 0 0 calc(var(--u)*.6) #c3c9cf,0 0 0 calc(var(--u)*1.1) #6d747b}
+#carta{margin:0;min-height:calc(var(--u)*9);display:flex;flex-direction:column;justify-content:center;
+  color:var(--ambar);text-shadow:0 0 .6em rgba(255,181,61,.5)}
+#carta b{display:block;font:400 var(--t3)/1.15 var(--display)}
+#carta span{display:block;font:600 var(--t2)/1.3 var(--texto);opacity:.88}
+#carta.ok{color:#8dffb8;text-shadow:0 0 .6em rgba(110,255,170,.45)}
+#carta.mal{color:#ff8f7d;text-shadow:0 0 .6em rgba(255,110,90,.45)}
+.visor #aviso{font:600 var(--t1)/1.3 var(--texto);margin:calc(var(--u)*1) 0 0;color:#ffe2a8}
+
+.marcadores{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*2);margin-top:calc(var(--u)*3)}
+.tablero{font-size:var(--t1);color:var(--tinta);padding:calc(var(--u)*1.8) calc(var(--u)*2);
+  border-radius:calc(var(--u)*1.8);background:linear-gradient(#f6ebd0,#e0d0a4);
+  box-shadow:inset 0 0 0 calc(var(--u)*.4) #b5a173}
+.tablero.activo{box-shadow:inset 0 0 0 calc(var(--u)*.4) #b5a173,0 0 0 calc(var(--u)*.7) var(--ambar),0 0 calc(var(--u)*4) rgba(255,181,61,.8)}
+.tablero .cab{display:flex;justify-content:space-between;align-items:baseline;gap:.5em;margin-bottom:.5em}
+.tablero h2{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 var(--t2)/1.2 var(--texto)}
+.tablero .cuenta{font:400 var(--t2)/1.2 var(--display);color:var(--rojo)}
+.tablero .fichas{margin-top:.6em}
+
+.botonera{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*1.6);margin-top:calc(var(--u)*3)}
+.tecla{margin:0;font:700 var(--t2)/1.15 var(--texto);padding:.7em .5em;border-radius:calc(var(--u)*1.8);
+  border-width:calc(var(--u)*.45);box-shadow:0 calc(var(--u)*.5) 0 #7b6a45,0 calc(var(--u)*1) calc(var(--u)*1.5) rgba(0,0,0,.4)}
+.tecla.principal{grid-column:1/-1;font-size:var(--t3);font-family:var(--display);font-weight:400;
+  box-shadow:0 calc(var(--u)*.5) 0 #4c0a10,0 calc(var(--u)*1) calc(var(--u)*1.5) rgba(0,0,0,.4)}
+
+.parrilla{position:relative;height:calc(var(--u)*11);margin-top:calc(var(--u)*3.5);
+  border-radius:calc(var(--u)*4) calc(var(--u)*4) calc(var(--u)*.6) calc(var(--u)*.6);
+  background:repeating-linear-gradient(45deg,transparent 0 calc(var(--u)*1.5),#cdd2d8 calc(var(--u)*1.5) calc(var(--u)*1.85)),
+    repeating-linear-gradient(-45deg,transparent 0 calc(var(--u)*1.5),#cdd2d8 calc(var(--u)*1.5) calc(var(--u)*1.85)),#8a6a3a;
+  box-shadow:inset 0 0 calc(var(--u)*2) rgba(0,0,0,.6),0 0 0 calc(var(--u)*.6) #c3c9cf}
+.ranura{position:absolute;left:50%;bottom:calc(var(--u)*1.2);width:calc(var(--u)*5);height:calc(var(--u)*5);margin-left:calc(var(--u)*-2.5);border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#d9444b,#7d1219);box-shadow:0 0 0 calc(var(--u)*.7) #c3c9cf,0 0 0 calc(var(--u)*1.2) #6d747b}
+.auxiliares{display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center;margin-top:-.5rem}
+
+/* ---------- Celular: sólo la línea del tiempo ---------- */
+.celu main{max-width:32rem;padding:0 0 4rem}
+.celu #aviso{padding:0 1rem}
+.celu .panel{margin:1rem}
+.celu-cab{position:sticky;top:0;z-index:3;padding:.7rem .7rem 1rem;
+  background:linear-gradient(var(--sala) 75%,transparent)}
+.celu-cab .visor{--u:3.6px;min-height:0;padding:.7rem 1rem;text-align:left;font-size:1rem}
+.celu-fila{display:flex;justify-content:space-between;align-items:baseline;gap:.8rem}
+.celu-cab h2{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font:400 1.6rem/1.2 var(--display);color:var(--ambar);text-shadow:0 0 .5em rgba(255,181,61,.5)}
+#celu-cuenta{font:400 1.3rem var(--display);color:var(--ambar)}
+#celu-medidor{display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center;margin:.5rem 0;font-size:.95rem}
+#celu-msg{margin:0;color:#ffe2a8;font-weight:600;font-size:1.05rem;line-height:1.3}
+
+.linea.vert{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:.5rem;position:relative;padding:.6rem .9rem 3rem 2.7rem}
+.linea.vert::before{content:"";position:absolute;left:1.35rem;top:0;bottom:0;width:4px;border-radius:2px;opacity:.5;
+  background:repeating-linear-gradient(180deg,var(--marfil) 0 10px,transparent 10px 16px)}
+.vert .nota{display:flex;align-items:center;gap:1rem;min-width:0;max-width:none;text-align:left;padding:.7rem 3rem .7rem 1rem}
+.vert .nota::after{top:50%;right:1rem;margin-top:-.45rem;width:.9rem;height:.9rem}
+.vert .nota::before{content:"";position:absolute;left:-1.65rem;top:50%;width:1rem;height:1rem;margin-top:-.5rem;
+  border-radius:50%;background:var(--rojo);border:3px solid var(--marfil)}
+.vert .nota b{font-size:1.8rem;min-width:4.3rem}
+.vert .nota small{font-size:1rem;line-height:1.25}
+.vert .hueco{width:100%;height:3.4rem;border-radius:1rem;font-size:1.3rem;margin:0}
+.vert .hueco:disabled{display:none}
+
+@media (prefers-reduced-motion:reduce){
+  .sonando .disco,.rockola.fin,.etiqueta.rev{animation:none}
+  button{transition:none}
+}
 </style>
 </head>
 <body>
 <main>
 <h1>Rockola</h1>
 
-<section id="login">
+<section id="login" class="panel">
   <label>Client ID de tu app de Spotify<input id="cid" autocomplete="off"></label>
   <p>Redirect URI para pegar en Spotify:<br><code id="uri"></code></p>
-  <button id="conectar">Conectar Spotify</button>
+  <button id="conectar" class="principal">Conectar Spotify</button>
 </section>
 
-<section id="config" hidden>
+<section id="config" class="panel" hidden>
   <label>Dónde suena<select id="disp"></select></label>
   <button id="buscar">Actualizar dispositivos</button>
   <label>Equipo 1<input id="n0" value="Equipo 1"></label>
@@ -62,40 +248,67 @@ fieldset{border:2px solid var(--tinta);border-radius:12px;margin:8px 0}
     O entrar a <code id="celus-url"></code> y escribir el código.</p>
     <div id="celus-qr"></div>
   </details>
-  <button id="empezar">Empezar partida</button>
+  <button id="empezar" class="principal">Empezar partida</button>
   <button id="salir">Desconectar</button>
 </section>
 
-<section id="juego" hidden>
-  <p id="carta"></p>
-  <button id="sig">Siguiente canción</button>
-  <button id="revelar">Revelar</button>
-  <button id="cont">Siguiente turno</button>
-  <button id="saltar">Saltar (1 ficha)</button>
-  <button id="robo">¡Robo!</button>
-  <button id="comprar">Comprar carta (3 fichas)</button>
-  <button id="gano">+1 ficha (dijeron artista y título)</button>
-  <button id="pausa">Pausa</button>
-  <button id="nueva">Nueva partida</button>
-</section>
-
-<div id="celu" hidden>
-  <section id="celu-cod" hidden>
-    <label>Código de la sala<input id="celu-c" maxlength="4" autocapitalize="characters" autocomplete="off"></label>
-    <button id="celu-ir">Entrar</button>
-  </section>
-  <section id="celu-eq" hidden>
-    <p>¿Qué equipo son?</p>
-    <button id="celu-e0">Equipo 1</button><button id="celu-e1">Equipo 2</button>
-  </section>
-  <div class="equipo" id="celu-juego" hidden>
-    <h2 id="celu-nom"></h2>
-    <p id="celu-msg" role="status"></p>
-    <div class="linea" id="celu-linea"></div>
+<div id="juego" hidden>
+  <div class="sala" id="sala">
+    <div class="vitrina">
+      <div class="rockola" id="rockola">
+        <div class="corona">Rockola</div>
+        <i class="broche izq"></i><i class="broche der"></i>
+        <div class="cupula">
+          <div class="disco" id="disco"></div>
+          <div class="etiqueta" id="lbl">?</div>
+        </div>
+        <div class="visor" aria-live="polite">
+          <p id="carta"></p>
+        </div>
+        <div class="marcadores" id="marcadores"></div>
+        <div class="botonera">
+          <button id="sig" class="tecla principal">Siguiente canción</button>
+          <button id="revelar" class="tecla principal">Revelar</button>
+          <button id="cont" class="tecla principal">Siguiente turno</button>
+          <button id="comprar" class="tecla">Comprar carta (3 fichas)</button>
+          <button id="saltar" class="tecla">Saltar (1 ficha)</button>
+          <button id="robo" class="tecla">¡Robo!</button>
+          <button id="gano" class="tecla">+1 ficha (dijeron artista y título)</button>
+          <button id="pausa" class="tecla">Pausa</button>
+        </div>
+        <div class="parrilla"><i class="ranura"></i></div>
+        <i class="pie izq"></i><i class="pie der"></i>
+      </div>
+      <div class="auxiliares">
+        <button id="lineas" class="chico"></button>
+        <button id="nueva" class="chico">Nueva partida</button>
+      </div>
+    </div>
+    <div id="equipos" hidden></div>
   </div>
 </div>
 
-<div id="equipos"></div>
+<div id="celu" hidden>
+  <section id="celu-cod" class="panel" hidden>
+    <label>Código de la sala<input id="celu-c" maxlength="4" autocapitalize="characters" autocomplete="off"></label>
+    <button id="celu-ir" class="principal">Entrar</button>
+  </section>
+  <section id="celu-eq" class="panel" hidden>
+    <p>¿Qué equipo son?</p>
+    <button id="celu-e0">Equipo 1</button><button id="celu-e1">Equipo 2</button>
+  </section>
+  <div id="celu-juego" hidden>
+    <header class="celu-cab">
+      <div class="visor">
+        <div class="celu-fila"><h2 id="celu-nom"></h2><span id="celu-cuenta"></span></div>
+        <div id="celu-medidor"></div>
+        <p id="celu-msg" role="status"></p>
+      </div>
+    </header>
+    <div class="linea vert" id="celu-linea"></div>
+  </div>
+</div>
+
 <p id="aviso" role="status"></p>
 </main>
 <script>
@@ -160,6 +373,22 @@ const DECKS = {
 };
 let MAZO = [], orden = [], eq = [], turno = 0, c = null, sel = null, rob = null, modo = 'propio', fase = 'listo', meta = 10, ganador = null, resultado = '', muerte = false, acierto = [null, null], gano = false, ultimo = false;
 const MAX = 5;
+let verLin = null;
+const hayLinea = () => verLin === null ? ncel.some(n => n === 0) : verLin;
+const fichasEl = n => {
+  const s = document.createElement('span');
+  s.className = 'fichas'; s.setAttribute('role', 'img');
+  s.setAttribute('aria-label', n ? n + (n === 1 ? ' ficha' : ' fichas') : 'sin fichas');
+  for(let k = 0; k < MAX; k++){ const m = document.createElement('i'); m.className = 'ficha' + (k < n ? ' on' : ''); s.append(m); }
+  return s;
+};
+const lamparasEl = (n, tope) => {
+  const s = document.createElement('span');
+  s.className = 'lamparas'; s.setAttribute('role', 'img');
+  s.setAttribute('aria-label', n + ' de ' + tope + ' cartas');
+  for(let k = 0; k < tope; k++){ const m = document.createElement('i'); m.className = 'lamp' + (k < n ? ' on' : ''); s.append(m); }
+  return s;
+};
 $('mazos').append(...Object.entries(DECKS).map(([n, d]) => {
   const l = document.createElement('label'), i = document.createElement('input');
   l.style.display = 'block';
@@ -248,6 +477,8 @@ function empezar(){
   ganador = null; resultado = ''; muerte = false; acierto = [null, null]; gano = false;
   $('config').hidden = true;
   $('juego').hidden = false;
+  document.body.classList.add('jugando');
+  document.querySelector('.visor').append($('aviso'));
   aviso('');
   pintar();
 }
@@ -298,6 +529,7 @@ function revelar(){
 
 async function continuar(){
   await api('/me/player/pause', {method:'PUT'}).catch(() => {});
+  aviso('');
   if(turno === 1) evaluar();
   turno = 1 - turno; c = null; sel = null; rob = null; modo = 'propio'; resultado = ''; fase = 'listo';
   pintar();
@@ -321,14 +553,28 @@ function nota(x){
   return d;
 }
 
-function pintar(){
+function pintar(){ vista(); publicar(); }
+
+function fila(l1, l2){
+  const t = document.createElement('b'), d = document.createElement('span');
+  t.textContent = l1; d.textContent = l2 || '';
+  $('carta').replaceChildren(t, d);
+}
+
+function vista(){
   const carta = $('carta'), e = eq[turno], o = eq[1 - turno], jug = ganador === null;
   carta.className = '';
-  if(!jug) carta.textContent = '🏆 ¡Ganó ' + eq[ganador].n + '!';
-  else if(fase === 'listo') carta.textContent = 'Turno de ' + e.n + (muerte ? ' · MUERTE SÚBITA' : turno === 1 && eq[0].l.length >= meta ? ' · turno final' : '');
-  else if(fase === 'eligiendo') carta.textContent = '🎵 Sonando… ¿dónde va, ' + e.n + '?';
-  else { carta.textContent = `${c.t}, de ${c.a} (${c.y})`; carta.className = ultimo ? 'ok' : 'mal'; }
+  if(!jug) fila('🏆 ¡Ganó ' + eq[ganador].n + '!');
+  else if(fase === 'listo') fila('Turno de ' + e.n, muerte ? 'Muerte súbita' : turno === 1 && eq[0].l.length >= meta ? 'Turno final' : '');
+  else if(fase === 'eligiendo') fila('Sonando…', '¿Dónde va, ' + e.n + '?');
+  else { fila(c.t, 'de ' + c.a + ' (' + c.y + ')'); carta.className = ultimo ? 'ok' : 'mal'; }
   if(fase === 'revelado') aviso(resultado);
+  const rk = $('rockola');
+  rk.classList.toggle('sonando', jug && fase !== 'listo');
+  rk.classList.toggle('fin', !jug);
+  const lbl = $('lbl');
+  lbl.textContent = fase === 'revelado' && jug ? c.y : '?';
+  lbl.classList.toggle('rev', fase === 'revelado' && jug);
   $('sig').hidden = !(jug && fase === 'listo');
   $('comprar').hidden = !(jug && fase === 'listo' && !muerte);
   $('comprar').disabled = e.f < 3;
@@ -343,11 +589,28 @@ function pintar(){
   $('gano').hidden = !(jug && fase === 'revelado');
   $('gano').disabled = gano || e.f >= MAX;
   $('pausa').hidden = fase === 'listo';
-  $('equipos').replaceChildren(...eq.map((q, i) => {
+  $('marcadores').replaceChildren(...eq.map((q, i) => {
+    const act = i === turno && jug;
+    const t = document.createElement('div'), cab = document.createElement('div');
+    const h = document.createElement('h2'), n = document.createElement('span');
+    t.className = 'tablero' + (act ? ' activo' : '');
+    if(act) t.setAttribute('aria-current', 'true');
+    cab.className = 'cab';
+    h.textContent = (act ? '▶ ' : '') + q.n;
+    n.className = 'cuenta'; n.textContent = q.l.length + '/' + meta;
+    cab.append(h, n);
+    t.append(cab, lamparasEl(q.l.length, meta), fichasEl(q.f));
+    return t;
+  }));
+  const ver = hayLinea();
+  $('equipos').hidden = !ver;
+  $('sala').classList.toggle('con-lineas', ver);
+  $('lineas').textContent = ver ? 'Ocultar líneas de tiempo' : 'Mostrar líneas de tiempo';
+  $('equipos').replaceChildren(...(ver ? eq.map((q, i) => {
     const caja = document.createElement('div');
     caja.className = 'equipo' + (i === turno && jug ? ' activo' : '');
     const h = document.createElement('h2');
-    h.textContent = q.n + ' · ' + q.l.length + '/' + meta + ' · ' + (q.f ? '🪙'.repeat(q.f) : 'sin fichas');
+    h.textContent = q.n;
     const linea = document.createElement('div');
     linea.className = 'linea';
     for(let k = 0; k <= q.l.length; k++){
@@ -366,8 +629,7 @@ function pintar(){
     }
     caja.append(h, linea);
     return caja;
-  }));
-  publicar();
+  }) : []));
 }
 
 const seguro = f => () => Promise.resolve().then(f).catch(e => aviso(e.message));
@@ -390,7 +652,15 @@ $('gano').onclick = () => { gano = true; if(eq[turno].f < MAX) eq[turno].f++; pi
 $('revelar').onclick = seguro(revelar);
 $('cont').onclick = seguro(continuar);
 $('pausa').onclick = seguro(() => api('/me/player/pause', {method:'PUT'}));
-$('nueva').onclick = () => { $('juego').hidden = true; $('config').hidden = false; $('equipos').replaceChildren(); aviso(''); esperar(); };
+$('nueva').onclick = () => {
+  $('juego').hidden = true; $('config').hidden = false;
+  document.body.classList.remove('jugando');
+  $('rockola').classList.remove('sonando', 'fin');
+  $('equipos').replaceChildren(); $('marcadores').replaceChildren();
+  document.querySelector('main').append($('aviso'));
+  aviso(''); esperar();
+};
+$('lineas').onclick = () => { verLin = !hayLinea(); vista(); };
 $('salir').onclick = () => { localStorage.removeItem('rk_token'); location.reload(); };
 
 // ===== Celulares (opcional): Realtime Database del proyecto guessmovie-905e2, rama rockola/<sala> =====
@@ -453,6 +723,7 @@ function contarCelus(v){
   v = v || {};
   ncel = [0, 1].map(i => Object.keys(v['e' + i] || {}).length);
   rotular();
+  if(eq.length && !$('juego').hidden) vista();
 }
 
 function onVoto(v){
@@ -518,13 +789,17 @@ function pintarCelu(s, e, cod){
   const msg = $('celu-msg'), linea = $('celu-linea');
   if(!s || s.fase === 'espera' || !s.eq){
     $('celu-nom').textContent = 'Equipo ' + (e + 1);
+    $('celu-cuenta').textContent = '';
+    $('celu-medidor').replaceChildren();
     msg.textContent = 'Esperando que empiece la partida…';
     linea.replaceChildren();
     return;
   }
   const q = s.eq[e], l = q.l || [], mio = s.turno === e && s.ganador == null;
   const elige = mio && s.fase === 'eligiendo';
-  $('celu-nom').textContent = q.n + ' · ' + l.length + '/' + s.meta + ' · ' + (q.f ? '🪙'.repeat(q.f) : 'sin fichas');
+  $('celu-nom').textContent = q.n;
+  $('celu-cuenta').textContent = l.length + '/' + s.meta;
+  $('celu-medidor').replaceChildren(lamparasEl(l.length, s.meta), fichasEl(q.f));
   if(s.ganador != null) msg.textContent = '🏆 ¡Ganó ' + s.eq[s.ganador].n + '!';
   else if(s.fase === 'listo') msg.textContent = mio ? 'Es tu turno. Esperá la canción.' : 'Turno de ' + s.eq[s.turno].n + '.';
   else if(s.fase === 'eligiendo') msg.textContent = mio ? '🎵 Sonando… tocá dónde va.' : '🎵 Sonando… juega ' + s.eq[s.turno].n + '.';
@@ -532,8 +807,9 @@ function pintarCelu(s, e, cod){
   const nodos = [];
   for(let k = 0; k <= l.length; k++){
     const b = document.createElement('button');
-    b.className = 'hueco' + (elige && s.sel === k ? ' sel' : '');
-    b.textContent = '＋';
+    const mia = elige && s.sel === k;
+    b.className = 'hueco' + (mia ? ' sel' : '');
+    b.textContent = mia ? '✓ Acá va' : '＋';
     b.setAttribute('aria-label', 'Poner la canción en la posición ' + (k + 1));
     b.disabled = !elige;
     b.onclick = () => rt.set(rf('rockola/' + cod + '/voto'), {ronda:s.ronda, eq:e, k, t:Date.now()}).catch(err => aviso(err.message));
@@ -544,6 +820,7 @@ function pintarCelu(s, e, cod){
 }
 
 async function modoCelu(){
+  document.body.classList.add('celu');
   document.querySelectorAll('main > section').forEach(x => x.hidden = true);
   $('celu').hidden = false;
   const cod = (qs.get('sala') || '').toUpperCase(), e = qs.get('eq');
