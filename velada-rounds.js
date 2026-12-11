@@ -12,7 +12,7 @@
     if(phase==='f2') return {fixture:F2_FIXTURE,ctx:{players:PLAYERS,teams:TEAMS,fullNames:FULL_NAMES,games:GAMES_F2},label:r=>commonRoundNumber('duel:'+r)};
     const p=(typeof phaseById==='function')?phaseById(phase):null;
     if(!p) return {fixture:[],ctx:{players:PLAYERS,teams:TEAMS,fullNames:FULL_NAMES,games:[]},label:r=>r};
-    return {fixture:p.fixture||[],ctx:{players:PLAYERS,teams:p.tipo==='individual'?PLAYERS:TEAMS,fullNames:FULL_NAMES,games:p.games||[]},label:r=>r};
+    return {fixture:p.fixture||[],ctx:{players:PLAYERS,teams:phaseRosterOf(p),fullNames:FULL_NAMES,games:p.games||[]},label:r=>r};
   }
   window.buzzerPhaseData=phaseData;
   async function publish(phase,matches,button,wholeRound){

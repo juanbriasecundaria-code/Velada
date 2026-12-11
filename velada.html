@@ -4066,7 +4066,7 @@ body.solo-impostor #tv-btn{ opacity:.42 }
   cursor:pointer; font-family:inherit; padding:1px }
 </style>
 <style>.hub-link{position:fixed;top:max(0.75rem,env(safe-area-inset-top));left:max(0.75rem,env(safe-area-inset-left));z-index:99999;font-size:11px;font-weight:700;color:rgba(240,239,232,0.7);background:rgba(10,10,14,0.6);border:1px solid rgba(255,255,255,0.1);border-radius:99px;padding:0.38rem 0.85rem;text-decoration:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);letter-spacing:0.04em;transition:color 0.15s,border-color 0.15s;white-space:nowrap}.hub-link:hover{color:#f0efe8;border-color:rgba(255,255,255,0.25)}body:has(.ceremony.show) .hub-link{display:none}</style><script src="team-maps.js?v=20261005d"></script><script src="buzzer-rounds.js?v=20261211r"></script>
-<script src="velada-rounds.js?v=20261129a"></script>
+<script src="velada-rounds.js?v=20261211r"></script>
 <script src="common-rounds.js?v=20261129d"></script>
 </head>
 <body>
@@ -5903,7 +5903,49 @@ function saveF1PlayerName(idx) {
     delete _entityColors[oldName];
     saveEntityColors();
   }
+  propagarRenombreJugador(oldName, val);
   renderFase1();
+}
+
+// Al renombrar a un jugador en el Panel de control, todo lo que lo nombra se actualiza solo:
+// equipos de la Fase grupal, grupos y exclusiones de cada fase, nombres completos, ajustes de puntos,
+// y la foto/color de los equipos cuyo nombre lo incluía. Los índices (fixtures y resultados) no cambian.
+function propagarRenombreJugador(oldName, newName) {
+  if (!oldName || !newName || oldName === newName) return;
+  const enEtiqueta = (label) => {
+    const parts = String(label).split('/');
+    if (!parts.some(x => x.trim() === oldName)) return label;
+    return parts.map(x => x.trim() === oldName ? newName : x.trim()).join(' / ');
+  };
+  const migrarEquipo = (a, b) => {
+    if (a === b) return;
+    if (typeof _playerPhotos === 'object' && _playerPhotos[a] && !_playerPhotos[b]) { _playerPhotos[b] = _playerPhotos[a]; delete _playerPhotos[a]; try { savePlayerPhotos(); } catch (e) {} }
+    if (typeof _entityColors === 'object' && _entityColors[a] && !_entityColors[b]) { _entityColors[b] = _entityColors[a]; delete _entityColors[a]; try { saveEntityColors(); } catch (e) {} }
+  };
+  let tocoEstado = false;
+  for (let i = 0; i < TEAMS.length; i++) {
+    const n = enEtiqueta(TEAMS[i]);
+    if (n !== TEAMS[i]) { migrarEquipo(TEAMS[i], n); TEAMS[i] = n; tocoEstado = true; }
+  }
+  if (typeof FULL_NAMES === 'object' && FULL_NAMES[oldName] !== undefined && FULL_NAMES[newName] === undefined) {
+    FULL_NAMES[newName] = FULL_NAMES[oldName]; delete FULL_NAMES[oldName]; tocoEstado = true;
+  }
+  try {
+    getPhases().forEach(ph => {
+      if (Array.isArray(ph.groups)) ph.groups = ph.groups.map(g => { const n = enEtiqueta(g); if (n !== g) { migrarEquipo(g, n); tocoEstado = true; } return n; });
+      if (Array.isArray(ph.out)) ph.out = ph.out.map(x => { if (x === oldName) { tocoEstado = true; return newName; } return x; });
+    });
+    Object.keys(state.adjust || {}).forEach(id => (state.adjust[id] || []).forEach(a => {
+      if (a && typeof a.name === 'string') { const n = enEtiqueta(a.name); if (n !== a.name) { a.name = n; tocoEstado = true; } }
+    }));
+  } catch (e) { console.warn('propagarRenombreJugador', e); }
+  if (tocoEstado) {
+    try { state.teamsSnapshot = TEAMS.slice(); } catch (e) {}
+    try { saveState(); } catch (e) {}
+    try { renderFase2(); } catch (e) {}
+    try { if (typeof FasesExtra !== 'undefined') FasesExtra.render(); } catch (e) {}
+    showToast('🔁', `"${oldName}" ahora es "${newName}" en equipos y fases`, false);
+  }
 }
 
 function deleteF1Player(idx) {
@@ -6021,6 +6063,16 @@ function addF2Team() {
   TEAMS.push(val);
   regenerateF2Fixture();
   inp.value = '';
+  renderFase2();
+}
+
+// Crear un equipo con jugadores de la lista del Panel de control (los marcados en "Sin equipo").
+function addF2TeamFromPlayers() {
+  if (!canEditF2()) return;
+  const sel = Array.from(document.querySelectorAll('.f2-pool')).filter(c => c.checked).map(c => c.value);
+  if (!sel.length) { showToast('⚠️', 'Marcá al menos un jugador'); return; }
+  TEAMS.push(sel.join(' / '));
+  regenerateF2Fixture();
   renderFase2();
 }
 
@@ -6147,6 +6199,16 @@ function renderF2RosterAdmin() {
     </div>
   `;}).join('');
 
+  // Jugadores de la lista del Panel de control que todavía no están en ningún equipo.
+  const usadosF2 = new Set(); TEAMS.forEach(t => entityMembers(t).forEach(m => usadosF2.add(m)));
+  const poolF2 = PLAYERS.filter(n => !usadosF2.has(n));
+  const poolSection = locked ? '' : `
+      <div style="margin-top:0.75rem;padding-top:0.75rem;border-top:0.5px solid var(--border)">
+        <div style="font-size:12px;font-weight:600;margin-bottom:0.3rem">Sin equipo (${poolF2.length}) — marcá a los que van juntos y creá el equipo</div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.4rem">${poolF2.map(n => `<label style="padding:0.3rem 0.6rem;border:1px solid var(--border2);border-radius:99px;font-size:12px;cursor:pointer"><input type="checkbox" class="f2-pool" value="${n.replace(/"/g,'&quot;')}"> ${n}</label>`).join('') || '<span style="font-size:12px;color:var(--muted)">Todos los jugadores ya tienen equipo.</span>'}</div>
+        <button class="btn" style="margin-top:0.6rem;padding:0.5rem 0.9rem" onclick="addF2TeamFromPlayers()">+ Crear equipo con los marcados</button>
+        <div style="font-size:11px;color:var(--muted);margin-top:0.4rem">La lista sale del Panel de control. Quien no tenga equipo no juega la Fase grupal.</div>
+      </div>`;
   const addSection = locked
     ? `<div style="font-size:12px;color:var(--muted);margin-top:0.75rem;padding-top:0.75rem;border-top:0.5px solid var(--border)">🔒 Ya hay resultados de Fase grupal cargados: no se pueden agregar ni eliminar equipos (rearmaría el fixture). Los nombres sí se pueden seguir editando y se guardan solos.</div>`
     : `<div style="display:flex;gap:0.5rem;margin-top:0.75rem;padding-top:0.75rem;border-top:0.5px solid var(--border)">
@@ -6163,6 +6225,7 @@ function renderF2RosterAdmin() {
       </div>
       <div style="font-size:11px;color:var(--muted);margin-bottom:0.6rem">Los cambios en jugadores y equipos quedan sin guardar hasta tocar 💾 Guardar. Las fotos se guardan solas.</div>
       ${rows}
+      ${poolSection}
       ${addSection}
     </div>
   `;
@@ -6391,6 +6454,8 @@ function ensurePhases() {
 }
 function getPhases() { return ensurePhases(); }
 function phaseById(id) { return getPhases().find(p => p.id === id) || null; }
+// Participantes de una fase (ver FasesView.roster). Si fases-view.js todavía no cargó, cae al comportamiento anterior.
+function phaseRosterOf(p) { return (typeof FasesView !== 'undefined' && FasesView.roster) ? FasesView.roster(p, PLAYERS, TEAMS) : (p.tipo === 'individual' ? PLAYERS : TEAMS); }
 function phaseResults(id) { ensurePhases(); return state[id] || (state[id] = {}); }
 function phaseAdjust(id) { ensurePhases(); return state.adjust[id] || (state.adjust[id] = []); }
 function phaseCellPts(id) { ensurePhases(); return state.cellPts[id] || (state.cellPts[id] = {}); }
@@ -6602,7 +6667,7 @@ function syncFixtureToFirebase() {
     };
     // Fases nuevas (f3, f4…): mismo formato que f2, para que los juegos lean sus cruces.
     extraPhases().forEach(p => {
-      payload[p.id] = { fixture: p.fixture || [], teams: p.tipo === 'individual' ? PLAYERS : TEAMS, players: PLAYERS, fullNames: FULL_NAMES, games: p.games || [], nombre: p.nombre || p.id };
+      payload[p.id] = { fixture: p.fixture || [], teams: phaseRosterOf(p), players: PLAYERS, fullNames: FULL_NAMES, games: p.games || [], nombre: p.nombre || p.id };
     });
     const firma = JSON.stringify(Object.assign({}, payload, { updated: 0 }));
     if (firma === window._fixtureFirma) return; // no cambió nada, no re-escribir
@@ -8260,7 +8325,7 @@ function phaseCtx(phase) {
   const p = (typeof phaseById === 'function' && phaseById(phase)) || {};
   if (!state[phase]) state[phase] = {};
   const nm = String((p.emoji || '') + ' ' + (p.nombre || phase)).trim().replace(/[<>&"']/g, '');
-  return { fixture: p.fixture || [], games: p.games || [], roster: p.tipo === 'individual' ? PLAYERS : TEAMS, store: state[phase], label: nm };
+  return { fixture: p.fixture || [], games: p.games || [], roster: phaseRosterOf(p), store: state[phase], label: nm };
 }
 // Comodines (ruleta) por fase: f1 → 'comodines', f2 → 'comodinesF2', fases nuevas → 'comodines_<id>'.
 function comosArrName(phase) { return phase === 'f1' ? 'comodines' : phase === 'f2' ? 'comodinesF2' : 'comodines_' + phase; }
@@ -8274,7 +8339,7 @@ function rosterOfPhase(phase) {
   if (phase === 'f1') return PLAYERS;
   if (phase === 'f2') return TEAMS;
   const p = (typeof phaseById === 'function' && phaseById(phase)) || null;
-  return p && p.tipo === 'individual' ? PLAYERS : TEAMS;
+  return p ? phaseRosterOf(p) : TEAMS;
 }
 function rerenderPhase(phase) {
   if (phase === 'f1') renderFase1();
@@ -19752,5 +19817,5 @@ document.addEventListener('keydown', function(e) {
 })();
 </script>
 <script src="ensayo-guiado.js?v=20261211r"></script>
-<script src="duplas-fotos.js?v=20261005d"></script><script src="fases-view.js?v=20261129c"></script><script src="fases-extra.js?v=20261211r"></script>
+<script src="duplas-fotos.js?v=20261005d"></script><script src="fases-view.js?v=20261211r"></script><script src="fases-extra.js?v=20261211r"></script>
 <script src="manual-multiteam.js?v=20261130a"></script>

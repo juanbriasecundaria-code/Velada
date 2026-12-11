@@ -641,7 +641,7 @@
 
   /* ── WORD RAIN ── */
   .pat-word-rain {
-    position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+    position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; opacity: .22;
   }
   .pat-word-rain::after {
     content: ''; position: absolute; inset: 0; z-index: 2;
@@ -910,7 +910,15 @@ body.vb-clean .vb-peek { display: flex; }
   .tu-timer.low { color: var(--red); animation: tuPulse 0.5s ease-in-out infinite alternate; }
   .tu-timer.done { color: var(--red); font-size: clamp(2.2rem, 13vw, 3.4rem); animation: none; }
   @keyframes tuPulse { from { transform: scale(1); } to { transform: scale(1.08); } }
-  .tu-bar { width: 100%; max-width: 420px; height: 6px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden; }
+  .tu-clock { display: flex; align-items: center; justify-content: center; gap: 0.9rem; }
+  .tu-reloj { height: clamp(78px, 17vh, 110px); width: auto; filter: drop-shadow(0 6px 10px rgba(0,0,0,.5)); }
+  .tu-sand-top { transform-box: view-box; transform-origin: 50px 70px; transform: scaleY(var(--f, 1)); transition: transform .25s linear; }
+  .tu-sand-bot { transform-box: view-box; transform-origin: 50px 124px; transform: scaleY(calc(1 - var(--f, 1))); transition: transform .25s linear; }
+  .tu-stream { animation: tuStream .35s linear infinite; opacity: 0; }
+  #tu-play.corre .tu-stream { opacity: 1; }
+  @keyframes tuStream { to { stroke-dashoffset: -6; } }
+  #tu-play.baja .tu-sand-top, #tu-play.baja .tu-sand-bot { filter: hue-rotate(-25deg) saturate(1.4); }
+  .tu-bar { display: none; width: 100%; max-width: 420px; height: 6px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden; }
   .tu-bar-fill { height: 100%; width: 100%; border-radius: 99px; background: var(--orange); transition: width 0.25s linear, background 0.3s; }
   .tu-bar-fill.low { background: var(--red); }
   .tu-cat {
@@ -921,13 +929,13 @@ body.vb-clean .vb-peek { display: flex; }
   }
   .tu-card {
     flex: 1; min-height: 0; width: 100%; max-width: 420px; border-radius: 22px; background: var(--surface);
-    border: 2px solid var(--cat, var(--orange));
-    box-shadow: 0 0 0 1px rgba(var(--catrgb, 255,159,67), 0.25), 0 14px 50px rgba(var(--catrgb, 255,159,67), 0.18);
+    background: #fbf6e9; border: 0; border-top: 16px solid var(--cat, var(--orange));
+    box-shadow: 0 14px 40px rgba(0,0,0,.55), inset 0 0 0 1px rgba(0,0,0,.06);
     display: flex; align-items: center; justify-content: center; text-align: center; padding: 1rem 1.1rem; overflow: hidden;
   }
   .tu-card.pop { animation: tuPop 0.28s cubic-bezier(.22,1,.36,1); }
   @keyframes tuPop { from { opacity: 0.2; transform: scale(0.94); } to { opacity: 1; transform: scale(1); } }
-  .tu-card-text { display: block; max-width: 100%; font-weight: 900; letter-spacing: -0.02em; line-height: 1.05; color: var(--text); }
+  .tu-card-text { display: block; max-width: 100%; font-weight: 900; letter-spacing: -0.02em; line-height: 1.05; color: #14110c; }
   .tu-actions { display: flex; gap: 0.7rem; width: 100%; max-width: 420px; }
   .tu-act {
     flex: 1; min-height: 96px; border-radius: var(--radius); font-size: 19px; font-weight: 900; letter-spacing: -0.02em;
@@ -1102,7 +1110,25 @@ body.vb-clean .vb-peek { display: flex; }
     <span class="tu-team-pill" id="tu-play-team">Equipo</span>
     <span class="tu-count" id="tu-play-count">✅ 0</span>
   </div>
-  <div class="tu-timer" id="tu-timer">60</div>
+  <div class="tu-clock">
+    <svg class="tu-reloj" viewBox="0 0 100 140" aria-hidden="true">
+      <defs>
+        <clipPath id="tu-glass"><path d="M20,16 H80 C80,60 58,66 54,70 C58,74 80,80 80,124 H20 C20,80 42,74 46,70 C42,66 20,60 20,16Z"/></clipPath>
+        <linearGradient id="tu-sand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd37a"/><stop offset="1" stop-color="#ff9f43"/></linearGradient>
+      </defs>
+      <rect x="10" y="4" width="80" height="12" rx="4" fill="#6b3f1d"/><rect x="10" y="124" width="80" height="12" rx="4" fill="#6b3f1d"/>
+      <rect x="14" y="2" width="72" height="3" rx="1.5" fill="#8d5a2e"/><rect x="14" y="135" width="72" height="3" rx="1.5" fill="#8d5a2e"/>
+      <path d="M20,16 H80 C80,60 58,66 54,70 C58,74 80,80 80,124 H20 C20,80 42,74 46,70 C42,66 20,60 20,16Z" fill="rgba(255,255,255,.06)"/>
+      <g clip-path="url(#tu-glass)">
+        <rect class="tu-sand-top" x="20" y="16" width="60" height="54" fill="url(#tu-sand)"/>
+        <rect class="tu-sand-bot" x="20" y="70" width="60" height="54" fill="url(#tu-sand)"/>
+        <line class="tu-stream" x1="50" y1="70" x2="50" y2="124" stroke="#ffd37a" stroke-width="1.6" stroke-dasharray="3 3"/>
+      </g>
+      <path d="M20,16 H80 C80,60 58,66 54,70 C58,74 80,80 80,124 H20 C20,80 42,74 46,70 C42,66 20,60 20,16Z" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2.4"/>
+      <path d="M27,22 C27,52 40,60 44,66" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <div class="tu-timer" id="tu-timer">60</div>
+  </div>
   <div class="tu-bar"><div class="tu-bar-fill" id="tu-bar-fill"></div></div>
   <div class="tu-cat" id="tu-cat">🎭 —</div>
   <div class="tu-card" id="tu-card"><span class="tu-card-text" id="tu-card-text">—</span></div>
@@ -1620,6 +1646,8 @@ function tickTimer() {
   const low = sec <= 10;
   if (t) { t.textContent = sec; t.classList.toggle('low', low); t.classList.remove('done'); }
   if (fill) { fill.style.width = Math.max(0, Math.min(100, ms / (TURN_SECONDS * 1000) * 100)) + '%'; fill.classList.toggle('low', low); }
+  const pl = document.getElementById('tu-play');
+  if (pl) { pl.style.setProperty('--f', Math.max(0, Math.min(1, ms / (TURN_SECONDS * 1000)))); pl.classList.add('corre'); pl.classList.toggle('baja', low); }
   if (sec !== _lastSec) { _lastSec = sec; if (sec <= 5) playTickBeep(); }
 }
 // Al volver a la pestaña, ajustar el reloj al instante
@@ -1656,7 +1684,7 @@ function finishTurn(reason, silent) {
   const t = document.getElementById('tu-timer');
   if (t) { t.textContent = reason === 'deck' ? '🃏 ¡Se acabó el mazo!' : '⏰ ¡Tiempo!'; t.classList.remove('low'); t.classList.add('done'); }
   const fill = document.getElementById('tu-bar-fill'); if (fill) fill.style.width = '0%';
-  const pl = document.getElementById('tu-play'); if (pl) pl.classList.add('ended');
+  const pl = document.getElementById('tu-play'); if (pl) { pl.classList.add('ended'); pl.classList.remove('corre'); pl.style.setProperty('--f', 0); }
   renderPhase();
   playAlarm();
   vibrate([300, 100, 300, 100, 600]);

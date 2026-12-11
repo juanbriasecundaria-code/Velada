@@ -5,7 +5,7 @@
   var key = function (m) { return m[0] + '-' + m[1] + '-' + m[2]; };
 
   function extras() { return getPhases().filter(function (p) { return p.id !== 'f1' && p.id !== 'f2'; }); }
-  function roster(p) { return (p.tipo === 'individual' ? PLAYERS : TEAMS) || []; }
+  function roster(p) { return phaseRosterOf(p) || []; }
   function gameList() { return GAMES_F2.slice(); }
   function hasResults(p) { return Object.keys(phaseResults(p.id)).length > 0; }
   function nextId() { var n = 3; while (phaseById('f' + n)) n++; return 'f' + n; }
@@ -112,6 +112,41 @@
     } catch (e) { console.warn('syncNuevos', e); }
   }
 
+  // ── Participantes de la fase (salen de la lista de jugadores del Panel de control) ──
+  function memberNames(label) { return String(label).split('/').map(function (s) { return s.trim(); }).filter(Boolean); }
+  function resetFixture(p) { p.fixture = []; p.byes = {}; }
+  function rosterCardHtml(p, locked) {
+    var dis = locked ? ' disabled' : '';
+    var chip = 'padding:0.3rem 0.6rem;border:1px solid var(--border2);border-radius:99px;font-size:12px;cursor:' + (locked ? 'default' : 'pointer') + ';';
+    var h = '<div class="card" style="padding:0.9rem;margin-bottom:0.75rem"><div style="font-weight:700;margin-bottom:0.2rem">Participantes de la fase' + (locked ? ' 🔒' : '') + '</div>' +
+      '<div style="font-size:11.5px;color:var(--muted);margin-bottom:0.6rem">Salen de la lista de jugadores del Panel de control.' + (locked ? ' Ya hay resultados cargados: para cambiar esto hay que reiniciar la fase.' : ' Al cambiarlos hay que volver a generar el fixture.') + '</div>';
+    if (p.tipo === 'individual') {
+      var out = p.out || [], n = PLAYERS.filter(function (x) { return out.indexOf(x) < 0; }).length;
+      h += '<div style="display:flex;flex-wrap:wrap;gap:0.4rem">' + PLAYERS.map(function (x) {
+        var on = out.indexOf(x) < 0;
+        return '<label style="' + chip + (on ? 'background:var(--accent-dim);' : 'opacity:.55;') + '"><input type="checkbox" ' + (on ? 'checked ' : '') + dis + ' onchange="FasesExtra.togglePlayer(\'' + p.id + '\',\'' + jsq(x) + '\')"> ' + esc(x) + '</label>';
+      }).join('') + '</div><div style="font-size:11.5px;color:var(--muted);margin-top:0.5rem">Juegan ' + n + ' de ' + PLAYERS.length + '. Destildá a quien no participe en esta fase.</div>';
+    } else {
+      var custom = Array.isArray(p.groups), groups = roster(p), used = {};
+      groups.forEach(function (g) { memberNames(g).forEach(function (x) { used[x] = 1; }); });
+      var pool = PLAYERS.filter(function (x) { return !used[x]; });
+      h += '<div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;margin-bottom:0.6rem"><span style="font-size:12.5px">' + (custom ? '👥 Grupos propios de esta fase' : '👥 Usa los equipos de la Fase grupal') + '</span>' +
+        (custom ? '<button class="btn" ' + dis + ' onclick="FasesExtra.useF2Teams(\'' + p.id + '\')">Usar los equipos de la Fase grupal</button>'
+                : '<button class="btn" ' + dis + ' onclick="FasesExtra.ownGroups(\'' + p.id + '\')">Armar grupos propios acá</button>') + '</div>';
+      h += '<div style="display:flex;flex-direction:column;gap:0.3rem;margin-bottom:0.6rem">' + (groups.length ? groups.map(function (g, i) {
+        return '<div style="display:flex;align-items:center;gap:0.5rem;font-size:13px"><span style="color:var(--muted);min-width:18px;text-align:right">' + (i + 1) + '</span><span style="flex:1">' + esc(g) + '</span>' +
+          (custom ? '<button class="btn" ' + dis + ' title="Quitar grupo" onclick="FasesExtra.removeGroup(\'' + p.id + '\',' + i + ')">✕</button>' : '') + '</div>';
+      }).join('') : '<span style="font-size:12px;color:var(--muted)">Todavía no hay grupos.</span>') + '</div>';
+      if (custom) {
+        h += '<div style="font-size:12px;font-weight:600;margin-bottom:0.3rem">Sin grupo (' + pool.length + ') — marcá a los que van juntos</div><div style="display:flex;flex-wrap:wrap;gap:0.4rem">' +
+          pool.map(function (x) { return '<label style="' + chip + '"><input type="checkbox" class="fx-pool-' + p.id + '" value="' + esc(x) + '"' + dis + '> ' + esc(x) + '</label>'; }).join('') + '</div>' +
+          '<div style="margin-top:0.6rem"><button class="btn" ' + dis + ' onclick="FasesExtra.makeGroup(\'' + p.id + '\')">+ Crear grupo con los marcados</button></div>' +
+          '<div style="font-size:11.5px;color:var(--muted);margin-top:0.5rem">Los que queden sin grupo no juegan esta fase.</div>';
+      }
+    }
+    return h + '</div>';
+  }
+
   function pageHtml(p) {
     syncNuevos(p);
     var names = roster(p), games = (p.games || []), res = phaseResults(p.id), locked = hasResults(p), P = FasesView.pts(p);
@@ -130,6 +165,7 @@
     // ── Configuración (mismo panel colapsable que la Fase grupal) ──
     h += '<details class="control-panel" id="fx-config-' + p.id + '" style="margin-bottom:1.25rem"' + (cfgOpen[p.id] ? ' open' : '') + ' ontoggle="FasesExtra.cfgOpen(\'' + p.id + '\',this.open)"><summary><span class="control-panel-title">🎛️ Configuración de ' + esc(p.nombre) +
       '<span class="control-panel-sub" style="display:block;font-weight:500">' + (p.tipo === 'individual' ? 'Individual' : 'Grupal') + ' · juegos, clasificación y puntos</span></span><span class="rule-chevron">▾</span></summary><div class="control-panel-body">';
+    h += rosterCardHtml(p, locked);
     h += '<div class="card" style="padding:0.9rem"><div style="font-weight:700;margin-bottom:0.5rem">Juegos de la fase' + (locked ? ' 🔒' : '') + '</div><div style="display:flex;flex-wrap:wrap;gap:0.4rem">';
     gameList().forEach(function (g) {
       var on = games.indexOf(g) >= 0;
@@ -313,6 +349,16 @@
       var id = nextId();
       getPhases().push({ id: id, nombre: name, tipo: tipo, emoji: tipo === 'individual' ? '🎯' : '🏁', games: src ? gamesOf(src) : [], fixture: [], clasifican: { cantidad: 0, tamanoGrupo: tipo === 'individual' ? 2 : 1 } });
       ensurePhases(); saveState(); ensureDom(); render(); if (typeof renderReglas === 'function') { try { renderReglas(); } catch (e) {} } cfgOpen[id] = true; render(); goTab('fx-' + id); showToast('✅', 'Fase creada');
+    },
+    togglePlayer: function (id, name) { var p = phaseById(id); if (!p || hasResults(p)) return; p.out = p.out || []; var i = p.out.indexOf(name); if (i < 0) p.out.push(name); else p.out.splice(i, 1); resetFixture(p); commit('Participantes actualizados'); },
+    ownGroups: function (id) { var p = phaseById(id); if (!p || hasResults(p)) return; p.groups = (TEAMS || []).slice(); resetFixture(p); commit('Grupos propios: partís de los equipos de la Fase grupal'); },
+    useF2Teams: function (id) { var p = phaseById(id); if (!p || hasResults(p)) return; delete p.groups; resetFixture(p); commit('Usa los equipos de la Fase grupal'); },
+    removeGroup: function (id, i) { var p = phaseById(id); if (!p || hasResults(p) || !Array.isArray(p.groups)) return; p.groups.splice(i, 1); resetFixture(p); commit('Grupo quitado'); },
+    makeGroup: function (id) {
+      var p = phaseById(id); if (!p || hasResults(p) || !Array.isArray(p.groups)) return;
+      var sel = Array.prototype.slice.call(document.querySelectorAll('.fx-pool-' + id)).filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
+      if (!sel.length) { showToast('⚠️', 'Marcá al menos un jugador'); return; }
+      p.groups.push(sel.join(' / ')); resetFixture(p); commit('Grupo creado');
     },
     toggleGame: function (id, g) { var p = phaseById(id); if (!p || hasResults(p)) return; p.games = p.games || []; var i = p.games.indexOf(g); if (i < 0) p.games.push(g); else p.games.splice(i, 1); p.fixture = []; commit(); },
     copyGames: function (id) { var p = phaseById(id), s = document.getElementById('fx-copy-' + id).value; if (!p || !s || hasResults(p)) return; p.games = gamesOf(s); p.fixture = []; commit('Juegos copiados'); },

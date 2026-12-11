@@ -91,6 +91,18 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 @keyframes spGlow{0%,100%{box-shadow:0 0 0 1px rgba(200,240,96,.5),0 8px 28px rgba(200,240,96,.25)}50%{box-shadow:0 0 0 1px rgba(200,240,96,.9),0 8px 44px rgba(200,240,96,.55)}}
 @media(prefers-reduced-motion:reduce){#splash,#splash *{animation:none!important;opacity:1!important;transform:none!important}}
 
+/* Celulares: el título se apila para que no se corte por los costados */
+@media (max-width:640px){
+  .sp-ab-stack{flex-direction:column;gap:.15rem}
+  .sp-ab-left,.sp-ab-right{align-items:center}
+  .sp-ab-icon-movie,.sp-ab-icon-song{align-self:center;margin:0}
+  .sp-movie,.sp-song{font-size:clamp(2.6rem,18vw,5rem);line-height:1}
+  .sp-ab-sep{flex-direction:row;height:auto;width:min(70vw,260px);gap:.6rem;padding:.2rem 0}
+  .sp-ab-line-top,.sp-ab-line-bottom{width:auto;height:1px;flex:1}
+  .sp-ab-line-top{background:linear-gradient(to right,rgba(255,255,255,0),rgba(255,255,255,.28))}
+  .sp-ab-line-bottom{background:linear-gradient(to left,rgba(255,255,255,0),rgba(255,255,255,.28))}
+  .sp-ab-guess,.sp-ab-amp{padding:0}
+}
 /* MODE GATE */
 #mode-gate{position:fixed;inset:0;z-index:800;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:2rem;padding:calc(2rem + env(safe-area-inset-top)) max(2rem,env(safe-area-inset-right)) calc(2rem + env(safe-area-inset-bottom)) max(2rem,env(safe-area-inset-left))}
 #mode-gate.open{display:flex}

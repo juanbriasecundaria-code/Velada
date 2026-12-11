@@ -3,7 +3,14 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var key = function (m) { return m[0] + '-' + m[1] + '-' + m[2]; };
   function extras(state) { return (state && Array.isArray(state.phases) ? state.phases : []).filter(function (p) { return p && p.id !== 'f1' && p.id !== 'f2'; }); }
-  function names(p, PL, TM) { return (p.tipo === 'individual' ? PL : TM) || []; }
+  // Participantes de una fase: salen de la lista de jugadores del Panel de control (PL).
+  // Fase individual: todos menos los que se sacaron de esa fase (p.out). Fase grupal: los grupos armados en la
+  // fase (p.groups) o, si no armó los suyos, los equipos de la Fase grupal (TM).
+  function roster(p, PL, TM) {
+    if (p.tipo === 'individual') { var out = Array.isArray(p.out) ? p.out : []; return (PL || []).filter(function (n) { return out.indexOf(n) < 0; }); }
+    return Array.isArray(p.groups) ? p.groups : (TM || []);
+  }
+  function names(p, PL, TM) { return roster(p, PL, TM) || []; }
   function pts(p) { var d = p.pts || {}; return { win: d.win != null ? +d.win : 3, draw: d.draw != null ? +d.draw : 1 }; }
   // Puntos de un participante en una ronda: null = sin cargar, 'bye' = descansa.
   function roundPts(p, i, r, res, P) {
@@ -103,5 +110,5 @@
     var ex = extras(state); if (!ex.length) return '';
     return ex.map(function (p) { return '<div class="gh-card" style="margin-top:1rem;padding:.9rem;border-radius:14px;background:var(--surface,rgba(255,255,255,.04));border:1px solid var(--border2,rgba(255,255,255,.12))">' + html(p, state, PL, TM, opt) + '</div>'; }).join('');
   }
-  root.FasesView = { betStats: betStats, ownerIdx: ownerIdx, extras: extras, rank: rank, progress: progress, html: html, cards: cards, pts: pts, names: names, roundPts: roundPts, roundList: roundList, cellOv: cellOv };
+  root.FasesView = { roster: roster, betStats: betStats, ownerIdx: ownerIdx, extras: extras, rank: rank, progress: progress, html: html, cards: cards, pts: pts, names: names, roundPts: roundPts, roundList: roundList, cellOv: cellOv };
 })(typeof window !== 'undefined' ? window : globalThis);
