@@ -397,7 +397,7 @@ body { animation: appEnter .32s ease-out both; }
 .skip-splash #splash{display:none!important}
 
 </style>
-<script src="qld-turns.js?v=20261005d"></script><script src="buzzer-rounds.js?v=20261005e"></script><script src="buzz-fair.js?v=20261126a"></script>
+<script src="qld-turns.js?v=20261005d"></script><script src="buzzer-rounds.js?v=20261211r"></script><script src="buzz-fair.js?v=20261126a"></script>
 </head>
 <body>
 <script>if(new URLSearchParams(location.search).get('hub')) document.documentElement.classList.add('skip-splash');</script>
@@ -502,14 +502,14 @@ body { animation: appEnter .32s ease-out both; }
       </div>
       <span class="game-arrow">›</span>
     </a>
-    <a class="game-btn game-rockola" href="rockola.html">
+    <button class="game-btn game-rockola" onclick="show('rockola-role-screen')">
       <span class="game-btn-icon">🎶</span>
       <div class="game-btn-info">
         <span class="game-btn-name">Rockola</span>
         <span class="game-btn-sub">Ordená las canciones en la línea del tiempo</span>
       </div>
       <span class="game-arrow">›</span>
-    </a>
+    </button>
     <button class="game-btn game-timesup" onclick="selectGame('timesup')">
       <span class="game-btn-icon">🎭</span>
       <div class="game-btn-info">
@@ -536,6 +536,34 @@ body { animation: appEnter .32s ease-out both; }
 </div>
 
 <!-- ② SELECCIÓN DE EQUIPO -->
+<!-- Rockola: primero se elige el rol -->
+<div class="screen" id="rockola-role-screen" style="position:relative">
+  <button class="back-btn" onclick="show('game-select-screen')">← Volver</button>
+  <div class="game-header">
+    <div class="game-icon">🎶</div>
+    <div class="game-name">Rockola</div>
+  </div>
+  <div class="section-label">¿Cómo vas a entrar?</div>
+  <div class="submenu" style="margin-top:0">
+    <a class="game-btn game-rockola" href="rockola.html">
+      <span class="game-btn-icon">🎛️</span>
+      <div class="game-btn-info">
+        <span class="game-btn-name">Conductor</span>
+        <span class="game-btn-sub">Maneja la rocola y la pantalla de la tele</span>
+      </div>
+      <span class="game-arrow">›</span>
+    </a>
+    <button class="game-btn game-rockola" onclick="selectGame('rockola')">
+      <span class="game-btn-icon">📱</span>
+      <div class="game-btn-info">
+        <span class="game-btn-name">Jugador</span>
+        <span class="game-btn-sub">Elegí tu equipo y poné las canciones en tu línea</span>
+      </div>
+      <span class="game-arrow">›</span>
+    </button>
+  </div>
+</div>
+
 <div class="screen" id="team-select-screen" style="position:relative">
   <button class="back-btn" onclick="goBack('game')">← Volver</button>
   <div class="game-header">
@@ -634,6 +662,7 @@ const GAME_PATHS = {
   timesup:    'velada/timesup',
   erudito:    'velada/erudito',
   carrera:    'velada/carrera',
+  rockola:    'velada/rockola',
   movies:     'velada/buzzer',
   argentinos: 'argentinos/buzzer',
   quien:      'velada/qld/buzzer'
@@ -644,6 +673,7 @@ const GAME_META = {
   timesup:    { icon:'🎭', name:"Time's Up" },
   erudito:    { icon:'🧠', name:'El Erudito' },
   carrera:    { icon:'👑', name:'Carrera de Mentes' },
+  rockola:    { icon:'🎶', name:'Rockola' },
   movies:     { icon:'🎬', name:'Guess Movies & Songs' },
   argentinos: { icon:'🎤', name:'100 Argentinos Dicen' },
   quien:      { icon:'🗣️', name:'¿Quién lo dijo?', individual:true }
@@ -1786,7 +1816,7 @@ window.qldPhotos = window.qldPhotos || {};
   ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, pedir, { passive: true }));
 })();
 </script>
-<script src="hub-rounds.js?v=20261007fx3"></script>
+<script src="hub-rounds.js?v=20261211r"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', function () {

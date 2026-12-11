@@ -6,11 +6,11 @@
   box.id='fixture-caption';box.style.cssText='max-width:360px;text-align:center;margin:0 0 20px;line-height:1.5;font-weight:700;color:var(--accent)';
   document.getElementById('ts-section-label').before(box);
   function managed(){return !!BuzzerRounds.paths[currentGame];}
-  function teamMode(){return ['carrera','palabras','timesup','erudito'].includes(currentGame) && !!match && !!match.active && !match.group;}
+  function teamMode(){return ['carrera','palabras','timesup','erudito','rockola'].includes(currentGame) && !!match && !!match.active && !match.group;}
   function chooseTeam(side){
     const first=(match.players||[]).find(p=>p.side===side);
     if(!connected || !first || !BuzzerRounds.allowed(match,first.name,side))return;
-    const file={palabras:'palabras_a_tiempo.html',timesup:'times_up.html',erudito:'el_erudito.html',carrera:'carrera_de_mentes.html'}[currentGame];
+    const file={palabras:'palabras_a_tiempo.html',timesup:'times_up.html',erudito:'el_erudito.html',carrera:'carrera_de_mentes.html',rockola:'rockola.html'}[currentGame];
     // Un botón por equipo: se manda el equipo y, para validar el cruce, el primer integrante.
     const query=new URLSearchParams({match:match.id,team:side});
     if(currentGame!=='carrera')query.set('player',first.name);
@@ -80,8 +80,8 @@
   function choose(p){
     if(!connected || !BuzzerRounds.allowed(match,p.name,p.side))return;
     player=p.name;
-    if(currentGame==='palabras' || currentGame==='timesup' || currentGame==='erudito' || currentGame==='carrera'){
-      const file={palabras:'palabras_a_tiempo.html',timesup:'times_up.html',erudito:'el_erudito.html',carrera:'carrera_de_mentes.html'}[currentGame];
+    if(currentGame==='palabras' || currentGame==='timesup' || currentGame==='erudito' || currentGame==='carrera' || currentGame==='rockola'){
+      const file={palabras:'palabras_a_tiempo.html',timesup:'times_up.html',erudito:'el_erudito.html',carrera:'carrera_de_mentes.html',rockola:'rockola.html'}[currentGame];
       const query=new URLSearchParams({match:match.id,player:p.name});
       location.href=file+'?'+query.toString();return;
     }
