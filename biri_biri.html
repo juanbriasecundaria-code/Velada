@@ -168,6 +168,8 @@ const FIREBASE_CONFIG = {
   messagingSenderId:"313601369235",
   appId:"1:313601369235:web:f8b28a2ec187a934fa1966"
 };
+let fbDb = null;
+const DECK_PATH = 'velada/biribiri/deck';
 let connectError = 'No se pudo conectar. Probá recargar la página.';
 
 async function createRoom(){
@@ -175,6 +177,7 @@ async function createRoom(){
     if(typeof firebase === 'undefined'){ connectError = 'No cargó Firebase. Revisá tu conexión a internet.'; return null; }
     if(!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
     const db = firebase.database();
+    fbDb = db;
     await new Promise((res, rej)=>{
       const ref = db.ref('.info/connected');
       let h = null;
@@ -245,7 +248,20 @@ const ICONS = {
 };
 function ic(nm, size){ size=size||22; return `<span class="icon" style="width:${size}px;height:${size}px">${ICONS[nm]}</span>`; }
 function genCode(){ return String(Math.floor(1000+Math.random()*9000)); }
-function saveDeck(){ try{ localStorage.setItem('biriBiriDeck', JSON.stringify(pendingCards)); }catch(e){} }
+function saveDeck(){
+  try{ localStorage.setItem('biriBiriDeck', JSON.stringify(pendingCards)); }catch(e){}
+  try{ if(fbDb) fbDb.ref(DECK_PATH).set({cards:pendingCards, updated:Date.now()}); }catch(e){}
+}
+async function syncDeckFromCloud(){
+  if(!fbDb) return;
+  try{
+    const snap = await fbDb.ref(DECK_PATH).once('value');
+    const v = snap.val();
+    const remote = v && Array.isArray(v.cards) ? v.cards.filter(x=>typeof x==='string' && x.trim()) : [];
+    if(remote.length){ pendingCards = remote; try{ localStorage.setItem('biriBiriDeck', JSON.stringify(pendingCards)); }catch(e){} }
+    else if(pendingCards.length){ saveDeck(); }
+  }catch(e){ console.error(e); }
+}
 function loadDeck(){ try{ const s=JSON.parse(localStorage.getItem('biriBiriDeck')||'[]'); if(Array.isArray(s)) return s; }catch(e){} return []; }
 function unlockAudio(){ if(audioCtx) return; try{ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
 function notify(){
@@ -432,7 +448,7 @@ function renderDealerSetup(){
       ${backBtn()}
       <div class="codepill">Sala <b>${esc(roomCode)}</b> <button class="ghost small" id="bCopy">Copiar link</button></div>
       <h1 class="title" style="font-size:1.5rem">Cargá las cartas</h1>
-      <p class="sub">Agregá una consigna a la vez con el +. Tocá una para editarla. Se guardan solas en este dispositivo.</p>
+      <p class="sub">Agregá una consigna a la vez con el +. Tocá una para editarla. Se guardan en la nube y las ves desde cualquier dispositivo.</p>
       <div class="addrow">
         <input id="cardInput" placeholder="Ej: Hay mentiras piadosas que está bien decir" maxlength="140">
         <button id="bAdd">+</button>
@@ -495,6 +511,7 @@ function renderDealerSetup(){
     nextCard();
   };
   renderCardList();
+  syncDeckFromCloud().then(()=>{ if(document.getElementById('cardList')) renderCardList(); });
 }
 function renderCardList(){
   const list = document.getElementById('cardList');
@@ -592,6 +609,7 @@ function advancePhase(){
 function renderDealerGame(){
   render(`
     <div class="screen">
+      <button class="ghost backbtn" id="bBackCards">&larr; Volver</button>
       <div class="codepill">Sala <b>${esc(roomCode)}</b> <button class="ghost small" id="bCopy">Copiar link</button></div>
       <div id="dealerCard"><span class="cardnum">${cardsShown+1}</span><span id="dealerCardTxt"></span></div>
       <div class="counter" id="tally"></div>
@@ -609,6 +627,10 @@ function renderDealerGame(){
       <p class="note" id="endMsg" style="display:none"></p>
     </div>`);
   wireCopy();
+  document.getElementById('bBackCards').onclick = ()=>{
+    if(!confirm('¿Volver a la lista de cartas? La sala sigue abierta.')) return;
+    renderDealerSetup();
+  };
   document.getElementById('bPhase').onclick = advancePhase;
   document.getElementById('bSkip').onclick = nextCard;
   document.getElementById('mvFavor').onclick = ()=>castVote('favor');
