@@ -322,19 +322,54 @@ async function allocRoom(){
   }
   throw new Error('no code');
 }
-function saveDeck(){
-  try{ localStorage.setItem('biriBiriDeck', JSON.stringify(pendingCards)); }catch(e){}
-  try{ if(fbDb) fbDb.ref(DECK_PATH).set({cards:pendingCards, updated:Date.now()}); }catch(e){}
+function syncNote(t, bad){
+  const n = document.getElementById('syncNote');
+  if(n){ n.textContent = t; n.style.color = bad ? 'var(--red)' : 'var(--muted)'; }
 }
-async function syncDeckFromCloud(){
-  if(!fbDb) return;
-  try{
-    const snap = await fbDb.ref(DECK_PATH).once('value');
-    const v = snap.val();
-    const remote = v && Array.isArray(v.cards) ? v.cards.filter(x=>typeof x==='string' && x.trim()) : [];
-    if(remote.length){ pendingCards = remote; try{ localStorage.setItem('biriBiriDeck', JSON.stringify(pendingCards)); }catch(e){} }
-    else if(pendingCards.length){ saveDeck(); }
-  }catch(e){ console.error(e); }
+function cleanCards(arr){
+  if(arr && !Array.isArray(arr) && typeof arr==='object') arr = Object.values(arr);
+  return Array.isArray(arr) ? arr.filter(x=>typeof x==='string' && x.trim()) : [];
+}
+function saveLocal(){ try{ localStorage.setItem('biriBiriDeck', JSON.stringify(pendingCards)); }catch(e){} }
+function saveDeck(){
+  saveLocal();
+  if(!fbDb){ syncNote('Sin conexión a la nube: las cartas quedan solo en este dispositivo.', true); return; }
+  syncNote('Guardando en la nube…');
+  fbDb.ref(DECK_PATH).set({cards:pendingCards, updated:Date.now()})
+    .then(()=>{ try{ localStorage.setItem('biriDeckSynced','1'); }catch(e){} syncNote(`Sincronizado en la nube · ${pendingCards.length} cartas`); })
+    .catch(e=>{ console.error(e); syncNote('No se pudo guardar en la nube: ' + (e && e.message || e), true); });
+}
+let deckListening = false, deckFirst = true;
+function syncDeckFromCloud(){
+  if(!fbDb || deckListening) return Promise.resolve();
+  deckListening = true;
+  return new Promise(res=>{
+    fbDb.ref(DECK_PATH).on('value', snap=>{
+      const v = snap.val();
+      const remote = cleanCards(v && v.cards);
+      let synced = false; try{ synced = localStorage.getItem('biriDeckSynced')==='1'; }catch(e){}
+      if(deckFirst){
+        deckFirst = false;
+        if(!synced && pendingCards.length){
+          // primera vez en este dispositivo: unir lo local con lo de la nube sin perder nada
+          const have = new Set(remote.map(normCard)), merged = remote.slice();
+          pendingCards.forEach(t=>{ const k=normCard(t); if(!have.has(k)){ have.add(k); merged.push(t); } });
+          pendingCards = merged;
+          if(merged.length !== remote.length) saveDeck(); else { saveLocal(); try{ localStorage.setItem('biriDeckSynced','1'); }catch(e){} }
+        } else if(remote.length || synced){
+          pendingCards = remote; saveLocal();
+        } else if(pendingCards.length){ saveDeck(); }
+      } else if(editingIndex<0 && JSON.stringify(remote)!==JSON.stringify(pendingCards)){
+        pendingCards = remote; saveLocal();
+      }
+      if(document.getElementById('cardList')){ renderCardList(); syncNote(`Sincronizado en la nube · ${pendingCards.length} cartas`); }
+      res();
+    }, err=>{
+      console.error(err); deckListening = false;
+      syncNote('No se pudo leer la nube: ' + (err && err.message || err), true);
+      res();
+    });
+  });
 }
 function loadDeck(){ try{ const s=JSON.parse(localStorage.getItem('biriBiriDeck')||'[]'); if(Array.isArray(s)) return s; }catch(e){} return []; }
 function unlockAudio(){ if(audioCtx) return; try{ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
@@ -541,6 +576,7 @@ function renderDealerSetup(){
         <button class="ghost small" id="bExport">${ic('download',14)} Exportar</button>
         <button class="ghost small" id="bImport">${ic('upload',14)} Importar</button>
       </div>
+      <p class="note" id="syncNote">Conectando con la nube…</p>
       <p class="note" id="deckNote">Exportá las cartas a un archivo para tener respaldo o pasarlas a otro celular.</p>
       <input type="file" id="fileInp" accept=".json,.txt,text/plain,application/json" style="display:none">
       <button id="bGo" disabled>Empezar a repartir →</button>
@@ -594,7 +630,8 @@ function renderDealerSetup(){
     nextCard();
   };
   renderCardList();
-  syncDeckFromCloud().then(()=>{ if(document.getElementById('cardList')) renderCardList(); });
+  if(deckListening) syncNote(`Sincronizado en la nube · ${pendingCards.length} cartas`);
+  syncDeckFromCloud();
 }
 function renderCardList(){
   const list = document.getElementById('cardList');
