@@ -53,6 +53,8 @@ fieldset{border:2px solid var(--tinta);border-radius:12px;margin:8px 0}
   <label>Equipo 1<input id="n0" value="Equipo 1"></label>
   <label>Equipo 2<input id="n1" value="Equipo 2"></label>
   <label>Cartas para ganar<input id="meta" type="number" min="3" max="20" value="10"></label>
+  <label>Canciones desde el año (vacío = sin límite)<input id="desde" type="number" min="1900" max="2100" placeholder="ej. 1990"></label>
+  <label>Canciones hasta el año (vacío = sin límite)<input id="hasta" type="number" min="1900" max="2100" placeholder="ej. 1999"></label>
   <fieldset id="mazos"><legend>Mazos (se mezclan los marcados)</legend></fieldset>
   <details id="celus" open>
     <summary>📱 Celulares (opcional)</summary>
@@ -138,6 +140,8 @@ const ORIG = [
   {t:'bad guy', a:'Billie Eilish', y:2019}
 ];
 const P = s => s.split(';').map(x => { const [t, a, y] = x.split('|'); return {t, a, y:+y}; });
+const PD = s => P(s).map(x => ({...x, libre:true}));
+const APAGADOS = ['Navidad', 'Disney y animadas'];
 const DECKS = {
   'Original':ORIG,
   'Latino':P('La Bamba|Ritchie Valens|1958;Oye Como Va|Tito Puente|1962;Smooth|Santana|1999;María|Ricky Martin|1995;Suavemente|Elvis Crespo|1998;Danza Kuduro|Don Omar|2010;Bailando|Enrique Iglesias|2014;Mi Gente|J Balvin|2017;Taki Taki|DJ Snake|2018;Tusa|Karol G|2019;Dákiti|Bad Bunny|2020;Pepas|Farruko|2021'),
@@ -145,17 +149,32 @@ const DECKS = {
   'Rock':P('Johnny B. Goode|Chuck Berry|1958;Satisfaction|The Rolling Stones|1965;Stairway to Heaven|Led Zeppelin|1971;Smoke on the Water|Deep Purple|1972;Highway to Hell|AC/DC|1979;Back in Black|AC/DC|1980;Livin on a Prayer|Bon Jovi|1986;Enter Sandman|Metallica|1991;Under the Bridge|Red Hot Chili Peppers|1991;Creep|Radiohead|1992;Basket Case|Green Day|1994;In the End|Linkin Park|2001;Take Me Out|Franz Ferdinand|2004'),
   'Soundtracks':P('Eye of the Tiger|Survivor|1982;Flashdance What a Feeling|Irene Cara|1983;Footloose|Kenny Loggins|1984;Ghostbusters|Ray Parker Jr.|1984;Danger Zone|Kenny Loggins|1986;Take My Breath Away|Berlin|1986;The Time of My Life|Bill Medley|1987;Circle of Life|Elton John|1994;My Heart Will Go On|Céline Dion|1997;I Dont Want to Miss a Thing|Aerosmith|1998;Lose Yourself|Eminem|2002;Skyfall|Adele|2012;Let It Go|Idina Menzel|2013;Shallow|Lady Gaga|2018'),
   'Summer':P('Surfin USA|The Beach Boys|1963;Summer of 69|Bryan Adams|1984;Summertime|DJ Jazzy Jeff|1991;Macarena|Los del Río|1993;Mambo No. 5|Lou Bega|1999;Asereje|Las Ketchup|2002;Dragostea Din Tei|O-Zone|2003;Cant Stop the Feeling|Justin Timberlake|2016;Havana|Camila Cabello|2017;Levitating|Dua Lipa|2020'),
-  'Guilty Pleasures':P('Never Gonna Give You Up|Rick Astley|1987;Ice Ice Baby|Vanilla Ice|1990;What Is Love|Haddaway|1993;Cotton Eye Joe|Rednex|1994;Wannabe|Spice Girls|1996;Barbie Girl|Aqua|1997;MMMBop|Hanson|1997;Blue|Eiffel 65|1998;I Want It That Way|Backstreet Boys|1999;Bye Bye Bye|NSYNC|2000;Call Me Maybe|Carly Rae Jepsen|2011')
+  'Guilty Pleasures':P('Never Gonna Give You Up|Rick Astley|1987;Ice Ice Baby|Vanilla Ice|1990;What Is Love|Haddaway|1993;Cotton Eye Joe|Rednex|1994;Wannabe|Spice Girls|1996;Barbie Girl|Aqua|1997;MMMBop|Hanson|1997;Blue|Eiffel 65|1998;I Want It That Way|Backstreet Boys|1999;Bye Bye Bye|NSYNC|2000;Call Me Maybe|Carly Rae Jepsen|2011'),
+  'Rock nacional':P('Muchacha Ojos de Papel|Almendra|1969;Seminare|Serú Girán|1978;Mil Horas|Los Abuelos de la Nada|1982;Los Dinosaurios|Charly García|1983;Demoliendo Hoteles|Charly García|1984;Trátame Suavemente|Soda Stereo|1984;Cuando Pase el Temblor|Soda Stereo|1985;Persiana Americana|Soda Stereo|1986;De Música Ligera|Soda Stereo|1990;Sin Documentos|Los Rodríguez|1991;Spaghetti del Rock|Divididos|1991;El Amor Después del Amor|Fito Páez|1992;Vasos Vacíos|Los Fabulosos Cadillacs|1993;Mariposa Tecknicolor|Fito Páez|1994'),
+  'Cumbia y cuarteto':P('Bidi Bidi Bom Bom|Selena|1994;No Me Arrepiento de Este Amor|Gilda|1996;Corazón Valiente|Gilda|1996;La Mano de Dios|Rodrigo|2000;Se Te Ve la Tanga|Damas Gratis|2001;Bombón Asesino|Los Palmeras|2004'),
+  'Reggaetón y trap':P('Pa Que Retozen|Tego Calderón|2002;Dale Don Dale|Don Omar|2003;Gasolina|Daddy Yankee|2004;Lo Que Pasó Pasó|Daddy Yankee|2004;Danza Kuduro|Don Omar|2010;Mayores|Becky G|2017;Callaíta|Bad Bunny|2019;Con Calma|Daddy Yankee|2019;Goteo|Duki|2018;Safaera|Bad Bunny|2020;Yonaguni|Bad Bunny|2021;Te Quiero Más|TINI|2021;Tití Me Preguntó|Bad Bunny|2022;Quevedo Bzrp Music Sessions Vol 52|Bizarrap|2022;Bzrp Music Sessions Vol 53|Shakira|2023'),
+  '2010 a hoy':P('Rolling in the Deep|Adele|2010;Somebody That I Used to Know|Gotye|2011;We Found Love|Rihanna|2011;Party Rock Anthem|LMFAO|2011;Get Lucky|Daft Punk|2013;Wrecking Ball|Miley Cyrus|2013;Shake It Off|Taylor Swift|2014;Hello|Adele|2015;Sorry|Justin Bieber|2015;Dance Monkey|Tones and I|2019;Stay|The Kid LAROI|2021;As It Was|Harry Styles|2022;Flowers|Miley Cyrus|2023;Espresso|Sabrina Carpenter|2024;APT|ROSÉ|2024;Golden|HUNTR/X|2025'),
+  'Baladas':P('Eres Tú|Mocedades|1973;Vivir Así Es Morir de Amor|Camilo Sesto|1978;Amor Eterno|Rocío Dúrcal|1984;No Sé Tú|Luis Miguel|1991;Historia de Taxi|Ricardo Arjona|1994;Corazón Partío|Alejandro Sanz|1997;Entra en Mi Vida|Sin Bandera|2001;Suelta Mi Mano|Sin Bandera|2003;Fuiste Tú|Ricardo Arjona|2014'),
+  'Navidad':P('White Christmas|Bing Crosby|1942;Santa Baby|Eartha Kitt|1953;Jingle Bell Rock|Bobby Helms|1957;Blue Christmas|Elvis Presley|1957;Rockin Around the Christmas Tree|Brenda Lee|1958;Feliz Navidad|José Feliciano|1970;Happy Xmas War Is Over|John Lennon|1971;Merry Xmas Everybody|Slade|1973;Wonderful Christmastime|Paul McCartney|1979;Last Christmas|Wham!|1984;Do They Know Its Christmas|Band Aid|1984;Driving Home for Christmas|Chris Rea|1986;Fairytale of New York|The Pogues|1987;All I Want for Christmas Is You|Mariah Carey|1994;Mistletoe|Justin Bieber|2011;Santa Tell Me|Ariana Grande|2014'),
+  'Disney y animadas':PD('Whistle While You Work|Blancanieves|1937;When You Wish Upon a Star|Pinocho|1940;Bibidi Babidi Bu|Cenicienta|1950;Bella Notte|La Dama y el Vagabundo|1955;Supercalifragilisticoespialidoso|Mary Poppins|1964;The Bare Necessities|El Libro de la Selva|1967;Parte de Tu Mundo|La Sirenita|1989;Un Mundo Ideal|Aladdín|1992;El Ciclo Sin Fin|El Rey León|1994;Hakuna Matata|El Rey León|1994;Yo Soy Tu Amigo Fiel|Toy Story|1995;Colores en el Viento|Pocahontas|1995;Reflejo|Mulan|1998;Veo en Ti la Luz|Enredados|2010;Libre Soy|Frozen|2013;Recuérdame|Coco|2017;No Se Habla de Bruno|Encanto|2021;Breaking Free|High School Musical|2006;Were All in This Together|High School Musical|2006;What Time Is It|High School Musical 2|2007;Now or Never|High School Musical 3|2008;This Is Me|Camp Rock|2008;Cruisin for a Bruisin|Teen Beach Movie|2013;Meant to Be|Teen Beach Movie|2013;Rotten to the Core|Descendants|2015;My Year|Zombies|2018;Someday|Zombies|2018')
 };
 let MAZO = [], orden = [], eq = [], turno = 0, c = null, sel = null, rob = null, modo = 'propio', fase = 'listo', meta = 10, ganador = null, resultado = '', muerte = false, acierto = [null, null], gano = false, ultimo = false;
 const MAX = 5;
 $('mazos').append(...Object.entries(DECKS).map(([n, d]) => {
   const l = document.createElement('label'), i = document.createElement('input');
   l.style.display = 'block';
-  i.type = 'checkbox'; i.value = n; i.checked = true; i.style.cssText = 'width:auto;margin:0 8px 0 0';
+  i.type = 'checkbox'; i.value = n; i.checked = !APAGADOS.includes(n); i.style.cssText = 'width:auto;margin:0 8px 0 0';
   l.append(i, n + ' (' + d.length + ')');
   return l;
 }));
+const enRango = d => { const a = +$('desde').value || 0, b = +$('hasta').value || 9999; return d.filter(x => x.y >= a && x.y <= b); };
+function contar(){
+  document.querySelectorAll('#mazos label').forEach(l => {
+    const n = l.firstChild.value, t = DECKS[n].length, r = enRango(DECKS[n]).length;
+    l.lastChild.nodeValue = n + ' (' + (r === t ? t : r + ' de ' + t) + ')';
+  });
+}
+['desde', 'hasta'].forEach(id => $(id).addEventListener('input', contar));
 const aviso = m => $('aviso').textContent = m;
 const leer = () => JSON.parse(localStorage.getItem('rk_token') || 'null');
 const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
@@ -220,8 +239,8 @@ const ins = (l, x) => { let k = l.findIndex(z => z.y > x.y); if(k < 0) k = l.len
 
 function empezar(){
   if(!$('disp').value) return aviso('Primero elegí dónde suena.');
-  const el = [...document.querySelectorAll('#mazos input:checked')].flatMap(i => DECKS[i.value]);
-  if(el.length < 10) return aviso('Elegí al menos un mazo.');
+  const el = [...new Map([...document.querySelectorAll('#mazos input:checked')].flatMap(i => enRango(DECKS[i.value])).map(x => [x.t + '|' + x.a, x])).values()];
+  if(el.length < 20) return aviso('Quedan solo ' + el.length + ' canciones: ampliá el rango de años o sumá mazos (mínimo 20).');
   MAZO = el; orden = [];
   meta = Math.max(3, +$('meta').value || 10);
   eq = [0, 1].map(i => ({n:$('n' + i).value.trim() || 'Equipo ' + (i + 1), l:[robar()], f:2}));
@@ -240,6 +259,10 @@ async function siguiente(pago){
     c = robar();
     const j = await api('/search?' + new URLSearchParams({q:`track:${c.t} artist:${c.a}`, type:'track', limit:5}));
     tema = j.tracks.items[0];
+    if(!tema && c.libre){
+      const j2 = await api('/search?' + new URLSearchParams({q:c.t + ' ' + c.a, type:'track', limit:5}));
+      tema = j2.tracks.items[0];
+    }
   }
   if(!tema) return aviso('No encontré la canción. Tocá de nuevo.');
   await api('/me/player/play?device_id=' + encodeURIComponent($('disp').value), {
