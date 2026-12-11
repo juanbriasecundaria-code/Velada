@@ -12,7 +12,7 @@
 <style>
 :root{
   --bg:#faf7f2; --ink:#161513; --muted:#8a8378; --paper:#fff;
-  --red:#d7262c; --red-deep:#b3161b; --green:#1f9d55; --green-deep:#147a40;
+  --red:#d7262c; --red-deep:#b3161b; --green:#1f9d55; --green-deep:#147a40; --amber:#e39a00; --amber-deep:#a86f00;
   color-scheme: light;
   box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
@@ -107,6 +107,17 @@ button:disabled{opacity:.35;cursor:default}
   padding:10%;border:5px solid var(--ink);box-shadow:8px 8px 0 var(--ink);position:relative;z-index:2}
 .paddleHead.favor{background:var(--green)}
 .paddleHead.contra{background:var(--red)}
+.paddleHead.depende{background:var(--amber)}
+.half.depende{flex:.45;background:var(--amber);font-size:min(9vw,6vh);flex-direction:column;gap:2px}
+.half.depende small{font-size:.4em;opacity:.9}
+.half:disabled{opacity:.4}
+.paddlebtn.depende{color:var(--amber-deep)}
+.paddlebtn.on.depende{background:var(--amber);color:#fff}
+.dot.d{background:var(--amber)}
+.result .d{color:var(--amber-deep)}
+.reto{background:#fff6dc;border:2px solid var(--amber);border-radius:12px;padding:10px 14px;font-weight:600;max-width:440px;margin:0 auto}
+.players small{display:block;font-size:.72rem;color:var(--amber-deep)}
+.paddleCtl.two{gap:8px}
 .paddleHandle{width:16%;max-width:58px;height:16vh;max-height:120px;min-height:50px;
   background:var(--ink);border-radius:0 0 14px 14px;margin-top:-5px;z-index:1}
 .paddleQ{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);left:18px;right:18px;font-size:1rem;font-weight:600;
@@ -154,6 +165,31 @@ let myVote = null, editingIndex = -1, showResult = false;
 let phase = 'vote', lockVotes = {}, roundLog = [], lastSnapRound = 0, myBy = null, myLock = null;
 let endStage = null, lastEndNonce = null, awardNonce = 0, myAward = null, phaseMsg = null, lastSummary = null, namesKey = '';
 let peers = {};
+const DEP_MAX = 3;
+let depUsed = {}, myReto = null;
+const RETOS = [
+  'Tomá un trago',
+  'Tomá dos tragos',
+  'Explicá en 30 segundos de qué depende',
+  'Contá una anécdota tuya relacionada con la carta',
+  'El grupo te hace una pregunta y respondés solo sí o no',
+  'Hablá con acento hasta la próxima carta',
+  'Imitá a alguien del grupo hasta que alguien adivine quién es',
+  'Elegí a alguien para que defienda tu postura por vos y tomá un trago',
+  'Decí qué votaría tu ex en esta carta',
+  'Tomá un trago por cada persona que votó EN CONTRA',
+  'Tomá un trago por cada persona que votó A FAVOR',
+  'Contá cuál fue tu peor cita'
+];
+function depLeft(){ return DEP_MAX - Object.keys(depUsed).length; }
+function pickReto(){ return RETOS[Math.floor(Math.random()*RETOS.length)]; }
+function setVoteChoice(v){
+  // maneja el cupo de DEPENDE durante la primera votación
+  if(v==='depende'){
+    if(!depUsed[round]){ if(depLeft()<=0) return false; depUsed[round]=true; myReto = pickReto(); }
+  } else if(depUsed[round]){ delete depUsed[round]; myReto = null; }
+  myVote = v; return true;
+}
 let audioCtx = null;
 
 
@@ -193,7 +229,7 @@ async function createRoom(){
 }
 
 function makeGame(db, code){
-  const base = db.ref('velada/biribiri/rooms/' + code);
+  const base = db.ref(ROOMS_PATH + '/' + code);
   const myId = 'p' + Math.random().toString(36).slice(2, 10);
   const myRef = base.child('peers/' + myId);
   const subs = [];
@@ -231,6 +267,11 @@ function makeGame(db, code){
 function render(html){ app.innerHTML = html; }
 function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 const ICONS = {
+  download:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>',
+  upload:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>',
+  chevup:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>',
+  chevdown:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+  meh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 15h8"/><path d="M9 9h.01"/><path d="M15 9h.01"/></svg>',
   cards:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="13" height="13" rx="2"/><path d="M7 8V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-3"/></svg>',
   user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',
   lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
@@ -247,7 +288,40 @@ const ICONS = {
   undo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M3.5 13a8.5 8.5 0 1 0 2.8-6.6L3 9"/></svg>'
 };
 function ic(nm, size){ size=size||22; return `<span class="icon" style="width:${size}px;height:${size}px">${ICONS[nm]}</span>`; }
-function genCode(){ return String(Math.floor(1000+Math.random()*9000)); }
+const ROOMS_PATH = 'velada/biribiri/rooms';
+const ROOM_TTL = 12*60*60*1000; // las salas vencen a las 12 hs
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function genCode(){ let c=''; for(let i=0;i<4;i++) c += CODE_CHARS[Math.floor(Math.random()*CODE_CHARS.length)]; return c; }
+function roomAlive(meta){ return !!(meta && meta.created && Date.now()-meta.created < ROOM_TTL); }
+async function cleanupRooms(){
+  try{
+    const snap = await fbDb.ref(ROOMS_PATH).once('value');
+    const v = snap.val() || {}, del = {};
+    Object.keys(v).forEach(k=>{ if(!roomAlive(v[k] && v[k].meta)) del[k] = null; });
+    if(Object.keys(del).length) await fbDb.ref(ROOMS_PATH).update(del);
+  }catch(e){ console.error(e); }
+}
+async function allocRoom(){
+  await cleanupRooms();
+  // si este dispositivo ya tiene una sala propia vigente (ej. recargó la página), la reutiliza
+  try{
+    const saved = JSON.parse(localStorage.getItem('biriDealerRoom')||'null');
+    if(saved && saved.code){
+      const m = (await fbDb.ref(ROOMS_PATH+'/'+saved.code+'/meta').once('value')).val();
+      if(roomAlive(m) && m.owner===saved.owner) return saved.code;
+    }
+  }catch(e){}
+  for(let i=0;i<20;i++){
+    const code = genCode();
+    const ex = (await fbDb.ref(ROOMS_PATH+'/'+code+'/meta').once('value')).val();
+    if(roomAlive(ex)) continue;
+    const owner = Math.random().toString(36).slice(2,12);
+    await fbDb.ref(ROOMS_PATH+'/'+code).set({meta:{created:Date.now(), owner}});
+    try{ localStorage.setItem('biriDealerRoom', JSON.stringify({code, owner})); }catch(e){}
+    return code;
+  }
+  throw new Error('no code');
+}
 function saveDeck(){
   try{ localStorage.setItem('biriBiriDeck', JSON.stringify(pendingCards)); }catch(e){}
   try{ if(fbDb) fbDb.ref(DECK_PATH).set({cards:pendingCards, updated:Date.now()}); }catch(e){}
@@ -317,8 +391,8 @@ function renderLanding(){
       <div class="wordmark"><div class="badge">${ic('cards',24)}</div><h1 class="title">Biri Biri</h1></div>
       <p class="sub">El juego donde todos tienen algo que decir — versión celular</p>
       <input id="nameInp" placeholder="Tu nombre" maxlength="18" value="${esc(name)}">
-      <input id="codeInp" class="codeInput" placeholder="Código de sala" maxlength="6" value="${esc(hashCode)}">
-      <p class="note">Quien reparte puede dejarlo vacío (se genera uno). Para unirte a una sala, pedí el código.</p>
+      <input id="codeInp" class="codeInput" placeholder="Código de sala" maxlength="4" autocapitalize="characters" value="${esc(hashCode)}">
+      <p class="note">Solo para jugadores: pedí el código a quien reparte. Quien reparte no necesita código, se genera solo.</p>
       <div class="rolebtns">
         <button class="rolecard" id="bDealer">${ic('cards',20)} Soy quien reparte las cartas</button>
         <button class="rolecard" id="bPlayer">${ic('user',20)} Soy jugador/a</button>
@@ -329,7 +403,7 @@ function renderLanding(){
   document.getElementById('bDealer').onclick = ()=>{
     unlockAudio();
     name = document.getElementById('nameInp').value.trim() || 'Repartidor/a';
-    pendingCode = document.getElementById('codeInp').value.trim().toUpperCase();
+    pendingCode = '';
     renderDealerPassword();
   };
   document.getElementById('bPlayer').onclick = ()=>{
@@ -379,8 +453,17 @@ async function start(r){
   }
   if(!room){ render(`<div class="screen"><p>${esc(connectError)}</p><button class="ghost" id="bBack">&larr; Volver</button></div>`); wireBack(); room=null; return; }
   try{
-    roomCode = pendingCode || (r==='dealer' ? genCode() : '');
-    game = room.join(roomCode || 'general');
+    if(r==='dealer'){
+      roomCode = await allocRoom();
+    } else {
+      roomCode = pendingCode;
+      const m = (await fbDb.ref(ROOMS_PATH+'/'+roomCode+'/meta').once('value')).val();
+      if(!roomAlive(m)){
+        render(`<div class="screen">${backBtn()}<h1 class="title" style="font-size:1.4rem">Sala no encontrada</h1><p class="sub">El código ${esc(roomCode)} no existe o ya venció (las salas duran 12 hs). Pedile el código nuevo a quien reparte.</p></div>`);
+        wireBack(); role=null; return;
+      }
+    }
+    game = room.join(roomCode);
     resetGameState();
     if(r==='dealer') game.reset();
     if(!listenersAttached){ game.onPeers(onPeers); listenersAttached = true; }
@@ -400,11 +483,11 @@ async function start(r){
 function resetGameState(){
   round=0; cardsShown=0; deckPtr=0; currentText=''; myVote=null; myBy=null; myLock=null; showResult=false;
   phase='vote'; lockVotes={}; roundLog=[]; lastSnapRound=0; endStage=null; lastEndNonce=null;
-  awardNonce=0; myAward=null; phaseMsg=null; lastSummary=null; namesKey=''; peers={};
+  awardNonce=0; myAward=null; phaseMsg=null; lastSummary=null; namesKey=''; peers={}; depUsed={}; myReto=null;
 }
 function pushPresence(){
   if(!game) return;
-  game.presence({name, role, round, voted:!!myVote, choice:myVote||null, by:myBy||null, award:myAward||null, awardN:awardNonce||null});
+  game.presence({name, role, round, voted:!!myVote, choice:myVote||null, by:myBy||null, award:myAward||null, awardN:awardNonce||null, reto:(myLock==='depende'||myVote==='depende')?myReto:null});
 }
 function normCard(s){ return String(s).toLowerCase().replace(/\s+/g,' ').trim(); }
 function parseDeck(text){
@@ -455,8 +538,8 @@ function renderDealerSetup(){
       </div>
       <div class="cardlist" id="cardList"></div>
       <div class="rowbtns">
-        <button class="ghost small" id="bExport">⬇ Exportar</button>
-        <button class="ghost small" id="bImport">⬆ Importar</button>
+        <button class="ghost small" id="bExport">${ic('download',14)} Exportar</button>
+        <button class="ghost small" id="bImport">${ic('upload',14)} Importar</button>
       </div>
       <p class="note" id="deckNote">Exportá las cartas a un archivo para tener respaldo o pasarlas a otro celular.</p>
       <input type="file" id="fileInp" accept=".json,.txt,text/plain,application/json" style="display:none">
@@ -521,8 +604,8 @@ function renderCardList(){
       if(i===editingIndex) return `<div class="row"><input class="editInp" data-i="${i}" value="${esc(c)}"></div>`;
       return `<div class="row">
         <div class="reorder">
-          <button class="mini" data-act="up" data-i="${i}">↑</button>
-          <button class="mini" data-act="down" data-i="${i}">↓</button>
+          <button class="mini" data-act="up" data-i="${i}">${ic('chevup',14)}</button>
+          <button class="mini" data-act="down" data-i="${i}">${ic('chevdown',14)}</button>
         </div>
         <div class="txt" data-act="edit" data-i="${i}">${esc(c)}</div>
         <button class="rm" data-act="rm" data-i="${i}">×</button>
@@ -585,7 +668,7 @@ function nextCard(){
   currentText = deck[deckPtr++];
   round = (Number.isFinite(round) ? round : 0) + 1;
   cardsShown++;
-  myVote = null; myBy = null; myLock = null; lockVotes = {}; showResult = false; phase = 'vote';
+  myVote = null; myBy = null; myLock = null; lockVotes = {}; showResult = false; phase = 'vote'; myReto = null;
   game.emit('card', {round, text: currentText});
   game.emit('phase', {round, phase:'vote', t:Date.now()});
   pushPresence();
@@ -622,6 +705,8 @@ function renderDealerGame(){
         <button class="paddlebtn favor" id="mvFavor">A FAVOR</button>
         <button class="paddlebtn contra" id="mvContra">EN CONTRA</button>
       </div>
+      <button class="paddlebtn depende" id="mvDep" style="max-width:380px;width:100%;flex:none;padding:12px">DEPENDE</button>
+      <div class="reto" id="myReto" style="display:none"></div>
       <div class="players" id="playersList"></div>
       <button class="ghost small" id="bEnd">${ic('flag',14)} Terminar y ver resumen</button>
       <p class="note" id="endMsg" style="display:none"></p>
@@ -635,6 +720,7 @@ function renderDealerGame(){
   document.getElementById('bSkip').onclick = nextCard;
   document.getElementById('mvFavor').onclick = ()=>castVote('favor');
   document.getElementById('mvContra').onclick = ()=>castVote('contra');
+  document.getElementById('mvDep').onclick = ()=>castVote('depende');
   document.getElementById('bEnd').onclick = ()=>{
     if(!confirm('¿Terminar la partida y ver el resumen?')) return;
     startAward();
@@ -642,9 +728,9 @@ function renderDealerGame(){
 }
 function countsNow(){
   const pp = Object.values(peers).filter(p=>p.role==='player' && p.round===round && p.voted && p.choice);
-  let f = pp.filter(p=>p.choice==='favor').length, c = pp.length - f;
-  if(myVote==='favor') f++; else if(myVote==='contra') c++;
-  return {f, c};
+  let f = pp.filter(p=>p.choice==='favor').length, c = pp.filter(p=>p.choice==='contra').length, d = pp.length - f - c;
+  if(myVote==='favor') f++; else if(myVote==='contra') c++; else if(myVote==='depende') d++;
+  return {f, c, d};
 }
 function updateDealerView(){
   if(endStage==='award'){ updateAwardStatus(); return; }
@@ -665,8 +751,8 @@ function updateDealerView(){
   const r = document.getElementById('result');
   if(r){
     if(showResult){
-      const {f, c} = countsNow();
-      r.innerHTML = `<span class="f">${f} a favor</span> · <span class="c">${c} en contra</span>` + (phase==='revote' ? ` · ${ic('repeat',13)} ${flips} ${flips===1?'cambió':'cambiaron'}` : '');
+      const {f, c, d} = countsNow();
+      r.innerHTML = `<span class="f">${f} a favor</span> · <span class="c">${c} en contra</span>` + (d ? ` · <span class="d">${d} depende</span>` : '') + (phase==='revote' ? ` · ${ic('repeat',13)} ${flips} ${flips===1?'cambió':'cambiaron'}` : '');
     } else r.innerHTML = '';
   }
   const list = document.getElementById('playersList');
@@ -681,28 +767,41 @@ function updateDealerView(){
       let st;
       if(phase==='vote') st = voted ? `<span class="voteicon">${ICONS.check}</span>` : '…';
       else if(!voted) st = '—';
-      else st = `<i class="dot ${p.choice==='favor'?'f':'c'}"></i>` + (isFlip(p) ? ` ${ic('repeat',12)}${p.by?' por '+esc(p.by):''}` : '');
-      return `<div><span>${esc(label)}</span><span>${st}</span></div>`;
+      else st = `<i class="dot ${p.choice==='favor'?'f':p.choice==='contra'?'c':'d'}"></i>` + (isFlip(p) ? ` ${ic('repeat',12)}${p.by?' por '+esc(p.by):''}` : '');
+      const reto = (phase!=='vote' && voted && p.reto) ? `<small>Reto: ${esc(p.reto)}</small>` : '';
+      return `<div><span>${esc(label)}${reto}</span><span>${st}</span></div>`;
     }).join('') || '<div>Esperando jugadores…</div>';
   }
-  const fb=document.getElementById('mvFavor'), cb=document.getElementById('mvContra');
+  const fb=document.getElementById('mvFavor'), cb=document.getElementById('mvContra'), db=document.getElementById('mvDep');
   if(fb&&cb){
     fb.classList.toggle('on', myVote==='favor'); cb.classList.toggle('on', myVote==='contra');
     const locked = phase==='debate' || (phase==='revote' && !myLock);
     fb.disabled = cb.disabled = locked;
+    if(db){
+      db.classList.toggle('on', myVote==='depende');
+      db.innerHTML = `DEPENDE (${depLeft()})`;
+      db.disabled = phase!=='vote' || (myVote!=='depende' && depLeft()<=0);
+    }
+  }
+  const mr = document.getElementById('myReto');
+  if(mr){
+    const show = myReto && (myVote==='depende' || myLock==='depende');
+    mr.style.display = show ? 'block' : 'none';
+    if(show) mr.innerHTML = `${ic('target',15)} Tu reto: ${esc(myReto)}` + (phase==='revote' && myVote==='depende' ? '<br>Ahora elegí A FAVOR o EN CONTRA' : '');
   }
   const bp = document.getElementById('bPhase');
   if(bp) bp.innerHTML = phase==='vote' ? 'Cerrar votos y debatir' : phase==='debate' ? `Segunda votación ${ic('repeat',14)}` : 'Siguiente carta →';
 }
 function castVote(v){
   if(phase==='debate') return;
+  if(v==='depende' && phase!=='vote') return;
   if(phase==='revote'){
     if(!myLock || v===myVote) return;
     if(v===myLock){ myVote = v; myBy = null; pushPresence(); updateDealerView(); return; }
     askPersuader(by=>{ myVote = v; myBy = by; pushPresence(); updateDealerView(); });
     return;
   }
-  myVote = v;
+  if(!setVoteChoice(v)) return;
   pushPresence();
   updateDealerView();
 }
@@ -771,15 +870,16 @@ function topBy(obj){
 }
 function computeSummary(awards){
   const H = roundLog, S = {cards:H.length};
-  const people = {}, solo = {}, convinced = {}, influenced = {}, cardStats = [];
+  const people = {}, solo = {}, convinced = {}, influenced = {}, cardStats = [], tibio = {};
   let flips = 0;
   H.forEach(h=>{
     const ents = Object.entries(h.votes), n = ents.length;
-    const f = ents.filter(([,v])=>v.c2==='favor').length, c = n - f;
+    const f = ents.filter(([,v])=>v.c2==='favor').length, c = ents.filter(([,v])=>v.c2==='contra').length;
     cardStats.push({text:h.text, f, c, n});
     ents.forEach(([nm,v])=>{
       const p = people[nm] || (people[nm] = {n:0, f:0});
-      p.n++; if(v.c2==='favor') p.f++;
+      if(v.c1==='depende') tibio[nm] = (tibio[nm]||0)+1;
+      if(v.c2!=='depende'){ p.n++; if(v.c2==='favor') p.f++; }
       if(v.c1!==v.c2){ flips++; influenced[nm] = (influenced[nm]||0)+1; if(v.by) convinced[v.by] = (convinced[v.by]||0)+1; }
       if(n>=3 && f!==c){ const minor = f<c ? 'favor' : 'contra'; if(v.c2===minor) solo[nm] = (solo[nm]||0)+1; }
     });
@@ -796,7 +896,7 @@ function computeSummary(awards){
   const names = Object.keys(people), minCommon = Math.min(3, H.length), pairs = [];
   for(let i=0;i<names.length;i++) for(let j=i+1;j<names.length;j++){
     let common = 0, same = 0;
-    H.forEach(h=>{ const a=h.votes[names[i]], b=h.votes[names[j]]; if(a&&b){ common++; if(a.c2===b.c2) same++; } });
+    H.forEach(h=>{ const a=h.votes[names[i]], b=h.votes[names[j]]; if(a&&b&&a.c2!=='depende'&&b.c2!=='depende'){ common++; if(a.c2===b.c2) same++; } });
     if(common>=minCommon) pairs.push({a:names[i], b:names[j], n:common, pct:Math.round(100*same/common)});
   }
   if(pairs.length){
@@ -807,7 +907,7 @@ function computeSummary(awards){
   }
   S.personas = names.sort().map(nm=>{
     const mine = pairs.filter(p=>p.a===nm || p.b===nm).map(p=>({o: p.a===nm ? p.b : p.a, pct:p.pct, n:p.n}));
-    const o = {name:nm, n:people[nm].n, pf:Math.round(100*people[nm].f/people[nm].n)};
+    const o = {name:nm, n:people[nm].n, pf:people[nm].n ? Math.round(100*people[nm].f/people[nm].n) : 0};
     if(mine.length){
       const b = mine.slice().sort((x,y)=> y.pct-x.pct || y.n-x.n)[0];
       const w = mine.slice().sort((x,y)=> x.pct-y.pct || y.n-x.n)[0];
@@ -817,6 +917,7 @@ function computeSummary(awards){
     return o;
   });
   S.flips = flips;
+  S.tibio = topBy(tibio);
   S.solitario = topBy(solo);
   S.convincente = topBy(convinced);
   S.influenciable = topBy(influenced);
@@ -843,6 +944,7 @@ function renderSummary(){
   if(S.solitario) parts.push(sec(ic('user',16),'Más solitario/a', nm2(S.solitario), `Votó distinto al resto ${S.solitario.n} ${S.solitario.n===1?'vez':'veces'}`));
   if(S.afin) parts.push(sec(ic('heart',16),'Dúo más afín', `${esc(S.afin.a)} y ${esc(S.afin.b)}`, `Coincidieron en el ${S.afin.pct}% de ${S.afin.n} cartas`));
   if(S.opuesto) parts.push(sec(ic('bolt',16),'Dúo más opuesto', `${esc(S.opuesto.a)} y ${esc(S.opuesto.b)}`, `Coincidieron solo en el ${S.opuesto.pct}% de ${S.opuesto.n} cartas`));
+  if(S.tibio) parts.push(sec(ic('meh',16),'Más tibio/a', nm2(S.tibio), `Dijo DEPENDE ${S.tibio.n} ${S.tibio.n===1?'vez':'veces'}`));
   if(S.influenciable) parts.push(sec(ic('repeat',16),'Se dejó convencer más', nm2(S.influenciable), `Cambió de postura ${S.influenciable.n} ${S.influenciable.n===1?'vez':'veces'} (${S.flips} cambios en total)`));
   const people = (S.personas||[]).map(p=>
     `<div class="persona"><b>${esc(p.name)}</b><span>${p.pf}% a favor · ${100-p.pf}% en contra</span>`
@@ -899,24 +1001,38 @@ function renderChoose(){
       <div class="halves">
         <button class="half favor" id="pFavor">A FAVOR</button>
         <button class="half contra" id="pContra">EN CONTRA</button>
+        <button class="half depende" id="pDep" ${depLeft()<=0 && myVote!=='depende' ? 'disabled' : ''}>DEPENDE<small>Te quedan ${depLeft()} · trae reto</small></button>
       </div>
     </div>`);
   document.getElementById('pFavor').onclick = ()=>playerVote('favor');
   document.getElementById('pContra').onclick = ()=>playerVote('contra');
+  document.getElementById('pDep').onclick = ()=>playerVote('depende');
   wireBack();
 }
 function playerVote(v){
   if(phase!=='vote') return;
-  myVote = v;
+  if(!setVoteChoice(v)) return;
   goFullscreen();
   pushPresence();
   renderPaddle();
 }
 function renderPaddle(){
-  const v = myVote, cls = v==='favor' ? 'favor' : 'contra';
-  const lbl = v==='favor' ? 'A<br>FAVOR' : 'EN<br>CONTRA';
-  let note = '', ctl = '';
-  if(phase==='vote') note = 'Tocá para cambiar tu voto';
+  const v = myVote, cls = v==='favor' ? 'favor' : v==='contra' ? 'contra' : 'depende';
+  const lbl = v==='favor' ? 'A<br>FAVOR' : v==='contra' ? 'EN<br>CONTRA' : 'DE-<br>PENDE';
+  let note = '', ctl = '', two = false;
+  const retoTxt = myReto && (myVote==='depende' || myLock==='depende') ? `<div class="reto">${ic('target',15)} Tu reto: ${esc(myReto)}</div>` : '';
+  if(phase==='revote' && myLock==='depende'){
+    two = true;
+    if(myVote==='depende'){
+      note = 'Segunda votación · tenés que elegir un lado';
+      ctl = `<button class="flipbtn" id="bDepF">A FAVOR</button><button class="flipbtn" id="bDepC">EN CONTRA</button>`;
+    } else {
+      const other = myVote==='favor' ? 'contra' : 'favor';
+      note = 'Elegiste un lado' + (myBy ? ` · te convenció ${esc(myBy)}` : '');
+      ctl = `<button class="flipbtn" id="bDepSw">${ic('repeat',15)} Pasarme a ${other==='favor'?'A FAVOR':'EN CONTRA'}</button>`;
+    }
+  }
+  else if(phase==='vote') note = 'Tocá para cambiar tu voto';
   else if(phase==='debate') note = 'Votos cerrados · ¡a debatir!';
   else {
     const other = myLock==='favor' ? 'EN CONTRA' : 'A FAVOR';
@@ -935,8 +1051,8 @@ function renderPaddle(){
         <div class="paddleHead ${cls}"><div class="paddleTxt">${lbl}</div></div>
         <div class="paddleHandle"></div>
       </div>
-      ${ctl ? `<div class="paddleCtl">${ctl}</div>` : ''}
-      <div class="paddleNote">${note}</div>
+      ${ctl ? `<div class="paddleCtl${two?' two':''}">${ctl}</div>` : ''}
+      <div class="paddleNote">${retoTxt}${note}</div>
       <button class="ghost backbtn" id="bBack" style="position:absolute;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:6;margin:0;width:auto">&larr; Salir</button>
     </div>`);
   document.getElementById('bBack').onclick = e=>{
@@ -945,6 +1061,12 @@ function renderPaddle(){
   };
   if(phase==='vote'){
     document.getElementById('paddle').onclick = ()=> renderChoose();
+  } else if(phase==='revote' && myLock==='depende'){
+    const pick = nv=> askPersuader(by=>{ myVote = nv; myBy = by; pushPresence(); renderPaddle(); });
+    const a=document.getElementById('bDepF'), b=document.getElementById('bDepC'), sw=document.getElementById('bDepSw');
+    if(a) a.onclick = e=>{ e.stopPropagation(); pick('favor'); };
+    if(b) b.onclick = e=>{ e.stopPropagation(); pick('contra'); };
+    if(sw) sw.onclick = e=>{ e.stopPropagation(); pick(myVote==='favor'?'contra':'favor'); };
   } else if(phase==='revote'){
     const bf = document.getElementById('bFlip');
     if(bf) bf.onclick = ()=>{
@@ -971,7 +1093,7 @@ function renderAward(){
 // ---------- Eventos compartidos ----------
 function onCard(msg){
   if(!msg || typeof msg.round !== 'number' || !Number.isFinite(msg.round) || msg.round<=round) return;
-  round = msg.round; currentText = msg.text; myVote = null; myBy = null; myLock = null; phase = 'vote';
+  round = msg.round; currentText = msg.text; myVote = null; myBy = null; myLock = null; phase = 'vote'; myReto = null;
   endStage = null;
   if(role==='player'){
     pushPresence();
