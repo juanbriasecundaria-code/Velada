@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rockola</title>
+<style>
+:root{--fondo:#2b1245;--panel:#f6e7c8;--tinta:#24103a;--boton:#ffb000;--luz:#5ee6d0;--mal:#ff6b6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--panel);font:17px/1.5 "Trebuchet MS",sans-serif}
+main{max-width:980px;margin:auto;padding:24px 16px}
+h1{font:italic 900 52px/1 Georgia,serif;color:var(--boton);margin:0 0 20px}
+section{background:var(--panel);color:var(--tinta);border-radius:60px 60px 14px 14px;padding:36px 20px 20px;margin-bottom:16px}
+input,select{width:100%;padding:10px;font:inherit;margin:4px 0 10px}
+button{font:bold 17px "Trebuchet MS",sans-serif;background:var(--boton);color:var(--tinta);border:2px solid var(--tinta);border-radius:30px;padding:10px 18px;margin:4px 2px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--luz)}
+button:disabled{opacity:.4;cursor:default}
+code{word-break:break-all}
+#carta{font:bold 26px Georgia,serif;text-align:center;min-height:72px;margin:0 0 8px}
+#carta.ok{color:#127a4a}#carta.mal{color:#b3261e}
+#aviso{color:var(--luz);min-height:48px}
+.equipo{background:#3d2160;border:3px solid transparent;border-radius:14px;padding:12px;margin-bottom:12px}
+.equipo.activo{border-color:var(--boton)}
+.equipo h2{margin:0 0 8px;font:bold 20px Georgia,serif;color:var(--boton)}
+.linea{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.nota{background:var(--panel);color:var(--tinta);border-radius:10px;padding:6px 10px;text-align:center;min-width:76px}
+.nota b{display:block;font:900 22px Georgia,serif}
+.nota small{display:block;font-size:12px;line-height:1.2}
+.hueco{margin:0;padding:6px 10px;min-width:34px;background:transparent;color:var(--luz);border:2px dashed var(--luz)}
+.hueco.sel{background:var(--luz);color:var(--tinta);border-style:solid}
+.hueco:disabled{visibility:hidden}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>Rockola</h1>
+
+<section id="login">
+  <label>Client ID de tu app de Spotify<input id="cid" autocomplete="off"></label>
+  <p>Redirect URI para pegar en Spotify:<br><code id="uri"></code></p>
+  <button id="conectar">Conectar Spotify</button>
+</section>
+
+<section id="config" hidden>
+  <label>Dónde suena<select id="disp"></select></label>
+  <button id="buscar">Actualizar dispositivos</button>
+  <label>Equipo 1<input id="n0" value="Equipo 1"></label>
+  <label>Equipo 2<input id="n1" value="Equipo 2"></label>
+  <label>Cartas para ganar<input id="meta" type="number" min="3" max="20" value="10"></label>
+  <button id="empezar">Empezar partida</button>
+  <button id="salir">Desconectar</button>
+</section>
+
+<section id="juego" hidden>
+  <p id="carta"></p>
+  <button id="sig">Siguiente canción</button>
+  <button id="revelar">Revelar</button>
+  <button id="cont">Siguiente turno</button>
+  <button id="pausa">Pausa</button>
+  <button id="nueva">Nueva partida</button>
+</section>
+
+<div id="equipos"></div>
+<p id="aviso" role="status"></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const URI = location.origin + location.pathname;
+const MAZO = [
+  {t:'Imagine', a:'John Lennon', y:1971},
+  {t:'Bohemian Rhapsody', a:'Queen', y:1975},
+  {t:'Dancing Queen', a:'ABBA', y:1976},
+  {t:'Hotel California', a:'Eagles', y:1976},
+  {t:'Stayin Alive', a:'Bee Gees', y:1977},
+  {t:'Dont Stop Believin', a:'Journey', y:1981},
+  {t:'Africa', a:'Toto', y:1982},
+  {t:'Billie Jean', a:'Michael Jackson', y:1982},
+  {t:'Girls Just Want to Have Fun', a:'Cyndi Lauper', y:1983},
+  {t:'Take On Me', a:'a-ha', y:1985},
+  {t:'Persiana Americana', a:'Soda Stereo', y:1986},
+  {t:'Sweet Child O Mine', a:'Guns N Roses', y:1987},
+  {t:'Like a Prayer', a:'Madonna', y:1989},
+  {t:'De Música Ligera', a:'Soda Stereo', y:1990},
+  {t:'Smells Like Teen Spirit', a:'Nirvana', y:1991},
+  {t:'Zombie', a:'The Cranberries', y:1994},
+  {t:'Wonderwall', a:'Oasis', y:1995},
+  {t:'Baby One More Time', a:'Britney Spears', y:1998},
+  {t:'Livin la Vida Loca', a:'Ricky Martin', y:1999},
+  {t:'Hey Ya', a:'OutKast', y:2003},
+  {t:'Crazy in Love', a:'Beyoncé', y:2003},
+  {t:'Seven Nation Army', a:'The White Stripes', y:2003},
+  {t:'Mr Brightside', a:'The Killers', y:2003},
+  {t:'Gasolina', a:'Daddy Yankee', y:2004},
+  {t:'La Camisa Negra', a:'Juanes', y:2004},
+  {t:'Glamorous', a:'Fergie', y:2006},
+  {t:'Hips Dont Lie', a:'Shakira', y:2006},
+  {t:'Rolling in the Deep', a:'Adele', y:2010},
+  {t:'Waka Waka', a:'Shakira', y:2010},
+  {t:'Gangnam Style', a:'PSY', y:2012},
+  {t:'Happy', a:'Pharrell Williams', y:2013},
+  {t:'Uptown Funk', a:'Mark Ronson', y:2014},
+  {t:'Despacito', a:'Luis Fonsi', y:2017},
+  {t:'Shape of You', a:'Ed Sheeran', y:2017},
+  {t:'Blinding Lights', a:'The Weeknd', y:2019},
+  {t:'bad guy', a:'Billie Eilish', y:2019}
+];
+let orden = [], eq = [], turno = 0, c = null, sel = null, fase = 'listo', meta = 10, ganador = null, resultado = '';
+const aviso = m => $('aviso').textContent = m;
+const leer = () => JSON.parse(localStorage.getItem('rk_token') || 'null');
+const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
+const azar = () => b64(crypto.getRandomValues(new Uint8Array(48)));
+
+async function pedirToken(datos){
+  const r = await fetch('https://accounts.spotify.com/api/token', {
+    method:'POST',
+    body:new URLSearchParams({client_id:localStorage.getItem('rk_cid'), ...datos})
+  });
+  const j = await r.json();
+  if(!r.ok) throw new Error(j.error_description || j.error);
+  localStorage.setItem('rk_token', JSON.stringify({
+    acceso:j.access_token,
+    refresco:j.refresh_token || datos.refresh_token,
+    vence:Date.now() + (j.expires_in - 60) * 1000
+  }));
+}
+
+async function api(ruta, opciones = {}){
+  if(Date.now() > leer().vence)
+    await pedirToken({grant_type:'refresh_token', refresh_token:leer().refresco});
+  const r = await fetch('https://api.spotify.com/v1' + ruta, {
+    ...opciones, headers:{Authorization:'Bearer ' + leer().acceso}
+  });
+  const texto = await r.text();
+  let j = null;
+  try{ j = JSON.parse(texto); }catch(e){}
+  if(!r.ok) throw new Error('Spotify respondió ' + r.status + ': ' + (j?.error?.message || texto));
+  return j;
+}
+
+async function conectar(){
+  const cid = $('cid').value.trim();
+  if(!cid) return aviso('Pegá el Client ID.');
+  localStorage.setItem('rk_cid', cid);
+  const verificador = azar(), estado = azar();
+  sessionStorage.setItem('rk_ver', verificador);
+  sessionStorage.setItem('rk_estado', estado);
+  const reto = b64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verificador)));
+  location.href = 'https://accounts.spotify.com/authorize?' + new URLSearchParams({
+    client_id:cid, response_type:'code', redirect_uri:URI, state:estado,
+    scope:'user-read-playback-state user-modify-playback-state',
+    code_challenge_method:'S256', code_challenge:reto
+  });
+}
+
+async function dispositivos(){
+  const {devices} = await api('/me/player/devices');
+  $('disp').replaceChildren(...devices.map(d => new Option(d.name, d.id)));
+  const cel = devices.find(d => d.type === 'Smartphone');
+  if(cel) $('disp').value = cel.id;
+  aviso(devices.length ? '' : 'No hay dispositivos. Abrí Spotify en el celular, reproducí algo unos segundos y actualizá.');
+}
+
+const robar = () => {
+  if(!orden.length) orden = [...MAZO].sort(() => Math.random() - .5);
+  return orden.pop();
+};
+
+function empezar(){
+  if(!$('disp').value) return aviso('Primero elegí dónde suena.');
+  meta = Math.max(3, +$('meta').value || 10);
+  orden = [...MAZO].sort(() => Math.random() - .5);
+  eq = [0, 1].map(i => ({n:$('n' + i).value.trim() || 'Equipo ' + (i + 1), l:[robar()]}));
+  turno = 0; c = null; sel = null; fase = 'listo'; ganador = null; resultado = '';
+  $('config').hidden = true;
+  $('juego').hidden = false;
+  aviso('');
+  pintar();
+}
+
+async function siguiente(){
+  let tema = null;
+  for(let i = 0; i < 3 && !tema; i++){
+    c = robar();
+    const j = await api('/search?' + new URLSearchParams({q:`track:${c.t} artist:${c.a}`, type:'track', limit:5}));
+    tema = j.tracks.items[0];
+  }
+  if(!tema) return aviso('No encontré la canción. Tocá Siguiente de nuevo.');
+  await api('/me/player/play?device_id=' + encodeURIComponent($('disp').value), {
+    method:'PUT', body:JSON.stringify({uris:[tema.uri]})
+  });
+  sel = null; resultado = ''; fase = 'eligiendo';
+  aviso('');
+  pintar();
+}
+
+function revelar(){
+  if(sel === null) return;
+  const l = eq[turno].l;
+  const antes = l[sel - 1], despues = l[sel];
+  const bien = (!antes || antes.y <= c.y) && (!despues || c.y <= despues.y);
+  if(bien){
+    l.splice(sel, 0, c);
+    resultado = '✔ ¡Acertaron! ' + eq[turno].n + ' se queda la carta.';
+    if(l.length >= meta) ganador = turno;
+  }else{
+    resultado = '✘ Se descarta. No iba ahí.';
+  }
+  fase = 'revelado';
+  pintar(bien);
+}
+
+async function continuar(){
+  await api('/me/player/pause', {method:'PUT'}).catch(() => {});
+  turno = 1 - turno; c = null; sel = null; resultado = ''; fase = 'listo';
+  pintar();
+}
+
+function nota(x){
+  const d = document.createElement('div');
+  d.className = 'nota';
+  const y = document.createElement('b'); y.textContent = x.y;
+  const t = document.createElement('small'); t.textContent = x.t + ' · ' + x.a;
+  d.append(y, t);
+  return d;
+}
+
+function pintar(bien){
+  const carta = $('carta');
+  carta.className = '';
+  if(ganador !== null){
+    carta.textContent = '🏆 ¡Ganó ' + eq[ganador].n + '!';
+  }else if(fase === 'listo'){
+    carta.textContent = 'Turno de ' + eq[turno].n;
+  }else if(fase === 'eligiendo'){
+    carta.textContent = '🎵 Sonando… ¿dónde va, ' + eq[turno].n + '?';
+  }else{
+    carta.textContent = `${c.t}, de ${c.a} (${c.y})`;
+    carta.className = bien ? 'ok' : 'mal';
+    aviso(resultado);
+  }
+  $('sig').hidden = fase !== 'listo' || ganador !== null;
+  $('revelar').hidden = fase !== 'eligiendo';
+  $('revelar').disabled = sel === null;
+  $('cont').hidden = fase !== 'revelado' || ganador !== null;
+  $('pausa').hidden = fase === 'listo' && ganador === null;
+  $('equipos').replaceChildren(...eq.map((e, i) => {
+    const caja = document.createElement('div');
+    caja.className = 'equipo' + (i === turno && ganador === null ? ' activo' : '');
+    const h = document.createElement('h2');
+    h.textContent = e.n + ' · ' + e.l.length + '/' + meta;
+    const linea = document.createElement('div');
+    linea.className = 'linea';
+    for(let k = 0; k <= e.l.length; k++){
+      const b = document.createElement('button');
+      b.className = 'hueco' + (i === turno && sel === k ? ' sel' : '');
+      b.textContent = '＋';
+      b.setAttribute('aria-label', 'Poner la canción en la posición ' + (k + 1));
+      b.disabled = !(i === turno && fase === 'eligiendo');
+      b.onclick = () => { sel = k; pintar(); };
+      linea.append(b);
+      if(k < e.l.length) linea.append(nota(e.l[k]));
+    }
+    caja.append(h, linea);
+    return caja;
+  }));
+}
+
+const seguro = f => () => Promise.resolve().then(f).catch(e => aviso(e.message));
+$('conectar').onclick = seguro(conectar);
+$('buscar').onclick = seguro(dispositivos);
+$('empezar').onclick = seguro(empezar);
+$('sig').onclick = seguro(siguiente);
+$('revelar').onclick = seguro(revelar);
+$('cont').onclick = seguro(continuar);
+$('pausa').onclick = seguro(() => api('/me/player/pause', {method:'PUT'}));
+$('nueva').onclick = () => { $('juego').hidden = true; $('config').hidden = false; $('equipos').replaceChildren(); aviso(''); };
+$('salir').onclick = () => { localStorage.removeItem('rk_token'); location.reload(); };
+
+(async () => {
+  $('uri').textContent = URI;
+  $('cid').value = localStorage.getItem('rk_cid') || '';
+  const p = new URLSearchParams(location.search);
+  if(p.has('code') || p.has('error')){
+    history.replaceState(null, '', URI);
+    if(p.has('error')) return aviso('Spotify no autorizó: ' + p.get('error'));
+    if(p.get('state') !== sessionStorage.getItem('rk_estado')) return aviso('Volvé a tocar Conectar.');
+    await pedirToken({grant_type:'authorization_code', code:p.get('code'),
+      redirect_uri:URI, code_verifier:sessionStorage.getItem('rk_ver')});
+  }
+  if(leer()){
+    $('login').hidden = true;
+    $('config').hidden = false;
+    await dispositivos();
+  }
+})().catch(e => aviso(e.message));
+</script>
+</body>
+</html>
