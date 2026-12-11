@@ -937,7 +937,12 @@ function renderPaddle(){
       </div>
       ${ctl ? `<div class="paddleCtl">${ctl}</div>` : ''}
       <div class="paddleNote">${note}</div>
+      <button class="ghost backbtn" id="bBack" style="position:absolute;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:6;margin:0;width:auto">&larr; Salir</button>
     </div>`);
+  document.getElementById('bBack').onclick = e=>{
+    e.stopPropagation();
+    if(confirm('¿Salir de la sala?')) goBack();
+  };
   if(phase==='vote'){
     document.getElementById('paddle').onclick = ()=> renderChoose();
   } else if(phase==='revote'){
