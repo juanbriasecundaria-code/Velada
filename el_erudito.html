@@ -618,6 +618,43 @@ body.vb-clean .vb-peek { display: flex; }
 .np-names i{display:inline-block;vertical-align:middle;font-style:normal;
   font-size:10px;font-weight:800;color:var(--muted);letter-spacing:.1em;
   text-transform:uppercase;margin:0 .5rem}
+
+  /* ===== v2: estética del juego de mesa (tarjeta amarilla de Aproximación, naranja y verde azulado) ===== */
+  :root{--er-yellow:#f4d548;--er-yellow2:#e8bd2a;--er-brown:#4a2f12;--er-orange:#ee7f1f;--er-teal:#1f8f8c;--er-cream:#f6ecc8;--er-serif:Georgia,'Times New Roman',serif}
+  .round-card{max-width:400px!important;position:relative;border:none!important;border-radius:8px!important;padding:1.9rem 1.5rem 1.4rem!important;color:var(--er-brown);
+    background:radial-gradient(120% 90% at 30% 0%,#fbe97a,var(--er-yellow) 55%,var(--er-yellow2))!important;
+    box-shadow:0 18px 40px -14px rgba(0,0,0,.75),0 0 0 1px rgba(0,0,0,.35);transform:rotate(-.6deg)}
+  .round-card::before{content:'';position:absolute;inset:7px;border:2px solid var(--er-brown);border-radius:5px;pointer-events:none;opacity:.8}
+  .round-card::after{content:'';position:absolute;inset:11px;border:1px dashed rgba(74,47,18,.55);border-radius:3px;pointer-events:none}
+  .round-label{font-family:var(--er-serif);font-size:19px!important;font-weight:900!important;letter-spacing:.14em!important;color:var(--er-brown)!important;text-align:center;
+    display:flex;align-items:center;justify-content:center;gap:.5rem;text-transform:uppercase}
+  .round-label::before,.round-label::after{content:'❦';font-size:16px;color:var(--er-orange)}
+  .round-hint{color:rgba(74,47,18,.82)!important;font-family:var(--er-serif);font-size:13.5px!important;text-align:center;font-style:italic}
+  .round-card .answer-input{background:var(--er-cream)!important;border:2px solid var(--er-brown)!important;color:var(--er-brown)!important;font-family:var(--er-serif);border-radius:8px!important}
+  .round-card .answer-input::placeholder{color:rgba(74,47,18,.5)!important}
+  .round-card .answer-input:focus{border-color:var(--er-orange)!important;box-shadow:0 0 0 3px rgba(238,127,31,.35)}
+  .round-card .big-btn.primary{background:var(--er-orange)!important;color:#fff!important;border-radius:6px!important;text-transform:uppercase;letter-spacing:.06em;font-family:var(--er-serif);box-shadow:0 4px 0 #a9550c}
+  .round-card .big-btn.gold{background:var(--er-teal)!important;color:#fff!important;border-radius:6px!important;font-family:var(--er-serif);box-shadow:0 4px 0 #115c5a}
+  .round-card .ready-chip{background:rgba(255,248,214,.75)!important;border:1.5px solid rgba(74,47,18,.55)!important;border-radius:6px!important}
+  .round-card .ready-chip-name{color:var(--er-brown)!important}.round-card .ready-chip-state{color:rgba(74,47,18,.75)!important}
+  .round-card .wait-note{color:rgba(74,47,18,.8)}
+  /* encabezados y marcador */
+  .er-eyebrow{font-family:var(--er-serif)!important;color:var(--er-yellow)!important;letter-spacing:.22em!important;font-size:13px!important}
+  .scoreboard .sb-team{border-radius:8px!important;border-width:2px!important}
+  .sb-score{font-family:var(--er-serif)}
+  .now-playing{border-radius:8px!important;border:1.5px solid rgba(244,213,72,.4)!important;background:linear-gradient(180deg,rgba(244,213,72,.10),rgba(244,213,72,.03))!important}
+  /* splash */
+  .er-title .et-1{font-family:var(--er-serif)!important;color:var(--er-orange)!important;-webkit-text-fill-color:var(--er-orange)!important;background:none!important;font-style:italic;letter-spacing:.2em}
+  .er-title .et-2{font-family:var(--er-serif)!important;background:none!important;color:var(--er-cream)!important;-webkit-text-fill-color:var(--er-cream)!important;font-weight:900;letter-spacing:.02em;
+    text-shadow:0 3px 0 var(--er-brown),0 0 30px rgba(244,213,72,.35)}
+  .er-splash-sub{background:var(--er-orange);color:#fff!important;padding:.35rem 1.2rem;font-family:var(--er-serif);font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:12px!important;
+    box-shadow:0 3px 0 #a9550c;transform:rotate(-1deg)}
+  .er-splash-start{background:var(--er-teal)!important;color:#fff!important;border-radius:6px!important;font-family:var(--er-serif);box-shadow:0 4px 0 #115c5a!important}
+  /* revelación: la respuesta sale en una tarjeta amarilla */
+  .reveal-correct-wrap{background:radial-gradient(120% 90% at 30% 0%,#fbe97a,var(--er-yellow) 55%,var(--er-yellow2));padding:1.1rem 2.2rem 1.2rem;border-radius:8px;position:relative;
+    box-shadow:0 18px 40px -14px rgba(0,0,0,.8);outline:2px solid var(--er-brown);outline-offset:-8px}
+  .reveal-correct-label{color:var(--er-brown)!important;font-family:var(--er-serif);font-size:13px!important;letter-spacing:.18em!important;opacity:1!important}
+  .reveal-correct-val,.reveal-correct-val.landed{color:var(--er-brown)!important;font-family:var(--er-serif);text-shadow:0 2px 0 rgba(255,255,255,.4)}
 </style>
 <style>.hub-link{position:fixed;top:0;left:max(.6rem,env(safe-area-inset-left));height:44px;margin-top:env(safe-area-inset-top);display:inline-flex;align-items:center;z-index:9992;font-size:11px;font-weight:700;color:rgba(240,239,232,0.7);background:transparent;border:none;padding:0 .3rem;text-decoration:none;letter-spacing:0.04em;transition:color 0.15s;white-space:nowrap}.hub-link:hover{color:#f0efe8}</style>
 <script src="buzzer-rounds.js?v=20261211r"></script><script src="auto-live.js?v=20261005d"></script>

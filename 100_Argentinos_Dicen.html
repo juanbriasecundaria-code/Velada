@@ -831,6 +831,54 @@ body.vb-clean .vb-peek { display: flex; }
   .gm-fin .mv button { background:none; border:1.5px solid var(--border2); color:var(--text); border-radius:7px; width:28px; height:28px; cursor:pointer; font-size:13px; }
   .gm-fin .mv button:disabled { opacity:0.25; }
   .gm-tie { font-size:11px; color:var(--gold); font-weight:700; text-align:center; }
+
+  /* ===== v2: look de programa de TV (escenario neón + tablero verde) ===== */
+  #participant-root{
+    background:
+      radial-gradient(70% 40% at 50% 0%, rgba(170,70,230,.45), transparent 70%),
+      repeating-linear-gradient(180deg, rgba(0,0,0,0) 0 26px, rgba(120,220,255,.16) 26px 30px, rgba(0,0,0,.35) 30px 34px, rgba(255,255,255,.07) 34px 35px),
+      linear-gradient(180deg,#1a0f4a 0%,#0c1a5c 45%,#071236 100%)!important;
+  }
+  #participant-root::before,#participant-root::after{content:'';position:absolute;left:0;right:0;height:14px;pointer-events:none;
+    background:linear-gradient(90deg,transparent,#3fd9ff 20%,#7af 50%,#3fd9ff 80%,transparent);box-shadow:0 0 24px #3fd9ff;opacity:.85}
+  #participant-root::before{top:0}#participant-root::after{display:none}
+  @media(max-width:640px){.p-wrap .pot-box{flex:0 0 92px!important}.p-wrap .pot-value{font-size:2.2rem!important}.p-wrap .rs-name{letter-spacing:.02em;font-size:12px!important;overflow-wrap:anywhere}}
+  #participant-root .strike-x{width:44px!important;height:44px!important;font-size:30px!important;border-radius:8px!important}
+  #participant-root .strike-x.lit{background:#1a0a0a!important;border:3px solid #ff4d4d!important;color:#ff4d4d!important;box-shadow:0 0 18px rgba(255,77,77,.8)!important}
+  #participant-root .strikes-row,#participant-root .p-strikes{filter:drop-shadow(0 0 8px rgba(255,80,80,.5))}
+  .p-wrap .rs-team{background:linear-gradient(180deg,#0e1f6e,#061146)!important;border:2px solid #4fb8ff!important;border-radius:10px!important;
+    box-shadow:0 0 0 3px #061146,0 0 18px rgba(79,184,255,.5)!important}
+  .p-wrap .rs-team::before{display:none}
+  .p-wrap .rs-name{color:#cfe7ff!important;text-transform:uppercase;letter-spacing:.08em;font-weight:800}
+  .p-wrap .rs-score{color:#7be0ff!important;font-weight:900;text-shadow:0 0 14px rgba(123,224,255,.7)!important}
+  .p-wrap .rs-team.in-control{border-color:#ffd84a!important;box-shadow:0 0 0 3px #061146,0 0 26px rgba(255,216,74,.75)!important}
+  .p-wrap .rs-team.in-control .rs-name{color:#ffd84a!important}
+  .p-wrap .pot-box{flex:0 0 150px!important;aspect-ratio:auto!important;border-radius:10px!important;padding:.5rem .4rem!important;
+    background:linear-gradient(180deg,#1d6fe0,#0b3f9c)!important;border:3px solid #fff!important;
+    box-shadow:0 0 0 3px #0b3f9c,0 0 30px rgba(90,170,255,.8)!important}
+  .p-wrap .pot-label{color:#cfe7ff!important;opacity:1!important;letter-spacing:.14em}
+  .p-wrap .pot-value{color:#fff!important;text-shadow:0 0 14px rgba(255,255,255,.6)!important;font-size:3rem!important}
+  .p-wrap .pot-mult-badge{color:#ffd84a!important}
+  .p-question{background:linear-gradient(180deg,#8a2be2,#4b1596)!important;border:3px solid #fff!important;border-radius:16px!important;
+    color:#fff;box-shadow:0 0 0 4px #4b1596,0 14px 36px -8px rgba(138,43,226,.8)!important;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+  .p-question::before{background:linear-gradient(90deg,#3fd9ff,#ff5bd6)!important}
+  .p-status{background:rgba(6,17,70,.85)!important;border-color:#4fb8ff!important;color:#ffd84a!important}
+  .p-board{padding:12px;border-radius:14px;background:linear-gradient(180deg,#05103a,#030a26);border:3px solid #4fb8ff;box-shadow:0 0 28px rgba(79,184,255,.45)}
+  .p-board .feud-slot{background:linear-gradient(180deg,#0d1d66,#081452)!important;border:2px solid #2a4fb8!important;border-radius:8px!important;box-shadow:none!important}
+  .p-board .feud-slot.revealed{background:linear-gradient(180deg,#27c27a 0%,#13995a 55%,#0d7a46 100%)!important;border-color:#8dffc4!important;
+    box-shadow:0 0 18px rgba(60,230,140,.45),inset 0 2px 0 rgba(255,255,255,.35)!important}
+  .p-board .slot-rank{border-radius:6px!important;width:44px!important;height:44px!important;color:#fff!important;
+    background:linear-gradient(180deg,#2b63e8,#123a9e)!important;border:2px solid #8fb5ff;box-shadow:none!important}
+  .p-board .feud-slot.revealed .slot-rank{background:linear-gradient(180deg,#0c5e37,#06402a)!important;border-color:#8dffc4}
+  .p-board .slot-text{text-transform:uppercase;letter-spacing:.03em;font-weight:900!important}
+  .p-board .feud-slot.revealed .slot-text{color:#fff!important;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+  .p-board .slot-hidden-tiles i{background:rgba(143,181,255,.35)!important}
+  .p-board .slot-pts{border-radius:6px!important;color:#fff!important;border:2px solid rgba(255,255,255,.85)!important;font-weight:900;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+  .p-board .slot-pts-hidden{background:transparent!important;border-color:#2a4fb8!important;color:#6f8fe0!important;opacity:1!important}
+  .p-board .feud-slot.team-a .slot-pts{background:linear-gradient(180deg,#2f86ff,#134fb8)!important}
+  .p-board .feud-slot.team-b .slot-pts{background:linear-gradient(180deg,#ff5a5a,#b51f2e)!important}
+  .p-board .feud-slot.team-none .slot-pts{background:linear-gradient(180deg,#667,#334)!important}
+  .p-board .feud-slot.team-a,.p-board .feud-slot.team-b,.p-board .feud-slot.team-none{opacity:1!important}
 </style>
 <style>.hub-link{position:fixed;top:0;left:max(.6rem,env(safe-area-inset-left));height:44px;margin-top:env(safe-area-inset-top);display:inline-flex;align-items:center;z-index:9992;font-size:11px;font-weight:700;color:rgba(240,239,232,0.7);background:transparent;border:none;padding:0 .3rem;text-decoration:none;letter-spacing:0.04em;transition:color 0.15s;white-space:nowrap}.hub-link:hover{color:#f0efe8}</style><script src="team-maps.js?v=20261005d"></script><script src="buzzer-rounds.js?v=20261211r"></script><script src="buzz-fair.js?v=20261126a"></script><script src="auto-live.js?v=20261005d"></script>
 <script src="round-host.js?v=20261005d"></script>
@@ -3755,7 +3803,8 @@ function fitParticipantBoard() {
   // transform no afecta scrollHeight/clientHeight, así que se puede medir y
   // aplicar en el mismo tick, sin resetear antes ni esperar rAFs: eso evitaba
   // que actualizaciones seguidas (frecuentes) pisaran el cálculo antes de aplicarse.
-  const availH = root.clientHeight;
+  const _cs = getComputedStyle(root);
+  const availH = root.clientHeight - (parseFloat(_cs.paddingTop)||0) - (parseFloat(_cs.paddingBottom)||0);
   const contentH = wrap.scrollHeight;
   if (contentH > availH && availH > 0) {
     const scale = Math.max(0.55, (availH / contentH) * 0.97); // 3% de margen para TVs con overscan
