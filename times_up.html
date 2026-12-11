@@ -1010,6 +1010,8 @@ body.vb-clean .vb-peek { display: flex; }
 .tu-rondas i{font-style:normal;width:2.1rem;height:2.1rem;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;border:2px solid rgba(255,255,255,.2);color:var(--muted,#aaa)}
 .tu-rondas i.now{background:#ffd23f;color:#111;border-color:#ffd23f}
 .tu-rondas i.done{background:#4ade80;color:#052e16;border-color:#4ade80}
+
+  .tu-r4{display:block;margin:.35rem auto 0;font-size:12px!important;padding:.4rem .9rem!important;opacity:.9}
 </style><script src="buzzer-rounds.js?v=20261211r"></script><script src="auto-live.js?v=20261005d"></script>
 <script src="round-host.js?v=20261005d"></script>
 </head>
@@ -1100,8 +1102,9 @@ body.vb-clean .vb-peek { display: flex; }
 
   <div class="tu-modes" id="tu-modes">
     <button class="tu-mode" id="tu-mode-duelo" onclick="setMode('duelo')">⚔️ Duelo</button>
-    <button class="tu-mode" id="tu-mode-clasico" onclick="setMode('clasico')">🎩 Clásico · 3 rondas</button>
+    <button class="tu-mode" id="tu-mode-clasico" onclick="setMode('clasico')">🎩 Clásico</button>
   </div>
+  <button class="tu-mode tu-r4" id="tu-r4" onclick="toggleR4()" style="display:none">🗿 Agregar ronda 4 · Estatua</button>
   <div class="tu-modeinfo" id="tu-modeinfo"></div>
   <div class="tu-rondas" id="tu-rondas" style="display:none"></div>
   <div class="tu-line" id="tu-turn-line">—</div>
@@ -1382,8 +1385,12 @@ const CLASSIC_CARDS = 30, CLASSIC_SECONDS = 30;
 const CL_ROUNDS = [
   { n: 1, name: 'Describí',    ico: '🗣️', pass: false, rule: 'Decí lo que quieras, menos el nombre ni parte de él. No se puede pasar.' },
   { n: 2, name: 'Una palabra', ico: '☝️', pass: true,  rule: 'Una sola palabra por pista (la podés repetir). Después, solo sonidos y mímica. Se puede pasar.' },
-  { n: 3, name: 'Mímica',      ico: '🎭', pass: true,  rule: 'Sin hablar: solo gestos y sonidos. Se puede pasar.' }
+  { n: 3, name: 'Mímica',      ico: '🎭', pass: true,  rule: 'Sin hablar: solo gestos y sonidos. Se puede pasar.' },
+  { n: 4, name: 'Estatua',     ico: '🗿', pass: true,  rule: 'Una sola pose congelada por tarjeta: sin hablar, sin sonidos y sin moverte. Se puede pasar.' }
 ];
+let clFour = false; try { clFour = localStorage.getItem('tu_cl4') === '1'; } catch (e) {}
+function clMax() { return cl && cl.maxR ? cl.maxR : (clFour ? 4 : 3); }
+function toggleR4() { if (st.phase !== 'idle' || clOpen()) return; clFour = !clFour; try { localStorage.setItem('tu_cl4', clFour ? '1' : '0'); } catch (e) {} syncUI(); }
 let tuMode = 'duelo', cl = null;
 function isClassic() { return tuMode === 'clasico'; }
 function clOpen() { return !!(cl && !cl.over); }
@@ -1396,7 +1403,7 @@ function loadCl() {
   } catch (e) {}
 }
 function clByKey(k) { return cl.pool.find(c => c.k === k); }
-function clRule() { return CL_ROUNDS[Math.min(2, Math.max(0, (cl ? cl.rnd : 1) - 1))]; }
+function clRule() { return CL_ROUNDS[Math.min(clMax() - 1, Math.max(0, (cl ? cl.rnd : 1) - 1))]; }
 function clNew() {
   let pool = availableCards();
   if (pool.length < CLASSIC_CARDS) pool = pool.concat(activeCards().filter(c => !pool.includes(c)));
@@ -1404,7 +1411,7 @@ function clNew() {
   pool = pool.slice(0, CLASSIC_CARDS);
   if (pool.length < 6) return false;
   pool.forEach(c => used.add(keyOf(c))); saveUsed();
-  cl = { rnd: 1, pool: pool.map(cardRef), rem: pool.map(keyOf), per: [], tot: { a: 0, b: 0 }, cur: { a: 0, b: 0 }, next: 'a', turn: 0, over: false };
+  cl = { maxR: clFour ? 4 : 3, rnd: 1, pool: pool.map(cardRef), rem: pool.map(keyOf), per: [], tot: { a: 0, b: 0 }, cur: { a: 0, b: 0 }, next: 'a', turn: 0, over: false };
   saveCl();
   return true;
 }
@@ -1447,7 +1454,7 @@ function clFinish(p, reason, silent) {
     result = { winner, okA, okB, rnd: cl.rnd, rname: clRule().name };
     cl.per.push(result);
     if (winner !== 'empate') score[winner] = (score[winner] || 0) + 1;
-    if (cl.rnd >= 3) {
+    if (cl.rnd >= clMax()) {
       cl.over = true;
       final = { a: cl.tot.a, b: cl.tot.b, ra: cl.per.filter(x => x.winner === 'a').length, rb: cl.per.filter(x => x.winner === 'b').length };
     } else { cl.rnd++; cl.rem = cl.pool.map(c => c.k); cl.cur = { a: 0, b: 0 }; }
@@ -1869,7 +1876,7 @@ function renderReady() {
   if (sub && !sub.dataset.o) sub.dataset.o = sub.innerHTML;
   if (st.ready.classic && cl) {
     const ru = clRule();
-    _setText('tu-ready-eyebrow', 'Ronda ' + cl.rnd + ' de 3 · ' + ru.ico + ' ' + ru.name);
+    _setText('tu-ready-eyebrow', 'Ronda ' + cl.rnd + ' de ' + clMax() + ' · ' + ru.ico + ' ' + ru.name);
     _setText('tu-ready-team', nameOf(team) + ', ¿listos?');
     if (sub) sub.innerHTML = escapeHtml(ru.rule) + ' Son <b>' + CLASSIC_SECONDS + '</b> segundos.';
     return;
@@ -2017,23 +2024,25 @@ function syncClassicUI() {
   if (k) { k.classList.toggle('on', c); k.disabled = st.phase !== 'idle'; }
   const info = document.getElementById('tu-modeinfo'), dots = document.getElementById('tu-rondas');
   if (info) info.textContent = c
-    ? 'Las 3 rondas del juego de mesa con el mismo mazo de ' + CLASSIC_CARDS + ' tarjetas: describir, una palabra y mímica. Turnos de ' + CLASSIC_SECONDS + ' s hasta agotar el mazo.'
+    ? 'Las ' + clMax() + ' rondas del juego de mesa con el mismo mazo de ' + CLASSIC_CARDS + ' tarjetas: describir, una palabra, mímica' + (clMax() === 4 ? ' y estatua' : '') + '. Turnos de ' + CLASSIC_SECONDS + ' s hasta agotar el mazo.'
     : 'Una ronda = un turno por equipo de ' + TURN_SECONDS + ' s. Gana el punto quien adivine más.';
   if (dots) {
     dots.style.display = c && clOpen() ? '' : 'none';
-    if (c && clOpen()) dots.innerHTML = CL_ROUNDS.map(r => '<i class="' + (r.n < cl.rnd ? 'done' : r.n === cl.rnd ? 'now' : '') + '" title="' + r.name + '">' + r.n + '</i>').join('');
+    if (c && clOpen()) dots.innerHTML = CL_ROUNDS.slice(0, clMax()).map(r => '<i class="' + (r.n < cl.rnd ? 'done' : r.n === cl.rnd ? 'now' : '') + '" title="' + r.name + '">' + r.n + '</i>').join('');
   }
+  const r4 = document.getElementById('tu-r4');
+  if (r4) { r4.style.display = c && !clOpen() ? '' : 'none'; r4.classList.toggle('on', clFour); r4.disabled = st.phase !== 'idle'; r4.textContent = clFour ? '🗿 Ronda 4 · Estatua: activada' : '🗿 Agregar ronda 4 · Estatua'; }
   if (!c) return;
   const btn = document.getElementById('tu-start-btn'), last = document.getElementById('tu-last');
   const fill = document.getElementById('pat-progress-fill'), txt = document.getElementById('pat-progress-text');
   if (clOpen()) {
     const ru = clRule();
-    _setText('tu-turn-line', ru.ico + ' Ronda ' + cl.rnd + ' de 3 · ' + ru.name + ' · turno de ' + nameOf(cl.next));
+    _setText('tu-turn-line', ru.ico + ' Ronda ' + cl.rnd + ' de ' + clMax() + ' · ' + ru.name + ' · turno de ' + nameOf(cl.next));
     if (btn) btn.textContent = '🎭 Empezar turno';
     if (fill) fill.style.width = ((cl.pool.length - cl.rem.length) / cl.pool.length * 100) + '%';
     if (txt) txt.textContent = 'Ronda ' + cl.rnd + ' · quedan ' + cl.rem.length + ' de ' + cl.pool.length + ' tarjetas';
   } else {
-    _setText('tu-turn-line', cl ? '🏁 Partida clásica terminada' : 'Nueva partida clásica · 3 rondas');
+    _setText('tu-turn-line', cl ? '🏁 Partida clásica terminada' : 'Nueva partida clásica · ' + clMax() + ' rondas');
     if (btn) btn.textContent = cl ? '🔁 Nueva partida clásica' : '🎭 Empezar partida';
     if (fill) fill.style.width = '0%';
   }

@@ -694,6 +694,21 @@ body { animation: appEnter .32s ease-out both; }
 #gate .gate-cond:after{content:"";position:absolute;left:22px;bottom:-22px;border:14px solid transparent;border-top:24px solid #8a2fc0;border-left-width:4px}
 #gate .gate-part{background:linear-gradient(145deg,#ffd95a,#f0b429);color:#2a1d00;border-radius:30px 30px 6px 30px;margin-top:1.4rem}
 #gate .gate-part:after{content:"";position:absolute;right:22px;bottom:-22px;border:14px solid transparent;border-top:24px solid #f0b429;border-right-width:4px}
+
+/* ===== v3: globos de diálogo y espera ===== */
+.cc-prompt,.part-prompt{position:relative;background:linear-gradient(180deg,#f7f3ff,#e4d9fb)!important;color:#241438!important;border:3px solid #241438!important;border-radius:26px!important;
+  padding:1.1rem 1.5rem 1.1rem 3.2rem!important;box-shadow:0 6px 0 #241438,0 18px 30px -12px rgba(150,70,230,.55)!important;margin-bottom:22px;font-weight:800}
+.cc-prompt::before,.part-prompt::before{content:'“';position:absolute;left:.7rem;top:-.05em;width:auto;height:auto;transform:none;background:none!important;font-size:4.2rem;line-height:1;font-family:Georgia,serif;color:#9b45e0;border-radius:0}
+.cc-prompt::after,.part-prompt::after{content:'';position:absolute;left:2.4rem;bottom:-23px;width:26px;height:26px;background:#e4d9fb;border-right:3px solid #241438;border-bottom:3px solid #241438;transform:skewX(-35deg) rotate(45deg) translateY(-12px);transform-origin:center;z-index:-1}
+.cc-prompt .gap,.part-prompt .gap{border-bottom-color:#9b45e0!important}
+.cc-prompt.revealed .gap,.part-prompt.revealed .gap{color:#7a1fc2!important;background:rgba(155,69,224,.18)!important}
+.cc-prompt *,.part-prompt *{color:inherit}
+/* espera de participantes: escenario con foco */
+#participant .part-idle{position:fixed;inset:0;justify-content:center;gap:1.1rem;background:radial-gradient(60% 55% at 50% 40%,rgba(192,96,232,.28),transparent 70%),radial-gradient(40% 30% at 50% 100%,rgba(245,200,66,.12),transparent 70%);z-index:0;pointer-events:none}
+#participant .part-idle-icon{font-size:7rem;filter:drop-shadow(0 0 30px rgba(192,96,232,.7))}
+#participant .part-idle-text{font-size:clamp(20px,3vw,34px);font-weight:900;letter-spacing:.02em;color:#e4d9fb}
+#participant .part-idle-text::after{content:'';display:inline-block;width:1.2em;text-align:left;animation:qldDots 1.4s steps(4) infinite}
+@keyframes qldDots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
 </style>
 <script src="qld-turns.js?v=20261005d"></script><script src="buzz-fair.js?v=20261126a"></script></head>
 <body>

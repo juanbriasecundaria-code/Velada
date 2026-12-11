@@ -279,8 +279,24 @@ function runReveal(vote, unan, done){
     if(unan) o.innerHTML = `<div class="big">¡UNANIMIDAD!</div><div class="sub2">Todos votaron ${VLBL[unan]}</div>`;
     else o.innerHTML = `<div class="big">${vote ? VLBL[vote] : 'Votos cerrados'}</div><div class="sub2">¡Arriba la paleta!</div>`;
     try{ if(navigator.vibrate) navigator.vibrate(120); }catch(e){}
+    if(unan){ biriConfeti(o); biriChime(); }
   }, 3000));
   revealTimers.push(setTimeout(()=>{ clearReveal(); if(done) done(); }, 5500));
+}
+
+function biriChime(){
+  try{ if(!audioCtx) return; [523,659,784,1046].forEach((fq,i)=>{ const t=audioCtx.currentTime+i*.09,os=audioCtx.createOscillator(),g=audioCtx.createGain();
+    os.type='triangle'; os.frequency.value=fq; g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.22,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+.45);
+    os.connect(g); g.connect(audioCtx.destination); os.start(t); os.stop(t+.5); }); }catch(e){}
+}
+function biriConfeti(host){
+  try{
+    const cv=document.createElement('canvas'); cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none'; host.appendChild(cv);
+    cv.width=innerWidth; cv.height=innerHeight; const x=cv.getContext('2d'), cols=['#fff','#f5c842','#b5121b','#1f9d55','#111'];
+    const ps=Array.from({length:130},()=>({x:Math.random()*cv.width,y:-Math.random()*cv.height*.6,r:5+Math.random()*7,c:cols[(Math.random()*cols.length)|0],vy:3+Math.random()*4,vx:-2+Math.random()*4,a:Math.random()*6,va:-.25+Math.random()*.5}));
+    let n=0; (function t(){ if(!cv.isConnected||n++>170) return; x.clearRect(0,0,cv.width,cv.height);
+      ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.5);x.restore();}); requestAnimationFrame(t); })();
+  }catch(e){}
 }
 // Si hubo unanimidad, el repartidor pasa solo a la siguiente carta
 function startUnanCountdown(r){

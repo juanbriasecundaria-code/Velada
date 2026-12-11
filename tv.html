@@ -3881,5 +3881,96 @@ function renderTicker(state, PLAYERS, TEAMS) {
   setTimeout(refrescar, 800);
 })();
 </script>
+<!-- ── RESUMEN FINAL DE LA VELADA (tecla R o botón 🏆) ── -->
+<button id="tv-resumen-btn" type="button" title="Resumen final (R)" onclick="tvResumen()">🏆 Resumen</button>
+<div id="tv-resumen" class="tv-resumen" onclick="tvResumenCerrar()">
+  <canvas id="tv-res-confetti"></canvas>
+  <div class="trs-box" onclick="event.stopPropagation()">
+    <div class="trs-eyebrow">La Velada del Año</div>
+    <div class="trs-title">🏆 ¡Gracias por jugar!</div>
+    <div class="trs-champs" id="trs-champs"></div>
+    <div class="trs-cols" id="trs-cols"></div>
+    <div class="trs-moments" id="trs-moments"></div>
+    <button class="trs-close" onclick="tvResumenCerrar()">Cerrar · Esc</button>
+  </div>
+</div>
+<style>
+#tv-resumen-btn{position:fixed;left:.75rem;top:5.4rem;z-index:99990;padding:.4rem .8rem;border-radius:99px;border:1.5px solid rgba(245,200,66,.5);background:rgba(20,18,10,.85);color:#f5c842;font:800 .8rem inherit;font-family:inherit;cursor:pointer}
+#tv-resumen-btn:hover{background:rgba(245,200,66,.18)}
+.tv-resumen{position:fixed;inset:0;z-index:99995;display:none;align-items:center;justify-content:center;background:radial-gradient(80% 60% at 50% 30%,rgba(110,55,190,.96),rgba(5,5,14,.995));overflow:auto}
+.tv-resumen.open{display:flex;animation:trsIn .5s ease-out}
+@keyframes trsIn{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+#tv-res-confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.trs-box{position:relative;width:min(1100px,94vw);padding:clamp(14px,3vh,34px) clamp(12px,2vw,30px);text-align:center;color:#f0efe8}
+.trs-eyebrow{font-size:clamp(11px,1.3vw,16px);font-weight:900;letter-spacing:.34em;text-transform:uppercase;color:#c8f060}
+.trs-title{font-size:clamp(28px,5vw,64px);font-weight:900;margin:.15em 0 .4em;text-shadow:0 0 30px rgba(245,200,66,.55)}
+.trs-champs{display:flex;gap:clamp(10px,2vw,28px);justify-content:center;flex-wrap:wrap}
+.trs-champ{flex:1 1 280px;max-width:430px;padding:clamp(12px,2vh,22px);border-radius:20px;border:3px solid #f5c842;background:linear-gradient(160deg,rgba(245,200,66,.22),rgba(0,0,0,.45));box-shadow:0 0 40px rgba(245,200,66,.35)}
+.trs-champ .k{font-size:clamp(10px,1.1vw,14px);font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:#f5c842}
+.trs-champ .crown{font-size:clamp(34px,5vw,64px);line-height:1;animation:trsBob 1.6s ease-in-out infinite}
+.trs-champ .n{font-size:clamp(22px,3.6vw,46px);font-weight:900;line-height:1.1;margin:.15em 0}
+.trs-champ .p{font-size:clamp(14px,1.8vw,24px);font-weight:800;color:#c8f060}
+@keyframes trsBob{50%{transform:translateY(-8px) rotate(4deg)}}
+.trs-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:clamp(10px,2vw,24px);margin-top:clamp(10px,2vh,22px);text-align:left}
+.trs-col{padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.14)}
+.trs-col h4{margin:0 0 8px;font-size:clamp(11px,1.2vw,15px);letter-spacing:.16em;text-transform:uppercase;color:#8fc8ff}
+.trs-row{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:clamp(13px,1.6vw,20px);font-weight:700}
+.trs-row:last-child{border:0}.trs-row b{color:#c8f060;font-variant-numeric:tabular-nums}
+.trs-moments{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:clamp(10px,2vh,22px)}
+.trs-mo{flex:1 1 220px;max-width:330px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.07);border:1.5px solid rgba(200,240,96,.3);text-align:left;font-size:clamp(12px,1.3vw,16px)}
+.trs-mo b{display:block;font-size:1.1em;color:#f5c842}.trs-mo i{font-style:normal;opacity:.75}
+.trs-close{margin-top:clamp(10px,2vh,22px);padding:.5rem 1.2rem;border-radius:99px;border:1.5px solid rgba(255,255,255,.25);background:transparent;color:#cfd;font:700 .85rem inherit;font-family:inherit;cursor:pointer;opacity:.7}
+</style>
+<script>
+(function(){
+  let raf=0;
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  function loadState(){
+    let state={f1:{},f2:{},impostor:{rounds:[]}},PL=PLAYERS_INIT.slice(),TM=TEAMS_INIT.slice();
+    try{
+      const s=(typeof _tvCachedState!=='undefined'&&_tvCachedState)||localStorage.getItem('ndj_state');
+      if(s){state=Object.assign({f1:{},f2:{},impostor:{rounds:[]}},JSON.parse(s));}
+      if(state.playersSnapshot)PL=state.playersSnapshot.slice();
+      if(state.teamsSnapshot)TM=state.teamsSnapshot.slice();
+    }catch(e){}
+    return {state,PL,TM};
+  }
+  function confetti(){
+    const cv=document.getElementById('tv-res-confetti'),ctx=cv.getContext('2d');
+    cv.width=innerWidth;cv.height=innerHeight;
+    const cols=['#f5c842','#c8f060','#60b4f0','#ff5f5f','#c07cff','#fff'];
+    const ps=Array.from({length:170},()=>({x:Math.random()*cv.width,y:-Math.random()*cv.height,r:4+Math.random()*7,c:cols[(Math.random()*cols.length)|0],vy:2+Math.random()*4,vx:-1.5+Math.random()*3,a:Math.random()*6,va:-.2+Math.random()*.4}));
+    cancelAnimationFrame(raf);
+    (function t(){ctx.clearRect(0,0,cv.width,cv.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=p.va;if(p.y>cv.height+20){p.y=-20;p.x=Math.random()*cv.width;}ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.fillStyle=p.c;ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.6);ctx.restore();});
+      if(document.getElementById('tv-resumen').classList.contains('open'))raf=requestAnimationFrame(t);})();
+  }
+  window.tvResumen=function(){
+    const {state,PL,TM}=loadState();
+    const phases=[['f1','Individual',PL],['f2','Por equipos',TM]];
+    const champs=[],cols=[];
+    phases.forEach(([ph,label,ents])=>{
+      if(!ents||!ents.length)return;
+      let pts;try{pts=getPoints(ph,state,PL,TM);}catch(e){return;}
+      const sorted=ents.map((n,i)=>({n,t:(pts[i]&&pts[i].total)||0})).sort((a,b)=>b.t-a.t);
+      if(!sorted.length)return;
+      champs.push('<div class="trs-champ"><div class="k">Campeón · '+label+'</div><div class="crown">👑</div><div class="n">'+esc(sorted[0].n)+'</div><div class="p">'+sorted[0].t+' pts</div></div>');
+      cols.push('<div class="trs-col"><h4>'+label+' · Top 5</h4>'+sorted.slice(0,5).map((s,i)=>'<div class="trs-row"><span>'+['🥇','🥈','🥉','4°','5°'][i]+' '+esc(s.n)+'</span><b>'+s.t+'</b></div>').join('')+'</div>');
+    });
+    let mo='';
+    try{const l=computeLogros(state,PL,TM).found.slice(0,6);mo=l.map(x=>'<div class="trs-mo"><b>'+esc(x.emoji)+' '+esc(x.title)+'</b>'+(x.who?esc(x.who)+' · ':'')+'<i>'+esc(x.desc||'')+'</i></div>').join('');}catch(e){}
+    document.getElementById('trs-champs').innerHTML=champs.join('')||'<div class="trs-champ"><div class="n">Todavía no hay resultados</div></div>';
+    document.getElementById('trs-cols').innerHTML=cols.join('');
+    document.getElementById('trs-moments').innerHTML=mo?('<div style="width:100%;font-weight:900;letter-spacing:.2em;font-size:12px;text-transform:uppercase;color:#c8f060">Mejores momentos</div>'+mo):'';
+    document.getElementById('tv-resumen').classList.add('open');
+    confetti();
+  };
+  window.tvResumenCerrar=function(){document.getElementById('tv-resumen').classList.remove('open');cancelAnimationFrame(raf);};
+  document.addEventListener('keydown',e=>{
+    if(e.target&&/input|textarea/i.test(e.target.tagName))return;
+    if(e.key==='Escape')tvResumenCerrar();
+    else if(e.key==='r'||e.key==='R'){const o=document.getElementById('tv-resumen');o.classList.contains('open')?tvResumenCerrar():tvResumen();}
+  });
+})();
+</script>
 </body>
 </html>

@@ -872,6 +872,16 @@ body.vb-clean .vb-peek { display: flex; }
 @keyframes tlIn{from{opacity:0;transform:translateY(-1.2em) rotate(calc(var(--r,0deg) * 4))}}
 @media (min-width:900px){.pat-title .pt-1{font-size:clamp(3rem,5vw,4.4rem)}.pat-title .pt-2{font-size:clamp(2rem,3.4vw,3rem)}}
 @media (prefers-reduced-motion:reduce){.pat-title .tl{animation:none}}
+
+/* ===== v3: categoría en fichas de Scrabble ===== */
+.cfs-name.cfs-tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:.5em 1.1em;font-size:clamp(1.05rem,3.4vw,2.4rem)!important;color:inherit!important;text-shadow:none!important;max-width:94vw;animation:none!important}
+.cfs-w{display:inline-flex;gap:.12em}
+.cfs-t{position:relative;font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:1.25em;height:1.4em;border-radius:.16em;font-weight:900;color:#3b2a10;
+  background:linear-gradient(160deg,#f7e7b4,#e2c27a);box-shadow:0 .08em 0 #a8803a,0 .22em .45em rgba(0,0,0,.6);animation:tilePop .5s cubic-bezier(.2,1.4,.4,1) both}
+.cfs-t b{position:absolute;right:.1em;bottom:.04em;font-size:.34em;font-weight:800;opacity:.75}
+@keyframes tilePop{from{transform:translateY(-40px) rotate(-14deg) scale(.4);opacity:0}to{transform:none;opacity:1}}
+.roulette-item{background:linear-gradient(160deg,#f7e7b4,#e2c27a)!important;color:#3b2a10!important;border-radius:6px!important;font-weight:900!important;box-shadow:inset 0 -3px 0 #a8803a}
+.roulette-item.winner{background:linear-gradient(160deg,#d6ff6e,#9fd03a)!important;color:#1c2a05!important;box-shadow:inset 0 -3px 0 #5f8a14,0 0 18px rgba(200,240,96,.6)}
 </style><script src="buzzer-rounds.js?v=20261211r"></script><script src="auto-live.js?v=20261005d"></script>
 <script src="round-host.js?v=20261005d"></script>
 </head>
@@ -1298,7 +1308,7 @@ function showCatFullscreen(cat) {
   }
   el.innerHTML =
     '<div class="cfs-lbl">La categoría es</div>' +
-    '<div class="cfs-name">' + escapeHtml(cat) + '</div>' +
+    '<div class="cfs-name cfs-tiles">' + catTiles(cat) + '</div>' +
     '<div class="cfs-hint">Tocá para empezar</div>';
   el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
 
@@ -1775,6 +1785,15 @@ function restoreDeck() {
 }
 
 // ── SPLASH ───────────────────────────────────
+
+function catTiles(cat){
+  const V={A:1,E:1,O:1,I:1,S:1,N:1,R:1,L:1,U:1,T:1,D:2,G:2,C:3,B:3,M:3,P:3,H:4,F:4,V:4,Y:4,Q:5,J:8,X:8,Z:10,Ñ:8};
+  return String(cat).toUpperCase().split(/\s+/).map(w=>'<span class="cfs-w">'+[...w].map((ch,i)=>{
+    const base=ch.normalize('NFD').replace(/[\u0300-\u036f]/g,ch==='Ñ'?'':'');
+    const v=V[ch]||V[base]||(/[A-Z]/.test(base)?2:0);
+    return '<i class="cfs-t" style="animation-delay:'+(i*70)+'ms">'+escapeHtml(ch)+(v?'<b>'+v+'</b>':'')+'</i>';
+  }).join('')+'</span>').join('');
+}
 function dismissSplash() {
   const s = document.getElementById('pat-splash');
   if (!s || s.classList.contains('out')) return;
