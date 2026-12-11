@@ -93,7 +93,27 @@
     return (gi >= 0 && typeof GAME_COLORS_F2 !== 'undefined' && GAME_COLORS_F2[gi]) || ['var(--surface2)', 'var(--muted)'];
   }
 
+  // Juegos con puntaje agregados al catálogo después de crear la fase (RULES_DEFAULT.f2 con `since` > fase.seenSeq):
+  // se suman a la lista de juegos de la fase mientras no tenga resultados cargados, para que "Generar fixture" los incluya.
+  // Una fase con resultados queda como está (sus juegos están bloqueados) y se pone al día cuando se reinicia.
+  function syncNuevos(p) {
+    try {
+      if (typeof RULES_SEQ === 'undefined' || typeof RULES_DEFAULT === 'undefined' || typeof RULES_CONFIG === 'undefined' || !RULES_CONFIG) return;
+      if (hasResults(p)) return;
+      var seen = p.seenSeq || 4;
+      if (seen >= RULES_SEQ) return;
+      p.games = p.games || [];
+      var added = [];
+      RULES_DEFAULT.f2.forEach(function (g) {
+        if ((g.since || 0) > seen && GAMES_F2.indexOf(g.name) >= 0 && p.games.indexOf(g.name) < 0) { p.games.push(g.name); added.push(g.name); }
+      });
+      p.seenSeq = RULES_SEQ;
+      if (added.length) { try { saveState(); } catch (e) {} }
+    } catch (e) { console.warn('syncNuevos', e); }
+  }
+
   function pageHtml(p) {
+    syncNuevos(p);
     var names = roster(p), games = (p.games || []), res = phaseResults(p.id), locked = hasResults(p), P = FasesView.pts(p);
     var fixture = p.fixture || [], rk = ranking(p), q = +p.clasifican.cantidad || 0;
     var rounds = []; fixture.forEach(function (m) { if (rounds.indexOf(m[0]) < 0) rounds.push(m[0]); }); rounds.sort(function (a, b) { return a - b; });
