@@ -2043,11 +2043,11 @@ function renderPromptWithGap(prompt, isRevealed, ending){
 }
 // ── DIÁLOGO POR PERSONAJES ──
 const DLG_PALETTE = [
-  { bg:'rgba(124,92,255,.38)', border:'rgba(124,92,255,.7)', name:'#c9bdff' },
-  { bg:'rgba(245,200,66,.32)', border:'rgba(245,200,66,.65)',  name:'#ffdb7a' },
-  { bg:'rgba(74,201,150,.32)', border:'rgba(74,201,150,.65)',  name:'#7fe0b8' },
-  { bg:'rgba(255,120,120,.32)', border:'rgba(255,120,120,.65)', name:'#ffb0b0' },
-  { bg:'rgba(90,180,255,.32)', border:'rgba(90,180,255,.65)',  name:'#a9d6ff' }
+  { bg:'#d6c9ff', border:'#241438', name:'#5b3fd1', text:'#241438' },
+  { bg:'#ffe69a', border:'#241438', name:'#9a6400', text:'#241438' },
+  { bg:'#b4f0d6', border:'#241438', name:'#16805a', text:'#241438' },
+  { bg:'#ffc2c2', border:'#241438', name:'#c23a3a', text:'#241438' },
+  { bg:'#bfe0ff', border:'#241438', name:'#2a6fb8', text:'#241438' }
 ];
 function dialogueSpeakerMeta(dialogue){
   const order = [];
@@ -2070,7 +2070,7 @@ function renderDialogueHtml(dialogue, isRevealed, ending){
     const m = meta[who] || { side:'side-a', color: DLG_PALETTE[0] };
     return `<div class="dlg-row ${m.side}">
       ${who ? `<div class="dlg-name" style="color:${m.color.name}">${escapeHtml(who)}</div>` : ''}
-      <div class="dlg-bubble" style="background:${m.color.bg};border:1.5px solid ${m.color.border};color:#fff">${partsHtml[i] || ''}</div>
+      <div class="dlg-bubble" style="background:${m.color.bg};border:2.5px solid ${m.color.border};color:${m.color.text};box-shadow:0 3px 0 rgba(36,20,56,.35)">${partsHtml[i] || ''}</div>
     </div>`;
   }).join('');
   return `<div class="dlg-wrap">${rows}</div>`;
