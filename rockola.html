@@ -499,7 +499,7 @@ body.tvmode #equipos.multi{max-width:none}
     <label class="opc"><input type="radio" name="dif" value="coop"><span>Cooperativo: una sola línea para todos, 3 errores y se acaba (no cuenta para la Velada)</span></label>
     <label class="opc"><input type="checkbox" id="c-azar" checked><span>Arrancar cada canción en un punto al azar</span></label>
     <label class="opc"><input type="checkbox" id="norepetir" checked><span>No repetir canciones de partidas anteriores <button id="olvidar" type="button" class="chico">Olvidar historial</button> <small id="n-vistos"></small></span></label>
-    <label class="opc"><input type="checkbox" id="c-auto"><span>🤖 Conductor automático: la rockola pasa de canción sola y, en modo Pro, el equipo escribe artista y título en su celu (si hay duda, abre un debate). Necesita los celulares.</span></label>
+    <label class="opc"><input type="checkbox" id="c-auto"><span>🤖 Conductor automático: la rockola pasa de canción sola y, en modo Pro, el equipo escribe artista y título en su celu: en Pro decide si se queda la carta y en los otros modos da 1 ficha (si hay duda, abre un debate). Necesita los celulares.</span></label>
     <label class="opc"><input type="checkbox" id="intro" checked><span>Intro: se prende la rockola y suena un tema de arranque</span></label>
   </div>
   <details id="celus" class="tarjeta" open>
@@ -993,6 +993,7 @@ const DECKS = {
 let robEq = null, roboIni = null, activos = [0, 1];
 let MAZO = [], orden = [], eq = [], turno = 0, c = null, sel = null, rob = null, modo = 'propio', fase = 'listo', meta = 10, ganador = null, resultado = '', muerte = false, acierto = [null, null], gano = false, ultimo = false;
 const MAX = 5;
+let fichaRonda = null;
 let AUTO = false, autoKey = '', autoDesde = 0, autoBusy = false, dijo = null, dijoSala = null, debatePro = false;
 let dif = 'clasico', pendPro = false, pistaUsada = false, tema = null, coopFin = null, coopPend = null, errores = 0, hist = [];
 let introActivo = false, introSalto = false, introCancel = [], resumenVisto = false, flipPend = false, cruce = null, cruceJugado = null, vol = 50, DEVS = [];
@@ -1609,6 +1610,19 @@ function onAccion(v){
     }else if(fase === 'eligiendo'){
       autoSt(sel === null ? 'Esperando que ' + eq[turno].n + ' elija dónde va' : 'Revelando…');
     }else if(fase === 'revelado'){
+      // Ficha por decir artista y título (modo clásico / cooperativo): se juzga una vez por canción, al revelar
+      if(dif !== 'pro' && fichaRonda !== ronda){
+        fichaRonda = ronda;
+        const d = dijo && dijo.ronda === ronda && dijo.eq === turno ? dijo : null;
+        if(d && !gano){
+          const ra = ConductorAuto.judge(d.a || '', [c.a]), rt2 = ConductorAuto.judge(d.t || '', titulos(c.t));
+          const tq = turno, dar = () => { if(tq === turno && fase === 'revelado'){ if(gano) return; gano = true; resultado += ' 🎤 +1 ficha por decir artista y título.'; } if(eq[tq].f < MAX) eq[tq].f++; pintar(); };
+          if(ra.ok && rt2.ok) dar();
+          else if((ra.ok || ra.maybe) && (rt2.ok || rt2.maybe)){
+            ConductorAuto.debate({ who: eq[turno].n + ' dijo', given: (d.a || '—') + ' · ' + (d.t || '—'), expected: c.a + ' · ' + c.t, onYes: dar, onNo: () => {} });
+          }
+        }
+      }
       autoSt('Siguiente turno en unos segundos…');
       if(t > 9000 && !autoBusy){ autoBusy = true; try{ await continuar(); }catch(e){} autoBusy = false; autoDesde = Date.now(); }
     }
@@ -2223,15 +2237,16 @@ function pintarCelu(s, e, cod){
   if(!box){
     box = document.createElement('div'); box.id = 'celu-dijo'; box.hidden = true;
     box.style.cssText = 'display:grid;gap:.4rem;margin:.6rem 0';
-    box.innerHTML = '<input id="dj-a" placeholder="Artista" autocomplete="off" style="padding:.6rem;border-radius:10px;border:1px solid #888;font-size:1rem"><input id="dj-t" placeholder="Título de la canción" autocomplete="off" style="padding:.6rem;border-radius:10px;border:1px solid #888;font-size:1rem"><button id="dj-ok" class="acc" type="button">🎤 Enviar artista y título</button>';
+    box.innerHTML = '<input id="dj-a" placeholder="Artista" autocomplete="off" style="padding:.6rem;border-radius:10px;border:1px solid #888;font-size:1rem"><input id="dj-t" placeholder="Título de la canción" autocomplete="off" style="padding:.6rem;border-radius:10px;border:1px solid #888;font-size:1rem"><button id="dj-ok" class="acc" type="button">🎤 Enviar</button>';
     $('celu-acc').after(box);
   }
-  const quiere = !!(s.pro && s.auto && mio && s.fase === 'eligiendo' && s.sel != null && s.ganador == null);
+  const quiere = !!(s.auto && mio && s.fase === 'eligiendo' && s.ganador == null && (!s.pro || s.sel != null));
+  const lblEnv = s.pro ? '🎤 Enviar artista y título' : '🎤 Artista y título (+1 ficha si acertás)';
   box.hidden = !quiere;
   if(quiere){
     const ok = box.querySelector('#dj-ok');
     ok.disabled = box.dataset.env === String(s.ronda);
-    ok.textContent = ok.disabled ? '✓ Enviado' : '🎤 Enviar artista y título';
+    ok.textContent = ok.disabled ? '✓ Enviado' : lblEnv;
     ok.onclick = () => {
       box.dataset.env = String(s.ronda); ok.disabled = true; ok.textContent = '✓ Enviado';
       rt.set(rf('rockola/' + cod + '/dijo'), {ronda:s.ronda, eq:e, a:box.querySelector('#dj-a').value.trim(), t:box.querySelector('#dj-t').value.trim(), ts:Date.now()}).catch(err => aviso(err.message));
