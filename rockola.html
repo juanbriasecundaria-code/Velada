@@ -475,6 +475,9 @@ body.tvmode #equipos.multi{max-width:none}
       <button id="rev-stop" type="button" class="chico" hidden>Detener</button>
       <p id="rev-est" class="nota-rev"></p>
       <div id="rev-lista"></div>
+      <p><b>Corregir a mano</b> — buscá la canción y escribí el año correcto:</p>
+      <input id="man-q" placeholder="Título o artista (mín. 2 letras)" autocomplete="off">
+      <div id="man-res"></div>
       <button id="rev-aplicar" type="button" class="principal" hidden>Aplicar las marcadas</button>
       <button id="rev-reset" type="button" class="chico">Deshacer todas las correcciones de años</button>
     </details>
@@ -1479,8 +1482,11 @@ function onAccion(v){
     lista.replaceChildren(...hallazgos.map((h, i) => {
       const l = document.createElement('label'); l.className = 'opc';
       const c = document.createElement('input'); c.type = 'checkbox'; c.checked = h.sel; c.onchange = () => { h.sel = c.checked; };
-      const sp = document.createElement('span'); sp.textContent = h.x.t + ' · ' + h.x.a + ': ' + h.x.y + ' → ' + h.nuevo + '  (' + h.fuentes + ')';
-      l.append(c, sp); return l;
+      const sp = document.createElement('span'); sp.textContent = h.x.t + ' · ' + h.x.a + ': ' + h.x.y + ' → ';
+      const yi = document.createElement('input'); yi.type = 'number'; yi.min = 1900; yi.max = 2100; yi.value = h.nuevo; yi.style.cssText = 'width:5.2rem;margin:0 .3rem';
+      yi.oninput = () => { h.nuevo = +yi.value || h.nuevo; };
+      const fu = document.createElement('small'); fu.textContent = '(' + h.fuentes + ')';
+      l.append(c, sp, yi, fu); return l;
     }));
     ap.hidden = !hallazgos.length;
   }
@@ -1525,6 +1531,26 @@ function onAccion(v){
     lsSet('rk_fixy', FIXY); aplicarFixy();
     hallazgos = hallazgos.filter(h => !h.sel); pintar(); contar();
     est.textContent = '✅ ' + sel.length + ' años corregidos. Se guardan en este navegador.';
+  };
+
+  // Corrección manual: buscar en los mazos y cambiar el año
+  const mq = $('man-q'), mr = $('man-res');
+  mq.oninput = () => {
+    const q = norm(mq.value); if(q.length < 2){ mr.replaceChildren(); return; }
+    const vistas = new Map();
+    Object.values(DECKS).forEach(d => d.forEach(x => { if(norm(x.t + ' ' + x.a).includes(q)) vistas.set(clave(x), x); }));
+    mr.replaceChildren(...[...vistas.values()].slice(0, 12).map(x => {
+      const f = document.createElement('div'); f.className = 'opc';
+      const sp = document.createElement('span'); sp.textContent = x.t + ' · ' + x.a + ' (' + x.y + ') → ';
+      const yi = document.createElement('input'); yi.type = 'number'; yi.min = 1900; yi.max = 2100; yi.value = x.y; yi.style.cssText = 'width:5.2rem;margin:0 .3rem';
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'chico'; b.textContent = 'Guardar';
+      b.onclick = () => {
+        const v = +yi.value; if(!(v >= 1900 && v <= 2100)) return aviso('Escribí un año válido.');
+        FIXY[clave(x)] = v; lsSet('rk_fixy', FIXY); aplicarFixy(); contar();
+        sp.textContent = x.t + ' · ' + x.a + ' (' + v + ') → '; b.textContent = '✓ Guardado';
+      };
+      f.append(sp, yi, b); return f;
+    }));
   };
   $('rev-reset').onclick = () => {
     if(!confirm('¿Deshacer todas las correcciones de años? Se recarga la página.')) return;
