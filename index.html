@@ -95,6 +95,8 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 .game-biri .game-arrow{margin-left:auto;font-size:18px;opacity:.55;line-height:1}
 .game-rockola{background:rgba(255,120,170,.13);border-color:#ff78aa;color:#ff78aa}
 .game-bingo{background:rgba(255,211,90,.13);border-color:#ffd35a;color:#ffd35a}
+.game-ahorcado{background:rgba(179,107,255,.13);border-color:#b36bff;color:#b36bff}
+.game-ahorcado .game-arrow{margin-left:auto;font-size:18px;opacity:.55;line-height:1}
 .game-bingo .game-arrow{margin-left:auto;font-size:18px;opacity:.55;line-height:1}
 .game-rockola .game-arrow{margin-left:auto;font-size:18px;opacity:.55;line-height:1}
 .game-timesup{background:var(--orange-dim);border-color:var(--orange);color:var(--orange)}
@@ -569,6 +571,14 @@ body:has(#buzz-screen.active) #main-carousel-bg{opacity:0!important;transition:o
       </div>
       <span class="game-arrow">›</span>
     </button>
+    <button class="game-btn game-ahorcado" onclick="show('ahorcado-role-screen')">
+      <span class="game-btn-icon">🪢</span>
+      <div class="game-btn-info">
+        <span class="game-btn-name">Ahorcado</span>
+        <span class="game-btn-sub">Un muñeco por equipo que se asusta con cada error</span>
+      </div>
+      <span class="game-arrow">›</span>
+    </button>
     <button class="game-btn game-timesup" onclick="selectGame('timesup')">
       <span class="game-btn-icon">🎭</span>
       <div class="game-btn-info">
@@ -654,6 +664,17 @@ body:has(#buzz-screen.active) #main-carousel-bg{opacity:0!important;transition:o
       <div class="game-btn-info"><span class="game-btn-name">Participantes</span><span class="game-btn-sub">Tu cartón en el celu, al azar</span></div>
       <span class="game-arrow">›</span>
     </a>
+  </div>
+</div>
+
+<div class="screen" id="ahorcado-role-screen" style="position:relative">
+  <button class="back-btn" onclick="show('game-select-screen')">← Volver</button>
+  <div class="game-header"><div class="game-icon">🪢</div><div class="game-name">Ahorcado</div></div>
+  <div class="section-label">¿Cómo vas a entrar?</div>
+  <div class="submenu" style="margin-top:0">
+    <a class="game-btn game-ahorcado" href="ahorcado.html"><span class="game-btn-icon">🎛️</span><div class="game-btn-info"><span class="game-btn-name">Conductor</span><span class="game-btn-sub">Arma la partida · 🔒 con contraseña</span></div><span class="game-arrow">›</span></a>
+    <a class="game-btn game-ahorcado" href="ahorcado.html?tv"><span class="game-btn-icon">📺</span><div class="game-btn-info"><span class="game-btn-name">TV</span><span class="game-btn-sub">Pantalla grande: la palabra y los muñecos de todos los equipos</span></div><span class="game-arrow">›</span></a>
+    <a class="game-btn game-ahorcado" href="ahorcado.html?celu"><span class="game-btn-icon">📱</span><div class="game-btn-info"><span class="game-btn-name">Participantes</span><span class="game-btn-sub">Desde el celu: elegí letras y arriesgá la palabra</span></div><span class="game-arrow">›</span></a>
   </div>
 </div>
 

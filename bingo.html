@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1a0b2e">
 <title>Bingo · La Velada del Año</title>
+<link rel="icon" type="image/svg+xml" href="icons/bingo.svg?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/bingo-32.png?v=1">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/bingo-64.png?v=1">
+<link rel="apple-touch-icon" href="icons/bingo-180.png?v=1">
 <link rel="stylesheet" href="velada-ui.css">
 <script src="velada-sfx.js"></script>
 <style>
@@ -1071,7 +1075,9 @@ async function iniciarCelu(){
       const antes = S;
       aplicar(s);
       if(primera){
-        if(yo && lsGet('bg_j_' + cod, 0)) entrarCelu(); else pedirIdentidad();
+        const pj = (qs.get('player') || '').slice(0, 20);
+        if(pj && S.ctx && S.ctx.tipo === 'cruce'){ yo = {id:(yo && yo.id) || Math.random().toString(36).slice(2, 9), nombre:pj, eq:null}; lsSet('bg_yo', yo); entrarCelu(); }
+        else if(yo && lsGet('bg_j_' + cod, 0)) entrarCelu(); else pedirIdentidad();
         if($('celu-juego').hidden) $('celu-sub').textContent = 'Sala ' + cod;
       }else if(!$('celu-juego').hidden){
         const b = s.bolillas || [];

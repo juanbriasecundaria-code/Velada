@@ -4391,7 +4391,8 @@ const RULES_DEFAULT = {
     { name: 'Palabras a Tiempo', icon: '⏱️', desc: 'Juego clásico de palabras, con categorías elegidas por el organizador.', format: '10 minutos de juego o hasta que los participantes se cansen', pts_win: 3, pts_bonus: 1, pts_draw: 1, pts_lose: 0, bonus_label: 'Ganar sin haber perdido ninguna ronda o con marcador final con diferencia de 2 rondas (Por ej.: 4 a 2)', allow_draw: true, rules: ['1 categoría por ronda.','Cada jugador puede usar una sola vez un comodín para cambiar la categoría antes de empezar.','Se puede pedir VAR (osea yo). Sí considero que el que pidió el VAR se equivocó, pierde la ronda y sí no, se sigue con otra carta','Puntaje máximo: 4pts'] },
     { name: 'Carrera de Mentes', icon: '👑', desc: 'Modo solo preguntas (sin tablero). Se juega al mejor de 3 coronas. Se tienen que responder 3 preguntas bien para obtener una corona.', format: '3 coronas', pts_win: 3, pts_bonus: 1, pts_draw: 1, pts_lose: 0, bonus_label: 'Si el rival no obtiene coronas.', allow_draw: true, rules: ['Se hace un sorteo para definir quién empieza. El que gana el sorteo elige el libro.','El jugador que eligió el libro responde primero. Si acierta, el rival responde una pregunta del mismo libro. Si el rival falla, el que eligió se lleva la corona. Si el rival también acierta, se continúa en ese mismo libro alternando preguntas hasta que uno falle: quien falla pierde la corona.','Cada jugador puede usar una sola vez el comodín para cambiar una pregunta ya leída.','Una vez que se gana una corona (sin importar quién), el rival elige el siguiente libro.','El lector no está obligado a decir las opciones si no se las piden.','Puntaje máximo: 4pts'] },
     { name: 'Rockola', icon: '🎶', desc: 'Estilo Hitster: suena una canción y cada equipo la ubica en su línea del tiempo según el año. Los equipos se enfrentan en la misma rocola; el primero en juntar las cartas de la meta gana.', format: 'Hasta llegar a la meta de cartas (10 por defecto) o por tiempo', pts_win: 3, pts_bonus: 1, pts_draw: 1, pts_lose: 0, bonus_label: 'Ganar con 3 o más cartas de ventaja', allow_draw: true, since: 5, file: 'rockola.html', rules: ['Suena una canción de la rocola y el equipo en turno la ubica en su línea del tiempo (de la más vieja a la más nueva).','Si acierta la posición se queda la carta; si no, se descarta.','Con fichas se puede saltar una canción, robar la carta del rival o comprar una carta.','Gana el primero en juntar la meta de cartas; si los dos llegan, hay muerte súbita.'] },
-    { name: 'Bingo', icon: '🎱', desc: 'Bolillero y cartones en el celular. Los dos equipos del cruce juegan el mismo bingo: la línea vale 1 punto de juego y el bingo 3 y cierra la partida.', format: 'Hasta que alguien cante bingo (o se agoten las bolillas)', pts_win: 3, pts_bonus: 1, pts_draw: 1, pts_lose: 0, bonus_label: 'Ganar por 3 o más puntos de juego', allow_draw: true, since: 5, file: 'bingo.html', rules: ['Cada integrante de los dos equipos recibe uno o más cartones al azar en el celular.','Se canta la LÍNEA (1 punto para tu equipo) y después el BINGO (3 puntos, termina la partida).','El conductor verifica cada canto contra las bolillas que salieron: un canto falso no cuenta.','Gana el equipo con más puntos de juego; si empatan, empate.'] },
+    { name: 'Bingo', icon: '🎱', desc: 'Bolillero y cartones en el celular. Los dos equipos del cruce juegan el mismo bingo: la línea vale 1 punto de juego y el bingo 3 y cierra la partida.', format: 'Hasta que alguien cante bingo (o se agoten las bolillas)', pts_win: 3, pts_bonus: 1, pts_draw: 1, pts_lose: 0, bonus_label: 'Ganar por 3 o más puntos de juego', allow_draw: true, since: 6, file: 'bingo.html', rules: ['Cada integrante de los dos equipos recibe uno o más cartones al azar en el celular.','Se canta la LÍNEA (1 punto para tu equipo) y después el BINGO (3 puntos, termina la partida).','El conductor verifica cada canto contra las bolillas que salieron: un canto falso no cuenta.','Gana el equipo con más puntos de juego; si empatan, empate.'] },
+    { name: 'Ahorcado', icon: '🪢', desc: 'Cada equipo tiene su muñeco y todos adivinan la misma palabra por turnos desde el celular. Cada error lo asusta un poco más y a los 7 queda ahorcado.', format: 'Mejor de 3 rondas (gana quien primero completa la palabra)', pts_win: 3, pts_bonus: 1, pts_draw: 1, pts_lose: 0, bonus_label: 'Ganar sin perder ninguna ronda', allow_draw: true, since: 6, file: 'ahorcado.html', rules: ['Los equipos se turnan para elegir una letra; las letras ya dichas valen para todos.','Cada error suma una parte de miedo al muñeco del equipo; con 7 errores queda ahorcado y sale de la ronda.','Se puede arriesgar la palabra entera: si falla, suma 2 errores de golpe.','Gana la ronda el equipo que completa la palabra; en el modo «palabra del rival», si todos se ahorcan suma el que la escribió.'] },
   ]
 };
 
@@ -4403,7 +4404,7 @@ const RULES_DEFAULT = {
 // • Juego aparte, sin puntaje (como Biri Biri): agregarlo a RULES_DEFAULT.extras. Aparece en el Reglamento
 //   y en los atajos del Panel de control.
 // En ambos casos subir RULES_SEQ en uno.
-const RULES_SEQ = 5;
+const RULES_SEQ = 6;
 RULES_DEFAULT.extras = [
   { name: 'Biri Biri', icon: '🗳️', file: 'biri_biri.html', since: 5,
     desc: 'Juego social de debate para toda la mesa. Quien reparte lee una carta con una frase polémica y cada jugador vota desde su celular: A favor, En contra o Depende. Al final se vota la "Mejor defensa" de la noche.',
@@ -7114,22 +7115,22 @@ function importarBingoLibre(res) {
     if (!state.adjust[phase]) state.adjust[phase] = [];
     const filas = res.filas.filter(f => f && f.name && Number.isFinite(+f.pts) && +f.pts !== 0);
     if (!filas.length) return;
-    if (!confirm('🎱 Llegaron los puntos del Bingo (' + (res.nombre || phase) + '):\n\n' + filas.map(f => f.name + ': +' + f.pts).join('\n') + '\n\n¿Cargarlos al ranking?')) return;
+    if (!confirm('🎱 Llegaron los puntos de ' + (res.juego || 'Bingo') + ' (' + (res.nombre || phase) + '):\n\n' + filas.map(f => f.name + ': +' + f.pts).join('\n') + '\n\n¿Cargarlos al ranking?')) return;
     filas.forEach(f => {
-      const id = 'bingo_' + res.token + '_' + f.name;
-      if (!state.adjust[phase].some(x => x.id === id)) state.adjust[phase].push({ id, name: f.name, pts: +f.pts, label: 'Bingo', ts: Date.now() });
+      const id = (res.juego ? 'jg' + res.juego : 'bingo') + '_' + res.token + '_' + f.name;
+      if (!state.adjust[phase].some(x => x.id === id)) state.adjust[phase].push({ id, name: f.name, pts: +f.pts, label: res.juego || 'Bingo', ts: Date.now() });
     });
     saveState();
     const t = document.querySelector('.nav-tab.active')?.dataset.tab;
     if (t === 'fase1') renderFase1(); else if (t === 'fase2') renderFase2(); else if (t && t.indexOf('fx-') === 0) { try { rerenderPhase(phase); } catch (e) {} }
     try { updateNavProgress(); } catch (e) {}
-    showToast('🎱', 'Puntos del Bingo cargados', false);
+    showToast('🎱', 'Puntos de ' + (res.juego || 'Bingo') + ' cargados', false);
   } catch (e) { console.warn('Bingo libre', e); }
 }
 (function esperarBingoLibre() {
   let n = 0;
   const h = setInterval(() => {
-    if (window._rtdb) { clearInterval(h); try { window._rtdb.ref('velada/bingo/resultado').on('value', sn => importarBingoLibre(sn.val())); } catch (e) {} }
+    if (window._rtdb) { clearInterval(h); try { window._rtdb.ref('velada/bingo/resultado').on('value', sn => importarBingoLibre(sn.val())); } catch (e) {} try { window._rtdb.ref('velada/ahorcado/resultado').on('value', sn => importarBingoLibre(sn.val())); } catch (e) {} }
     else if (++n > 120) clearInterval(h);
   }, 1000);
 })();
@@ -7152,6 +7153,7 @@ function publicarFaseBingo(tab) {
   _bingoFaseFirma = firma;
   payload.t = Date.now();
   Promise.resolve(window._rtdb.ref('velada/bingo/fase').set(payload)).catch(() => { _bingoFaseFirma = null; });
+  Promise.resolve(window._rtdb.ref('velada/ahorcado/fase').set(payload)).catch(() => {});
 }
 
 // ── MINI SCOREBOARD FIJO ─────────────────────────────────────────────
@@ -8557,6 +8559,11 @@ function computeBonus(row) {
       return { bonus: diff >= 3, adjust: null };
     case 'bingo':
       return { bonus: diff >= 3, adjust: null };
+    case 'ahorcado': {
+      // Bonus: ganar sin perder ninguna ronda (el rival termina con 0).
+      const loser = winnerSide === 'a' ? marcador.b : marcador.a;
+      return { bonus: (loser || 0) === 0, adjust: null };
+    }
     case 'argentinos':
       return { bonus: false, adjust: null };
     default:
@@ -19676,6 +19683,7 @@ document.addEventListener('keydown', function(e) {
     { emoji: '🪵', name: 'Jenga'            },
     { emoji: '🎶', name: 'Rockola'          },
     { emoji: '🎱', name: 'Bingo'            },
+    { emoji: '🪢', name: 'Ahorcado'         },
     { emoji: '🗳️', name: 'Biri Biri'        },
     // Final
     { emoji: '💣', name: 'Keep Talking'     },
