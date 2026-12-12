@@ -86,6 +86,10 @@
       '.cp-k{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.6}.cp-t{font-size:22px;font-weight:900;margin:.3rem 0 1rem}' +
       '.cp-opt{display:flex;align-items:center;gap:.9rem;width:100%;text-align:left;margin-top:.6rem;padding:.95rem 1rem;border-radius:16px;border:1.5px solid var(--border2,rgba(255,255,255,.16));background:rgba(255,255,255,.04);color:inherit;cursor:pointer;font:inherit}' +
       '.cp-opt:hover{border-color:var(--accent,#c8f060)}.cp-auto{border-color:var(--accent,#c8f060);background:rgba(200,240,96,.08)}.cp-i{font-size:30px}.cp-opt b{display:block;font-size:16px}.cp-opt small{display:block;font-size:12px;opacity:.7;margin-top:2px}' +
+      '#ca-blind{position:fixed;inset:0;z-index:8000;display:none;align-items:center;justify-content:center;padding:16px;background:radial-gradient(ellipse at 50% 30%,#1b1b26,#0a0a10 70%);color:var(--text,#f0efe8);font-family:system-ui,sans-serif;text-align:center}#ca-blind.show{display:flex}' +
+      '.cb-box{width:min(520px,100%)}.cb-i{font-size:64px}.cb-t{font-size:26px;font-weight:900;margin:.3rem 0 1rem}.cb-s{font-size:17px;font-weight:700;min-height:3.2em;line-height:1.4;opacity:.92}' +
+      '#ca-blind-b{margin:.8rem 0}.cb-act{border:0;border-radius:99px;padding:.8rem 1.6rem;font:800 16px system-ui,sans-serif;background:var(--gold,#f5c842);color:#241a00;cursor:pointer}' +
+      '.cb-man{margin-top:1.4rem;border:1.5px solid var(--border2,rgba(255,255,255,.2));background:transparent;color:inherit;border-radius:99px;padding:.6rem 1.2rem;font:700 13px system-ui,sans-serif;cursor:pointer;opacity:.75}' +
       '#ca-hud{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:9000;display:none;align-items:center;gap:.7rem;max-width:calc(100vw - 24px);padding:.7rem 1rem;border-radius:99px;background:rgba(15,15,19,.94);border:1.5px solid var(--accent,#c8f060);color:var(--text,#f0efe8);font:700 14px system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.6)}' +
       '#ca-hud.show{display:flex}#ca-hud button{border:0;border-radius:99px;padding:.55rem 1.1rem;font:800 14px system-ui,sans-serif;cursor:pointer;background:var(--gold,#f5c842);color:#241a00}' +
       '#ca-debate{position:fixed;inset:0;z-index:9500;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.78);padding:1rem}#ca-debate.show{display:flex}' +
@@ -138,8 +142,31 @@
     aref.child('debate').on('value', function (sn) { if (first) { first = false; return; } if (sn.val()) fn(); });
   }
   var hudEl = null, hudBtn = null;
+  // Modo "a ciegas": con el conductor automático la pantalla del conductor no muestra cartas, respuestas
+  // ni botones, así quien conduce también puede jugar sin ver nada. Solo estado, Debatir y "Pasar a manual".
+  var blindEl = null, blindGame = null;
+  function blind(game, v, onManual) {
+    css();
+    if (!v) { if (blindEl) blindEl.classList.remove('show'); blindGame = null; return; }
+    blindGame = game;
+    if (!blindEl) {
+      blindEl = document.createElement('div'); blindEl.id = 'ca-blind';
+      blindEl.innerHTML = '<div class="cb-box"><div class="cb-i">🤖</div><div class="cb-t">Conductor automático</div><div class="cb-s" id="ca-blind-t">Listo</div><div id="ca-blind-b"></div><button class="cb-man" id="ca-blind-man">Pasar a conductor manual</button></div>';
+      document.body.appendChild(blindEl);
+    }
+    blindEl.querySelector('#ca-blind-man').onclick = function () { if (onManual) onManual(); };
+    blindEl.classList.add('show');
+    if (hudEl) hudEl.classList.remove('show');
+  }
   function hud(text, btn) {
     css();
+    if (blindEl && blindEl.classList.contains('show')) {
+      var t = blindEl.querySelector('#ca-blind-t'), bb = blindEl.querySelector('#ca-blind-b'); bb.innerHTML = '';
+      if (text == null) { t.textContent = 'Listo'; return; }
+      t.textContent = text;
+      if (btn) { var y = document.createElement('button'); y.textContent = btn.label; y.className = 'cb-act'; y.onclick = btn.onClick; bb.appendChild(y); }
+      return;
+    }
     if (!hudEl) { hudEl = document.createElement('div'); hudEl.id = 'ca-hud'; hudEl.innerHTML = '<span id="ca-hud-t"></span><span id="ca-hud-b"></span>'; document.body.appendChild(hudEl); }
     if (text == null) { hudEl.classList.remove('show'); return; }
     hudEl.querySelector('#ca-hud-t').textContent = text;
@@ -167,5 +194,5 @@
     m.classList.add('show');
   }
 
-  root.ConductorAuto = { norm: norm, sim: sim, judge: judge, turn: turn, isOn: isOn, setOn: setOn, autoRef: autoRef, mountSwitch: mountSwitch, pickMode: pickMode, picked: picked, refresh: refresh, onDebate: onDebate, hud: hud, debate: debate };
+  root.ConductorAuto = { norm: norm, sim: sim, judge: judge, turn: turn, isOn: isOn, setOn: setOn, autoRef: autoRef, mountSwitch: mountSwitch, pickMode: pickMode, blind: blind, picked: picked, refresh: refresh, onDebate: onDebate, hud: hud, debate: debate };
 })(typeof window !== 'undefined' ? window : globalThis);

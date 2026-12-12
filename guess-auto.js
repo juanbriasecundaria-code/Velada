@@ -63,7 +63,7 @@
     ph.done = true; clearTimers(); stopTimer();
     var c = currentCard();
     phase = 'reveal'; activeBuzzer = null; fbLock(); syncPhaseUI(); sendState();
-    status(msg + ' · era «' + (c ? c.title : '') + '»' + (hasBonus(c) ? ' · ahora la pregunta bonus' : ' · siguiente en 7 s'), true);
+    status(msg + (hasBonus(c) ? ' · ahora la pregunta bonus' : ' · siguiente en 7 s'), true);
     advance();
   }
   function finishOk(msg) {
@@ -100,7 +100,7 @@
   function bonusNobody(msg) {
     var c = currentCard(); fbLock(); stopTimer(); phase = 'idle'; activeBuzzer = null;
     bonusAnswer(null);
-    bonusDone(msg + ' · era «' + (c.bonusOptions[c.bonusCorrect] || '') + '»');
+    bonusDone(msg);
   }
 
   function wrong(name, team, text, maybe) {
@@ -198,12 +198,12 @@
     if (on) start();
   }
   function start() {
-    on = true; handled = {}; resetCard(); status('Automático · listo');
+    on = true; handled = {}; ConductorAuto.blind(G, true, function () { ConductorAuto.setOn(G, false); ConductorAuto.refresh(G); stop(); }); resetCard(); status('Automático · listo');
     if (!revealed && phase === 'idle') { if (order.length > 1) randomCard(); resetCard(); }
     if (!revealed && phase === 'idle') later(function () { if (on && !revealed) { toggleReveal(); ph.opened = true; status('Buzzer abierto · esperando'); armIdle(); } }, 1500);
     else watchTurn();
   }
-  function stop() { on = false; clearTimers(); publishInfo(); ConductorAuto.hud(null); }
+  function stop() { on = false; clearTimers(); publishInfo(); ConductorAuto.blind(G, false); ConductorAuto.hud(null); }
   function mount() {
     var anchor = document.getElementById('act-idle');
     if (!anchor) return false;

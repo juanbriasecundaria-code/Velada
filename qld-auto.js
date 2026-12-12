@@ -146,11 +146,11 @@
     if (on) start();
   }
   function start() {
-    on = true; handled = {}; resetCard(); status('Automático · buscando equipos');
+    on = true; handled = {}; ConductorAuto.blind(G, true, function () { ConductorAuto.setOn(G, false); ConductorAuto.refresh(G); stop(); }); resetCard(); status('Automático · buscando equipos');
     if (buzz && ConductorAuto.turn(buzz)) { ph.opened = true; }
     else if (!buzz.state || buzz.state === 'locked') { if (!revealed && !(currentCard() || {}).played) { randomCard(); resetCard(); } later(openBuzzer, 1500); }
   }
-  function stop() { on = false; clearTimers(); publishInfo(); ConductorAuto.hud(null); }
+  function stop() { on = false; clearTimers(); publishInfo(); ConductorAuto.blind(G, false); ConductorAuto.hud(null); }
   function mount() {
     var anchor = document.getElementById('buzzer-btn');
     if (!anchor || document.getElementById('ca-qld-switch')) return !!document.getElementById('ca-qld-switch');

@@ -188,13 +188,13 @@
     if (on) start();
   }
   function start() {
-    on = true; handled = {}; sig = ''; judged = null; ph.startAt = 0;
+    on = true; handled = {}; sig = ''; judged = null; ph.startAt = 0; ConductorAuto.blind(G, true, function () { ConductorAuto.setOn(G, false); ConductorAuto.refresh(G); stop(); });
     if (tickT) clearInterval(tickT);
     tickT = setInterval(tick, 500);
     status('Automático · listo');
   }
   function stop() {
-    on = false; clearTimers(); if (tickT) { clearInterval(tickT); tickT = null; }
+    on = false; ConductorAuto.blind(G, false); clearTimers(); if (tickT) { clearInterval(tickT); tickT = null; }
     if (aref) aref.child('info').set({ on: false });
     ConductorAuto.hud(null);
   }
