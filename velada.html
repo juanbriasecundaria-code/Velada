@@ -4101,10 +4101,53 @@ nav{backdrop-filter:blur(10px);background:rgba(15,15,19,.92)!important}
 table.ranking td:nth-child(2),table.ranking th:nth-child(2){position:sticky;left:0;z-index:2;background:var(--surface,#1a1a22)}
 table.ranking tr:hover td:nth-child(2){background:#202029}
 @media (max-width:600px){.player-name-inner .classifica-tag{display:none}}
+
+/* ===== v5 · Final con vista previa + Fase grupal con jerarquía ===== */
+.fh{position:relative;overflow:hidden;border-radius:22px;padding:1.4rem 1.2rem 1.2rem;margin-bottom:1.25rem;border:1px solid rgba(245,200,66,.35);
+  background:radial-gradient(90% 120% at 50% -10%,rgba(245,200,66,.22),transparent 60%),linear-gradient(180deg,#1c1a12,#12121a)}
+.fh-head{display:flex;flex-wrap:wrap;gap:.8rem 1.2rem;justify-content:space-between;align-items:flex-end}
+.fh .vu-kicker{color:#f5c842}.fh-title{font-size:clamp(1.5rem,5vw,2.4rem)}
+.fh-podio{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:.6rem;align-items:end;margin-top:1.2rem}
+.fh-slot{display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;min-width:0}
+.fh-fig{min-height:70px;display:flex;align-items:flex-end;justify-content:center}
+.fh-crown{font-size:1.6rem;line-height:1;margin-bottom:-.2rem}
+.fh-name{margin-top:.4rem;font-weight:900;color:var(--c,#fff);font-size:clamp(.85rem,2.4vw,1.15rem);line-height:1.15;overflow-wrap:anywhere}
+.fh-pts{font-size:.78rem;opacity:.7;margin-bottom:.4rem}
+.fh-blk{width:100%;border-radius:12px 12px 0 0;display:grid;place-items:center;font-weight:900;font-size:1.5rem;color:rgba(0,0,0,.55)}
+.fh-slot.s1 .fh-blk{height:120px;background:linear-gradient(180deg,#f8d86a,#c9981c);box-shadow:0 0 40px rgba(245,200,66,.3)}
+.fh-slot.s2 .fh-blk{height:86px;background:linear-gradient(180deg,#c3d0dc,#7d8c9b)}
+.fh-slot.s3 .fh-blk{height:64px;background:linear-gradient(180deg,#e0a066,#a8662c)}
+.fh-slot.vacio .fh-blk{opacity:.25;background:#556}
+.fh-cuarto{margin-top:.8rem;text-align:center;font-size:.85rem;opacity:.85}
+.fh-actions{margin-top:1rem;justify-content:center}
+/* Portada del diario primero, editor plegado */
+#diario-root{display:flex;flex-direction:column}
+#diario-root>.section-header{order:0}#diario-root>.dia-aviso{order:1}#diario-root>.dia-card{order:2}#diario-root>.dia-ed-wrap{order:3;margin-bottom:1.25rem}
+.dia-ed-wrap{border:1px solid var(--border2,rgba(255,255,255,.14));border-radius:14px;background:var(--surface,#16161d);overflow:hidden}
+.dia-ed-wrap>summary{cursor:pointer;padding:.8rem 1rem;font-weight:800;font-size:.9rem;list-style:none}
+.dia-ed-wrap>summary::-webkit-details-marker{display:none}
+.dia-ed-wrap[open]>summary{border-bottom:1px solid var(--border2,rgba(255,255,255,.14))}
+.dia-ed-wrap .dia-editor{border:0;margin:0;border-radius:0}
+/* Fase grupal: jerarquía en 4 niveles, color de fase azul */
+#page-fase2{--ph:var(--info,#60b4f0)}#page-fase2.active{display:flex;flex-direction:column}
+#page-fase2>:nth-child(1){order:1}#page-fase2>:nth-child(2){order:2}
+#page-fase2>#next-match-f2{order:3;padding:.2rem 0 .2rem .8rem;border-left:4px solid var(--ph);background:linear-gradient(90deg,color-mix(in srgb,var(--ph) 12%,transparent),transparent 60%);border-radius:6px}
+#page-fase2>#my-next-f2{order:4}#page-fase2>#bet-control-f2{order:5}
+#page-fase2>#stats-fase2{order:30}#page-fase2>#comodines-f2{order:31}#page-fase2>#f2-config-panel{order:40}
+#page-fase2>#podium-fase2{order:10}
+#page-fase2>:nth-child(10){order:11}#page-fase2>:nth-child(11){order:12}#page-fase2>#sudden-death-f2{order:13}
+#page-fase2>:nth-child(13){order:14}#page-fase2>#fixture-fase2{order:15}
+#page-fase2>:nth-child(15){order:16}#page-fase2>:nth-child(16){order:17}
+#page-fase2 .section-title{color:var(--ph)}
+#page-fase2 .section-title .dot-indicator{box-shadow:0 0 0 4px color-mix(in srgb,var(--ph) 22%,transparent)}
+#page-fase2>#fixture-fase2{border-top:3px solid var(--ph)}
+@media (max-width:600px){#page-fase2>.round-intro-btn,#page-fase2>.panic-btn{width:100%;margin:0 0 .5rem;align-self:stretch}}
 </style>
 <style>.hub-link{position:fixed;top:max(0.75rem,env(safe-area-inset-top));left:max(0.75rem,env(safe-area-inset-left));z-index:99999;font-size:11px;font-weight:700;color:rgba(240,239,232,0.7);background:rgba(10,10,14,0.6);border:1px solid rgba(255,255,255,0.1);border-radius:99px;padding:0.38rem 0.85rem;text-decoration:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);letter-spacing:0.04em;transition:color 0.15s,border-color 0.15s;white-space:nowrap}.hub-link:hover{color:#f0efe8;border-color:rgba(255,255,255,0.25)}body:has(.ceremony.show) .hub-link{display:none}</style><script src="team-maps.js?v=20261005d"></script><script src="buzzer-rounds.js?v=20261211r"></script>
 <script src="velada-rounds.js?v=20261211r"></script>
 <script src="common-rounds.js?v=20261129d"></script>
+<link rel="stylesheet" href="velada-ui.css">
+<script src="velada-sfx.js"></script>
 </head>
 <body>
 <script>
@@ -4269,6 +4312,7 @@ table.ranking tr:hover td:nth-child(2){background:#202029}
 
 <!-- ======================== FINAL ======================== -->
 <div class="page" id="page-final">
+  <div id="final-hero-root"></div>
   <div id="bracket-root"></div>
   <div id="diario-root"></div>
   <div id="final-root"></div>
@@ -14298,6 +14342,7 @@ function renderDiario() {
       <button class="dia-dl" onclick="descargarDiario()">⬇️ Descargar</button>
     </div>
     ${avisoFotos}
+    <details class="dia-ed-wrap" ${window._diaEdOpen ? 'open' : ''} ontoggle="window._diaEdOpen=this.open"><summary>✏️ Editar titular y notas</summary>
     <div class="dia-editor">
       <div class="dia-editor-head"><strong>Editar portada</strong>
         <button class="dia-dl" onclick="reiniciarBorradorDiario()">↺ Generar nuevo borrador</button></div>
@@ -14318,7 +14363,8 @@ function renderDiario() {
           <label for="dia-txt-${i}">Texto</label><textarea id="dia-txt-${i}" oninput="editarTextoDiario('txt',this.value,${i})">${_escC(n.txt)}</textarea>
         </div>`).join('')}</div>
     </div>
-    <div class="card" style="padding:0;overflow:hidden;margin-bottom:1.25rem">
+    </details>
+    <div class="card dia-card" style="padding:0;overflow:hidden;margin-bottom:1.25rem">
       <div class="diario" id="diario-hoja">
         <!-- Cabecera con los datos de imprenta a los costados, como un diario real -->
         <div class="dia-cab">
@@ -15092,7 +15138,60 @@ function teamDuoPickerHtml(id, teamName, selected) {
   </div>`;
 }
 
+function renderFinalHero() {
+  const root = document.getElementById('final-hero-root');
+  if (!root) return;
+  const tp = getTeamPoints();
+  const rank = TEAMS.map((n, i) => ({ n, i, t: (tp[i] && tp[i].total) || 0 })).sort((a, b) => b.t - a.t);
+  const cfg = [
+    typeof FINAL_CONFIG !== 'undefined' && FINAL_CONFIG && FINAL_CONFIG.ganador,
+    typeof SEGUNDO_CONFIG !== 'undefined' && SEGUNDO_CONFIG && SEGUNDO_CONFIG.ganador,
+    typeof TERCER_CONFIG !== 'undefined' && TERCER_CONFIG && TERCER_CONFIG.ganador,
+    typeof CUARTO_CONFIG !== 'undefined' && CUARTO_CONFIG && CUARTO_CONFIG.ganador
+  ];
+  const definido = !!cfg[0];
+  const lugares = [0, 1, 2, 3].map(k => {
+    const nom = cfg[k] || (definido ? null : (rank[k] && rank[k].n));
+    if (!nom) return null;
+    const idx = TEAMS.indexOf(nom);
+    const pts = idx >= 0 && tp[idx] ? tp[idx].total : null;
+    return { nom, pts, color: entityColor(nom, idx >= 0 ? idx : k) };
+  });
+  const medal = ['🥇', '🥈', '🥉', '🎖️'];
+  const slot = (k, cls) => {
+    const l = lugares[k];
+    if (!l) return `<div class="fh-slot ${cls} vacio"><div class="fh-blk"><span>${k + 1}°</span></div></div>`;
+    let fig = '';
+    try { fig = entityFigureHtml(l.nom, l.color, k === 0 ? 92 : 66, k === 0 ? 'victory' : (k === 1 ? 'side' : 'slump')); } catch (e) {}
+    return `<div class="fh-slot ${cls}" style="--c:${l.color}">
+      ${k === 0 ? '<div class="fh-crown">👑</div>' : ''}
+      <div class="fh-fig">${fig}</div>
+      <div class="fh-name">${_escC(String(l.nom).replace(/\s*\/\s*/g, ' & '))}</div>
+      ${l.pts != null ? `<div class="fh-pts">${l.pts} pts</div>` : ''}
+      <div class="fh-blk"><span>${k + 1}°</span></div></div>`;
+  };
+  const cuarto = lugares[3]
+    ? `<div class="fh-cuarto">🎖️ 4° · <b>${_escC(String(lugares[3].nom).replace(/\s*\/\s*/g, ' & '))}</b>${lugares[3].pts != null ? ' · ' + lugares[3].pts + ' pts' : ''}</div>` : '';
+  const f2Done = F2_FIXTURE.filter(([r, a, b]) => state.f2[`${r}-${a}-${b}`]).length;
+  const chips = [
+    `<span class="vu-chip ${definido ? 'acc' : ''}">${definido ? '🏆 Final definida' : 'Final sin definir'}</span>`,
+    `<span class="vu-chip">Fase grupal ${f2Done}/${F2_FIXTURE.length}</span>`,
+    ((state.impostor && state.impostor.rounds || []).length ? '<span class="vu-chip">Impostor ✓</span>' : '<span class="vu-chip">Impostor pendiente</span>')
+  ].join('');
+  root.innerHTML = `<section class="fh">
+    <div class="fh-head"><div><div class="vu-kicker">${definido ? 'La gran final' : 'Así viene la noche'}</div>
+      <h2 class="vu-title fh-title">${definido ? '¡' + _escC(String(lugares[0].nom).replace(/\s*\/\s*/g, ' & ')) + ' campeones!' : 'Podio provisorio'}</h2>
+      <div class="vu-sub">${definido ? 'Podio cargado por el conductor.' : 'Según el ranking actual. Se cierra cuando cargás los campeones más abajo.'}</div></div>
+      <div class="vu-row">${chips}</div></div>
+    <div class="fh-podio">${slot(1, 's2')}${slot(0, 's1')}${slot(2, 's3')}</div>
+    ${cuarto}
+    <div class="vu-row fh-actions"><button class="vu-btn" onclick="descargarDiario()">⬇️ Descargar portada</button>
+      <button class="vu-btn sec" onclick="document.getElementById('diario-root').scrollIntoView({behavior:'smooth'})">📰 Ver portada</button></div>
+  </section>`;
+}
+
 function renderFinal() {
+  try { renderFinalHero(); } catch (e) { console.warn('final hero', e); }
   renderBracket();
   try { if (typeof FasesExtra !== 'undefined') FasesExtra.renderSeeds(); } catch (e) {}
   renderDiario();

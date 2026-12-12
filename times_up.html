@@ -1014,6 +1014,8 @@ body.vb-clean .vb-peek { display: flex; }
   .tu-r4{display:block;margin:.35rem auto 0;font-size:12px!important;padding:.4rem .9rem!important;opacity:.9}
 </style><script src="buzzer-rounds.js?v=20261211r"></script><script src="auto-live.js?v=20261005d"></script>
 <script src="round-host.js?v=20261005d"></script>
+<link rel="stylesheet" href="velada-ui.css">
+<script src="velada-sfx.js"></script>
 </head>
 <body>
 
@@ -2476,6 +2478,13 @@ window.veladaConn = function(estado){
 BuzzerAutoLive.watchReset('timesup',()=>window._timesupDb,()=>{
   used=new Set();saveUsed();window.timesUpMatchReset();
 });
+</script>
+<script>
+/* Sonidos unificados: delegan en velada-sfx.js (respetan el silencio propio de cada juego) */
+(function(){
+if(!window.VeladaSFX) return;
+var V=window.VeladaSFX;
+window.playDing=function(){V.ding()};window.playTickBeep=function(){V.tick()};window.playOk=function(){V.ok()};window.playPass=function(){V.pass()};window.playAlarm=function(){V.alarm()};})();
 </script>
 </body>
 </html>

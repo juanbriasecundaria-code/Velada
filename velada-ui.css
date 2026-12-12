@@ -1,0 +1,69 @@
+/* ===== Velada · sistema común de interfaz =====
+ * Lo mínimo que comparten TODAS las pantallas, sin tocar la identidad de cada juego
+ * (neón, rockola, Scrabble, diario…). Cada juego sigue con su paleta; esto pone el
+ * mismo "esqueleto": chip de volver, botones, tarjetas, chips, foco, espacios.
+ *
+ * Tokens (se pueden pisar por juego con  :root{--vu-acc:#...}):
+ */
+:root{
+  --vu-acc:#c8f060;            /* acento por defecto de la fiesta */
+  --vu-ink:#f0efe8;            /* texto principal */
+  --vu-mute:rgba(240,239,232,.62);
+  --vu-card:rgba(255,255,255,.055);
+  --vu-line:rgba(255,255,255,.12);
+  --vu-r:16px;                 /* radio de tarjeta */
+  --vu-r-s:10px;               /* radio de botón / chip */
+  --vu-s1:.35rem; --vu-s2:.6rem; --vu-s3:1rem; --vu-s4:1.5rem; --vu-s5:2.25rem;
+  --vu-shadow:0 10px 30px rgba(0,0,0,.35);
+  --vu-ease:cubic-bezier(.2,.8,.2,1);
+}
+
+/* 1 · Chip "← Volver": igual de tamaño, peso y posición en todos los juegos */
+.hub-link{
+  font-family:inherit; letter-spacing:.02em; font-weight:700 !important; font-size:12px !important;
+  transition:color .18s var(--vu-ease), transform .18s var(--vu-ease);
+}
+.hub-link:hover{ color:var(--vu-ink) !important; }
+.hub-link:active{ transform:scale(.96); }
+
+/* 2 · Foco visible y consistente (teclado / control remoto de la TV) */
+:where(a,button,[role="button"],input,select,textarea,summary):focus-visible{
+  outline:2px solid var(--vu-acc); outline-offset:2px; border-radius:inherit;
+}
+
+/* 4 · Componentes opcionales (.vu-*) para pantallas nuevas */
+.vu-card{
+  background:var(--vu-card); border:1px solid var(--vu-line); border-radius:var(--vu-r);
+  padding:var(--vu-s3) var(--vu-s3); box-shadow:var(--vu-shadow);
+}
+.vu-card.hero{ padding:var(--vu-s4); }
+.vu-kicker{
+  font:800 .68rem/1 system-ui,sans-serif; letter-spacing:.2em; text-transform:uppercase;
+  color:var(--vu-acc); opacity:.95;
+}
+.vu-title{ font-weight:900; letter-spacing:-.01em; line-height:1.05; color:var(--vu-ink); margin:.25rem 0 0; }
+.vu-sub{ color:var(--vu-mute); font-size:.9rem; line-height:1.45; }
+.vu-chip{
+  display:inline-flex; align-items:center; gap:.35rem; padding:.28rem .7rem; border-radius:99px;
+  font:700 .74rem/1.1 system-ui,sans-serif; letter-spacing:.03em;
+  background:rgba(255,255,255,.07); border:1px solid var(--vu-line); color:var(--vu-ink);
+}
+.vu-chip.acc{ background:color-mix(in srgb,var(--vu-acc) 16%,transparent); border-color:color-mix(in srgb,var(--vu-acc) 45%,transparent); color:var(--vu-acc); }
+.vu-btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:.45rem; cursor:pointer;
+  min-height:44px; padding:0 1.1rem; border-radius:var(--vu-r-s);
+  font:800 .9rem/1 system-ui,sans-serif; letter-spacing:.02em; text-decoration:none;
+  color:#0a0a0e; background:var(--vu-acc); border:1px solid transparent;
+  transition:filter .15s, transform .15s var(--vu-ease);
+}
+.vu-btn:hover{ filter:brightness(1.08); }
+.vu-btn.sec{ color:var(--vu-ink); background:rgba(255,255,255,.07); border-color:var(--vu-line); }
+.vu-btn.sm{ min-height:34px; padding:0 .8rem; font-size:.78rem; }
+.vu-stack{ display:flex; flex-direction:column; gap:var(--vu-s3); }
+.vu-row{ display:flex; flex-wrap:wrap; gap:var(--vu-s2); align-items:center; }
+.vu-sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+/* 5 · Menos movimiento para quien lo pide */
+@media (prefers-reduced-motion:reduce){
+  .vu-btn,.hub-link{ transition:none !important; }
+}

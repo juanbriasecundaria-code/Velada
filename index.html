@@ -445,6 +445,8 @@ body:has(#buzz-screen.active) #main-carousel-bg{opacity:0!important;transition:o
 @media (max-height:640px){.bz-buzz-btn{width:min(220px,58vw)!important;height:min(220px,58vw)!important;margin:.6rem 0 1rem!important}.bz-game-tag{margin-top:3.2rem}}
 </style>
 <script src="qld-turns.js?v=20261005d"></script><script src="buzzer-rounds.js?v=20261211r"></script><script src="buzz-fair.js?v=20261126a"></script>
+<link rel="stylesheet" href="velada-ui.css">
+<script src="velada-sfx.js"></script>
 </head>
 <body>
 <script>if(new URLSearchParams(location.search).get('hub')) document.documentElement.classList.add('skip-splash');</script>
@@ -596,15 +598,23 @@ body:has(#buzz-screen.active) #main-carousel-bg{opacity:0!important;transition:o
       <span class="game-btn-icon">🎛️</span>
       <div class="game-btn-info">
         <span class="game-btn-name">Conductor</span>
-        <span class="game-btn-sub">Maneja la rocola y la pantalla de la tele · 🔒 con contraseña</span>
+        <span class="game-btn-sub">Maneja la rockola y la música · 🔒 con contraseña</span>
+      </div>
+      <span class="game-arrow">›</span>
+    </a>
+    <a class="game-btn game-rockola" href="rockola.html?tv">
+      <span class="game-btn-icon">📺</span>
+      <div class="game-btn-info">
+        <span class="game-btn-name">TV</span>
+        <span class="game-btn-sub">Pantalla grande: la rockola y las líneas del tiempo de los dos equipos</span>
       </div>
       <span class="game-arrow">›</span>
     </a>
     <button class="game-btn game-rockola" onclick="selectGame('rockola')">
       <span class="game-btn-icon">📱</span>
       <div class="game-btn-info">
-        <span class="game-btn-name">Jugador</span>
-        <span class="game-btn-sub">Elegí tu equipo y poné las canciones en tu línea</span>
+        <span class="game-btn-name">Participantes</span>
+        <span class="game-btn-sub">Desde el celu: elegí tu equipo y poné las canciones en tu línea</span>
       </div>
       <span class="game-arrow">›</span>
     </button>
@@ -1870,6 +1880,13 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('sw.js').catch(function (e) { console.warn('SW no registrado:', e); });
   });
 }
+</script>
+<script>
+/* Sonidos unificados: delegan en velada-sfx.js (respetan el silencio propio de cada juego) */
+(function(){
+if(!window.VeladaSFX) return;
+var V=window.VeladaSFX;
+window.sfxTin=function(){V.buzz()};window.sfxVerdict=function(ok){ok?V.ok():V.fail()};window.sfxRecord=function(){V.level()};window.sfxEpa=function(){V.fail()};})();
 </script>
 </body>
 </html>

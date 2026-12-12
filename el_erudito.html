@@ -660,6 +660,8 @@ body.vb-clean .vb-peek { display: flex; }
 <script src="buzzer-rounds.js?v=20261211r"></script><script src="auto-live.js?v=20261005d"></script>
 <script src="round-host.js?v=20261005d"></script>
 <script src="erudito-rounds.js?v=20261005d"></script>
+<link rel="stylesheet" href="velada-ui.css">
+<script src="velada-sfx.js"></script>
 </head>
 <body>
 
@@ -1988,6 +1990,13 @@ window.veladaConn = function(estado){
   // Algunos navegadores (Safari) solo lo dan después de un toque
   ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, pedir, { passive: true }));
 })();
+</script>
+<script>
+/* Sonidos unificados: delegan en velada-sfx.js (respetan el silencio propio de cada juego) */
+(function(){
+if(!window.VeladaSFX) return;
+var V=window.VeladaSFX;
+window.playTick=function(){V.tick()};window.playDing=function(){V.ok()};})();
 </script>
 </body>
 </html>

@@ -884,6 +884,8 @@ body.vb-clean .vb-peek { display: flex; }
 .roulette-item.winner{background:linear-gradient(160deg,#d6ff6e,#9fd03a)!important;color:#1c2a05!important;box-shadow:inset 0 -3px 0 #5f8a14,0 0 18px rgba(200,240,96,.6)}
 </style><script src="buzzer-rounds.js?v=20261211r"></script><script src="auto-live.js?v=20261005d"></script>
 <script src="round-host.js?v=20261005d"></script>
+<link rel="stylesheet" href="velada-ui.css">
+<script src="velada-sfx.js"></script>
 </head>
 <body>
 
@@ -2353,6 +2355,13 @@ BuzzerAutoLive.watchReset('palabras',()=>window._palabrasDb,()=>{
     });
   });
 })();
+</script>
+<script>
+/* Sonidos unificados: delegan en velada-sfx.js (respetan el silencio propio de cada juego) */
+(function(){
+if(!window.VeladaSFX) return;
+var V=window.VeladaSFX;
+window.playDing=function(){V.ding()};})();
 </script>
 </body>
 </html>

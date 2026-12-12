@@ -798,6 +798,8 @@ body.guess-all-teams .part-gscore{font-size:clamp(28px,3.6vw,46px);line-height:1
 <script src="round-host.js?v=20261005d"></script>
 <script src="guess-rounds.js?v=20261005d"></script>
 <script src="guess-teams.js?v=20261129a"></script>
+<link rel="stylesheet" href="velada-ui.css">
+<script src="velada-sfx.js"></script>
 </head>
 <body>
 <div class="velada-bar"></div>
@@ -4160,6 +4162,13 @@ BuzzerAutoLive.watchReset('movies',()=>fbDb,()=>{
   // Algunos navegadores (Safari) solo lo dan después de un toque
   ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, pedir, { passive: true }));
 })();
+</script>
+<script>
+/* Sonidos unificados: delegan en velada-sfx.js (respetan el silencio propio de cada juego) */
+(function(){
+if(!window.VeladaSFX) return;
+var V=window.VeladaSFX;
+window.sfxBuzz=function(){try{if(_sfxMutedGeneral)return}catch(e){}V.buzz()};window.sfxTick=function(){try{if(_sfxMutedTick)return}catch(e){}V.tick()};})();
 </script>
 </body>
 </html>

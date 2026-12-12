@@ -1184,6 +1184,8 @@ body #tv-audio-unlock{top:auto!important;left:50%!important;right:auto!important
   .podium-wrap::after{content:'';position:absolute;left:-4%;right:-4%;bottom:-18px;height:20px;background:radial-gradient(ellipse closest-side,rgba(255,255,255,.07),transparent);pointer-events:none}
   .slot-1 .podium-crown{filter:drop-shadow(0 0 14px rgba(245,200,66,.8))}
 </style>
+<link rel="stylesheet" href="velada-ui.css">
+<script src="velada-sfx.js"></script>
 </head>
 <body>
 
@@ -3978,5 +3980,13 @@ function renderTicker(state, PLAYERS, TEAMS) {
   });
 })();
 </script>
+<script>
+/* Sonidos unificados: delegan en velada-sfx.js (respetan el silencio propio de cada juego) */
+(function(){
+if(!window.VeladaSFX) return;
+var V=window.VeladaSFX;
+window.logroSound=function(){V.level()};window.leaderChangeSound=function(){V.win()};})();
+</script>
+<script src="tv-juego.js"></script>
 </body>
 </html>
