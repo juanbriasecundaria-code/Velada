@@ -80,8 +80,8 @@
   function choose(p){
     if(!connected || !BuzzerRounds.allowed(match,p.name,p.side))return;
     player=p.name;
-    if(currentGame==='palabras' || currentGame==='timesup' || currentGame==='erudito' || currentGame==='carrera' || currentGame==='rockola'){
-      const file={palabras:'palabras_a_tiempo.html',timesup:'times_up.html',erudito:'el_erudito.html',carrera:'carrera_de_mentes.html',rockola:'rockola.html'}[currentGame];
+    if(currentGame==='palabras' || currentGame==='timesup' || currentGame==='erudito' || currentGame==='carrera' || currentGame==='rockola' || currentGame==='bingo' || currentGame==='ahorcado'){
+      const file={palabras:'palabras_a_tiempo.html',timesup:'times_up.html',erudito:'el_erudito.html',carrera:'carrera_de_mentes.html',rockola:'rockola.html',bingo:'bingo.html',ahorcado:'ahorcado.html'}[currentGame];
       const query=new URLSearchParams({match:match.id,player:p.name});
       location.href=file+'?'+query.toString();return;
     }

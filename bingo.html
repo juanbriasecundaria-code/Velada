@@ -11,6 +11,7 @@
 <link rel="apple-touch-icon" href="icons/bingo-180.png?v=1">
 <link rel="stylesheet" href="velada-ui.css">
 <script src="velada-sfx.js"></script>
+<script src="velada-fotos.js"></script>
 <style>
 :root{
   --fondo:#12061f; --fondo2:#2a0f4a; --oro:#ffd35a; --oro2:#ff9f1c; --rojo:#e63946; --tinta:#2b0f33;
@@ -279,7 +280,7 @@ textarea{width:100%;min-height:7rem;font:inherit;padding:.6rem;border-radius:10p
     <div id="celu-entrada" class="panel" hidden>
       <h2>¿Quién sos?</h2>
       <div id="celu-nom-box" hidden>
-        <label>Elegí tu nombre</label>
+        <label>Jugadores de esta ronda · tocá tu nombre</label>
         <div class="eqs-btn" id="celu-noms"></div>
       </div>
       <label for="celu-nombre" id="celu-nombre-lab">Tu nombre</label>
@@ -320,7 +321,7 @@ textarea{width:100%;min-height:7rem;font:inherit;padding:.6rem;border-radius:10p
 'use strict';
 const $ = id => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
-const MODO = qs.has('tv') ? 'tv' : (qs.has('celu') || qs.has('sala')) ? 'celu' : 'host';
+const MODO = qs.has('tv') ? 'tv' : (qs.has('celu') || qs.has('sala') || qs.has('match')) ? 'celu' : 'host';
 const URI = location.origin + location.pathname;
 const CLAVE_CONDUCTOR = '100';
 const RAIZ = 'velada/bingo';
@@ -588,6 +589,7 @@ function armarTablero(){
   for(let n = 1; n <= 90; n++){ const d = document.createElement('div'); d.className = 'cas'; d.id = 'cas' + n; d.textContent = n; t.append(d); }
 }
 function nombreGan(g){ return g.nombre + (g.eq != null && S && S.equipos && S.equipos[g.eq] ? ' · ' + S.equipos[g.eq] : ''); }
+VeladaFotos.onChange(() => { try{ if(S) pintarSala(); }catch(e){} try{ if(typeof pintarJugadores === 'function' && typeof jugOk !== 'undefined' && S) pintarJugadores(); }catch(e){} });
 function pintarSala(){
   if(!S) return;
   armarTablero();
@@ -603,12 +605,12 @@ function pintarSala(){
   $('pausa-tag').hidden = !(S.pausa && S.fase === 'jugando');
   const cal = $('cal'); cal.hidden = !(S.cal > 0 && S.fase === 'jugando');
   if(!cal.hidden) cal.textContent = '🔥 ' + S.cal + (S.cal === 1 ? ' jugador a 1 número' : ' jugadores a 1 número') + ' de: ' + pr.n;
-  $('ganadores').replaceChildren(...gan.map(g => { const d = document.createElement('div'); d.className = 'ganador'; d.innerHTML = (PREMIOS[g.premio] || PREMIOS.linea).ico + ' ' + esc(nombrePremio(g.premio).toUpperCase()) + ' <b>' + esc(nombreGan(g)) + '</b> <span style="margin-left:auto;opacity:.8">+' + (g.pts || 0) + '</span>'; return d; }));
+  $('ganadores').replaceChildren(...gan.map(g => { const d = document.createElement('div'); d.className = 'ganador'; d.innerHTML = (PREMIOS[g.premio] || PREMIOS.linea).ico + ' ' + esc(nombrePremio(g.premio).toUpperCase()) + ' ' + VeladaFotos.avatar(g.nombre, 30) + ' <b>' + esc(nombreGan(g)) + '</b> <span style="margin-left:auto;opacity:.8">+' + (g.pts || 0) + '</span>'; return d; }));
   const rank = filasRanking(S), rb = $('rank-box');
   rb.hidden = !rank.length || !gan.length;
   if(!rb.hidden){
     $('rank-tit').textContent = S.ctx && S.ctx.tipo === 'cruce' ? '🏆 Marcador del cruce' : (S.equipos || []).length ? 'Puntos por equipo' : 'Puntos por jugador';
-    $('rank').replaceChildren(...rank.map(r => { const d = document.createElement('div'); d.className = 'rank-fila'; d.style.setProperty('--c', r.c); d.innerHTML = esc(r.name) + '<b>' + r.pts + '</b>'; return d; }));
+    $('rank').replaceChildren(...rank.map(r => { const d = document.createElement('div'); d.className = 'rank-fila'; d.style.setProperty('--c', r.c); d.innerHTML = VeladaFotos.row(r.name, 30) + '<b>' + r.pts + '</b>'; return d; }));
   }
   if(b.length && !$('bola-actual').classList.contains('sale')) mostrarBola(b[b.length - 1], false);
   if(!b.length){ $('bola-actual').classList.remove('ver', 'sale'); }
@@ -652,7 +654,7 @@ function aplicar(s){
 function anunciar(g){
   const esB = g.premio === 'bingo';
   $('fx-t').textContent = '¡' + nombrePremio(g.premio).toUpperCase() + '!';
-  $('fx-q').textContent = nombreGan(g);
+  $('fx-q').innerHTML = VeladaFotos.avatar(g.nombre, 64) + '<br>' + esc(nombreGan(g));
   const fx = $('fx-c'); fx.replaceChildren();
   if(g.cel){ fx.append(cartonMini(g.cel, new Set(g.marcadas || (S.bolillas || [])), g.eq != null ? colorEq(g.eq) : '#2f5fd0')); }
   $('premio-fx').classList.add('ver'); confeti(esB ? 140 : 70); V.win();
@@ -732,6 +734,7 @@ $('cfg-voice').onchange = () => { vozNombre = $('cfg-voice').value; lsSet('bg_vo
 let _mod = 'auto';
 function modoEq(){ return cruce ? 'cruce' : $('cfg-modo').value; }
 function premiosElegidos(){ return ORDEN.filter(k => k === 'bingo' || ($('pr-' + k) && $('pr-' + k).checked)); }
+const miembros = e => String(e).split('/').map(x => x.trim()).filter(Boolean);
 function leerConfig(){
   const m = modoEq();
   let equipos = [], ctx = null;
@@ -741,7 +744,7 @@ function leerConfig(){
   }else if(m === 'manual') equipos = $('cfg-eq').value.split(',').map(x => x.trim()).filter(Boolean).slice(0, 12);
   else if(m === 'auto' && faseV){
     ctx = {id:faseV.id, fase:faseV.id, nombre:faseV.nombre, emoji:faseV.emoji || '', tipo:faseV.tipo};
-    if(faseV.tipo === 'grupal') equipos = (faseV.equipos || []).slice(0, 12);
+    if(faseV.tipo === 'grupal'){ equipos = (faseV.equipos || []).slice(0, 12); ctx.jugadores = equipos.flatMap((e, i) => miembros(e).map(n => ({name:n, eq:i}))); }
     else ctx.jugadores = (faseV.jugadores || []).slice(0, 60);
   }
   const dmap = parseDichos($('cfg-dichos-txt').value);
@@ -792,7 +795,7 @@ function pintarJugadores(){
     const j = jugOk[id], d = document.createElement('span'); d.className = 'chip';
     const eqn = j.eq != null && S.equipos[j.eq] ? ' · ' + S.equipos[j.eq] : '';
     if(j.eq != null) d.style.borderLeft = '5px solid ' + colorEq(j.eq);
-    d.textContent = j.n + eqn + ' · 🎟️' + ((cartHost[id] || []).length);
+    d.innerHTML = VeladaFotos.avatar(j.n, 24) + ' ' + esc(j.n + eqn + ' · 🎟️' + ((cartHost[id] || []).length));
     return d;
   });
   $('lobby-lista').replaceChildren(...chips.map(c => c.cloneNode(true)));
@@ -1037,15 +1040,15 @@ function pedirIdentidad(){
   const cr = S && S.ctx && S.ctx.tipo === 'cruce';
   const eqs = cr ? [] : ((S && S.equipos) || []);
   $('celu-eq-box').hidden = !eqs.length;
-  const noms = ((S && S.ctx && S.ctx.jugadores) || []).map(j => typeof j === 'string' ? {name:j, eq:null} : {name:j.name, eq:j.side === 'a' ? 0 : 1});
+  const noms = ((S && S.ctx && S.ctx.jugadores) || []).map(j => typeof j === 'string' ? {name:j, eq:null} : {name:j.name, eq:j.eq != null ? j.eq : j.side ? (j.side === 'a' ? 0 : 1) : null});
   $('celu-nom-box').hidden = !noms.length;
   $('celu-nombre-lab').textContent = cr ? 'Solo juegan los del cruce' : noms.length ? 'O escribilo si no está' : 'Tu nombre';
   $('celu-nombre').hidden = $('celu-nombre-lab').hidden = cr;
   let elegido = yo && yo.eq != null ? yo.eq : null, eqNom = null;
-  $('celu-noms').replaceChildren(...noms.map(n => { const b = document.createElement('button'); b.textContent = n.name; b.style.setProperty('--c', n.eq == null ? '#ffd35a' : colorEq(n.eq)); b.onclick = () => { $('celu-nombre').value = n.name; eqNom = n.eq; [...$('celu-noms').children].forEach(x => x.classList.toggle('on', x === b)); }; return b; }));
+  $('celu-noms').replaceChildren(...noms.map(n => { const b = document.createElement('button'); b.innerHTML = VeladaFotos.row(n.name, 26); b.style.setProperty('--c', n.eq == null ? '#ffd35a' : colorEq(n.eq)); b.onclick = () => { $('celu-nombre').value = n.name; eqNom = n.eq; if(!cr && n.eq != null){ elegido = n.eq; pintarEq(); } [...$('celu-noms').children].forEach(x => x.classList.toggle('on', x === b)); }; return b; }));
   const caja = $('celu-eqs');
   const pintarEq = () => caja.replaceChildren(...eqs.map((n, i) => {
-    const b = document.createElement('button'); b.textContent = n; b.style.setProperty('--c', colorEq(i));
+    const b = document.createElement('button'); b.innerHTML = VeladaFotos.row(n, 26); b.style.setProperty('--c', colorEq(i));
     b.className = elegido === i ? 'on' : ''; b.onclick = () => { elegido = i; pintarEq(); }; return b;
   }));
   pintarEq();
@@ -1077,7 +1080,7 @@ async function iniciarCelu(){
       if(primera){
         const pj = (qs.get('player') || '').slice(0, 20);
         if(pj && S.ctx && S.ctx.tipo === 'cruce'){ yo = {id:(yo && yo.id) || Math.random().toString(36).slice(2, 9), nombre:pj, eq:null}; lsSet('bg_yo', yo); entrarCelu(); }
-        else if(yo && lsGet('bg_j_' + cod, 0)) entrarCelu(); else pedirIdentidad();
+        else if(yo && lsGet('bg_j_' + cod, 0)) entrarCelu(); else { if(pj) yo = Object.assign({}, yo || {}, {nombre:pj}); pedirIdentidad(); }
         if($('celu-juego').hidden) $('celu-sub').textContent = 'Sala ' + cod;
       }else if(!$('celu-juego').hidden){
         const b = s.bolillas || [];

@@ -659,9 +659,14 @@ body:has(#buzz-screen.active) #main-carousel-bg{opacity:0!important;transition:o
       <div class="game-btn-info"><span class="game-btn-name">TV</span><span class="game-btn-sub">Pantalla grande: bolillero, tablero y ganadores</span></div>
       <span class="game-arrow">›</span>
     </a>
-    <a class="game-btn game-bingo" href="bingo.html?celu">
+    <button class="game-btn game-bingo" onclick="selectGame('bingo')">
       <span class="game-btn-icon">📱</span>
-      <div class="game-btn-info"><span class="game-btn-name">Participantes</span><span class="game-btn-sub">Tu cartón en el celu, al azar</span></div>
+      <div class="game-btn-info"><span class="game-btn-name">Participantes</span><span class="game-btn-sub">Los jugadores de la ronda activa entran con su nombre</span></div>
+      <span class="game-arrow">›</span>
+    </button>
+    <a class="game-btn game-bingo" href="bingo.html?celu">
+      <span class="game-btn-icon">🎉</span>
+      <div class="game-btn-info"><span class="game-btn-name">Jugar libre</span><span class="game-btn-sub">Sin cruce: elegí tu nombre y tu equipo</span></div>
       <span class="game-arrow">›</span>
     </a>
   </div>
@@ -674,7 +679,8 @@ body:has(#buzz-screen.active) #main-carousel-bg{opacity:0!important;transition:o
   <div class="submenu" style="margin-top:0">
     <a class="game-btn game-ahorcado" href="ahorcado.html"><span class="game-btn-icon">🎛️</span><div class="game-btn-info"><span class="game-btn-name">Conductor</span><span class="game-btn-sub">Arma la partida · 🔒 con contraseña</span></div><span class="game-arrow">›</span></a>
     <a class="game-btn game-ahorcado" href="ahorcado.html?tv"><span class="game-btn-icon">📺</span><div class="game-btn-info"><span class="game-btn-name">TV</span><span class="game-btn-sub">Pantalla grande: la palabra y los muñecos de todos los equipos</span></div><span class="game-arrow">›</span></a>
-    <a class="game-btn game-ahorcado" href="ahorcado.html?celu"><span class="game-btn-icon">📱</span><div class="game-btn-info"><span class="game-btn-name">Participantes</span><span class="game-btn-sub">Desde el celu: elegí letras y arriesgá la palabra</span></div><span class="game-arrow">›</span></a>
+    <button class="game-btn game-ahorcado" onclick="selectGame('ahorcado')"><span class="game-btn-icon">📱</span><div class="game-btn-info"><span class="game-btn-name">Participantes</span><span class="game-btn-sub">Los jugadores de la ronda activa entran con su nombre</span></div><span class="game-arrow">›</span></button>
+    <a class="game-btn game-ahorcado" href="ahorcado.html?celu"><span class="game-btn-icon">🎉</span><div class="game-btn-info"><span class="game-btn-name">Jugar libre</span><span class="game-btn-sub">Sin cruce: elegí tu nombre y tu equipo</span></div><span class="game-arrow">›</span></a>
   </div>
 </div>
 
@@ -777,6 +783,8 @@ const GAME_PATHS = {
   erudito:    'velada/erudito',
   carrera:    'velada/carrera',
   rockola:    'velada/rockola',
+  bingo:      'velada/bingoCruce',
+  ahorcado:   'velada/ahorcadoCruce',
   movies:     'velada/buzzer',
   argentinos: 'argentinos/buzzer',
   quien:      'velada/qld/buzzer'
@@ -788,6 +796,8 @@ const GAME_META = {
   erudito:    { icon:'🧠', name:'El Erudito' },
   carrera:    { icon:'👑', name:'Carrera de Mentes' },
   rockola:    { icon:'🎶', name:'Rockola' },
+  bingo:      { icon:'🎱', name:'Bingo' },
+  ahorcado:   { icon:'🪢', name:'Ahorcado' },
   movies:     { icon:'🎬', name:'Guess Movies & Songs' },
   argentinos: { icon:'🎤', name:'100 Argentinos Dicen' },
   quien:      { icon:'🗣️', name:'¿Quién lo dijo?', individual:true }

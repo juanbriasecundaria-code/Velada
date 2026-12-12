@@ -12,6 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600;700&family=Limelight&display=swap" rel="stylesheet">
+<script src="velada-fotos.js"></script>
 <script src="buzzer-rounds.js?v=20261211r"></script>
 <script src="auto-live.js?v=20261211r"></script>
 <style>
@@ -1231,6 +1232,7 @@ function nota(x){
   return d;
 }
 
+VeladaFotos.onChange(() => { try{ if(typeof vista === 'function') vista(); }catch(e){} });
 function pintar(){ if(rob === null && !MODO_TV) robEq = null; vista(); publicar(); }
 
 function fila(l1, l2){
@@ -1296,7 +1298,7 @@ function vista(){
   const panel = (p, q, act) => {
     p.className = 'abs pan' + (act ? ' activo' : '');
     const nom = document.createElement('div'), rej = document.createElement('div'), cnt = document.createElement('div');
-    nom.className = 'nom'; nom.textContent = q.n; nom.title = q.n;
+    nom.className = 'nom'; nom.innerHTML = VeladaFotos.row(q.n, 34); nom.title = q.n;
     rej.className = 'rej'; rej.style.setProperty('--filas', Math.ceil(meta / 2));
     for(let k = 0; k < meta; k++){ const m = document.createElement('i'); m.className = 'boton' + (k < q.l.length ? ' on' : ''); rej.append(m); }
     cnt.className = 'cnt'; cnt.textContent = q.l.length + '/' + meta;
@@ -1312,7 +1314,7 @@ function vista(){
     p1.replaceChildren(tit, ...eq.map((q, i) => {
       const f = document.createElement('div'); f.className = 'fila' + (i === turno && jug ? ' act' : '');
       const n = document.createElement('span'), k = document.createElement('b');
-      n.textContent = q.n; n.title = q.n; k.textContent = q.l.length + '/' + meta;
+      n.innerHTML = VeladaFotos.row(q.n, 24); n.title = q.n; k.textContent = q.l.length + '/' + meta;
       f.append(n, k); return f;
     }));
   }
@@ -1327,7 +1329,7 @@ function vista(){
     const caja = document.createElement('div');
     caja.className = 'equipo' + (i === turno && jug ? ' activo' : '');
     const h = document.createElement('h2');
-    h.textContent = q.n;
+    h.innerHTML = VeladaFotos.row(q.n, 38);
     const linea = document.createElement('div');
     linea.className = 'linea';
     for(let k = 0; k <= q.l.length; k++){
@@ -1625,7 +1627,7 @@ function armarResumen(){
     const ac = h.filter(x => x.bien).length;
     let r = 0, m = 0; h.forEach(x => { r = x.bien ? r + 1 : 0; m = Math.max(m, r); });
     const caja = document.createElement('div'), t = document.createElement('h3'), ul = document.createElement('ul');
-    caja.className = 'res-eq'; t.textContent = dif === 'coop' ? 'Todos juntos' : q.n;
+    caja.className = 'res-eq'; if(dif === 'coop') t.textContent = 'Todos juntos'; else t.innerHTML = VeladaFotos.row(q.n, 28);
     const datos = [['Cartas', q.l.length + '/' + meta], ['Aciertos', ac + ' de ' + h.length], ['Mejor racha', m]];
     if(dif !== 'coop') datos.push(['Robos logrados', hist.filter(x => x.robado && x.ladron === i).length], ['Fichas', q.f]);
     else datos.push(['Errores', errores + '/3']);
@@ -1968,7 +1970,7 @@ function pintarCelu(s, e, cod){
   }
   const q = s.eq[e], l = q.l || [], mio = s.turno === e && s.ganador == null;
   const elige = mio && s.fase === 'eligiendo';
-  $('celu-nom').textContent = q.n;
+  $('celu-nom').innerHTML = VeladaFotos.row(q.n, 40);
   $('celu-cuenta').textContent = l.length + '/' + s.meta;
   $('celu-medidor').replaceChildren(lamparasEl(l.length, s.meta), fichasEl(q.f));
   if(s.ganador != null) msg.textContent = s.fin || ('🏆 ¡Ganó ' + s.eq[s.ganador].n + '!');

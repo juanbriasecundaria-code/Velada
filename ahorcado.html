@@ -11,6 +11,7 @@
 <link rel="apple-touch-icon" href="icons/ahorcado-180.png?v=1">
 <link rel="stylesheet" href="velada-ui.css">
 <script src="velada-sfx.js"></script>
+<script src="velada-fotos.js"></script>
 <style>
 :root{
   --noche:#0d0a1f; --noche2:#1b1440; --luna:#fdf3c4; --vela:#ffb347; --sangre:#e0344a; --papel:#f3e6c4; --madera:#6b4528; --tinta:#2a1608;
@@ -84,6 +85,8 @@ details.mas{margin-top:.6rem}details.mas summary{cursor:pointer;font-weight:800;
 .fcard.juega{transform:translateY(-6px);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 40%,transparent),0 0 36px color-mix(in srgb,var(--c) 70%,transparent)}
 .fcard.muerto{filter:saturate(.45) brightness(.8)}
 .fcard .nom{font:900 1.1rem/1.1 var(--display);padding:.2rem .6rem;border-radius:99px;background:var(--c);color:#fff;display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fcard .fotos{margin-bottom:.25rem;min-height:40px}
+body.tvmode .fcard .fotos .vf-av{width:56px!important;height:56px!important;font-size:25px!important}
 .fcard .pips{display:flex;gap:.25rem;justify-content:center;margin-top:.3rem}
 .fcard .pips i{width:.9rem;height:.9rem;border-radius:50%;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.25)}
 .fcard .pips i.on{background:var(--sangre);border-color:#ff9aa6;box-shadow:0 0 8px var(--sangre)}
@@ -258,7 +261,7 @@ body.celu main{max-width:520px;padding-top:3.6rem}
     <p class="sub" id="celu-sub">Conectando…</p>
     <div id="celu-entrada" class="panel" hidden>
       <h2>¿Quién sos?</h2>
-      <div id="celu-nom-box" hidden><label>Elegí tu nombre</label><div class="cats" id="celu-noms"></div></div>
+      <div id="celu-nom-box" hidden><label>Jugadores de esta ronda · tocá tu nombre</label><div class="cats" id="celu-noms"></div></div>
       <label for="celu-nombre" id="celu-nombre-lab">Tu nombre</label>
       <input id="celu-nombre" maxlength="20" autocomplete="nickname" placeholder="Ej.: Juan">
       <div id="celu-eq-box" hidden><label>Tu equipo</label><div class="cats" id="celu-eqs"></div></div>
@@ -300,7 +303,7 @@ body.celu main{max-width:520px;padding-top:3.6rem}
 'use strict';
 const $ = id => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
-const MODO = qs.has('tv') ? 'tv' : (qs.has('celu') || qs.has('sala')) ? 'celu' : 'host';
+const MODO = qs.has('tv') ? 'tv' : (qs.has('celu') || qs.has('sala') || qs.has('match')) ? 'celu' : 'host';
 const URI = location.origin + location.pathname;
 const CLAVE_CONDUCTOR = '100';
 const RAIZ = 'velada/ahorcado';
@@ -469,6 +472,7 @@ function pintarPalabra(el, patron, nuevos, final){
     if(g.childElementCount) el.append(g);
   });
 }
+VeladaFotos.onChange(() => { try{ if(S && MODO !== 'celu') pintarEscena(); }catch(e){} });
 function pintarEscena(){
   if(!S) return;
   const eqs = S.equipos || [];
@@ -503,7 +507,7 @@ function pintarEscena(){
     const d = document.createElement('div');
     d.className = 'fcard' + (S.fase === 'jugando' && S.turno === i ? ' juega' : '') + (!vivo ? ' muerto' : '') + (prevErr[i] != null && err > prevErr[i] ? ' golpe' : '');
     d.style.setProperty('--c', colorEq(i)); d.style.setProperty('--d', Math.min(1, err / MAX));
-    d.innerHTML = '<span class="pts">⭐ ' + (S.puntos[i] || 0) + '</span><div class="nom">' + esc(n) + '</div>' + figura(err, colorEq(i)) +
+    d.innerHTML = '<span class="pts">⭐ ' + (S.puntos[i] || 0) + '</span><div class="fotos">' + VeladaFotos.team(n, 40) + '</div><div class="nom">' + esc(n) + '</div>' + figura(err, colorEq(i)) +
       '<div class="pips">' + Array.from({length:MAX}, (_, k) => '<i class="' + (k < err ? 'on' : '') + '"></i>').join('') + '</div>' +
       (S.autor === i && S.fase !== 'espera' ? '<div style="margin-top:.3rem;font-weight:800;color:var(--luna)">✍️ puso la palabra</div>' : '') +
       (!vivo ? '<div class="estado">¡AHORCADO!</div>' : '');
@@ -516,7 +520,7 @@ function pintarEscena(){
   rb.hidden = S.fase !== 'fin';
   if(!rb.hidden){
     const filas = eqs.map((n, i) => ({n, p:S.puntos[i] || 0, c:colorEq(i)})).sort((a, b) => b.p - a.p);
-    $('rank').replaceChildren(...filas.map((f, k) => { const d = document.createElement('div'); d.className = 'rank-fila'; d.style.setProperty('--c', f.c); d.innerHTML = (k === 0 ? '🏆 ' : '') + esc(f.n) + '<b>' + f.p + '</b>'; return d; }));
+    $('rank').replaceChildren(...filas.map((f, k) => { const d = document.createElement('div'); d.className = 'rank-fila'; d.style.setProperty('--c', f.c); d.innerHTML = (k === 0 ? '🏆 ' : '') + VeladaFotos.row(f.n, 34) + '<b>' + f.p + '</b>'; return d; }));
   }
 }
 let relojTimer = null;
@@ -552,7 +556,8 @@ function anunciarRonda(s){
   const win = s.ganadorRonda != null;
   $('fx').className = 'ver' + (win ? '' : ' mal');
   $('fx-t').textContent = win ? '¡Se salvó!' : '¡Nadie la sacó!';
-  $('fx-q').textContent = win ? s.equipos[s.ganadorRonda] + ' resolvió la palabra' : (s.autor != null ? 'Punto para ' + s.equipos[s.autor] : 'Esta ronda no suma');
+  { const eqf = win ? s.equipos[s.ganadorRonda] : (s.autor != null ? s.equipos[s.autor] : null);
+    $('fx-q').innerHTML = (eqf ? VeladaFotos.team(eqf, 64) + '<br>' : '') + esc(win ? eqf + ' resolvió la palabra' : (s.autor != null ? 'Punto para ' + eqf : 'Esta ronda no suma')); }
   $('fx-p').textContent = s.palabra;
   if(win){ sfx('win'); confeti(70); } else sfx('buzz');
   clearTimeout(anunciarRonda.h); anunciarRonda.h = setTimeout(() => $('fx').classList.remove('ver'), 4200);
@@ -581,11 +586,11 @@ async function iniciarHost(){
   rt.onDisconnect(rf(RAIZ + '/_activa')).remove();
   $('lobby-cod').textContent = sala; $('lobby-url').textContent = URI + '?celu';
   dibujarQR($('lobby-qr'), sala, 150);
-  rt.onValue(rf(RAIZ + '/fase'), x => { faseV = x.val(); pintarFaseInfo(); });
+  rt.onValue(rf(RAIZ + '/fase'), x => { faseV = x.val(); pintarFaseInfo(); publicarLobby(); });
   rt.onValue(rf(CRUCE_PATH), x => {
     const v = x.val();
     cruce = v && v.fixture && v.fixture.active && v.fixture.names ? v.fixture : null;
-    pintarFaseInfo();
+    pintarFaseInfo(); publicarLobby();
     if(S && S.fase !== 'espera' && cruce && cruceJugado && cruce.id !== cruceJugado) $('envio-msg').textContent = 'Cambió el cruce de la Velada. Terminá y tocá «Nueva partida» para jugar el nuevo.';
   });
   rt.onValue(rf(RAIZ + '/' + sala + '/jug'), s => { jug = s.val() || {}; registrar(); pintarJugadores(); });
@@ -615,14 +620,19 @@ function pintarFaseInfo(){
   else if(!faseV) el.textContent = 'Esperando la fase activa de la Velada… Mientras tanto, cada jugador es su propio equipo.';
   else el.textContent = (faseV.emoji || '') + ' ' + faseV.nombre + ' · ' + (faseV.tipo === 'grupal' ? (faseV.equipos || []).length + ' equipos: ' + (faseV.equipos || []).join(' | ') : 'individual (un muñeco por jugador)');
 }
-['cfg-modo-eq', 'cfg-eq'].forEach(id => $(id).addEventListener('input', pintarFaseInfo));
+function publicarLobby(){
+  if(!S || S.fase !== 'espera' || !sala || !rt) return;
+  const c = equiposConfig();
+  publicar({equipos:c.equipos, ctx:c.ctx});
+}
+['cfg-modo-eq', 'cfg-eq'].forEach(id => $(id).addEventListener('input', () => { pintarFaseInfo(); publicarLobby(); }));
 function equiposConfig(){
   const m = modoEq();
   if(m === 'cruce') return {equipos:[cruce.names.a, cruce.names.b], ctx:{tipo:'cruce', id:cruce.id, fase:cruce.phase, nombre:'Ronda ' + cruce.round, emoji:'🏆', jugadores:(cruce.players || []).map(p => ({name:p.name, side:p.side}))}};
   if(m === 'manual') return {equipos:$('cfg-eq').value.split(',').map(x => x.trim()).filter(Boolean).slice(0, 8), ctx:null};
   if(m === 'auto' && faseV){
     const ctx = {id:faseV.id, fase:faseV.id, nombre:faseV.nombre, emoji:faseV.emoji || '', tipo:faseV.tipo};
-    if(faseV.tipo === 'grupal') return {equipos:(faseV.equipos || []).slice(0, 8), ctx};
+    if(faseV.tipo === 'grupal'){ const eqs = (faseV.equipos || []).slice(0, 8); ctx.jugadores = eqs.flatMap((e, i) => String(e).split('/').map(x => x.trim()).filter(Boolean).map(n => ({name:n, eq:i}))); return {equipos:eqs, ctx}; }
     ctx.jugadores = (faseV.jugadores || []).slice(0, 60); return {equipos:[], ctx};
   }
   return {equipos:[], ctx:null};
@@ -762,7 +772,8 @@ function procesarAcciones(todo){
         const patron = PAL.split('').map((ch, i) => ch === ' ' ? ' ' : (S.patron[i] !== '_' || ch === L) ? ch : '_').join('');
         publicar({usadas, patron});
         if(!patron.includes('_')) return terminarRonda(eq);
-        const t = siguienteTurno(eq); turnoHasta = Date.now() + S.seg * 1000; publicar({turno:t == null ? eq : t});
+        // Acertó: sigue el mismo equipo hasta que falle.
+        turnoHasta = Date.now() + S.seg * 1000; publicar({turno:eq, msg:'¡' + S.equipos[eq] + ' acertó y sigue!'});
       }else{ publicar({usadas}); falla(eq, 1); }
     }else if(c.tipo === 'arriesgar'){
       if(limpiar(c.v) === PAL){ publicar({patron:PAL}); terminarRonda(eq, S.equipos[eq] + ' arriesgó y acertó 💥'); }
@@ -900,13 +911,13 @@ function pedirIdentidad(){
   const cr = S && S.ctx && S.ctx.tipo === 'cruce';
   const eqs = cr ? [] : ((S && S.equipos) || []);
   $('celu-eq-box').hidden = !eqs.length;
-  const noms = ((S && S.ctx && S.ctx.jugadores) || []).map(j => typeof j === 'string' ? {name:j, eq:null} : {name:j.name, eq:j.side === 'a' ? 0 : 1});
+  const noms = ((S && S.ctx && S.ctx.jugadores) || []).map(j => typeof j === 'string' ? {name:j, eq:null} : {name:j.name, eq:j.eq != null ? j.eq : j.side ? (j.side === 'a' ? 0 : 1) : null});
   $('celu-nom-box').hidden = !noms.length;
   $('celu-nombre-lab').textContent = cr ? 'Solo juegan los del cruce' : noms.length ? 'O escribilo si no está' : 'Tu nombre';
   $('celu-nombre').hidden = $('celu-nombre-lab').hidden = cr;
   let elegido = yo && yo.eq != null ? yo.eq : null, eqNom = null;
-  $('celu-noms').replaceChildren(...noms.map(n => { const b = document.createElement('label'); b.innerHTML = '<span>' + esc(n.name) + '</span>'; b.style.cursor = 'pointer'; b.onclick = () => { $('celu-nombre').value = n.name; eqNom = n.eq; [...$('celu-noms').children].forEach(x => x.style.outline = x === b ? '2px solid #ffb347' : 'none'); }; return b; }));
-  const pintarEq = () => $('celu-eqs').replaceChildren(...eqs.map((n, i) => { const b = document.createElement('label'); b.innerHTML = '<span>' + esc(n) + '</span>'; b.style.cssText = 'cursor:pointer;border:3px solid ' + colorEq(i) + ';' + (elegido === i ? 'background:' + colorEq(i) : ''); b.onclick = () => { elegido = i; pintarEq(); }; return b; }));
+  $('celu-noms').replaceChildren(...noms.map(n => { const b = document.createElement('label'); b.innerHTML = '<span>' + VeladaFotos.row(n.name, 26) + '</span>'; b.style.cursor = 'pointer'; b.onclick = () => { $('celu-nombre').value = n.name; eqNom = n.eq; if(!cr && n.eq != null){ elegido = n.eq; pintarEq(); } [...$('celu-noms').children].forEach(x => x.style.outline = x === b ? '2px solid #ffb347' : 'none'); }; return b; }));
+  const pintarEq = () => $('celu-eqs').replaceChildren(...eqs.map((n, i) => { const b = document.createElement('label'); b.innerHTML = '<span>' + VeladaFotos.row(n, 26) + '</span>'; b.style.cssText = 'cursor:pointer;border:3px solid ' + colorEq(i) + ';' + (elegido === i ? 'background:' + colorEq(i) : ''); b.onclick = () => { elegido = i; pintarEq(); }; return b; }));
   pintarEq();
   $('celu-ok').onclick = () => {
     const nombre = $('celu-nombre').value.trim().slice(0, 20);
@@ -935,7 +946,7 @@ async function iniciarCelu(){
       if(primera){
         const pj = (qs.get('player') || '').slice(0, 20);
         if(pj && S.ctx && S.ctx.tipo === 'cruce'){ yo = {id:(yo && yo.id) || Math.random().toString(36).slice(2, 9), nombre:pj, eq:null}; lsSet('ah_yo', yo); entrarCelu(); }
-        else if(yo && lsGet('ah_j_' + cod, 0)) entrarCelu(); else pedirIdentidad();
+        else if(yo && lsGet('ah_j_' + cod, 0)) entrarCelu(); else { if(pj) yo = Object.assign({}, yo || {}, {nombre:pj}); pedirIdentidad(); }
         if($('celu-juego').hidden) $('celu-sub').textContent = 'Sala ' + cod;
       }
       if(!$('celu-juego').hidden){
