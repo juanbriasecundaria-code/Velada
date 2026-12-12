@@ -4072,6 +4072,27 @@ body.solo-impostor #tv-btn{ opacity:.42 }
 .splash-inner::before{content:'';position:absolute;inset:-14% -22%;z-index:-1;pointer-events:none;border-radius:50%;
   background:radial-gradient(closest-side,rgba(12,12,16,.9) 0%,rgba(12,12,16,.72) 55%,rgba(12,12,16,0) 100%)}
 .splash-title{text-shadow:0 6px 40px rgba(0,0,0,.45)}
+
+/* ===== v3: navegación, rondas y fondo ===== */
+.round-label{gap:.6rem;flex-wrap:wrap;justify-content:flex-start!important}
+.round-label>.bye-tag,.round-label>span{margin-left:.15rem}
+.round-label>*:last-child{margin-left:auto}
+body.started .velada-bg-scrim{background:radial-gradient(120% 90% at 50% 40%,rgba(13,13,17,.86) 0%,rgba(13,13,17,.94) 100%)!important}
+nav{backdrop-filter:blur(10px);background:rgba(15,15,19,.92)!important}
+.nav-tab{transition:color .2s,background .2s}
+.nav-tab:hover{background:rgba(255,255,255,.04)}
+@media (max-width:600px){
+  nav>div[title^="Atajos"]{display:none!important}
+  nav{flex-wrap:wrap!important;overflow:visible!important;padding:0 .5rem!important;row-gap:0}
+  .nav-logo{order:1;flex:0 1 auto!important;border-right:0!important;margin-right:0!important;margin-left:5.9rem!important;padding:.8rem 0!important;font-size:13px!important}
+  nav>div:not([title])[style*="margin-left:auto"]{order:2;margin-left:auto!important;gap:.3rem!important;flex-wrap:nowrap}
+  nav>div:not([title])[style*="margin-left:auto"] button{padding:.35rem .5rem!important;font-size:12px!important;min-width:0}
+  nav>div:not([title])[style*="margin-left:auto"] #tv-btn,nav>div:not([title])[style*="margin-left:auto"] #guest-btn{font-size:0!important}
+  nav>div:not([title])[style*="margin-left:auto"] #tv-btn::before{content:'📺';font-size:14px}
+  nav>div:not([title])[style*="margin-left:auto"] #guest-btn::before{content:'📱';font-size:14px}
+  .nav-tabs{order:3;flex:0 0 100%!important;display:flex;border-top:1px solid var(--border)}
+  .nav-tab{flex:1 1 0!important;text-align:center;padding:.7rem .2rem!important;font-size:12.5px!important;white-space:nowrap}
+}
 </style>
 <style>.hub-link{position:fixed;top:max(0.75rem,env(safe-area-inset-top));left:max(0.75rem,env(safe-area-inset-left));z-index:99999;font-size:11px;font-weight:700;color:rgba(240,239,232,0.7);background:rgba(10,10,14,0.6);border:1px solid rgba(255,255,255,0.1);border-radius:99px;padding:0.38rem 0.85rem;text-decoration:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);letter-spacing:0.04em;transition:color 0.15s,border-color 0.15s;white-space:nowrap}.hub-link:hover{color:#f0efe8;border-color:rgba(255,255,255,0.25)}body:has(.ceremony.show) .hub-link{display:none}</style><script src="team-maps.js?v=20261005d"></script><script src="buzzer-rounds.js?v=20261211r"></script>
 <script src="velada-rounds.js?v=20261211r"></script>
