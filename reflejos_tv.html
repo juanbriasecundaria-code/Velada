@@ -118,6 +118,12 @@ body.celu main{padding:3.2rem .8rem 2rem;max-width:30rem}
 .cl-colores button:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.4)}
 .cl-opc{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
 .cl-opc button{padding:1.2rem .4rem;border:0;border-radius:18px;font:900 2.2rem/1 var(--display);color:#1a0a3a;background:linear-gradient(#e8ff9a,var(--neon3));box-shadow:0 5px 0 #4a6b00;touch-action:manipulation}
+.cl-opc.peq button{font-size:1.5rem;padding:1rem .3rem}
+.cl-opc.tres{grid-template-columns:repeat(3,1fr)}.cl-opc.tres button{font-size:2.4rem;padding:.8rem 0}
+.estim .pregunta{font:900 clamp(1.6rem,5vw,3.6rem)/1.1 var(--display);text-align:center;max-width:90%}
+.estim .pregunta.inv{color:#ff7a5a;text-shadow:0 0 22px #ff3b4e}
+.estim .vista{font:900 clamp(2rem,6vw,5rem)/1.25 var(--display);text-align:center;max-width:92%;word-break:break-word;letter-spacing:.05em}
+.estim .vista.grande{font-size:clamp(5rem,20vw,14rem);line-height:1}
 .cl-opc button:active{transform:translateY(3px)}
 .cl-gran{width:100%;min-height:42vh;border:0;border-radius:28px;font:900 clamp(2.4rem,12vw,4rem)/1 var(--display);color:#fff;box-shadow:0 8px 0 rgba(0,0,0,.4);touch-action:manipulation;text-shadow:0 3px 0 rgba(0,0,0,.35);user-select:none;-webkit-user-select:none}
 .cl-gran.rojo{background:linear-gradient(#ff5a6a,#b3101f)}
@@ -231,16 +237,32 @@ const JUEGOS = {
   senal:   {t:'Esperá la señal', ico:'🚦', ayuda:'Tocá cuando se ponga VERDE. Si tocás antes, quedás afuera'},
   parar:   {t:'Parar a tiempo', ico:'⏱️', ayuda:'Mirá el cronómetro: se esconde, pará lo más cerca del tiempo pedido'},
   distinto:{t:'Encontrá el distinto', ico:'🔎', ayuda:'Hay uno diferente entre todos: tocalo'},
-  mate:    {t:'Cuenta rápida', ico:'🧮', ayuda:'Resolvé y tocá la respuesta correcta'}
+  mate:    {t:'Cuenta rápida', ico:'🧮', ayuda:'Resolvé y tocá la respuesta correcta'},
+  mayor:   {t:'Mayor o menor', ico:'🔢', ayuda:'Fijate qué número te piden y tocalo en tu celu'},
+  contar:  {t:'Contá rápido', ico:'👀', ayuda:'Mirá la tele, contá y tocá la cantidad correcta'},
+  serie:   {t:'Seguí la serie', ico:'➕', ayuda:'Descubrí el número que sigue'},
+  sobra:   {t:'El que sobra', ico:'🧩', ayuda:'Hay uno que no va con los demás: tocalo'},
+  emoji:   {t:'Atrapá el emoji', ico:'😀', ayuda:'Mirá el emoji de la tele y tocá el mismo en tu celu'},
+  flecha:  {t:'Flechas', ico:'🧭', ayuda:'Tocá la flecha que dice la tele… ¡a veces al revés!'}
 };
-const PARES = [['🙂','🙃'], ['🔴','🟠'], ['🍅','🍎'], ['😀','😁'], ['🐱','🐈'], ['🌕','🌝'], ['⬛','🔲'], ['🟦','🔷'], ['🙈','🙉']];
+const OPC = new Set(['mate', 'mayor', 'contar', 'serie', 'sobra', 'emoji', 'flecha']);
+const GRUPOS = [
+  ['Manzana', 'Pera', 'Banana', 'Uva', 'Naranja', 'Durazno', 'Frutilla'], ['Perro', 'Gato', 'Caballo', 'Vaca', 'Oveja', 'Conejo', 'León'],
+  ['Auto', 'Tren', 'Avión', 'Barco', 'Moto', 'Colectivo'], ['Mesa', 'Silla', 'Sillón', 'Cama', 'Placard', 'Estante'],
+  ['Rojo', 'Verde', 'Azul', 'Amarillo', 'Violeta', 'Negro'], ['Fútbol', 'Tenis', 'Rugby', 'Básquet', 'Hockey', 'Golf'],
+  ['Cuchara', 'Tenedor', 'Cuchillo', 'Plato', 'Vaso', 'Olla'], ['Martillo', 'Destornillador', 'Pinza', 'Serrucho', 'Taladro']
+];
+const CARAS = ['😀', '😃', '😄', '😁', '😆', '😅', '🙂', '🙃', '😉', '😊', '😋', '😎'];
+const FLECHAS = ['⬆️', '⬇️', '⬅️', '➡️'], OPUESTA = [1, 0, 3, 2];
+function opciones(r, n){ const set = new Set([r]); let t = 0; while(set.size < n && t++ < 80){ const d = pick([-10, -2, -1, 1, 2, 10, -3, 3, 5, -5, 4, -4]); if(r + d > 0) set.add(r + d); } return barajar([...set]); }
+const PARES = [['O','Q'], ['b','d'], ['p','q'], ['6','9'], ['M','N'], ['E','F'], ['C','G'], ['I','l'], ['😀','😃'], ['😄','😁'], ['🙂','🙃'], ['🕐','🕜'], ['⚪','🔘'], ['🔺','🔻'], ['🟦','🔷'], ['🍎','🍅'], ['2','5'], ['8','B']];
 function generarJuego(tipo){
   switch(tipo){
     case 'color': { const c = ri(0, 5); return {tipo, obj:c, orden:barajar([0, 1, 2, 3, 4, 5])}; }
     case 'tinta': { const c = ri(0, 5); let w = ri(0, 5); while(w === c) w = ri(0, 5); return {tipo, obj:c, palabra:w, orden:barajar([0, 1, 2, 3, 4, 5])}; }
     case 'senal': return {tipo, go:false};
     case 'parar': { const obj = ri(4, 9); return {tipo, obj, ocultar:2}; }
-    case 'distinto': { const [a, b] = pick(PARES).slice().sort(() => Math.random() - .5); const cols = 5, filas = 4; const pos = ri(0, cols * filas - 1); return {tipo, cols, grid:Array.from({length:cols * filas}, (_, i) => i === pos ? b : a), pos}; }
+    case 'distinto': { const [a, b] = pick(PARES).slice().sort(() => Math.random() - .5); const cols = 6, filas = 5; const pos = ri(0, cols * filas - 1); return {tipo, cols, grid:Array.from({length:cols * filas}, (_, i) => i === pos ? b : a), pos}; }
     case 'mate': {
       let q, r; const k = ri(0, 2);
       if(k === 0){ const a = ri(11, 69), b = ri(11, 39); q = a + ' + ' + b; r = a + b; }
@@ -248,6 +270,32 @@ function generarJuego(tipo){
       else { const b = ri(11, 39), a = b + ri(12, 60); q = a + ' − ' + b; r = a - b; }
       const set = new Set([r]); while(set.size < 4){ const d = pick([-10, -2, -1, 1, 2, 10, -3, 3, 5, -5]); if(r + d > 0) set.add(r + d); }
       const op = barajar([...set]); return {tipo, q, op, ok:op.indexOf(r)};
+    }
+    case 'mayor': {
+      const nums = new Set(); while(nums.size < 4) nums.add(ri(100, 999)); const a = [...nums]; const menor = Math.random() < .5;
+      const t = menor ? Math.min(...a) : Math.max(...a);
+      return {tipo, q:menor ? '¿Cuál es el MENOR?' : '¿Cuál es el MAYOR?', op:a.map(String), ok:a.indexOf(t), vista:a.join('    ')};
+    }
+    case 'contar': {
+      const [A, B] = pick([['🍎', '🍏'], ['⭐', '🌟'], ['🐟', '🐠'], ['🔵', '🟣'], ['🍒', '🍓']]).slice().sort(() => Math.random() - .5);
+      const n = ri(3, 9), otros = ri(3, 8); const items = barajar(Array.from({length:n}, () => A).concat(Array.from({length:otros}, () => B)));
+      const op = opciones(n, 4); return {tipo, q:'¿Cuántos ' + A + ' hay?', op:op.map(String), ok:op.indexOf(n), vista:items.join(' ')};
+    }
+    case 'serie': {
+      let it, r;
+      if(Math.random() < .65){ const a = ri(1, 25), d = ri(2, 9) * (Math.random() < .25 ? -1 : 1), st = a + (d < 0 ? 40 : 0); it = [0, 1, 2, 3].map(i => st + d * i); r = st + d * 4; }
+      else { const a = ri(1, 4), m = pick([2, 3]); it = [0, 1, 2, 3].map(i => a * Math.pow(m, i)); r = a * Math.pow(m, 4); }
+      const op = opciones(r, 4); return {tipo, q:it.join(' · ') + ' · ?', op:op.map(String), ok:op.indexOf(r)};
+    }
+    case 'sobra': {
+      const gi = barajar(GRUPOS.map((_, i) => i)); const A = barajar(GRUPOS[gi[0]]).slice(0, 3), B = pick(GRUPOS[gi[1]]);
+      const op = barajar(A.concat([B])); return {tipo, q:'¿Cuál NO va con los demás?', op, ok:op.indexOf(B), vista:op.join('  ·  ')};
+    }
+    case 'emoji': {
+      const op = barajar(CARAS).slice(0, 6), ok = ri(0, 5); return {tipo, q:'Tocá este emoji', op, ok, vista:op[ok], grande:1};
+    }
+    case 'flecha': {
+      const d = ri(0, 3), inv = Math.random() < .4; return {tipo, q:inv ? '¡AL REVÉS! Tocá la flecha contraria' : 'Tocá la misma flecha', op:FLECHAS, ok:inv ? OPUESTA[d] : d, vista:FLECHAS[d], grande:1, inv};
     }
   }
 }
@@ -346,6 +394,7 @@ function pintarEstim(){
     else if(j.tipo === 'parar'){ add('ayuda', 'Pará en <b style="color:var(--neon3);font-size:1.6em">' + j.obj + ',00</b> segundos'); const c = add('cron', '0,00'); c.id = 'cron'; add('ayuda', 'Se va a esconder: contá de cabeza'); }
     else if(j.tipo === 'distinto'){ el.append(rejillaHTML(j)); add('ayuda', 'Encontrá el que no es igual'); }
     else if(j.tipo === 'mate'){ add('mate', esc(j.q) + ' = ?'); add('ayuda', 'Tocá la respuesta en tu celu'); }
+    else if(OPC.has(j.tipo)){ add(j.tipo === 'serie' ? 'mate' : 'pregunta' + (j.inv ? ' inv' : ''), esc(j.q)); if(j.vista) add('vista' + (j.grande ? ' grande' : ''), esc(j.vista)); add('ayuda', 'Tocá la respuesta en tu celu'); }
     return;
   }
   if(f === 'resultado'){
@@ -541,7 +590,7 @@ function tomar(c){
   let ok = true;
   if(j.tipo === 'color' || j.tipo === 'tinta') ok = +c.v === j.obj;
   else if(j.tipo === 'distinto') ok = +c.v === j.pos;
-  else if(j.tipo === 'mate') ok = +c.v === j.ok;
+  else if(OPC.has(j.tipo)) ok = +c.v === j.ok;
   if(!ok) return bloquear(e);
   resp[e.id] = {rt:+c.rt || 0, ts:Date.now()};
   if(!ventana) ventana = later(() => finalizar(), 600);
@@ -687,6 +736,10 @@ function pintarCelu(){
   } else if(j.tipo === 'distinto'){
     add('cl-ayu', 'Tocá el que es distinto');
     const g = rejillaHTML(j, inactivo ? null : (i => mandar(i))); g.classList.add('cl-rej'); z.append(g);
+  } else if(OPC.has(j.tipo) && j.tipo !== 'mate'){
+    add('cl-tit', esc(j.q)); if(j.tipo === 'contar' || j.tipo === 'emoji' || j.tipo === 'flecha') add('cl-ayu', 'Mirá la tele');
+    const g = add('cl-opc', ''); if(j.tipo === 'emoji' || j.tipo === 'flecha' || j.tipo === 'sobra') g.classList.add('peq'); if(j.tipo === 'emoji') g.classList.add('tres');
+    j.op.forEach((n, i) => { const b = document.createElement('button'); b.textContent = n; b.disabled = inactivo; b.onclick = () => mandar(i); g.append(b); });
   } else if(j.tipo === 'mate'){
     add('cl-tit', esc(j.q) + ' = ?');
     const g = add('cl-opc', ''); j.op.forEach((n, i) => { const b = document.createElement('button'); b.textContent = n; b.disabled = inactivo; b.onclick = () => mandar(i); g.append(b); });
