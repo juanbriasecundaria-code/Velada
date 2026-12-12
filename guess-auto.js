@@ -27,11 +27,13 @@
   function publishInfo() {
     if (!aref) return;
     var c = currentCard();
-    if (!on || !c) { aref.child('info').set({ on: false }); return; }
+    if (!on || !c) { ConductorAuto.setTag(''); aref.child('info').set({ on: false }); return; }
     if (ph && ph.stage === 'bonus' && hasBonus(c)) {
+      ConductorAuto.setTag((c.id != null ? c.id : cardIdx) + '-bonus');
       aref.child('info').set({ on: true, card: (c.id != null ? c.id : cardIdx) + '-bonus', options: c.bonusOptions.slice(), prompt: '🎯 Bonus: ' + c.bonusQ });
       return;
     }
+    ConductorAuto.setTag(c.id != null ? c.id : cardIdx);
     aref.child('info').set({ on: true, card: c.id != null ? c.id : cardIdx, options: [], prompt: c.type === 'song' ? '¿Qué canción es?' : '¿Qué película es?' });
   }
   function status(text, withDebate) {
@@ -41,7 +43,7 @@
   function resetCard() {
     clearTimers();
     ph = { id: (currentCard() || {}).id, done: false, opened: false, stage: 'main' };
-    judged = null; publishInfo();
+    judged = null; handled = {}; publishInfo();
   }
   function reveal() { if (!revealed) toggleReveal(); }
 
@@ -193,7 +195,7 @@
     bound = true;
     aref = ConductorAuto.autoRef(fbDb, G);
     aref.child('answer').on('value', function (s) { var a = s.val(); if (a) onAnswer(a); });
-    ConductorAuto.onDebate(aref, function () { if (on && judged) openDebate(); else if (on) status('Todavía no hay nada para debatir'); });
+    ConductorAuto.onDebate(aref, function () { if (!on) return 'El conductor automático está apagado'; if (!judged) return 'Todavía no hay una respuesta para debatir'; openDebate(); return '⚖️ Debate abierto en la pantalla del conductor'; });
     fbRef.on('value', function (s) { onBuzz(s.val() || {}); });
     if (on) start();
   }

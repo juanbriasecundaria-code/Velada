@@ -23,7 +23,8 @@
   function publishInfo() {
     if (!aref) return;
     var c = currentCard();
-    if (!on || !c) { aref.child('info').set({ on: false }); return; }
+    if (!on || !c) { ConductorAuto.setTag(''); aref.child('info').set({ on: false }); return; }
+    ConductorAuto.setTag(c.id != null ? c.id : cardIdx);
     var opts = (c.optionsFor && typeof normOptions === 'function') ? normOptions(c).map(function (o) { return o.text; }).filter(Boolean) : [];
     aref.child('info').set({
       on: true, card: c.id != null ? c.id : cardIdx, options: opts,
@@ -38,7 +39,7 @@
   function resetCard() {
     clearTimers();
     ph = { idx: cardIdx, id: (currentCard() || {}).id, opened: false, done: false };
-    judged = null; held = '';
+    judged = null; held = ''; handled = {};
     publishInfo();
   }
   function reveal() { if (!revealed) toggleReveal(); }
@@ -141,7 +142,7 @@
     bound = true;
     aref = ConductorAuto.autoRef(fbDb, G);
     aref.child('answer').on('value', function (s) { var a = s.val(); if (a) onAnswer(a); });
-    ConductorAuto.onDebate(aref, function () { if (on && judged) openDebate(); else if (on) status('Todavía no hay nada para debatir'); });
+    ConductorAuto.onDebate(aref, function () { if (!on) return 'El conductor automático está apagado'; if (!judged) return 'Todavía no hay una respuesta para debatir'; openDebate(); return '⚖️ Debate abierto en la pantalla del conductor'; });
     fbBuzzerRef.on('value', function (s) { onBuzz(s.val() || {}); });
     if (on) start();
   }

@@ -125,7 +125,7 @@
     if (!on || round) return;
     if (typeof winState !== 'undefined' && winState) return;
     var act = activeBank(); if (!act.length) { status('No hay preguntas activas en el banco'); return; }
-    pickRandomQuestion();                 // al azar entre las que no se usaron
+    try { pickRandomQuestion(); } catch (e) { status('Error al elegir pregunta: ' + e.message); return; }   // al azar entre las que no se usaron
     later(openOverlays, 400);
     status('Nueva pregunta…');
   }
@@ -136,6 +136,8 @@
     openOverlays();
     var now = Date.now();
     if (!round) {
+      var qp = document.getElementById('qpick-overlay');
+      if (qp && qp.classList.contains('open')) { startNext(); return; }   // si se abrió el selector a mano, elige él
       ph.roundQ = null;
       if (!ph.startAt) { ph.startAt = now + 3500; status('Próxima pregunta en unos segundos…'); }
       else if (now >= ph.startAt) { ph.startAt = 0; startNext(); }
@@ -184,7 +186,7 @@
     bound = true;
     aref = ConductorAuto.autoRef(fbDb, G);
     aref.child('answer').on('value', function (s) { var a = s.val(); if (a) onAnswer(a); });
-    ConductorAuto.onDebate(aref, function () { if (on) openDebate(); });
+    ConductorAuto.onDebate(aref, function () { if (!on) return 'El conductor automático está apagado'; if (!judged) return 'Todavía no hay una respuesta para debatir'; openDebate(); return '⚖️ Debate abierto en la pantalla del conductor'; });
     if (on) start();
   }
   function start() {

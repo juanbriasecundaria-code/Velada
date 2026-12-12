@@ -53,15 +53,19 @@
   }
 
   // ── Turno que responde (lo usan el celu y el conductor, así coinciden) ──
+  // Etiqueta de la carta/pregunta actual: va dentro de la clave del turno, así cada carta tiene claves nuevas
+  // (en rondas grupales la cola se repite igual de una carta a otra y la clave quedaba vieja).
+  var tag = '';
+  function setTag(t) { tag = String(t == null ? '' : t); }
   function turn(d) {
     if (!d) return null;
     if (d.fixture && d.fixture.group) {
       var q = Array.isArray(d.queue) ? d.queue : [], t = (typeof d.turn === 'number' && d.turn >= 0) ? d.turn : 0, c = q[t];
       if (!c || d.state === 'locked' && !d.winner && d.exhausted) return null;
-      return { key: (d.fixture.id || '') + '/' + t + '/' + (c.name || c.team), name: c.name || String(c.team), team: String(c.team) };
+      return { key: (d.fixture.id || '') + '/' + (d.buzzId || d.countdownStart || '') + '/' + t + '/' + (c.name || c.team) + '#' + tag, name: c.name || String(c.team), team: String(c.team) };
     }
     var w = d.winner; if (!w) return null;
-    return { key: (d.buzzId || d.countdownStart || '') + '|' + w.team + '|' + (w.ms == null ? '' : w.ms), name: w.name, team: String(w.team) };
+    return { key: (d.buzzId || d.countdownStart || '') + '|' + w.team + '|' + (w.ms == null ? '' : w.ms) + '#' + tag, name: w.name, team: String(w.team) };
   }
 
   // ── Estado local del modo ────────────────────────────────────────────────
@@ -139,7 +143,12 @@
   // Pedido de debate desde un celular (botón ⚖️ del buzzer): abre el modal en el conductor.
   function onDebate(aref, fn) {
     var first = true;
-    aref.child('debate').on('value', function (sn) { if (first) { first = false; return; } if (sn.val()) fn(); });
+    aref.child('debate').on('value', function (sn) {
+      if (first) { first = false; return; }
+      var v = sn.val(); if (!v) return;
+      var msg = null; try { msg = fn(v); } catch (e) { msg = 'No se pudo abrir el debate'; }
+      aref.child('debateAck').set({ ts: Date.now(), req: v.ts || 0, msg: msg || 'Debate abierto en la pantalla del conductor' });
+    });
   }
   var hudEl = null, hudBtn = null;
   // Modo "a ciegas": con el conductor automático la pantalla del conductor no muestra cartas, respuestas
@@ -194,5 +203,5 @@
     m.classList.add('show');
   }
 
-  root.ConductorAuto = { norm: norm, sim: sim, judge: judge, turn: turn, isOn: isOn, setOn: setOn, autoRef: autoRef, mountSwitch: mountSwitch, pickMode: pickMode, blind: blind, picked: picked, refresh: refresh, onDebate: onDebate, hud: hud, debate: debate };
+  root.ConductorAuto = { norm: norm, sim: sim, judge: judge, turn: turn, isOn: isOn, setOn: setOn, autoRef: autoRef, mountSwitch: mountSwitch, setTag: setTag, pickMode: pickMode, blind: blind, picked: picked, refresh: refresh, onDebate: onDebate, hud: hud, debate: debate };
 })(typeof window !== 'undefined' ? window : globalThis);
