@@ -320,6 +320,8 @@
   function seedsHtml() {
     var ctx = bracketCtx(), b = ctx.b, frozen = Object.keys(b.winners || {}).length > 0, n = ctx.seeds.length;
     if (!finalSeeds(ctx.ranking) && !b.seeds) return '';
+    // Con la llave ya en juego el orden no se puede tocar: el panel solo confundía (botones apagados), así que se oculta.
+    if (frozen) return '';
     var h = '<div class="card" style="padding:0.9rem;margin-bottom:1rem"><div style="font-weight:700;margin-bottom:0.5rem">Cabezas de serie de la Final' + (b.seeds ? ' <span style="font-size:11px;color:var(--muted)">(orden fijado a mano)</span>' : '') + '</div>';
     h += ctx.seeds.map(function (nm, i) {
       var dis = frozen ? ' disabled' : '';
