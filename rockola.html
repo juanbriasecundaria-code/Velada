@@ -13,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600;700&family=Limelight&display=swap" rel="stylesheet">
 <script src="velada-fotos.js"></script>
+<script src="conductor-auto.js?v=20261212b"></script>
 <script src="buzzer-rounds.js?v=20261211r"></script>
 <script src="auto-live.js?v=20261211r"></script>
 <style>
@@ -467,6 +468,16 @@ body.tvmode #equipos.multi{max-width:none}
       <label>Hasta el año<input id="hasta" type="number" min="1900" max="2100" placeholder="sin límite"></label>
     </div>
     <fieldset id="mazos"><legend>Mazos (se mezclan los marcados)</legend></fieldset>
+    <details id="rev-anios">
+      <summary>🔎 Revisar los años de las canciones</summary>
+      <p>Compara el año de cada canción de los mazos marcados con la base MusicBrainz (año de la primera edición, no el de un recopilatorio) y te muestra las que no coinciden. Tarda aprox. 1 segundo por canción. Necesita internet.</p>
+      <button id="rev-ir" type="button" class="principal">Revisar mazos marcados</button>
+      <button id="rev-stop" type="button" class="chico" hidden>Detener</button>
+      <p id="rev-est" class="nota-rev"></p>
+      <div id="rev-lista"></div>
+      <button id="rev-aplicar" type="button" class="principal" hidden>Aplicar las marcadas</button>
+      <button id="rev-reset" type="button" class="chico">Deshacer todas las correcciones de años</button>
+    </details>
     <details id="imp">
     <summary>➕ Importar una playlist de Spotify como mazo</summary>
     <p>Pegá el link de la playlist. Los años salen del disco y pueden estar mal (recopilatorios, reediciones): corregilos antes de guardar.</p>
@@ -485,6 +496,7 @@ body.tvmode #equipos.multi{max-width:none}
     <label class="opc"><input type="radio" name="dif" value="coop"><span>Cooperativo: una sola línea para todos, 3 errores y se acaba (no cuenta para la Velada)</span></label>
     <label class="opc"><input type="checkbox" id="c-azar" checked><span>Arrancar cada canción en un punto al azar</span></label>
     <label class="opc"><input type="checkbox" id="norepetir" checked><span>No repetir canciones de partidas anteriores <button id="olvidar" type="button" class="chico">Olvidar historial</button> <small id="n-vistos"></small></span></label>
+    <label class="opc"><input type="checkbox" id="c-auto"><span>🤖 Conductor automático: la rockola pasa de canción sola y, en modo Pro, el equipo escribe artista y título en su celu (si hay duda, abre un debate). Necesita los celulares.</span></label>
     <label class="opc"><input type="checkbox" id="intro" checked><span>Intro: se prende la rockola y suena un tema de arranque</span></label>
   </div>
   <details id="celus" class="tarjeta" open>
@@ -978,6 +990,7 @@ const DECKS = {
 let robEq = null, roboIni = null, activos = [0, 1];
 let MAZO = [], orden = [], eq = [], turno = 0, c = null, sel = null, rob = null, modo = 'propio', fase = 'listo', meta = 10, ganador = null, resultado = '', muerte = false, acierto = [null, null], gano = false, ultimo = false;
 const MAX = 5;
+let AUTO = false, autoKey = '', autoDesde = 0, autoBusy = false, dijo = null, dijoSala = null, debatePro = false;
 let dif = 'clasico', pendPro = false, pistaUsada = false, tema = null, coopFin = null, coopPend = null, errores = 0, hist = [];
 let introActivo = false, introSalto = false, introCancel = [], resumenVisto = false, flipPend = false, cruce = null, cruceJugado = null, vol = 50, DEVS = [];
 const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/['’`]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -987,6 +1000,10 @@ const lsSet = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catc
 const vistos = new Set(lsGet('rk_vistos', []));
 const marcarVisto = x => { vistos.add(clave(x)); lsSet('rk_vistos', [...vistos].slice(-4000)); };
 Object.assign(DECKS, lsGet('rk_mazos', {}));
+// Años corregidos con "Revisar años" (valen para todos los mazos, incluso los de fábrica)
+const FIXY = lsGet('rk_fixy', {});
+const aplicarFixy = () => Object.values(DECKS).forEach(d => d.forEach(x => { const v = FIXY[clave(x)]; if(v) x.y = v; }));
+aplicarFixy();
 let verLin = null, nTema = 0;
 const nCfg = () => cruce ? 2 : Math.min(6, Math.max(2, +($('nEq') && $('nEq').value) || 2));
 const nAct = () => (eq.length && !$('juego').hidden) ? eq.length : nCfg();
@@ -1115,6 +1132,7 @@ function empezar(){
     if(pool.length < 20) return aviso('Solo quedan ' + pool.length + ' canciones que no sonaron antes. Tocá "Olvidar historial" o sumá mazos.');
   }
   dif = (document.querySelector('input[name=dif]:checked') || {}).value || 'clasico';
+  AUTO = !!($('c-auto') && $('c-auto').checked); autoKey = ''; dijo = null;
   if(cruce && dif === 'coop') dif = 'clasico';
   MAZO = pool; orden = []; nTema = 0;
   meta = Math.max(3, +$('meta').value || 10);
@@ -1406,6 +1424,140 @@ function onAccion(v){
     cuentaPausa = setTimeout(() => { roboIni = null; aviso(''); cuentaIr(3); }, 15000);
   }
 }
+
+// ===== Revisar años (MusicBrainz) =====
+(function(){
+  const ir = $('rev-ir'), stop = $('rev-stop'), est = $('rev-est'), lista = $('rev-lista'), ap = $('rev-aplicar');
+  let parar = false, hallazgos = [];
+  const espera = ms => new Promise(r => setTimeout(r, ms));
+  const cache = () => lsGet('rk_anios', {});
+  async function mb(x){
+    const q = 'recording:"' + x.t.replace(/"/g, '') + '" AND artist:"' + x.a.replace(/"/g, '') + '"';
+    const url = 'https://musicbrainz.org/ws/2/recording?fmt=json&limit=8&query=' + encodeURIComponent(q);
+    for(let i = 0; i < 3; i++){
+      const r = await fetch(url, {headers:{Accept:'application/json'}});
+      if(r.status === 503 || r.status === 429){ await espera(2500); continue; }
+      if(!r.ok) throw new Error('MusicBrainz ' + r.status);
+      return r.json();
+    }
+    throw new Error('MusicBrainz está ocupado, probá en un rato');
+  }
+  function anio(x, j){
+    const nt = norm(x.t), na = norm(x.a), ys = [];
+    (j.recordings || []).forEach(r => {
+      if((r.score || 0) < 90) return;
+      const t = norm(r.title), a = (r['artist-credit'] || []).map(z => norm(z.name || (z.artist && z.artist.name)));
+      if(!(t === nt || t.startsWith(nt) || nt.startsWith(t))) return;
+      if(!a.some(z => z && (z === na || z.includes(na) || na.includes(z)))) return;
+      const y = +String(r['first-release-date'] || '').slice(0, 4);
+      if(y > 1900) ys.push(y);
+    });
+    return ys.length ? Math.min(...ys) : null;
+  }
+  function pintar(){
+    lista.replaceChildren(...hallazgos.map((h, i) => {
+      const l = document.createElement('label'); l.className = 'opc';
+      const c = document.createElement('input'); c.type = 'checkbox'; c.checked = h.sel; c.onchange = () => { h.sel = c.checked; };
+      const sp = document.createElement('span'); sp.textContent = h.x.t + ' · ' + h.x.a + ': ' + h.x.y + ' → ' + h.nuevo;
+      l.append(c, sp); return l;
+    }));
+    ap.hidden = !hallazgos.length;
+  }
+  ir.onclick = async () => {
+    const marcados = [...document.querySelectorAll('#mazos input:checked')].map(i => i.value);
+    const vistas = new Map();
+    marcados.forEach(n => (DECKS[n] || []).forEach(x => { if(!x.libre) vistas.set(clave(x), x); }));
+    const todas = [...vistas.values()];
+    if(!todas.length) return aviso('Marcá al menos un mazo.');
+    parar = false; hallazgos = []; pintar(); ir.disabled = true; stop.hidden = false;
+    const ca = cache(); let n = 0, sin = 0, ok = 0;
+    try{
+      for(const x of todas){
+        if(parar) break;
+        n++; est.textContent = 'Revisando ' + n + ' de ' + todas.length + '… (' + hallazgos.length + ' para corregir)';
+        const k = clave(x); let y = ca[k];
+        if(y === undefined){
+          try{ y = anio(x, await mb(x)); }catch(e){ est.textContent = '⚠️ ' + e.message; break; }
+          ca[k] = y; lsSet('rk_anios', ca);
+          await espera(1100);
+        }
+        if(y == null) sin++;
+        else if(y === x.y) ok++;
+        else{ hallazgos.push({x, nuevo:y, sel:true}); pintar(); }
+      }
+    }finally{ ir.disabled = false; stop.hidden = true; }
+    est.textContent = (parar ? 'Detenido. ' : 'Listo. ') + ok + ' coinciden, ' + hallazgos.length + ' para corregir, ' + sin + ' sin datos (no se tocan).';
+  };
+  stop.onclick = () => { parar = true; };
+  ap.onclick = () => {
+    const sel = hallazgos.filter(h => h.sel);
+    sel.forEach(h => { FIXY[clave(h.x)] = h.nuevo; });
+    lsSet('rk_fixy', FIXY); aplicarFixy();
+    hallazgos = hallazgos.filter(h => !h.sel); pintar(); contar();
+    est.textContent = '✅ ' + sel.length + ' años corregidos. Se guardan en este navegador.';
+  };
+  $('rev-reset').onclick = () => {
+    if(!confirm('¿Deshacer todas las correcciones de años? Se recarga la página.')) return;
+    lsSet('rk_fixy', {}); location.reload();
+  };
+})();
+
+// ===== Conductor automático =====
+(function(){
+  const pill = document.createElement('div');
+  pill.id = 'auto-st'; pill.hidden = true;
+  pill.style.cssText = 'position:fixed;left:50%;bottom:.6rem;transform:translateX(-50%);z-index:60;background:#000c;color:#fff;border:1px solid #ffffff44;border-radius:99px;padding:.35rem .9rem;font:700 .85rem system-ui;display:flex;gap:.6rem;align-items:center;max-width:92vw';
+  pill.innerHTML = '<span id="auto-t"></span><button id="auto-man" style="border:0;border-radius:99px;padding:.15rem .6rem;font-weight:800;cursor:pointer">Pasar a manual</button>';
+  document.body.appendChild(pill);
+  pill.querySelector('#auto-man').onclick = () => { AUTO = false; autoSt(''); publicar(); };
+  function autoSt(t){ pill.hidden = !t; pill.querySelector('#auto-t').textContent = t ? '🤖 ' + t : ''; }
+  function titulos(t){ t = String(t || ''); const a = [t, t.replace(/\(.*?\)|\[.*?\]/g, ''), t.split(/\s[-–:]\s/)[0]].map(x => x.trim()).filter(Boolean); return a.filter((x, i) => a.indexOf(x) === i); }
+  function escucharDijo(){
+    if(!sala || !rt || dijoSala === sala) return;
+    dijoSala = sala;
+    try{ rt.onValue(rf('rockola/' + sala + '/dijo'), s => { dijo = s.val(); }); }catch(e){}
+  }
+  function juzgarPro(){
+    const d = dijo && dijo.ronda === ronda && dijo.eq === turno ? dijo : null;
+    if(!d) return false;
+    const ra = ConductorAuto.judge(d.a || '', [c.a]), rt2 = ConductorAuto.judge(d.t || '', titulos(c.t));
+    if(ra.ok && rt2.ok){ revelar(true); return true; }
+    if((ra.ok || ra.maybe) && (rt2.ok || rt2.maybe)){
+      if(debatePro) return true;
+      debatePro = true;
+      ConductorAuto.debate({
+        who: eq[turno].n + ' dijo', given: (d.a || '—') + ' · ' + (d.t || '—'), expected: c.a + ' · ' + c.t,
+        onYes: () => { debatePro = false; revelar(true); },
+        onNo: () => { debatePro = false; revelar(false); }
+      });
+      return true;
+    }
+    revelar(false); return true;
+  }
+  setInterval(async () => {
+    if(!AUTO || ganador !== null || $('juego').hidden || typeof ConductorAuto === 'undefined'){ if(!pill.hidden) autoSt(''); return; }
+    escucharDijo();
+    if(typeof introActivo !== 'undefined' && introActivo) return;
+    const ahora = Date.now();
+    const k = fase + '|' + nTema + '|' + turno + '|' + (pendPro ? 'p' : '');
+    if(k !== autoKey){ autoKey = k; autoDesde = ahora; }
+    const t = ahora - autoDesde;
+    if(fase === 'listo'){
+      autoSt('Próxima canción para ' + eq[turno].n + '…');
+      if(t > 5000 && !autoBusy){ autoBusy = true; try{ await siguiente(false); }catch(e){} autoBusy = false; autoDesde = Date.now(); }
+    }else if(fase === 'eligiendo' && pendPro){
+      autoSt(eq[turno].n + ': esperando artista y título');
+      if(debatePro) return;
+      if(juzgarPro()) return;
+      if(t > 25000) revelar(false);
+    }else if(fase === 'eligiendo'){
+      autoSt(sel === null ? 'Esperando que ' + eq[turno].n + ' elija dónde va' : 'Revelando…');
+    }else if(fase === 'revelado'){
+      autoSt('Siguiente turno en unos segundos…');
+      if(t > 9000 && !autoBusy){ autoBusy = true; try{ await continuar(); }catch(e){} autoBusy = false; autoDesde = Date.now(); }
+    }
+  }, 700);
+})();
 $('gano').onclick = () => { gano = true; if(eq[turno].f < MAX) eq[turno].f++; pintar(); };
 $('revelar').onclick = seguro(revelar);
 $('cont').onclick = seguro(continuar);
@@ -1897,7 +2049,7 @@ function publicar(){
     ronda, turno, fase, sel, meta, ganador, cuenta: cuentaN, rob: fase === 'eligiendo' ? rob : null, rq: fase === 'eligiendo' && rob !== null ? robEq : null, ri: fase === 'eligiendo' ? roboIni : null, muerte, max: MAX,
     carta: fase === 'revelado' && c ? {t:c.t, a:c.a, y:c.y} : null,
     res: fase === 'revelado' ? resultado : '',
-    fin: ganador !== null ? textoFin() : null, coop: dif === 'coop', pro: dif === 'pro', err: errores,
+    fin: ganador !== null ? textoFin() : null, coop: dif === 'coop', pro: dif === 'pro', auto: AUTO, err: errores,
     pista: fase === 'eligiendo' && pistaUsada && c ? Math.floor(c.y / 10) * 10 : null,
     eq: eq.map(q => ({n:q.n, f:q.f, l:q.l.map(x => ({t:x.t, a:x.a, y:x.y}))}))
   }).catch(() => {});
@@ -2009,6 +2161,26 @@ function pintarCelu(s, e, cod){
     }
   }
   $('celu-acc').replaceChildren(...btns); $('celu-acc').hidden = !btns.length;
+
+  // Conductor automático + modo Pro: el equipo escribe artista y título desde su celu
+  let box = $('celu-dijo');
+  if(!box){
+    box = document.createElement('div'); box.id = 'celu-dijo'; box.hidden = true;
+    box.style.cssText = 'display:grid;gap:.4rem;margin:.6rem 0';
+    box.innerHTML = '<input id="dj-a" placeholder="Artista" autocomplete="off" style="padding:.6rem;border-radius:10px;border:1px solid #888;font-size:1rem"><input id="dj-t" placeholder="Título de la canción" autocomplete="off" style="padding:.6rem;border-radius:10px;border:1px solid #888;font-size:1rem"><button id="dj-ok" class="acc" type="button">🎤 Enviar artista y título</button>';
+    $('celu-acc').after(box);
+  }
+  const quiere = !!(s.pro && s.auto && mio && s.fase === 'eligiendo' && s.sel != null && s.ganador == null);
+  box.hidden = !quiere;
+  if(quiere){
+    const ok = box.querySelector('#dj-ok');
+    ok.disabled = box.dataset.env === String(s.ronda);
+    ok.textContent = ok.disabled ? '✓ Enviado' : '🎤 Enviar artista y título';
+    ok.onclick = () => {
+      box.dataset.env = String(s.ronda); ok.disabled = true; ok.textContent = '✓ Enviado';
+      rt.set(rf('rockola/' + cod + '/dijo'), {ronda:s.ronda, eq:e, a:box.querySelector('#dj-a').value.trim(), t:box.querySelector('#dj-t').value.trim(), ts:Date.now()}).catch(err => aviso(err.message));
+    };
+  }
   if(s.rob != null && rival) msg.textContent += mioRobo ? ' 🥷 Robo pedido: si ' + s.eq[s.turno].n + ' falla, la carta es tuya.' : ' 🥷 ' + s.eq[s.rq].n + ' ya pidió el robo.';
   if(roboModo){
     const r = s.eq[s.turno];
