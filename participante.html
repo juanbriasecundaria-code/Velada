@@ -721,6 +721,33 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;height:4px;z-index:6
 .gh-eyebrow{letter-spacing:.28em!important}
 .gh-card,.gh-acc,.gh-buzz-link{border-radius:18px!important;box-shadow:0 14px 28px -18px rgba(0,0,0,.85)}
 .gh-buzz-link{background:linear-gradient(135deg,rgba(245,200,66,.14),rgba(150,80,230,.12))!important;border:2px solid rgba(245,200,66,.4)!important}
+
+/* ===== v3: pulido del celular del jugador ===== */
+.tabbar{justify-content:center}
+.tabbar>*{max-width:260px}
+@media (min-width:700px){.tabbar{gap:1rem}.tabbar>*{flex:0 1 200px}}
+.gr-lbl{white-space:nowrap}
+a[href*="buzzer"],a[href*="index.html"][class*="buzz"]{box-shadow:0 10px 30px -12px rgba(245,200,66,.55)}
+
+/* ===== v4: color de equipo y subida de puesto ===== */
+.gh-avatar-wrap{position:relative;flex-direction:column;align-items:center;gap:.5rem}
+.gh-avatar-wrap .pa-img,.gh-avatar-wrap .pa-fallback{box-shadow:0 0 0 3px var(--bg-2),0 0 0 6px var(--tc,var(--accent-glow)),0 0 28px -2px var(--tc,transparent)!important}
+.gh-team-chip{font-size:11px;font-weight:800;letter-spacing:.04em;padding:.22rem .7rem;border-radius:99px;color:#0c0c12;background:var(--tc,#c8f060);margin-top:.35rem}
+.gh-sel-btn[style*="--tc"]{border-color:color-mix(in srgb,var(--tc) 65%,transparent)!important}
+.gh-sel-btn .pa-img,.gh-sel-btn .pa-fallback{box-shadow:0 0 0 2px var(--bg-2),0 0 0 4px color-mix(in srgb,var(--tc,#fff) 70%,transparent)!important}
+#subida-fx{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;background:radial-gradient(60% 40% at 50% 50%,rgba(76,219,122,.22),rgba(6,6,10,.78));animation:sfIn .3s ease both}
+#subida-fx.out{opacity:0;transition:opacity .5s}
+.sf-card{position:relative;text-align:center;padding:1.6rem 2rem;border-radius:26px;background:linear-gradient(160deg,#1c2a22,#0e1612);border:2px solid #4cdb7a;box-shadow:0 0 60px rgba(76,219,122,.45);animation:sfPop .55s cubic-bezier(.2,1.5,.4,1) both}
+.sf-arrow{font-size:3.4rem;line-height:1;color:#4cdb7a;animation:sfUp .9s ease-in-out infinite}
+.sf-t{font-size:1.5rem;font-weight:900;margin-top:.3rem}
+.sf-s{font-size:14px;color:var(--muted);font-weight:700;margin-top:.15rem}
+.sf-card i{position:absolute;left:50%;top:50%;font-style:normal;font-size:20px;opacity:0;animation:sfBurst 1.5s ease-out forwards}
+@keyframes sfIn{from{opacity:0}to{opacity:1}}
+@keyframes sfPop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes sfUp{0%,100%{transform:translateY(4px)}50%{transform:translateY(-10px)}}
+@keyframes sfBurst{0%{opacity:1;transform:translate(-50%,-50%) scale(.4)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.2)}}
+.gr-mov.sube{animation:sfUp .9s ease-in-out 4}
+@media (prefers-reduced-motion:reduce){#subida-fx *,.gr-mov.sube{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1312,6 +1339,8 @@ function entityPhotos(name) {
   }
   return [getPlayerPhoto(name) || null];
 }
+const TEAM_PALETTE=['#f5c842','#60b4f0','#c8f060','#ff5f5f','#c060e8','#ff9a3c','#4cdbb0','#f06eb0'];
+function teamColorOfPlayer(p){try{const i=teamIndexForPlayer(p);return i>=0?TEAM_PALETTE[i%TEAM_PALETTE.length]:null}catch(e){return null}}
 function avatarColor(name) {
   const s = String(name || '');
   let h = 0;
@@ -1464,7 +1493,7 @@ function renderSelection() {
       ${_rosterAviso ? `<div class="gh-roster-aviso">⚠️ ${escapeHtml(_rosterAviso)}</div>` : ''}
     </div>
     <div class="gh-sel-grid">
-      ${PLAYERS.map((p, i) => `<button class="gh-sel-btn" data-p="${escapeHtml(p)}" style="animation-delay:${i * 45}ms">${avatarHtml(p, 62)}<span>${escapeHtml(p)}</span></button>`).join('')}
+      ${PLAYERS.map((p, i) => `<button class="gh-sel-btn" data-p="${escapeHtml(p)}" style="animation-delay:${i * 45}ms;${(typeof teamColorOfPlayer==='function'?teamColorOfPlayer(p):null)?'--tc:'+(typeof teamColorOfPlayer==='function'?teamColorOfPlayer(p):null):''}">${avatarHtml(p, 62)}<span>${escapeHtml(p)}</span></button>`).join('')}
     </div>
     <div class="gh-sel-hint">¿No sos ninguno? Pedile al organizador que te agregue.</div>
     ${safeBlock(() => renderNocheEnVivo())}
@@ -1526,7 +1555,7 @@ function renderNextHero(myIdx, teamIdx) {
   return `<div class="gh-next-hero${active ? ' active' : ''}">
     <div class="gh-next-kicker">${active ? '👉 Cruce activado por el conductor' : 'Tu próximo duelo · ' + (next.phaseName || (next.phase === 'f1' ? 'Impostor' : 'Fase grupal'))}</div>
     <div class="gh-next-main">${(next.phase === 'f2' || (next.phaseName && !next.indiv)) ? 'Tu equipo vs. ' : 'Vos vs. '}${escapeHtml(next.oppName)}</div>
-    <div class="gh-next-meta">Ronda ${next.round} · ${escapeHtml(next.game)}${active ? ' · Acercate a jugar' : ' · Esperá la activación del conductor'}</div>
+    <div class="gh-next-meta">Ronda ${next.round}${next.game && next.game!=='?' ? ' · '+escapeHtml(next.game) : ''}${active ? ' · Acercate a jugar' : ' · Esperá la activación del conductor'}</div>
   </div>`;
 }
 
@@ -1861,6 +1890,25 @@ function avisoBreve(emoji, titulo, sub) {
   avisoBreve._t = setTimeout(() => el.classList.remove('show'), 3200);
 }
 
+// ── CELEBRACIÓN AL SUBIR DE PUESTO ───────────────────────────
+function celebrarSubida(d, pos) {
+  try {
+    if (document.getElementById('subida-fx')) return;
+    const fx = document.createElement('div'); fx.id = 'subida-fx';
+    const em = ['⭐','✨','🎉','🔥','💫','🏅'];
+    let parts = '';
+    for (let i = 0; i < 22; i++) {
+      const a = (i / 22) * Math.PI * 2, dist = 90 + Math.random() * 130;
+      parts += '<i style="--dx:' + Math.round(Math.cos(a) * dist) + 'px;--dy:' + Math.round(Math.sin(a) * dist - 40) + 'px;animation-delay:' + Math.round(Math.random() * 160) + 'ms">' + em[i % em.length] + '</i>';
+    }
+    fx.innerHTML = '<div class="sf-card"><div class="sf-arrow">▲</div><div class="sf-t">¡Subiste ' + (d > 1 ? d + ' puestos' : 'un puesto') + '!</div><div class="sf-s">Ahora vas ' + pos + '°</div>' + parts + '</div>';
+    document.body.appendChild(fx);
+    try { buzz && buzz([40, 60, 40]); } catch (e) {}
+    setTimeout(() => { fx.classList.add('out'); setTimeout(() => fx.remove(), 500); }, 2600);
+    fx.addEventListener('click', () => fx.remove());
+  } catch (e) {}
+}
+
 // ── RESUMEN DE UN VISTAZO ────────────────────────────────────
 // Los tres datos que uno mira cada vez que saca el celular: en qué puesto va,
 // cuántos puntos tiene y cómo viene su récord. Antes había que scrollear y
@@ -1886,6 +1934,7 @@ function renderResumen(myName, myIdx, teamIdx) {
       ? `<span class="gr-mov sube">▲${d}</span>`
       : `<span class="gr-mov baja">▼${Math.abs(d)}</span>`;
   }
+  if (prev && prev.pos && r.pos1 && r.pos1 < prev.pos) { setTimeout(() => celebrarSubida(prev.pos - r.pos1, r.pos1), 450); }
   if (r.pos1) guardarPos(myName, r.pos1, r.pts1);
 
   return `<div class="gh-resumen${cls}">
@@ -1900,8 +1949,8 @@ function renderResumen(myName, myIdx, teamIdx) {
     </div>
     <div class="gr-sep"></div>
     <div class="gr-item">
-      <div class="gr-lbl">Récord</div>
-      <div class="gr-val small">${r.wins}<span class="gr-sub">G</span> ${r.losses}<span class="gr-sub">P</span></div>
+      <div class="gr-lbl">Récord V/D</div>
+      <div class="gr-val small">${r.wins}<span class="gr-sub">V</span> ${r.losses}<span class="gr-sub">D</span></div>
     </div>
     ${teamIdx >= 0 ? `<div class="gr-sep"></div>
     <div class="gr-item">
@@ -2030,7 +2079,7 @@ function renderDashboard(myName) {
 
   app.innerHTML = `
     <div class="gh-header">
-      <div class="gh-avatar-wrap">${avatarHtml(myName, 64)}</div>
+      <div class="gh-avatar-wrap" style="${(typeof teamColorOfPlayer==='function'?teamColorOfPlayer(myName):null)?'--tc:'+(typeof teamColorOfPlayer==='function'?teamColorOfPlayer(myName):null):''}">${avatarHtml(myName, 64)}${(typeof teamColorOfPlayer==='function'?teamColorOfPlayer(myName):null)&&teamIdx>=0?'<span class="gh-team-chip">'+escapeHtml(TEAMS[teamIdx].replace('/',' & '))+'</span>':''}</div>
       <div class="gh-eyebrow">🎮 La Velada del Año</div>
       <div class="gh-title">Hola, ${escapeHtml(myName)} 👋</div>
     </div>
