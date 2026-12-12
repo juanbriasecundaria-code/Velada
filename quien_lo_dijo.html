@@ -2338,6 +2338,7 @@ function celebrateScore(label, pts){
 
 function doAssign(teamIdx){
   if(!assignAmount) return;
+  const _amt = assignAmount;   // closeAssign() lo borra: lo guardamos para el aviso al celu y el festejo
   const t = teams.find(x => x.index === teamIdx);
   if(!t) return;
   teamScores[teamIdx] = (teamScores[teamIdx]||0) + assignAmount;
@@ -2356,9 +2357,9 @@ function doAssign(teamIdx){
   const _quienAcerto = _winnerName;
   _winnerName = null;
   _winnerTeamIdx = null;
-  if(_quienAcerto) fbSendVerdict(_quienAcerto, true, assignAmount);
+  if(_quienAcerto) fbSendVerdict(_quienAcerto, true, _amt);
   else fbLockBuzzer();
-  celebrateScore(t.label, assignAmount);
+  celebrateScore(t.label, _amt);
   checkWinCondition();
 }
 
@@ -4167,7 +4168,9 @@ window.veladaConn = function(estado){
   ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, pedir, { passive: true }));
 })();
 </script>
-<script src="qld-timer.js?v=20261005d"></script><script>
+<script src="conductor-auto.js"></script>
+<script src="qld-timer.js?v=20261005d"></script>
+<script src="qld-auto.js"></script><script>
 /* Sonidos unificados: delegan en velada-sfx.js (respetan el silencio propio de cada juego) */
 (function(){
 if(!window.VeladaSFX) return;

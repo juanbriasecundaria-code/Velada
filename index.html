@@ -147,6 +147,13 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 
 /* ── BUZZ SCREEN ── */
 #buzz-screen{position:relative}
+.au-sheet{position:fixed;left:0;right:0;bottom:0;z-index:600;padding:1rem 1rem calc(1rem + env(safe-area-inset-bottom));background:rgba(15,15,19,.97);border-top:2px solid var(--accent,#c8f060);border-radius:22px 22px 0 0;box-shadow:0 -14px 44px rgba(0,0,0,.6);text-align:center}
+.au-k{font-size:11px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:var(--accent,#c8f060)}
+.au-q{font-size:1.15rem;font-weight:800;margin:.35rem 0 .7rem}
+.au-form{display:flex;gap:.5rem}.au-form input{flex:1;min-width:0;padding:.85rem 1rem;border-radius:14px;border:1.5px solid rgba(255,255,255,.2);background:#1d1d26;color:#fff;font-size:16px}
+.au-form button{padding:.85rem 1.2rem;border-radius:14px;border:0;background:var(--accent,#c8f060);color:#10140a;font-weight:900;font-size:15px}
+.au-opts{display:grid;gap:.5rem;margin-bottom:.4rem}.au-opts button{padding:.85rem 1rem;border-radius:14px;border:1.5px solid rgba(255,255,255,.2);background:#1d1d26;color:#fff;font-weight:800;font-size:15px;text-align:left}
+.au-done{font-weight:800;font-size:14px;color:var(--accent,#c8f060);padding:.4rem 0}
 .bz-game-tag{font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);position:absolute;top:max(1rem,env(safe-area-inset-top));right:1rem}
 .bz-team-name{font-size:1.1rem;font-weight:800;margin-bottom:.25rem}
 .bz-status{font-size:14px;color:var(--muted);font-weight:600;min-height:1.4em;transition:color .2s}
@@ -449,6 +456,7 @@ body:has(#buzz-screen.active) #main-carousel-bg{opacity:0!important;transition:o
 @media (max-height:640px){.bz-buzz-btn{width:min(220px,58vw)!important;height:min(220px,58vw)!important;margin:.6rem 0 1rem!important}.bz-game-tag{margin-top:3.2rem}}
 </style>
 <script src="qld-turns.js?v=20261005d"></script><script src="buzzer-rounds.js?v=20261211r"></script><script src="buzz-fair.js?v=20261126a"></script>
+<script src="conductor-auto.js"></script>
 <link rel="stylesheet" href="velada-ui.css">
 <script src="velada-sfx.js"></script>
 </head>
@@ -739,6 +747,17 @@ body:has(#buzz-screen.active) #main-carousel-bg{opacity:0!important;transition:o
   <div class="bz-countdown" id="bz-countdown">
     <div class="bzc-num" id="bz-countdown-num">3</div>
     <div class="bzc-label">Preparate…</div>
+  </div>
+  <!-- Conductor automático: caja de respuesta del que tiene el turno -->
+  <div class="au-sheet" id="au-sheet" style="display:none">
+    <div class="au-k">🎤 Tu turno</div>
+    <div class="au-q" id="au-q">Escribí tu respuesta</div>
+    <div class="au-opts" id="au-opts"></div>
+    <form class="au-form" id="au-form" onsubmit="return autoSend(event)">
+      <input id="au-in" type="text" autocomplete="off" autocapitalize="sentences" placeholder="Tu respuesta…" maxlength="80">
+      <button type="submit">Enviar</button>
+    </form>
+    <div class="au-done" id="au-done" style="display:none">✓ Respuesta enviada · esperando que se corrija…</div>
   </div>
   <!-- Reacciones: aparecen flotando en la pantalla grande -->
   <div class="bz-reacts" id="bz-reacts">
@@ -1259,13 +1278,66 @@ function applyGroupBuzz(d, btn, statusEl){
 }
 
 // ── BUZZER LISTENER ──────────────────────────────────────────────
+// ── CONDUCTOR AUTOMÁTICO · caja de respuesta del celu ────────────────────
+let _bzLast = null, _autoInfo = {}, _autoRef = null, _autoSentKey = null, _autoKey = null;
+function autoPhoneBind(){
+  try{ if(_autoRef) _autoRef.off(); }catch(e){}
+  _autoRef = null; _autoInfo = {}; _autoSentKey = null;
+  if(!fbRef || !currentGame || !window.ConductorAuto) return;
+  try{
+    _autoRef = fbRef.root.child('velada/auto/' + currentGame + '/info');
+    _autoRef.on('value', s => { _autoInfo = s.val() || {}; if(_bzLast) autoPhoneSync(_bzLast); });
+  }catch(e){}
+}
+function autoMyTurn(d){
+  if(!window.ConductorAuto || !_autoInfo || !_autoInfo.on) return null;
+  const t = ConductorAuto.turn(d); if(!t) return null;
+  if(d.fixture && d.fixture.group){
+    const side = currentGame==='quien' ? (d.fixture.players||[]).find(p=>p.name===bzTeam)?.side : bzTeam;
+    return String(side)===t.team ? t : null;
+  }
+  return (t.team===String(bzTeam) || t.name===bzTeam) ? t : null;
+}
+function autoPhoneSync(d){
+  const sh = document.getElementById('au-sheet'); if(!sh) return;
+  const t = autoMyTurn(d);
+  if(!t){ sh.style.display='none'; _autoKey=null; return; }
+  if(_autoKey !== t.key){
+    _autoKey = t.key;
+    document.getElementById('au-in').value = '';
+    const opts = Array.isArray(_autoInfo.options) ? _autoInfo.options : [];
+    document.getElementById('au-q').textContent = _autoInfo.prompt || 'Escribí tu respuesta';
+    const ob = document.getElementById('au-opts'); ob.innerHTML = '';
+    opts.forEach(o=>{ const b=document.createElement('button'); b.type='button'; b.textContent=o; b.onclick=()=>autoSubmit(o); ob.appendChild(b); });
+    document.getElementById('au-form').style.display = opts.length ? 'none' : 'flex';
+    if(navigator.vibrate) navigator.vibrate([60,40,60]);
+  }
+  const sent = _autoSentKey === t.key;
+  document.getElementById('au-done').style.display = sent ? '' : 'none';
+  document.getElementById('au-opts').style.display = sent ? 'none' : '';
+  if(sent) document.getElementById('au-form').style.display = 'none';
+  sh.style.display = '';
+}
+function autoSend(ev){ ev.preventDefault(); autoSubmit(document.getElementById('au-in').value); return false; }
+function autoSubmit(text){
+  text = String(text||'').trim(); if(!text || !_autoKey || !_bzLast) return;
+  const t = autoMyTurn(_bzLast); if(!t || t.key!==_autoKey) return;
+  _autoSentKey = t.key;
+  try{
+    fbRef.root.child('velada/auto/' + currentGame + '/answer').set({ key:t.key, team:t.team, name:t.name, text:text, ts:firebase.database.ServerValue.TIMESTAMP });
+  }catch(e){ _autoSentKey = null; return; }
+  autoPhoneSync(_bzLast);
+}
+
 function startBuzzListener(){
   if(!fbRef) return;
+  autoPhoneBind();
   BuzzFair.watch(fbRef, { now: nowServer });
   bzListener = fbRef.on('value', snap=>{
     const d = snap.val()||{};
     window._confirmedBuzzFixture=d.fixture?.id||null;window._confirmedBuzzId=d.buzzId||null;
     const state = d.state||'locked';
+    _bzLast = d; try { autoPhoneSync(d); } catch (e) { console.warn('[auto]', e); }
     _bzGoAt = BuzzFair.goAt(d);
     if(state !== 'countdown') clearTimeout(_bzGoTimer);
 
