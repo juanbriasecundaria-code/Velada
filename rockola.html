@@ -303,6 +303,16 @@ button.grande{display:block;width:100%;margin:1.2rem 0 .6rem;padding:.7em 1em;fo
 .celu-acc .acc:disabled{opacity:.4}
 .celu-acc .acc.robo{background:#ff6b5b;color:#fff;border-color:#ff6b5b}
 @media (prefers-reduced-motion:reduce){#luces,#cartel.ver{animation-duration:.01s}.sonando .disco{animation:giro 2.2s linear infinite}.brazo{transition:none}.tiembla{animation:none}}
+
+  .acc.confirmar{background:linear-gradient(180deg,#4ecb7e,#1f9d55)!important;color:#06240f!important;border:3px solid #06240f!important;font-weight:900;font-size:1.05em;box-shadow:0 4px 0 #0b5a2c;animation:confPulse 1.2s ease-in-out infinite}
+  .acc.confirmar:disabled{animation:none;opacity:.45;box-shadow:none;background:#8a8a7a!important}
+  @keyframes confPulse{50%{transform:scale(1.025)}}
+
+#cuenta{position:fixed;inset:0;z-index:70;display:none;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(circle at 50% 45%,rgba(40,10,10,.55),rgba(0,0,0,.82))}
+#cuenta.ver{display:flex}
+#cuenta b{font:400 min(40vw,40vh)/1 var(--display);color:var(--ambar);text-shadow:.04em .04em 0 #000,0 0 .3em rgba(255,176,0,.65);animation:cuentaPop .9s ease-out both}
+#cuenta span{margin-top:.2em;font:800 clamp(1rem,3.4vw,1.8rem) var(--texto);color:#fff;letter-spacing:.2em;text-transform:uppercase}
+@keyframes cuentaPop{0%{transform:scale(1.9);opacity:0}25%{opacity:1}100%{transform:scale(.9);opacity:.95}}
 </style>
 </head>
 <body>
@@ -776,6 +786,7 @@ button.grande{display:block;width:100%;margin:1.2rem 0 .6rem;padding:.7em 1em;fo
 
 <div id="luces" aria-hidden="true"></div>
 <div id="cartel" aria-hidden="true"><b></b><span></span></div>
+<div id="cuenta" aria-hidden="true"><b>3</b><span></span></div>
 <canvas id="conf" hidden aria-hidden="true"></canvas>
 <div id="resumen" role="dialog" aria-modal="true" aria-labelledby="res-t" hidden>
   <div class="res-caja">
@@ -1017,6 +1028,7 @@ async function siguiente(pago){
 
 function revelar(dijo){
   if(sel === null) return;
+  cuentaStop();
   if(dif === 'pro' && dijo === undefined){ pendPro = true; return pintar(); }
   pendPro = false;
   const coop = dif === 'coop';
@@ -1215,8 +1227,14 @@ function onAccion(v){
   else if(v.tipo === 'comprar' && e === turno && fase === 'listo' && !muerte){ hacerComprar(); }
   else if(v.tipo === 'robo' && e !== turno && fase === 'eligiendo' && dif !== 'coop' && !pendPro && sel !== null && q.f >= 1 && v.k >= 0 && v.k <= eq[turno].l.length && v.k !== sel){
     rob = v.k; modo = 'propio'; pintar(); aviso('📱 ' + q.n + ' va por el robo');
+    if(cuentaPausa){ clearTimeout(cuentaPausa); cuentaPausa = null; cuentaIr(3); }
   }
-  else if(v.tipo === 'robo-no' && e !== turno && rob !== null){ rob = null; pintar(); }
+  else if(v.tipo === 'robo-no' && e !== turno && (rob !== null || cuentaPausa)){ rob = null; pintar(); if(cuentaPausa){ clearTimeout(cuentaPausa); cuentaPausa = null; cuentaIr(3); } }
+  else if(v.tipo === 'robo-ini' && e !== turno && fase === 'eligiendo' && dif !== 'coop' && !pendPro && sel !== null && q.f >= 1 && cuentaN !== null){
+    // el rival está eligiendo dónde robar: se frena la cuenta (máx. 15 s) y se retoma al decidir
+    cuentaStop(); aviso('🥷 ' + q.n + ' está pensando el robo…'); cuentaN = 0; publicar(); cuentaN = null;
+    cuentaPausa = setTimeout(() => { aviso(''); cuentaIr(3); }, 15000);
+  }
 }
 $('gano').onclick = () => { gano = true; if(eq[turno].f < MAX) eq[turno].f++; pintar(); };
 $('revelar').onclick = seguro(revelar);
@@ -1637,12 +1655,29 @@ function contarCelus(v){
   if(eq.length && !$('juego').hidden) vista();
 }
 
+let cuentaH = null, cuentaN = null, cuentaPausa = null;
+function cuentaStop(){
+  clearTimeout(cuentaH); clearTimeout(cuentaPausa); cuentaH = cuentaPausa = cuentaN = null;
+  const k = $('cuenta'); if(k) k.classList.remove('ver');
+}
+function cuentaIr(n){
+  clearTimeout(cuentaH);
+  if(fase !== 'eligiendo' || sel === null || ganador !== null){ cuentaStop(); return; }
+  if(n <= 0){ cuentaStop(); publicar(); seguro(revelar)(); return; }
+  cuentaN = n;
+  const k = $('cuenta'), b = k.querySelector('b');
+  b.textContent = n; b.style.animation = 'none'; void b.offsetWidth; b.style.animation = '';
+  k.querySelector('span').textContent = n === 3 ? 'Decisión confirmada' : '';
+  k.classList.add('ver'); sfx('tecla'); publicar();
+  cuentaH = setTimeout(() => cuentaIr(n - 1), 1000);
+}
 function onVoto(v){
   if(!v || pendPro || fase !== 'eligiendo' || ganador !== null || v.ronda !== ronda || v.eq !== turno) return;
   if(!(v.k >= 0 && v.k <= eq[turno].l.length)) return;
   sel = v.k;
   if(rob === sel) rob = null;
   pintar();
+  cuentaIr(3);
 }
 
 function esperar(){
@@ -1652,7 +1687,7 @@ function esperar(){
 function publicar(){
   if(!sala || !rt) return;
   rt.set(rf('rockola/' + sala + '/estado'), {
-    ronda, turno, fase, sel, meta, ganador, rob: fase === 'eligiendo' ? rob : null, muerte, max: MAX,
+    ronda, turno, fase, sel, meta, ganador, cuenta: cuentaN, rob: fase === 'eligiendo' ? rob : null, muerte, max: MAX,
     carta: fase === 'revelado' && c ? {t:c.t, a:c.a, y:c.y} : null,
     res: fase === 'revelado' ? resultado : '',
     fin: ganador !== null ? textoFin() : null, coop: dif === 'coop', pro: dif === 'pro', err: errores,
@@ -1703,6 +1738,7 @@ $('celu-ir').onclick = () => { location.search = '?sala=' + $('celu-c').value.tr
 [0, 1].forEach(i => { $('celu-e' + i).onclick = () => { location.search = '?sala=' + qs.get('sala') + '&eq=' + i; }; });
 
 let roboModo = false;
+let pend = null, pendRonda = null;
 function pintarCelu(s, e, cod){
   const msg = $('celu-msg'), linea = $('celu-linea');
   if(!s || s.fase === 'espera' || !s.eq){
@@ -1720,7 +1756,9 @@ function pintarCelu(s, e, cod){
   $('celu-medidor').replaceChildren(lamparasEl(l.length, s.meta), fichasEl(q.f));
   if(s.ganador != null) msg.textContent = s.fin || ('🏆 ¡Ganó ' + s.eq[s.ganador].n + '!');
   else if(s.fase === 'listo') msg.textContent = mio ? 'Es tu turno. Esperá la canción.' : 'Turno de ' + s.eq[s.turno].n + '.';
-  else if(s.fase === 'eligiendo') msg.textContent = (mio ? '🎵 Sonando… tocá dónde va.' + (s.pro ? ' Después decí artista y título.' : '') : '🎵 Sonando… juega ' + s.eq[s.turno].n + '.') + (s.pista ? ' 💡 Década: ' + s.pista + 's.' : '');
+  else if(s.fase === 'eligiendo' && s.cuenta > 0) msg.textContent = '⏳ Revelando en ' + s.cuenta + '…';
+  else if(s.fase === 'eligiendo' && s.cuenta === 0) msg.textContent = '🥷 Hay un robo en marcha…';
+  else if(s.fase === 'eligiendo') msg.textContent = (mio ? (s.sel != null ? '✅ Decisión confirmada. Esperá la revelación.' : (pend != null && pendRonda === s.ronda) ? '📍 Elegiste una posición. Tocá «Confirmar decisión» para fijarla.' : '🎵 Sonando… tocá dónde va.') + (s.pro ? ' Después decí artista y título.' : '') : '🎵 Sonando… juega ' + s.eq[s.turno].n + '.') + (s.pista ? ' 💡 Década: ' + s.pista + 's.' : '');
   else msg.textContent = (s.carta ? s.carta.t + ', de ' + s.carta.a + ' (' + s.carta.y + ') ' : '') + (s.res || '');
   if(s.coop && s.ganador == null) msg.textContent += ' · Errores ' + (s.err || 0) + '/3';
   const enviar = (tipo, k) => rt.set(rf('rockola/' + cod + '/accion'), {ronda:s.ronda, eq:e, tipo, k:k == null ? null : k, t:Date.now()}).catch(err => aviso(err.message));
@@ -1730,14 +1768,22 @@ function pintarCelu(s, e, cod){
   const bt = (txt, fn, dis, cls) => { const b = document.createElement('button'); b.className = 'acc ' + (cls || ''); b.textContent = txt; b.disabled = !!dis; b.onclick = fn; btns.push(b); };
   if(s.ganador == null){
     if(mio && s.fase === 'eligiendo'){
+      if(s.sel == null){
+        const lista = pend != null && pendRonda === s.ronda;
+        bt(lista ? '✅ Confirmar decisión' : '✅ Confirmar decisión (elegí un lugar)', () => {
+          if(!lista) return;
+          const k = pend; pend = null;
+          rt.set(rf('rockola/' + cod + '/voto'), {ronda:s.ronda, eq:e, k, t:Date.now()}).catch(err => aviso(err.message));
+        }, !lista, 'confirmar');
+      }
       bt('💡 Pista · 1 ficha', () => enviar('pista'), s.pista != null || q.f < 1);
       bt('🔁 Repetir · 1 ficha', () => enviar('repetir'), q.f < 1);
     }
     if(mio && s.fase === 'listo' && !s.muerte) bt('🛒 Comprar carta · 3 fichas', () => enviar('comprar'), q.f < 3);
     if(rival){
       if(s.rob != null) bt('✖ Cancelar robo', () => enviar('robo-no'), false, 'robo');
-      else if(roboModo) bt('✖ Cancelar', () => { roboModo = false; pintarCelu(s, e, cod); });
-      else bt(s.sel == null ? '🥷 ¡Robo! (esperá que elijan)' : '🥷 ¡Robo! · 1 ficha', () => { roboModo = true; pintarCelu(s, e, cod); }, q.f < 1 || s.sel == null, 'robo');
+      else if(roboModo) bt('✖ Cancelar', () => { roboModo = false; enviar('robo-no'); pintarCelu(s, e, cod); });
+      else bt(s.sel == null ? '🥷 ¡Robo! (esperá que elijan)' : '🥷 ¡Robo! · 1 ficha', () => { roboModo = true; enviar('robo-ini'); pintarCelu(s, e, cod); }, q.f < 1 || s.sel == null, 'robo');
     }
   }
   $('celu-acc').replaceChildren(...btns); $('celu-acc').hidden = !btns.length;
@@ -1760,12 +1806,13 @@ function pintarCelu(s, e, cod){
   const nodos = [];
   for(let k = 0; k <= l.length; k++){
     const b = document.createElement('button');
-    const mia = elige && s.sel === k;
+    const conf = s.sel != null;
+    const mia = elige && (conf ? s.sel === k : (pend === k && pendRonda === s.ronda));
     b.className = 'hueco' + (mia ? ' sel' : '');
-    b.textContent = mia ? '✓ Acá va' : '＋';
+    b.textContent = mia ? (conf ? '✓ Acá va' : '📍 Acá') : '＋';
     b.setAttribute('aria-label', 'Poner la canción en la posición ' + (k + 1));
-    b.disabled = !elige;
-    b.onclick = () => rt.set(rf('rockola/' + cod + '/voto'), {ronda:s.ronda, eq:e, k, t:Date.now()}).catch(err => aviso(err.message));
+    b.disabled = !elige || conf;
+    b.onclick = () => { pend = k; pendRonda = s.ronda; pintarCelu(s, e, cod); };
     nodos.push(b);
     if(k < l.length) nodos.push(nota(l[k]));
   }
