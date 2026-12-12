@@ -946,6 +946,12 @@
   .ri-done{font-size:10px;color:var(--success);margin-top:.4rem;font-weight:700}
   .ri-rest{font-size:12px;color:var(--muted);text-align:center}
   .ri-rest b{color:var(--text)}
+
+/* ===== v3: QR del invitado ===== */
+#tv-guest-qr{height:auto!important;min-height:0!important;width:fit-content!important;max-width:200px;align-self:flex-start;overflow:hidden}
+#tv-guest-qr[style*="top"]{bottom:auto!important}
+#tv-guest-qr .tv-guest-qr-canvas{aspect-ratio:1/1;height:auto!important;width:clamp(84px,7vw,130px)!important}
+body #tv-audio-unlock{top:auto!important;left:50%!important;right:auto!important;bottom:3.4rem!important;transform:translateX(-50%)!important}
 </style>
 <style>.hub-link{position:fixed;top:max(0.75rem,env(safe-area-inset-top));left:max(0.75rem,env(safe-area-inset-left));z-index:99999;font-size:11px;font-weight:700;color:rgba(240,239,232,0.7);background:rgba(10,10,14,0.6);border:1px solid rgba(255,255,255,0.1);border-radius:99px;padding:0.38rem 0.85rem;text-decoration:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);letter-spacing:0.04em;transition:color 0.15s,border-color 0.15s;white-space:nowrap}.hub-link:hover{color:#f0efe8;border-color:rgba(255,255,255,0.25)}</style>
 <style>
@@ -3895,8 +3901,8 @@ function renderTicker(state, PLAYERS, TEAMS) {
   </div>
 </div>
 <style>
-#tv-resumen-btn{position:fixed;left:.75rem;top:5.4rem;z-index:99990;padding:.4rem .8rem;border-radius:99px;border:1.5px solid rgba(245,200,66,.5);background:rgba(20,18,10,.85);color:#f5c842;font:800 .8rem inherit;font-family:inherit;cursor:pointer}
-#tv-resumen-btn:hover{background:rgba(245,200,66,.18)}
+#tv-resumen-btn{position:fixed;right:.9rem;bottom:2.6rem;left:auto;top:auto;opacity:.75;z-index:99990;padding:.4rem .8rem;border-radius:99px;border:1.5px solid rgba(245,200,66,.5);background:rgba(20,18,10,.85);color:#f5c842;font:800 .8rem inherit;font-family:inherit;cursor:pointer}
+#tv-resumen-btn:hover{opacity:1;background:rgba(245,200,66,.18)}
 .tv-resumen{position:fixed;inset:0;z-index:99995;display:none;align-items:center;justify-content:center;background:radial-gradient(80% 60% at 50% 30%,rgba(110,55,190,.96),rgba(5,5,14,.995));overflow:auto}
 .tv-resumen.open{display:flex;animation:trsIn .5s ease-out}
 @keyframes trsIn{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
