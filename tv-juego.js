@@ -151,12 +151,40 @@
     });
   }
 
-  function teamBlock(st, tm, idx, score, win, side) {
+  // ---------- Avatares propios (tamaño por CSS, una foto por integrante) ----------
+  function members(name) { return String(name || '').split('/').map(function (s) { return s.trim(); }).filter(Boolean); }
+  function photosMap() { try { return JSON.parse(localStorage.getItem('ndj_photos') || '{}'); } catch (e) { return {}; } }
+  function av(name, idx, size) {
+    var ph = photosMap(), parts = members(name); if (!parts.length) parts = [String(name || '?')];
+    return '<span class="tvj-avs s-' + (size || 'm') + '" style="--tc:' + tcolor(name, idx) + '">' + parts.slice(0, 4).map(function (m, i) {
+      var p = ph[m] || (i === 0 ? ph[name] : null);
+      return p ? '<img src="' + esc(p) + '" alt="">' : '<i>' + esc((m.trim()[0] || '?').toUpperCase()) + '</i>';
+    }).join('') + '</span>';
+  }
+  var nice = function (n) { return esc(String(n).replace(/\s*\/\s*/g, ' & ')); };
+
+  function teamBlock(st, tm, idx, score, lead, side) {
     var name = tm[idx] || '?', col = tcolor(name, idx);
-    return '<div class="tvj-team ' + side + (win ? ' win' : '') + '" style="--tc:' + col + '">' +
-      '<div class="tvj-av">' + avatar(name, idx) + '</div>' +
-      '<div class="tvj-tn">' + esc(String(name).replace(/\s*\/\s*/g, ' & ')) + '</div>' +
+    return '<div class="tvj-team ' + side + (lead ? ' lead' : '') + '" style="--tc:' + col + '">' +
+      '<div class="tvj-av">' + av(name, idx, 'xl') + '</div>' +
+      '<div class="tvj-tn">' + nice(name) + '</div>' +
       (score == null ? '<div class="tvj-wait">listos</div>' : '<div class="tvj-sc">' + esc(score) + '</div>') + '</div>';
+  }
+
+  // Resultados del juego: victorias y puntos que dejó a cada equipo
+  function gameStats(D, tm) {
+    var r = D.r, wins = {}, pts = {}, played = {};
+    D.done.forEach(function (m) {
+      var rr = D.res(m) || {}, w = rr.winner;
+      [m[1], m[2]].forEach(function (i) { played[i] = 1; if (pts[i] == null) { pts[i] = 0; wins[i] = 0; } });
+      if (w === 'empate') { pts[m[1]] += +r.pts_draw || 0; pts[m[2]] += +r.pts_draw || 0; }
+      else if (w != null && w !== '' && pts[w] != null) {
+        wins[w]++; pts[w] += (+r.pts_win || 0) + (rr.bonus ? (+r.pts_bonus || 0) : 0);
+        var l = (w == m[1]) ? m[2] : m[1]; pts[l] += +r.pts_lose || 0;
+      }
+    });
+    return Object.keys(played).map(function (i) { return { i: +i, w: wins[i], p: pts[i] }; })
+      .sort(function (a, b) { return b.p - a.p || b.w - a.w; });
   }
 
   function render() {
@@ -180,22 +208,57 @@
       return;
     }
     var r = D.r, tm = D.teams, c = D.cur;
+    var stats = gameStats(D, tm);
+    var colA = '#c8f060', colB = '#60b4f0';
+    if (c) { colA = tcolor(tm[c[1]], c[1]); colB = tcolor(tm[c[2]], c[2]); }
+    else if (stats.length) { colA = tcolor(tm[stats[0].i], stats[0].i); colB = tcolor(tm[(stats[1] || stats[0]).i], (stats[1] || stats[0]).i); }
+    el.style.setProperty('--tcA', colA); el.style.setProperty('--tcB', colB);
+
+    // Progreso de cruces del juego
+    var total = D.entries.length;
+    var prog = '';
+    if (total) {
+      prog = '<div class="tvj-prog"><span class="tvj-pl">' + (c ? 'Cruce ' + (D.done.length + 1) + ' de ' + total : total + (total === 1 ? ' cruce jugado' : ' cruces jugados')) + '</span>' +
+        D.entries.map(function (m) {
+          var rr = D.res(m), isCur = c && m === c;
+          var w = rr && rr.winner !== 'empate' && rr.winner != null ? rr.winner : null;
+          var col = w != null ? tcolor(tm[w], w) : '';
+          return '<i class="tvj-pg ' + (rr ? 'done' : isCur ? 'cur' : '') + '"' + (col ? ' style="--pc:' + col + '"' : '') + '></i>';
+        }).join('') + '</div>';
+    }
     var head = '<div class="tvj-top"><span class="vu-kicker">Fase grupal' + (c ? ' · Ronda ' + c[0] : '') + '</span>' +
       (D.auto ? '<span class="vu-chip">🔄 automático</span>' : '') +
-      '<span class="vu-chip ' + (lvl ? 'acc' : '') + '">' + (lvl ? '● en vivo' : c ? 'por empezar' : 'terminado') + '</span></div>';
-    var title = '<div class="tvj-game"><span class="tvj-ic">' + esc(r.icon || '🎲') + '</span><div><h1 class="vu-title">' + esc(r.name) + '</h1>' +
-      (r.format ? '<div class="vu-sub">' + esc(r.format) + '</div>' : '') + '</div></div>';
+      '<span class="vu-chip ' + (lvl ? 'acc live' : '') + '">' + (lvl ? '● en vivo' : c ? 'por empezar' : '🏁 terminado') + '</span></div>';
+    var title = '<div class="tvj-game"><span class="tvj-ic">' + esc(r.icon || '🎲') + '</span><div class="tvj-gt"><h1 class="vu-title">' + esc(r.name) + '</h1>' +
+      (r.format ? '<div class="vu-sub">' + esc(r.format) + '</div>' : '') + '</div>' + prog + '</div>';
 
     var body = '';
     if (c) {
-      body = '<div class="tvj-vs">' + teamBlock(st, tm, c[1], lvl ? lvl.a : null, false, 'a') + '<div class="tvj-x">VS</div>' + teamBlock(st, tm, c[2], lvl ? lvl.b : null, false, 'b') + '</div>';
+      var la = lvl && lvl.a != null ? +lvl.a : null, lb = lvl && lvl.b != null ? +lvl.b : null;
+      var both = la != null && lb != null, tot = (la || 0) + (lb || 0);
+      var pa = both && tot > 0 ? Math.round(la / tot * 100) : 50;
+      body = '<div class="tvj-vs">' + teamBlock(st, tm, c[1], lvl ? lvl.a : null, both && la > lb, 'a') +
+        '<div class="tvj-x"><span>VS</span></div>' + teamBlock(st, tm, c[2], lvl ? lvl.b : null, both && lb > la, 'b') + '</div>' +
+        (both ? '<div class="tvj-lead"><i style="width:' + pa + '%;background:' + colA + '"></i><i style="width:' + (100 - pa) + '%;background:' + colB + '"></i></div>' : '');
+      body = '<div class="tvj-live">' + body + '</div>';
     } else {
-      var rows = D.done.map(function (m) {
-        var rr = D.res(m) || {}, w = rr.winner;
-        var wn = w === 'empate' ? 'Empate' : (tm[w] || '?');
-        return '<div class="tvj-row"><span>Ronda ' + m[0] + '</span><b>' + esc(tm[m[1]]) + ' vs ' + esc(tm[m[2]]) + '</b><em>' + (w === 'empate' ? '🤝 Empate' : '🏆 ' + esc(wn)) + '</em></div>';
+      var medals = ['🥇', '🥈', '🥉'];
+      var podium = stats.length ? '<div class="tvj-podium">' + stats.slice(0, 3).map(function (s, k) {
+        var nm = tm[s.i]; return '<div class="tvj-pod p' + (k + 1) + '" style="--tc:' + tcolor(nm, s.i) + '"><div class="tvj-medal">' + medals[k] + '</div>' +
+          '<div class="tvj-av">' + av(nm, s.i, k === 0 ? 'xl' : 'l') + '</div><div class="tvj-tn">' + nice(nm) + '</div>' +
+          '<div class="tvj-pp"><b>+' + s.p + '</b> pts · ' + s.w + (s.w === 1 ? ' victoria' : ' victorias') + '</div></div>';
+      }).join('') + '</div>' : '';
+      var cards = D.done.map(function (m) {
+        var rr = D.res(m) || {}, w = rr.winner, emp = w === 'empate';
+        var side = function (i) {
+          var cls = emp ? 'draw' : (w == i ? 'win' : 'lose');
+          return '<div class="tvj-mt ' + cls + '" style="--tc:' + tcolor(tm[i], i) + '">' + av(tm[i], i, 's') + '<span>' + nice(tm[i]) + '</span>' + (cls === 'win' ? '<em>🏆</em>' : '') + '</div>';
+        };
+        return '<div class="tvj-mc">' + side(m[1]) + '<div class="tvj-mv">vs</div>' + side(m[2]) +
+          '<div class="tvj-mr">Ronda ' + m[0] + ' · ' + (emp ? '🤝 Empate' : '🏆 ' + nice(tm[w] || '?')) + (rr.bonus ? ' · ⭐ bonus' : '') + '</div></div>';
       }).join('');
-      body = '<div class="tvj-done"><div class="tvj-big">¡Este juego ya terminó!</div>' + (rows || '<div class="vu-sub">No tiene cruces en el fixture.</div>') + '</div>';
+      body = '<div class="tvj-done"><div class="tvj-big">🏁 ¡Este juego ya terminó!</div>' + podium +
+        (cards ? '<div class="tvj-cards">' + cards + '</div>' : '<div class="vu-sub">No tiene cruces en el fixture.</div>') + '</div>';
     }
 
     var side = '';
@@ -204,24 +267,28 @@
     if (r.pts_bonus) pts.push('Bonus: <b>+' + r.pts_bonus + '</b>');
     if (r.allow_draw && r.pts_draw != null) pts.push('Empate: <b>' + r.pts_draw + '</b>');
     var rl = (r.rules || []).slice(0, 5).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
-    side = '<aside class="tvj-side vu-card">' + (r.desc ? '<p class="vu-sub tvj-desc">' + esc(r.desc) + '</p>' : '') +
+    side = '<aside class="tvj-side vu-card"><div class="tvj-sh">📜 Cómo se juega</div>' + (r.desc ? '<p class="vu-sub tvj-desc">' + esc(r.desc) + '</p>' : '') +
       (pts.length ? '<div class="vu-row tvj-pts">' + pts.map(function (p) { return '<span class="vu-chip acc">' + p + '</span>'; }).join('') + '</div>' : '') +
       (rl ? '<ul class="tvj-rules">' + rl + '</ul>' : '') + '</aside>';
 
-    var nextTxt = D.next ? 'Sigue · Ronda ' + D.next[0] + ': <b>' + esc(tm[D.next[1]]) + '</b> vs <b>' + esc(tm[D.next[2]]) + '</b>' :
+    var nextTxt = D.next ? 'Sigue · Ronda ' + D.next[0] + ': <b>' + nice(tm[D.next[1]]) + '</b> vs <b>' + nice(tm[D.next[2]]) + '</b>' :
       (c ? 'Es el último cruce de este juego' : '');
     var tot = '';
     try {
       var P = (st.playersSnapshot || (typeof PLAYERS_INIT !== 'undefined' ? PLAYERS_INIT : [])).slice();
       var arr = getPoints('f2', st, P, tm);
       var order = tm.map(function (n, i) { return { n: n, i: i, t: (arr[i] && arr[i].total) || 0 }; }).sort(function (a, b) { return b.t - a.t; });
-      tot = '<div class="tvj-rank">' + order.map(function (o, k) {
-        return '<span class="tvj-rk" style="--tc:' + tcolor(o.n, o.i) + '"><i>' + (k + 1) + '</i>' + esc(String(o.n).replace(/\s*\/\s*/g, ' & ')) + '<b>' + o.t + '</b></span>';
+      var mx = Math.max(1, order[0] ? order[0].t : 1);
+      tot = '<div class="tvj-rank" style="--n:' + Math.min(6, order.length) + '">' + order.map(function (o, k) {
+        var playing = c && (o.i === c[1] || o.i === c[2]);
+        return '<div class="tvj-rk' + (playing ? ' playing' : '') + '" style="--tc:' + tcolor(o.n, o.i) + ';--w:' + Math.round(o.t / mx * 100) + '%">' +
+          '<i class="tvj-pos">' + (k + 1) + '</i>' + av(o.n, o.i, 's') +
+          '<span class="tvj-rn">' + nice(o.n) + '</span><b>' + o.t + '</b><u></u></div>';
       }).join('') + '</div>';
     } catch (e) {}
 
     el.innerHTML = head + title + '<div class="tvj-main">' + '<div class="tvj-center">' + body + '</div>' + side + '</div>' +
-      '<div class="tvj-foot">' + (nextTxt ? '<div class="tvj-next">' + nextTxt + '</div>' : '') + tot + '</div>';
+      '<div class="tvj-foot">' + (nextTxt ? '<div class="tvj-next">' + nextTxt + '</div>' : '') + (tot ? '<div class="tvj-rkt">Ranking de la fase grupal</div>' : '') + tot + '</div>';
 
     // Sonidos: cruce nuevo = ding; marcador que se mueve = ok; juego terminado = win
     try {
@@ -291,6 +358,61 @@
     '@media (max-width:900px){.tvj-main{grid-template-columns:1fr;overflow:auto}.tvj-side{align-self:stretch}.tvj-sc{font-size:clamp(2.6rem,12vw,5rem)}}' +
     '@media (prefers-reduced-motion:no-preference){#tvj .tvj-team{animation:tvjIn .5s cubic-bezier(.2,.8,.2,1) both}#tvj .tvj-team.b{animation-delay:.08s}@keyframes tvjIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+  var css2 = '' +
+    '.tvj-avs{display:inline-flex;align-items:center;flex-shrink:0}.tvj-avs.s-s{--s:clamp(20px,3.6vh,46px)}.tvj-avs.s-m{--s:clamp(34px,7vh,90px)}.tvj-avs.s-l{--s:clamp(44px,10.5vh,150px)}.tvj-avs.s-xl{--s:clamp(60px,17vh,240px)}' +
+    '.tvj-avs>*{width:var(--s);height:var(--s);border-radius:50%;object-fit:cover;background:var(--tc);color:#0a0a0e;display:grid;place-items:center;font:900 calc(var(--s)*.46)/1 system-ui,sans-serif;font-style:normal;border:max(2px,calc(var(--s)*.05)) solid var(--tc);box-shadow:0 0 0 max(2px,calc(var(--s)*.035)) #0a0a0e,0 8px 22px rgba(0,0,0,.45);box-sizing:border-box}' +
+    '.tvj-avs>*+*{margin-left:calc(var(--s)*-.3)}' +
+    '#tvj{background:radial-gradient(120% 90% at 50% 0%,#191924 0%,#0a0a0e 62%);background-size:100% 100%}' +
+    '#tvj::before{animation:tvjDrift 14s ease-in-out infinite alternate}@keyframes tvjDrift{from{transform:translate3d(-2%,-1%,0) scale(1)}to{transform:translate3d(2%,1.5%,0) scale(1.08)}}' +
+    '.tvj-top .vu-chip.live{animation:tvjLive 1.4s ease-in-out infinite}@keyframes tvjLive{50%{box-shadow:0 0 0 6px rgba(200,240,96,.18);opacity:.85}}' +
+    '.tvj-gt{min-width:0}.tvj-game{margin-right:0}' +
+    '.tvj-prog{margin-left:auto;display:flex;align-items:center;gap:.55rem;padding:.55rem 1rem;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}' +
+    '.tvj-pl{font:800 clamp(.75rem,1.9vh,1.2rem)/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.75;margin-right:.3rem}' +
+    '.tvj-pg{width:clamp(.7rem,1.8vh,1.2rem);height:clamp(.7rem,1.8vh,1.2rem);border-radius:50%;border:2px solid rgba(255,255,255,.3)}' +
+    '.tvj-pg.done{background:var(--pc,#c8f060);border-color:var(--pc,#c8f060)}.tvj-pg.cur{border-color:#c8f060;animation:tvjLive 1.2s infinite;background:rgba(200,240,96,.35)}' +
+    '.tvj-main{grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr);overflow:hidden}' +
+    '.tvj-live{width:100%;display:flex;flex-direction:column;gap:clamp(.8rem,2.4vh,1.8rem)}' +
+    '.tvj-team{border-radius:32px;position:relative;overflow:hidden}' +
+    '.tvj-team::after{content:"";position:absolute;inset:0;background:radial-gradient(80% 55% at 50% 0%,color-mix(in srgb,var(--tc) 26%,transparent),transparent 70%);pointer-events:none}' +
+    '.tvj-team.lead{transform:translateY(-6px) scale(1.025);box-shadow:0 0 0 3px var(--tc),0 22px 70px color-mix(in srgb,var(--tc) 50%,transparent);transition:transform .4s,box-shadow .4s}' +
+    '.tvj-av{transform:none;margin:clamp(.2rem,1.2vh,1.2rem) 0 clamp(.1rem,.8vh,.8rem)}' +
+    '.tvj-tn{font-size:clamp(1.3rem,4.2vh,3.2rem)}' +
+    '.tvj-x{display:grid;place-items:center}.tvj-x span{display:grid;place-items:center;width:clamp(3.2rem,9vh,6.4rem);height:clamp(3.2rem,9vh,6.4rem);border-radius:50%;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.22);font-size:clamp(1.2rem,3.6vh,2.6rem);opacity:1;animation:tvjPulse 2.4s ease-in-out infinite}@keyframes tvjPulse{50%{transform:scale(1.08);box-shadow:0 0 40px rgba(255,255,255,.18)}}' +
+    '.tvj-lead{display:flex;height:clamp(.6rem,1.6vh,1.1rem);border-radius:99px;overflow:hidden;background:rgba(255,255,255,.08)}.tvj-lead i{display:block;transition:width .6s var(--vu-ease,ease)}' +
+    '.tvj-done{gap:clamp(.7rem,2vh,1.5rem)}.tvj-big{margin:0}' +
+    '.tvj-podium{display:flex;align-items:flex-end;justify-content:center;gap:clamp(.6rem,2vw,2rem)}' +
+    '.tvj-pod{--tc:#c8f060;flex:1;max-width:30%;display:flex;flex-direction:column;align-items:center;gap:.2rem;padding:clamp(.4rem,1.6vh,.9rem) .6rem clamp(.5rem,1.8vh,1rem);border-radius:24px;text-align:center;background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 22%,transparent),rgba(255,255,255,.03));border:2px solid color-mix(in srgb,var(--tc) 55%,transparent)}' +
+    '.tvj-pod.p1{padding-bottom:clamp(.8rem,2.6vh,1.6rem);box-shadow:0 0 0 2px var(--tc),0 22px 60px color-mix(in srgb,var(--tc) 40%,transparent)}.tvj-pod.p1 .tvj-medal{font-size:clamp(1.6rem,5.4vh,4rem)}' +
+    '.tvj-pod .tvj-av{margin:.1rem 0}.tvj-pod .tvj-tn{font-size:clamp(1rem,2.8vh,2rem)}' +
+    '.tvj-medal{font-size:clamp(1.2rem,4vh,3rem);line-height:1}' +
+    '.tvj-pp{font-size:clamp(.8rem,1.9vh,1.3rem);opacity:.85}.tvj-pp b{color:var(--tc);font-size:1.3em}' +
+    '.tvj-cards{max-height:100%;overflow:hidden;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,34rem),1fr));gap:clamp(.5rem,1.4vh,1rem)}' +
+    '.tvj-mc{display:grid;grid-template-columns:1fr auto 1fr;gap:.25rem .8rem;align-items:center;padding:clamp(.4rem,1.4vh,.8rem) 1rem;border-radius:18px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1)}' +
+    '.tvj-mt{--tc:#fff;display:flex;align-items:center;gap:.6rem;min-width:0;font-weight:800;font-size:clamp(.85rem,2.1vh,1.4rem)}.tvj-mt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+    '.tvj-mt:last-of-type{flex-direction:row-reverse;text-align:right}' +
+    '.tvj-mt.lose{opacity:.45;filter:saturate(.5)}.tvj-mt.win{color:var(--tc)}.tvj-mt em{font-style:normal;animation:tvjCrown 1.8s ease-in-out infinite}@keyframes tvjCrown{50%{transform:translateY(-4px) rotate(-8deg)}}' +
+    '.tvj-mv{opacity:.45;font-weight:900;font-size:clamp(.7rem,1.6vh,1rem);text-transform:uppercase;letter-spacing:.14em}' +
+    '.tvj-mr{grid-column:1/-1;text-align:center;font-size:clamp(.75rem,1.8vh,1.15rem);color:var(--vu-acc,#c8f060);font-weight:800;border-top:1px solid rgba(255,255,255,.09);padding-top:.45rem}' +
+    '.tvj-side{align-self:stretch;justify-content:center;gap:clamp(.5rem,2vh,1.6rem);padding:clamp(.8rem,2.6vh,2.4rem);border-radius:24px}' +
+    '.tvj-sh{font:900 clamp(.8rem,2vh,1.3rem)/1 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--vu-acc,#c8f060)}' +
+    '.tvj-desc{font-size:clamp(.8rem,2.3vh,1.6rem);line-height:1.35;color:var(--vu-ink,#f0efe8)}' +
+    '.tvj-pts .vu-chip{font-size:clamp(.85rem,2.1vh,1.4rem);padding:.35rem .8rem}' +
+    '.tvj-rules{font-size:clamp(.75rem,2vh,1.5rem);gap:clamp(.3rem,1.2vh,.7rem)}.tvj-side{overflow:hidden}' +
+    '.tvj-foot{gap:.6rem;padding-left:0}' +
+    '.tvj-rkt{font:900 clamp(.7rem,1.7vh,1.1rem)/1 system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;opacity:.6}' +
+    '.tvj-rank{display:grid;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));gap:clamp(.4rem,1vw,.9rem)}' +
+    '.tvj-rk{--tc:#fff;--w:0%;position:relative;overflow:hidden;display:flex;align-items:center;gap:.55rem;padding:.55rem .8rem .75rem .6rem;border-radius:16px;background:color-mix(in srgb,var(--tc) 12%,rgba(255,255,255,.03));border:1px solid color-mix(in srgb,var(--tc) 45%,transparent);font-size:clamp(.8rem,2vh,1.35rem)}' +
+    '.tvj-rk .tvj-pos{font-style:normal;font-weight:900;opacity:.8;min-width:1.1em;text-align:center}' +
+    '.tvj-rn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}' +
+    '.tvj-rk b{font-size:1.35em;font-variant-numeric:tabular-nums}' +
+    '.tvj-rk u{position:absolute;left:0;bottom:0;height:.28rem;width:var(--w);background:var(--tc);border-radius:0 3px 0 0;transition:width .8s var(--vu-ease,ease)}' +
+    '.tvj-rk.playing{box-shadow:0 0 0 2px var(--tc),0 10px 30px color-mix(in srgb,var(--tc) 40%,transparent);animation:tvjLive 1.6s ease-in-out infinite}' +
+    '@media (max-width:900px){.tvj-prog{display:none}.tvj-podium{gap:.4rem}}' +
+    "@media (max-height:820px){.tvj-medal{display:none}.tvj-big{font-size:1.5rem!important}.tvj-pp{font-size:.8rem}.tvj-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr))}.tvj-mc{padding:.3rem .8rem}.tvj-mr{padding-top:.2rem}.tvj-rules li:nth-child(n+4){display:none}.tvj-foot{margin-bottom:5.2rem!important}.tvj-rk .tvj-avs{display:none}}" +
+    '.tvj-foot{margin-bottom:clamp(4.6rem,9vh,5.6rem)}' +
+    '@media (prefers-reduced-motion:reduce){#tvj *,#tvj::before{animation:none!important}}';
+  st.textContent += css2;
+
 
   function boot() {
     ensureBtn();
