@@ -6753,6 +6753,7 @@ function syncFixtureToFirebase() {
     const firma = JSON.stringify(Object.assign({}, payload, { updated: 0 }));
     if (firma === window._fixtureFirma) return; // no cambió nada, no re-escribir
     window._fixtureFirma = firma;
+    try { publicarFaseBingo(); } catch (e) {}
     Promise.resolve(window._rtdb.ref('velada/fixture').set(payload)).catch(e => {
       if (window._fixtureFirma === firma) window._fixtureFirma = null;
       console.warn('No se pudo publicar el fixture a Firebase', e);
@@ -7096,7 +7097,28 @@ function activateTab(tab) {
   if (tab === 'reglas') renderReglas();
   if (tab.indexOf('fx-') === 0 && root_fx()) FasesExtra.render(tab.slice(3));
   state.lastTab = tab;
+  try { publicarFaseBingo(tab); } catch (e) {}
   saveState();
+}
+
+// Fase activa para el Bingo (bingo.html la lee de velada/bingo/fase): equipos o individual.
+let _bingoFaseFirma = null;
+function publicarFaseBingo(tab) {
+  tab = tab || state.lastTab || '';
+  let id = null;
+  if (tab === 'fase1') id = 'f1'; else if (tab === 'fase2') id = 'f2';
+  else if (tab.indexOf('fx-') === 0 && tab !== 'fx-nueva') id = tab.slice(3);
+  if (!id || !window._rtdb) return;
+  const p = phaseById(id); if (!p) return;
+  const individual = p.tipo === 'individual';
+  const roster = (id === 'f1' ? PLAYERS : id === 'f2' ? TEAMS : phaseRosterOf(p)) || [];
+  const payload = { id, nombre: String(p.nombre || id), emoji: p.emoji || '', tipo: individual ? 'individual' : 'grupal',
+    equipos: individual ? [] : roster.map(String), jugadores: PLAYERS.map(String) };
+  const firma = JSON.stringify(payload);
+  if (firma === _bingoFaseFirma) return;
+  _bingoFaseFirma = firma;
+  payload.t = Date.now();
+  Promise.resolve(window._rtdb.ref('velada/bingo/fase').set(payload)).catch(() => { _bingoFaseFirma = null; });
 }
 
 // ── MINI SCOREBOARD FIJO ─────────────────────────────────────────────

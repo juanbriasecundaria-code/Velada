@@ -94,6 +94,8 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 .game-biri{background:var(--green-dim);border-color:var(--green);color:var(--green)}
 .game-biri .game-arrow{margin-left:auto;font-size:18px;opacity:.55;line-height:1}
 .game-rockola{background:rgba(255,120,170,.13);border-color:#ff78aa;color:#ff78aa}
+.game-bingo{background:rgba(255,211,90,.13);border-color:#ffd35a;color:#ffd35a}
+.game-bingo .game-arrow{margin-left:auto;font-size:18px;opacity:.55;line-height:1}
 .game-rockola .game-arrow{margin-left:auto;font-size:18px;opacity:.55;line-height:1}
 .game-timesup{background:var(--orange-dim);border-color:var(--orange);color:var(--orange)}
 .game-timesup .game-arrow{margin-left:auto;font-size:18px;opacity:.55;line-height:1}
@@ -559,6 +561,14 @@ body:has(#buzz-screen.active) #main-carousel-bg{opacity:0!important;transition:o
       </div>
       <span class="game-arrow">›</span>
     </button>
+    <button class="game-btn game-bingo" onclick="show('bingo-role-screen')">
+      <span class="game-btn-icon">🎱</span>
+      <div class="game-btn-info">
+        <span class="game-btn-name">Bingo</span>
+        <span class="game-btn-sub">Bolillero, cartones en el celu y a cantar línea</span>
+      </div>
+      <span class="game-arrow">›</span>
+    </button>
     <button class="game-btn game-timesup" onclick="selectGame('timesup')">
       <span class="game-btn-icon">🎭</span>
       <div class="game-btn-info">
@@ -606,7 +616,7 @@ body:has(#buzz-screen.active) #main-carousel-bg{opacity:0!important;transition:o
       <span class="game-btn-icon">📺</span>
       <div class="game-btn-info">
         <span class="game-btn-name">TV</span>
-        <span class="game-btn-sub">Pantalla grande: la rockola y las líneas del tiempo de los dos equipos</span>
+        <span class="game-btn-sub">Pantalla grande: la rockola y las líneas del tiempo de todos los equipos</span>
       </div>
       <span class="game-arrow">›</span>
     </a>
@@ -618,6 +628,32 @@ body:has(#buzz-screen.active) #main-carousel-bg{opacity:0!important;transition:o
       </div>
       <span class="game-arrow">›</span>
     </button>
+  </div>
+</div>
+
+<div class="screen" id="bingo-role-screen" style="position:relative">
+  <button class="back-btn" onclick="show('game-select-screen')">← Volver</button>
+  <div class="game-header">
+    <div class="game-icon">🎱</div>
+    <div class="game-name">Bingo</div>
+  </div>
+  <div class="section-label">¿Cómo vas a entrar?</div>
+  <div class="submenu" style="margin-top:0">
+    <a class="game-btn game-bingo" href="bingo.html">
+      <span class="game-btn-icon">🎛️</span>
+      <div class="game-btn-info"><span class="game-btn-name">Conductor</span><span class="game-btn-sub">Maneja el bolillero · 🔒 con contraseña</span></div>
+      <span class="game-arrow">›</span>
+    </a>
+    <a class="game-btn game-bingo" href="bingo.html?tv">
+      <span class="game-btn-icon">📺</span>
+      <div class="game-btn-info"><span class="game-btn-name">TV</span><span class="game-btn-sub">Pantalla grande: bolillero, tablero y ganadores</span></div>
+      <span class="game-arrow">›</span>
+    </a>
+    <a class="game-btn game-bingo" href="bingo.html?celu">
+      <span class="game-btn-icon">📱</span>
+      <div class="game-btn-info"><span class="game-btn-name">Participantes</span><span class="game-btn-sub">Tu cartón en el celu, al azar</span></div>
+      <span class="game-arrow">›</span>
+    </a>
   </div>
 </div>
 

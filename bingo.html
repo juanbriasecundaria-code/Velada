@@ -1,0 +1,881 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a0b2e">
+<title>Bingo · La Velada del Año</title>
+<link rel="stylesheet" href="velada-ui.css">
+<script src="velada-sfx.js"></script>
+<style>
+:root{
+  --fondo:#12061f; --fondo2:#2a0f4a; --oro:#ffd35a; --oro2:#ff9f1c; --rojo:#e63946; --tinta:#2b0f33;
+  --papel:#fbf6e6; --vu-acc:#ffd35a;
+  --display:"Rubik","Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  --texto:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{background:#12061f;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;font-family:var(--texto);color:#fff;
+  background:radial-gradient(120% 90% at 50% -10%,#3a1670 0%,var(--fondo2) 35%,var(--fondo) 80%) fixed;}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
+  background:repeating-conic-gradient(from 0deg at 50% 38%,rgba(255,255,255,.05) 0 4deg,transparent 4deg 12deg)}
+[hidden]{display:none!important}
+button{font:inherit;cursor:pointer}
+.hub-link{position:fixed;top:max(.7rem,env(safe-area-inset-top));left:.8rem;z-index:50;color:#ffd35a;background:rgba(0,0,0,.35);
+  border:1px solid rgba(255,255,255,.18);padding:.4rem .8rem;border-radius:99px;text-decoration:none}
+main{position:relative;max-width:1500px;margin:0 auto;padding:3.4rem 1rem 3rem}
+h1.titulo{font:900 clamp(1.8rem,5vw,3rem)/1 var(--display);margin:0;text-align:center;letter-spacing:.02em;
+  color:var(--oro);text-shadow:0 3px 0 #b36b00,0 0 30px rgba(255,200,60,.5)}
+.sub{text-align:center;opacity:.75;margin:.3rem 0 1.2rem}
+.panel{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:1rem 1.1rem;backdrop-filter:blur(4px)}
+.panel h2{margin:0 0 .6rem;font:800 1.05rem/1.2 var(--display);color:var(--oro)}
+label{display:block;font-weight:700;font-size:.9rem;margin:.6rem 0 .2rem}
+input,select{width:100%;font:inherit;padding:.7rem .8rem;border-radius:10px;border:2px solid rgba(255,255,255,.2);background:#fff7e0;color:#2b0f33}
+.tecla{border:0;border-radius:12px;padding:.8rem 1.1rem;font-weight:800;color:#2b0f33;background:linear-gradient(#ffe68a,#ffb92e);
+  box-shadow:0 4px 0 #b36b00,0 8px 16px rgba(0,0,0,.35);min-height:48px}
+.tecla:active{transform:translateY(2px);box-shadow:0 2px 0 #b36b00}
+.tecla.sec{background:linear-gradient(#5b3a8a,#3b2266);color:#fff;box-shadow:0 4px 0 #1f0f3a,0 8px 16px rgba(0,0,0,.35)}
+.tecla.rojo{background:linear-gradient(#ff6b73,#d3202d);color:#fff;box-shadow:0 4px 0 #7d0f18,0 8px 16px rgba(0,0,0,.35)}
+.tecla:disabled{opacity:.45;filter:grayscale(.5);cursor:not-allowed}
+.fila{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.msg{min-height:1.4em;text-align:center;font-weight:700}
+.chip{display:inline-flex;gap:.35rem;align-items:center;padding:.25rem .65rem;border-radius:99px;background:rgba(255,255,255,.1);font-weight:700;font-size:.85rem}
+
+/* ===== Sala (host + TV) ===== */
+.sala{display:grid;grid-template-columns:minmax(300px,.9fr) minmax(0,1.4fr);gap:1.2rem;align-items:start}
+@media (max-width:900px){.sala{grid-template-columns:1fr}}
+.izq{display:flex;flex-direction:column;align-items:center;gap:.8rem}
+.drumwrap{position:relative;width:min(100%,520px);aspect-ratio:1/1.08}
+#drum{width:100%;height:100%;display:block}
+#bola-actual{position:absolute;right:-2%;bottom:-3%;width:42%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+  font:900 clamp(2.4rem,8vw,5.4rem)/1 var(--display);color:#2b0f33;
+  background:radial-gradient(circle at 34% 28%,#fff 0 18%,var(--bc,#ffd35a) 45%,color-mix(in srgb,var(--bc,#ffd35a) 55%,#000) 100%);
+  box-shadow:0 14px 30px rgba(0,0,0,.55),inset 0 -8px 16px rgba(0,0,0,.25);opacity:0;transform:scale(.2)}
+#bola-actual.ver{opacity:1;transform:none}
+#bola-actual.sale{animation:sale 1.1s cubic-bezier(.2,.9,.25,1.15) both}
+@keyframes sale{0%{opacity:0;transform:translate(-120%,-110%) scale(.25) rotate(-540deg)}
+  35%{opacity:1}70%{transform:translate(0,6%) scale(1.12) rotate(0)}100%{opacity:1;transform:none}}
+#bola-actual small{position:absolute;bottom:-1.7rem;left:50%;transform:translateX(-50%);white-space:nowrap;font:800 .95rem/1 var(--texto);color:var(--oro);text-shadow:0 2px 6px #000}
+.ultimas{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:center;min-height:2.6rem}
+.mini{width:2.4rem;height:2.4rem;border-radius:50%;display:grid;place-items:center;font:800 1rem/1 var(--display);color:#2b0f33;
+  background:radial-gradient(circle at 34% 28%,#fff,var(--bc,#ffd35a) 60%,color-mix(in srgb,var(--bc,#ffd35a) 60%,#000));box-shadow:0 3px 6px rgba(0,0,0,.4)}
+.estado-linea{display:flex;flex-direction:column;gap:.5rem;align-items:center;width:100%}
+.premio-ahora{font:900 clamp(1.1rem,3vw,1.7rem)/1.1 var(--display);padding:.55rem 1.2rem;border-radius:14px;color:#2b0f33;
+  background:linear-gradient(#ffe68a,#ffb92e);box-shadow:0 4px 0 #b36b00}
+.ganadores{display:flex;flex-direction:column;gap:.3rem;width:100%}
+.ganador{display:flex;gap:.6rem;align-items:center;padding:.5rem .8rem;border-radius:12px;background:rgba(255,211,90,.14);border:1px solid rgba(255,211,90,.5);font-weight:800}
+.ganador b{color:var(--oro)}
+.tablero{display:grid;grid-template-columns:repeat(10,1fr);gap:clamp(.15rem,.5vw,.4rem)}
+.cas{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:800 clamp(.7rem,1.6vw,1.35rem)/1 var(--display);
+  background:rgba(255,255,255,.07);color:rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.1);transition:all .3s}
+.cas.on{color:#2b0f33;background:radial-gradient(circle at 34% 28%,#fff6c8,var(--oro) 55%,#d98b00);border-color:#fff2b0;box-shadow:0 0 12px rgba(255,200,60,.7)}
+.cas.ult{animation:pulso 1s ease-in-out infinite}
+@keyframes pulso{50%{transform:scale(1.18);box-shadow:0 0 22px rgba(255,230,120,1)}}
+.contador{text-align:center;opacity:.8;margin:.5rem 0 0;font-weight:700}
+.join-qr{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+.join-qr .qr canvas,.join-qr .qr img{background:#fff;padding:6px;border-radius:10px}
+.sala-cod{font:900 2rem/1 var(--display);letter-spacing:.2em;color:var(--oro)}
+#consola{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;width:100%}
+#premio-fx{position:fixed;inset:0;z-index:200;display:grid;place-items:center;text-align:center;background:rgba(10,3,20,.82);
+  opacity:0;pointer-events:none;transition:opacity .3s}
+#premio-fx.ver{opacity:1;pointer-events:auto}
+#premio-fx .grande{font:900 clamp(3rem,14vw,10rem)/1 var(--display);color:var(--oro);text-shadow:0 6px 0 #b36b00,0 0 60px rgba(255,200,60,.7);animation:pop .6s cubic-bezier(.2,.9,.25,1.3)}
+#premio-fx .quien{font:800 clamp(1.4rem,5vw,3.2rem)/1.15 var(--display);margin-top:.6rem}
+@keyframes pop{from{transform:scale(.3) rotate(-8deg);opacity:0}}
+.conf{position:fixed;top:-20px;width:10px;height:16px;z-index:210;animation:cae linear forwards;pointer-events:none}
+@keyframes cae{to{transform:translateY(110vh) rotate(720deg)}}
+#sonido-tv{position:fixed;inset:auto 0 1rem 0;margin:auto;width:max-content;z-index:60}
+body.tvmode main{max-width:none;padding:1rem clamp(1rem,3vw,3rem)}
+body.tvmode .sala{grid-template-columns:minmax(360px,36vw) minmax(0,1fr)}
+body.tvmode .cas{font-size:clamp(.9rem,2.2vw,2.2rem)}
+body.tvmode .tablero{width:min(100%,calc((100vh - 14rem) * 1.1));margin-left:auto;margin-right:auto}
+body.tvmode .ultimas{margin-top:2.2rem}
+body.tvmode #sonido-tv{inset:auto auto 1rem 1rem;margin:0}
+body.tvmode .sub{display:none}
+body.tvmode .titulo{font-size:clamp(1.6rem,3vw,2.4rem)}
+body.tvmode .qr-tv{position:fixed;right:1rem;bottom:1rem;text-align:center;font-weight:800;font-size:.8rem}
+body.tvmode .qr-tv canvas,body.tvmode .qr-tv img{background:#fff;padding:5px;border-radius:8px;width:110px!important;height:110px!important}
+
+/* ===== Celular ===== */
+body.celu main{max-width:520px;padding-top:3.6rem}
+.carton{--c:#2f5fd0;background:var(--papel);color:#222;border-radius:12px;padding:.5rem .55rem .6rem;margin:.7rem 0;
+  box-shadow:0 8px 18px rgba(0,0,0,.4);border:3px solid var(--c)}
+.carton .c-head{font:800 .72rem/1 var(--texto);color:var(--c);letter-spacing:.08em;margin:0 0 .35rem .1rem;display:flex;justify-content:space-between}
+.c-grid{display:grid;grid-template-columns:repeat(9,1fr);gap:3px}
+.cel{aspect-ratio:1/1.05;border-radius:5px;display:grid;place-items:center;font:900 clamp(1rem,5.2vw,1.6rem)/1 var(--display);padding:0;border:2px solid var(--c)}
+.cel.v{background:var(--c);background-image:radial-gradient(circle at 50% 50%,rgba(255,255,255,.35) 0 22%,transparent 24%),repeating-linear-gradient(45deg,rgba(255,255,255,.12) 0 3px,transparent 3px 7px)}
+.cel.n{background:#fff;color:#1a1a1a;position:relative;overflow:hidden}
+.cel.n.m{background:var(--c);color:#fff}
+.cel.n.m::after{content:"";position:absolute;inset:14%;border-radius:50%;border:3px solid rgba(255,255,255,.75)}
+.cel.n.nuevo{animation:pulso .9s ease-in-out 3}
+.cel.n.sinmarca{box-shadow:inset 0 0 0 3px #ffb92e}
+.cabeza-celu{display:flex;gap:.8rem;align-items:center;justify-content:space-between}
+.bola-celu{width:5.2rem;height:5.2rem;border-radius:50%;display:grid;place-items:center;font:900 2.4rem/1 var(--display);color:#2b0f33;flex:none;
+  background:radial-gradient(circle at 34% 28%,#fff 0 18%,var(--bc,#ffd35a) 45%,color-mix(in srgb,var(--bc,#ffd35a) 55%,#000) 100%);box-shadow:0 8px 18px rgba(0,0,0,.5)}
+.bola-celu.sale{animation:sale 1s cubic-bezier(.2,.9,.25,1.15) both}
+.acciones-celu{position:sticky;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:.6rem;padding:.7rem 0 calc(.7rem + env(safe-area-inset-bottom));
+  background:linear-gradient(transparent,#12061f 30%)}
+.acciones-celu .tecla{font-size:1.1rem;min-height:56px}
+.eqs-btn{display:flex;flex-wrap:wrap;gap:.5rem}
+.eqs-btn button{flex:1 1 40%;border:3px solid var(--c);background:rgba(0,0,0,.3);color:#fff;border-radius:12px;padding:.7rem;font-weight:800}
+.eqs-btn button.on{background:var(--c);color:#fff}
+@media (prefers-reduced-motion:reduce){.cas.ult,.cel.n.nuevo{animation:none}#bola-actual.sale,.bola-celu.sale{animation:none;opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<a class="hub-link" id="volver" href="index.html">← Volver</a>
+<main>
+  <!-- Puerta del conductor -->
+  <section id="puerta" hidden style="max-width:420px;margin:3rem auto">
+    <h1 class="titulo">🎱 Bingo</h1>
+    <p class="sub">Entrá como conductor</p>
+    <div class="panel">
+      <label for="puerta-pw">Contraseña</label>
+      <input id="puerta-pw" type="password" autocomplete="off" placeholder="Contraseña del evento">
+      <p id="puerta-err" class="msg" style="color:#ff9aa2"></p>
+      <button id="puerta-ok" class="tecla" style="width:100%">Entrar</button>
+    </div>
+  </section>
+
+  <!-- Armado (conductor) -->
+  <section id="lobby" hidden style="max-width:760px;margin:0 auto">
+    <h1 class="titulo">🎱 Bingo</h1>
+    <p class="sub">Armá la partida. Los cartones se reparten solos y al azar en cada celular.</p>
+    <div class="panel">
+      <h2>Para que se sumen los jugadores</h2>
+      <div class="join-qr">
+        <div class="qr" id="lobby-qr" aria-label="QR para entrar"></div>
+        <div>
+          <div>Código de sala</div>
+          <div class="sala-cod" id="lobby-cod">····</div>
+          <div class="chip" id="lobby-url" style="margin-top:.5rem;word-break:break-all"></div>
+          <div style="margin-top:.6rem"><span class="chip" id="lobby-n">0 jugadores</span></div>
+        </div>
+      </div>
+      <div id="lobby-lista" class="fila" style="margin-top:.8rem"></div>
+    </div>
+    <div class="panel" style="margin-top:1rem">
+      <h2>Configuración</h2>
+      <label for="cfg-modo">¿Cómo se arman los equipos?</label>
+      <select id="cfg-modo">
+        <option value="auto" selected>Según la fase activa de la Velada</option>
+        <option value="manual">Los escribo a mano</option>
+        <option value="no">Sin equipos (cada uno por su cuenta)</option>
+      </select>
+      <div id="fase-info" class="chip" style="margin-top:.5rem;white-space:normal"></div>
+      <div id="cfg-eq-box" hidden>
+        <label for="cfg-eq">Equipos (separados por coma · hasta 12)</label>
+        <input id="cfg-eq" placeholder="Ej.: Los Rojos, Los Azules, Los Verdes">
+      </div>
+      <div class="fila" style="margin-top:.4rem">
+        <div style="flex:1 1 10rem"><label for="cfg-cart">Cartones por jugador</label>
+          <select id="cfg-cart"><option>1</option><option>2</option><option>3</option></select></div>
+        <div style="flex:1 1 10rem"><label for="cfg-seg">Bolilla automática cada</label>
+          <select id="cfg-seg"><option value="6">6 s</option><option value="8" selected>8 s</option><option value="12">12 s</option><option value="18">18 s</option></select></div>
+      </div>
+      <label style="display:flex;gap:.5rem;align-items:center"><input id="cfg-voz" type="checkbox" checked style="width:auto"> Cantar los números con voz</label>
+      <label style="display:flex;gap:.5rem;align-items:center"><input id="cfg-dichos" type="checkbox" checked style="width:auto"> Agregar los dichos de siempre («el 90, el abuelo»)</label>
+    </div>
+    <p id="lobby-msg" class="msg"></p>
+    <div class="fila" style="justify-content:center">
+      <button id="empezar" class="tecla" style="min-width:16rem">🎱 ¡Empezar el bingo!</button>
+    </div>
+  </section>
+
+  <!-- Sala: la ve el conductor y la TV -->
+  <section id="sala-wrap" hidden>
+    <h1 class="titulo">🎱 Bingo</h1>
+    <p class="sub" id="sala-sub"></p>
+    <div class="sala">
+      <div class="izq">
+        <div class="drumwrap">
+          <canvas id="drum" aria-label="Bolillero"></canvas>
+          <div id="bola-actual" role="status" aria-live="polite"><span id="bola-num"></span><small id="bola-dicho"></small></div>
+        </div>
+        <div class="ultimas" id="ultimas" aria-label="Últimas bolillas"></div>
+        <div id="consola" hidden>
+          <button id="sacar" class="tecla">🎱 Sacar bolilla</button>
+          <button id="auto" class="tecla sec">▶ Automático</button>
+          <button id="deshacer" class="tecla sec">↩ Deshacer</button>
+          <button id="voz" class="tecla sec">🔊 Voz</button>
+          <button id="fin-btn" class="tecla rojo">Terminar</button>
+        </div>
+      </div>
+      <div>
+        <div class="estado-linea">
+          <div class="premio-ahora" id="premio-ahora">Jugando por la LÍNEA</div>
+          <div class="ganadores" id="ganadores"></div>
+        </div>
+        <div class="tablero" id="tablero" style="margin-top:.8rem" aria-label="Tablero de 90 números"></div>
+        <p class="contador" id="contador"></p>
+        <div class="panel" id="jugadores-box" style="margin-top:.8rem" hidden>
+          <h2>Jugadores</h2>
+          <div id="jugadores" class="fila"></div>
+        </div>
+      </div>
+    </div>
+    <div class="qr-tv" id="qr-tv" hidden><div id="qr-tv-q"></div><div id="qr-tv-c"></div></div>
+    <button id="sonido-tv" class="tecla" hidden>🔊 Tocá para activar el sonido</button>
+  </section>
+
+  <!-- Celular -->
+  <section id="celu" hidden>
+    <h1 class="titulo">🎱 Bingo</h1>
+    <p class="sub" id="celu-sub">Conectando…</p>
+    <div id="celu-entrada" class="panel" hidden>
+      <h2>¿Quién sos?</h2>
+      <div id="celu-nom-box" hidden>
+        <label>Elegí tu nombre</label>
+        <div class="eqs-btn" id="celu-noms"></div>
+      </div>
+      <label for="celu-nombre" id="celu-nombre-lab">Tu nombre</label>
+      <input id="celu-nombre" maxlength="20" autocomplete="nickname" placeholder="Ej.: Juan">
+      <div id="celu-eq-box" hidden>
+        <label>Tu equipo</label>
+        <div class="eqs-btn" id="celu-eqs"></div>
+      </div>
+      <p id="celu-err" class="msg" style="color:#ff9aa2"></p>
+      <button id="celu-ok" class="tecla" style="width:100%">Recibir mi cartón</button>
+    </div>
+    <div id="celu-juego" hidden>
+      <div class="cabeza-celu">
+        <div>
+          <div class="chip" id="celu-premio">Jugando por la LÍNEA</div>
+          <div id="celu-quien" style="margin-top:.4rem;font-weight:800"></div>
+          <div id="celu-cerca" style="margin-top:.3rem;opacity:.85;font-size:.9rem"></div>
+        </div>
+        <div class="bola-celu" id="celu-bola">?</div>
+      </div>
+      <div class="ultimas" id="celu-ultimas" style="justify-content:flex-start;margin-top:.5rem"></div>
+      <div id="celu-cartones"></div>
+      <p class="msg" id="celu-msg"></p>
+      <label style="display:flex;gap:.5rem;align-items:center;justify-content:center;font-weight:700">
+        <input id="celu-auto" type="checkbox" checked style="width:auto"> Marcar los números solo
+      </label>
+      <div class="acciones-celu">
+        <button class="tecla" id="celu-linea">🎯 ¡LÍNEA!</button>
+        <button class="tecla rojo" id="celu-bingo">🎉 ¡BINGO!</button>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="premio-fx" aria-live="assertive"><div><div class="grande" id="fx-t"></div><div class="quien" id="fx-q"></div></div></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const qs = new URLSearchParams(location.search);
+const MODO = qs.has('tv') ? 'tv' : (qs.has('celu') || qs.has('sala')) ? 'celu' : 'host';
+const URI = location.origin + location.pathname;
+const CLAVE_CONDUCTOR = '100';
+const RAIZ = 'velada/bingo';
+const COLORES_EQ = ['#e0202c', '#ffb53d', '#4aa8ff', '#3ecf7a', '#b36bff', '#ff6fb0', '#26c6c6', '#ff7a3d', '#9acd32', '#8d6e63', '#5c6bc0', '#c2185b'];
+const COLORES_CARTON = ['#d8333c', '#2f5fd0', '#1f9d63', '#d9780f'];
+const DICHOS = {1:'el solito', 11:'las piernitas', 15:'la niña bonita', 22:'los dos patitos', 77:'las dos hachas', 88:'las dos gordas', 90:'el abuelo'};
+const HUES = [48, 18, 340, 32, 292, 192, 140, 255, 215, 0];
+const colorBola = n => 'hsl(' + HUES[Math.min(9, Math.floor((n - 1) / 10))] + ' 85% 62%)';
+const lsGet = (k, d) => { try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } };
+const lsSet = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ===== Cartones: 3 filas × 9 columnas, 5 números por fila, 15 en total, por decenas =====
+function nuevoCarton(){
+  for(let intento = 0; intento < 5000; intento++){
+    const cnt = Array(9).fill(1);
+    let resto = 6;
+    while(resto > 0){ const c = Math.floor(Math.random() * 9); if(cnt[c] < 3){ cnt[c]++; resto--; } }
+    const filas = [0, 0, 0], cols = Array.from({length:9}, () => []);
+    const orden = [...Array(9).keys()].sort(() => Math.random() - .5);
+    orden.forEach(c => { if(cnt[c] === 3){ cols[c] = [0, 1, 2]; filas[0]++; filas[1]++; filas[2]++; } });
+    let ok = true;
+    for(const c of orden){
+      if(cnt[c] === 3) continue;
+      const disp = [0, 1, 2].filter(r => filas[r] < 5);
+      if(disp.length < cnt[c]){ ok = false; break; }
+      const pick = disp.sort(() => Math.random() - .5).slice(0, cnt[c]);
+      pick.forEach(r => { cols[c].push(r); filas[r]++; });
+    }
+    if(!ok || filas.some(f => f !== 5)) continue;
+    const cel = Array(27).fill(0);
+    for(let c = 0; c < 9; c++){
+      const lo = c === 0 ? 1 : c * 10, hi = c === 8 ? 90 : c * 10 + 9, pool = [];
+      for(let n = lo; n <= hi; n++) pool.push(n);
+      const nums = pool.sort(() => Math.random() - .5).slice(0, cols[c].length).sort((a, b) => a - b);
+      cols[c].sort((a, b) => a - b).forEach((r, i) => { cel[r * 9 + c] = nums[i]; });
+    }
+    return cel;
+  }
+  throw new Error('No pude armar un cartón');
+}
+const firma = cel => cel.join(',');
+function cartonesNuevos(n){
+  const out = [], vistas = new Set();
+  while(out.length < n){ const c = nuevoCarton(), f = firma(c); if(!vistas.has(f)){ vistas.add(f); out.push(c); } }
+  return out;
+}
+const filasDe = cel => [0, 1, 2].map(r => cel.slice(r * 9, r * 9 + 9).filter(Boolean));
+const tieneLinea = (cel, set) => filasDe(cel).some(f => f.every(n => set.has(n)));
+const tieneBingo = (cel, set) => cel.filter(Boolean).every(n => set.has(n));
+const faltanLinea = (cel, set) => Math.min(...filasDe(cel).map(f => f.filter(n => !set.has(n)).length));
+const faltanBingo = (cel, set) => cel.filter(n => n && !set.has(n)).length;
+
+// ===== Firebase (mismo proyecto que la Rockola) =====
+const FB_CFG = {
+  apiKey:'AIzaSyB37WkRQqBWVYkZ84AE2u17pAOs_9ZCgCg',
+  authDomain:'guessmovie-905e2.firebaseapp.com',
+  databaseURL:'https://guessmovie-905e2-default-rtdb.firebaseio.com',
+  projectId:'guessmovie-905e2',
+  appId:'1:313601369235:web:f8b28a2ec187a934fa1966'
+};
+const FB_V = 'https://www.gstatic.com/firebasejs/10.12.0/';
+let rt = null;
+async function fb(){
+  if(rt) return rt;
+  const [{initializeApp}, d] = await Promise.all([import(FB_V + 'firebase-app.js'), import(FB_V + 'firebase-database.js')]);
+  rt = {...d, db:d.getDatabase(initializeApp(FB_CFG, 'bingo'))};
+  return rt;
+}
+const rf = p => rt.ref(rt.db, p);
+const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+const nuevaSala = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), x => LETRAS[x % LETRAS.length]).join('');
+let sala = null;
+
+// ===== Efectos =====
+const V = window.VeladaSFX || {tick(){}, reveal(){}, win(){}, ok(){}, fail(){}, level(){}};
+function confeti(n){
+  const col = ['#ffd35a', '#e63946', '#4aa8ff', '#3ecf7a', '#b36bff', '#fff'];
+  for(let i = 0; i < (n || 70); i++){
+    const d = document.createElement('i'); d.className = 'conf';
+    d.style.left = Math.random() * 100 + 'vw';
+    d.style.background = col[i % col.length];
+    d.style.animationDuration = (2.2 + Math.random() * 2.6) + 's';
+    d.style.animationDelay = Math.random() * .8 + 's';
+    document.body.append(d); setTimeout(() => d.remove(), 6000);
+  }
+}
+let vozOn = true;
+function hablar(n, dichos){
+  if(!vozOn || !window.speechSynthesis) return;
+  try{
+    const txt = String(n) + (dichos && DICHOS[n] ? '. ' + DICHOS[n] : '');
+    const u = new SpeechSynthesisUtterance(txt);
+    const vs = speechSynthesis.getVoices();
+    const v = vs.find(x => /es[-_]AR/i.test(x.lang)) || vs.find(x => /es[-_](MX|US|419)/i.test(x.lang)) || vs.find(x => /^es/i.test(x.lang));
+    if(v) u.voice = v;
+    u.lang = v ? v.lang : 'es-AR'; u.rate = .92;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+// ===== Bolillero (canvas): bolillas que rebotan dentro de una jaula que gira =====
+function crearBolillero(cv){
+  const ctx = cv.getContext('2d');
+  let W = 0, H = 0, cx = 0, cy = 0, R = 0, r = 0;
+  const balls = [];
+  let ang = 0, w = .5, wObj = .5, ult = performance.now();
+  const reducido = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function medir(){
+    const b = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+    W = Math.max(120, b.width); H = Math.max(120, b.height);
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    R = Math.min(W * .40, H / 2.75); cx = W / 2 - R * .06; cy = H * .02 + R; r = R * .15;
+    if(!balls.length) for(let i = 0; i < 28; i++){
+      const a = Math.random() * 6.28, d = Math.random() * (R - r) * .8;
+      balls.push({x:cx + Math.cos(a) * d, y:cy + Math.sin(a) * d, vx:(Math.random() - .5) * R, vy:0, n:1 + Math.floor(Math.random() * 90)});
+    }
+  }
+  function paso(dt){
+    const g = R * 7;
+    w += (wObj - w) * Math.min(1, dt * 3);
+    ang += w * dt;
+    for(let s = 0; s < 2; s++){
+      const h = dt / 2;
+      for(const b of balls){
+        b.vy += g * h; b.x += b.vx * h; b.y += b.vy * h;
+        const dx = b.x - cx, dy = b.y - cy, d = Math.hypot(dx, dy) || 1;
+        if(d > R - r){
+          const nx = dx / d, ny = dy / d;
+          b.x = cx + nx * (R - r); b.y = cy + ny * (R - r);
+          const vn = b.vx * nx + b.vy * ny;
+          if(vn > 0){ b.vx -= 1.35 * vn * nx; b.vy -= 1.35 * vn * ny; }
+          const tx = -ny, ty = nx, vt = b.vx * tx + b.vy * ty, dv = (w * R * .9 - vt) * .14;
+          b.vx += dv * tx; b.vy += dv * ty;
+        }
+      }
+      for(let i = 0; i < balls.length; i++) for(let j = i + 1; j < balls.length; j++){
+        const a = balls[i], c = balls[j], dx = c.x - a.x, dy = c.y - a.y, d = Math.hypot(dx, dy);
+        if(d > 0 && d < 2 * r){
+          const nx = dx / d, ny = dy / d, p = (2 * r - d) / 2;
+          a.x -= nx * p; a.y -= ny * p; c.x += nx * p; c.y += ny * p;
+          const va = a.vx * nx + a.vy * ny, vc = c.vx * nx + c.vy * ny, k = vc - va;
+          if(k < 0){ a.vx += k * nx * .9; a.vy += k * ny * .9; c.vx -= k * nx * .9; c.vy -= k * ny * .9; }
+        }
+      }
+    }
+  }
+  function dibujar(){
+    ctx.clearRect(0, 0, W, H);
+    // pie y patas
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#8f98ad'; ctx.lineWidth = Math.max(4, R * .045);
+    const by = cy + R * 1.32;
+    ctx.beginPath(); ctx.moveTo(cx - R * .28, cy + R * .93); ctx.lineTo(cx - R * .62, by);
+    ctx.moveTo(cx + R * .28, cy + R * .93); ctx.lineTo(cx + R * .62, by); ctx.stroke();
+    ctx.fillStyle = '#4b3a78'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(cx - R * .85, by - 2, R * 1.7, R * .09, 8) : ctx.rect(cx - R * .85, by - 2, R * 1.7, R * .09); ctx.fill();
+    // fondo de la jaula
+    const gr = ctx.createRadialGradient(cx, cy, R * .1, cx, cy, R);
+    gr.addColorStop(0, 'rgba(255,255,255,.06)'); gr.addColorStop(1, 'rgba(255,255,255,.16)');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.2832); ctx.fill();
+    // bolillas
+    for(const b of balls){
+      const sg = ctx.createRadialGradient(b.x - r * .35, b.y - r * .35, r * .1, b.x, b.y, r);
+      sg.addColorStop(0, '#fff'); sg.addColorStop(.7, '#e8e8ee'); sg.addColorStop(1, '#a9a9b8');
+      ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(b.x, b.y, r, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = '#b3121c'; ctx.font = '800 ' + Math.round(r * .95) + 'px system-ui,sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(b.n, b.x, b.y + 1);
+    }
+    // alambres que giran
+    ctx.strokeStyle = 'rgba(210,218,235,.85)'; ctx.lineWidth = Math.max(2, R * .022);
+    for(let k = 0; k < 6; k++){
+      const rx = Math.abs(Math.cos(ang * .5 + k * Math.PI / 6)) * R;
+      ctx.beginPath(); ctx.ellipse(cx, cy, Math.max(1, rx), R, 0, 0, 6.2832); ctx.stroke();
+    }
+    ctx.beginPath(); ctx.ellipse(cx, cy, R, R * .2, 0, 0, 6.2832); ctx.stroke();
+    ctx.lineWidth = Math.max(4, R * .05); ctx.strokeStyle = '#cfd6e6';
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.2832); ctx.stroke();
+    // manivela
+    const ax = cx + R, ay = cy;
+    ctx.lineWidth = Math.max(4, R * .045); ctx.strokeStyle = '#8f98ad';
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax + R * .12, ay); ctx.stroke();
+    const mx = ax + R * .12 + Math.cos(ang) * R * .1, my = ay + Math.sin(ang) * R * .1;
+    ctx.beginPath(); ctx.moveTo(ax + R * .12, ay); ctx.lineTo(mx, my); ctx.stroke();
+    ctx.fillStyle = '#e63946'; ctx.beginPath(); ctx.arc(mx, my, R * .05, 0, 6.2832); ctx.fill();
+  }
+  function bucle(t){
+    const dt = Math.min(.033, (t - ult) / 1000); ult = t;
+    if(!document.hidden && W){ if(!reducido || wObj > 1) paso(dt); dibujar(); }
+    requestAnimationFrame(bucle);
+  }
+  addEventListener('resize', medir);
+  medir(); requestAnimationFrame(bucle);
+  return {girar:on => { wObj = on ? 6.5 : .5; }, medir};
+}
+
+// ===== Estado y dibujo compartido (conductor y TV) =====
+let S = null;         // último estado (host: autoritativo; TV: el publicado)
+let drum = null;
+let prevLen = null, prevGira = null, prevGan = null;
+const vacio = () => ({fase:'espera', ronda:1, bolillas:[], premio:'linea', ganadores:[], nCart:1, equipos:[], ctx:null, gira:null, t:0, dichos:true});
+
+function armarTablero(){
+  const t = $('tablero'); if(t.childElementCount) return;
+  for(let n = 1; n <= 90; n++){ const d = document.createElement('div'); d.className = 'cas'; d.id = 'cas' + n; d.textContent = n; t.append(d); }
+}
+function nombreGan(g){ return g.nombre + (g.eq != null && S && S.equipos && S.equipos[g.eq] ? ' · ' + S.equipos[g.eq] : ''); }
+function pintarSala(){
+  if(!S) return;
+  armarTablero();
+  const b = S.bolillas || [], set = new Set(b);
+  for(let n = 1; n <= 90; n++){ const e = $('cas' + n); e.classList.toggle('on', set.has(n)); e.classList.toggle('ult', n === b[b.length - 1] && S.fase === 'jugando'); }
+  $('ultimas').replaceChildren(...b.slice(-7, -1).reverse().map(n => { const m = document.createElement('div'); m.className = 'mini'; m.textContent = n; m.style.setProperty('--bc', colorBola(n)); return m; }));
+  $('contador').textContent = S.fase === 'espera' ? 'Esperando que empiece…' : b.length + ' de 90 bolillas · quedan ' + (90 - b.length);
+  const gan = S.ganadores || [];
+  const pa = $('premio-ahora');
+  const fl = S.ctx ? (S.ctx.emoji || '') + ' ' + S.ctx.nombre + ' · ' : '';
+  pa.textContent = fl + (S.fase === 'fin' ? '🏆 ¡Fin del bingo!' : S.fase === 'espera' ? 'Ya casi arranca…' : S.premio === 'linea' ? 'Jugando por la LÍNEA' : 'Jugando por el BINGO');
+  $('ganadores').replaceChildren(...gan.map(g => { const d = document.createElement('div'); d.className = 'ganador'; d.innerHTML = (g.premio === 'bingo' ? '🏆 BINGO' : '🎯 LÍNEA') + ' <b>' + esc(nombreGan(g)) + '</b>'; return d; }));
+  if(S.bolillas.length && !$('bola-actual').classList.contains('sale')) mostrarBola(b[b.length - 1], false);
+  if(!S.bolillas.length){ $('bola-actual').classList.remove('ver', 'sale'); }
+}
+function mostrarBola(n, animar){
+  const el = $('bola-actual');
+  el.style.setProperty('--bc', colorBola(n));
+  $('bola-num').textContent = n;
+  $('bola-dicho').textContent = S && S.dichos && DICHOS[n] ? DICHOS[n] : '';
+  el.classList.add('ver');
+  if(animar){ el.classList.remove('sale'); void el.offsetWidth; el.classList.add('sale'); setTimeout(() => el.classList.remove('sale'), 1200); }
+}
+function aplicar(s){
+  const nuevo = s || vacio();
+  S = nuevo;
+  if(prevLen === null){ prevLen = (S.bolillas || []).length; prevGira = S.gira || null; prevGan = (S.ganadores || []).length; pintarSala(); return; }
+  const len = (S.bolillas || []).length;
+  if(S.gira && S.gira !== prevGira){ drum && drum.girar(true); V.tick(); }
+  if(!S.gira && prevGira){ drum && drum.girar(false); }
+  prevGira = S.gira || null;
+  pintarSala();
+  if(len > prevLen){
+    const n = S.bolillas[len - 1];
+    mostrarBola(n, true); V.reveal(); hablar(n, S.dichos);
+  }
+  prevLen = len;
+  const gl = (S.ganadores || []).length;
+  if(gl > prevGan){ anunciar(S.ganadores[gl - 1]); }
+  prevGan = gl;
+}
+function anunciar(g){
+  $('fx-t').textContent = g.premio === 'bingo' ? '¡BINGO!' : '¡LÍNEA!';
+  $('fx-q').textContent = nombreGan(g);
+  $('premio-fx').classList.add('ver'); confeti(g.premio === 'bingo' ? 140 : 70); V.win();
+  hablar(g.premio === 'bingo' ? 'Bingo de ' + g.nombre : 'Línea de ' + g.nombre, false);
+  clearTimeout(anunciar.h); anunciar.h = setTimeout(() => $('premio-fx').classList.remove('ver'), 4800);
+}
+$('premio-fx').onclick = () => $('premio-fx').classList.remove('ver');
+
+// ===== QR =====
+function cargarQR(){
+  return new Promise((ok, no) => {
+    if(window.QRCode) return ok();
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+    s.onload = ok; s.onerror = () => no(new Error('No se pudo cargar el QR'));
+    document.head.append(s);
+  });
+}
+async function dibujarQR(el, cod, tam){
+  el.replaceChildren();
+  try{ await cargarQR(); new QRCode(el, {text:URI + '?celu&sala=' + cod, width:tam, height:tam}); }catch(e){ el.textContent = URI + '?celu&sala=' + cod; }
+}
+
+// ===================== CONDUCTOR =====================
+let jug = {}, procesados = new Set(), autoH = null, girando = false, autoOn = false;
+const publicar = extra => {
+  S = Object.assign(S || vacio(), extra || {});
+  if(sala && rt) rt.set(rf(RAIZ + '/' + sala + '/estado'), S).catch(() => {});
+  aplicar(S);
+};
+
+async function iniciarHost(){
+  $('puerta').hidden = true; $('lobby').hidden = false;
+  S = vacio();
+  await fb();
+  sala = nuevaSala();
+  await rt.set(rf(RAIZ + '/' + sala), {creada:Date.now(), estado:S});
+  rt.set(rf(RAIZ + '/_activa'), {sala, t:Date.now()}).catch(() => {});
+  rt.onDisconnect(rf(RAIZ + '/_activa')).remove();
+  $('lobby-cod').textContent = sala;
+  $('lobby-url').textContent = URI + '?celu';
+  dibujarQR($('lobby-qr'), sala, 150);
+  rt.onValue(rf(RAIZ + '/fase'), x => { faseV = x.val(); pintarFaseInfo(); if(S && S.fase === 'espera') publicarConfig(); });
+  rt.onValue(rf(RAIZ + '/' + sala + '/jug'), s => { jug = s.val() || {}; pintarJugadores(); });
+  rt.onValue(rf(RAIZ + '/' + sala + '/canto'), s => procesarCantos(s.val() || {}));
+  publicarConfig();
+}
+let faseV = null;   // fase activa publicada por la Velada
+function modoEq(){ return $('cfg-modo').value; }
+function leerConfig(){
+  const m = modoEq();
+  let equipos = [], ctx = null;
+  if(m === 'manual') equipos = $('cfg-eq').value.split(',').map(x => x.trim()).filter(Boolean).slice(0, 12);
+  else if(m === 'auto' && faseV){
+    ctx = {id:faseV.id, nombre:faseV.nombre, emoji:faseV.emoji || '', tipo:faseV.tipo};
+    if(faseV.tipo === 'grupal') equipos = (faseV.equipos || []).slice(0, 12);
+    else ctx.jugadores = (faseV.jugadores || []).slice(0, 60);
+  }
+  return {equipos, ctx, nCart:+$('cfg-cart').value || 1, seg:+$('cfg-seg').value || 8, dichos:$('cfg-dichos').checked, voz:$('cfg-voz').checked};
+}
+function publicarConfig(){
+  const c = leerConfig(); vozOn = c.voz;
+  S = Object.assign(S, {equipos:c.equipos, ctx:c.ctx, nCart:c.nCart, dichos:c.dichos});
+  if(sala && rt) rt.set(rf(RAIZ + '/' + sala + '/estado'), S).catch(() => {});
+}
+function pintarFaseInfo(){
+  const m = modoEq();
+  $('cfg-eq-box').hidden = m !== 'manual';
+  const el = $('fase-info');
+  if(m === 'manual') el.textContent = 'Equipos a mano';
+  else if(m === 'no') el.textContent = 'Sin equipos: cada jugador suma solo.';
+  else if(!faseV) el.textContent = 'Esperando la fase activa de la Velada… (abrí la Velada en la pestaña de la fase). Mientras tanto se juega sin equipos.';
+  else el.textContent = (faseV.emoji || '') + ' ' + faseV.nombre + ' · ' + (faseV.tipo === 'grupal' ? (faseV.equipos || []).length + ' equipos: ' + (faseV.equipos || []).join(' | ') : 'individual (cada uno juega por su nombre)');
+}
+['cfg-modo', 'cfg-eq', 'cfg-cart', 'cfg-seg', 'cfg-dichos', 'cfg-voz'].forEach(id => { $(id).addEventListener('input', () => { if(MODO === 'host' && S && S.fase === 'espera') publicarConfig(); }); });
+function pintarJugadores(){
+  const ids = Object.keys(jug);
+  const chips = ids.map(id => {
+    const j = jug[id], d = document.createElement('span'); d.className = 'chip';
+    const eqn = j.eq != null && S.equipos[j.eq] ? ' · ' + S.equipos[j.eq] : '';
+    if(j.eq != null) d.style.borderLeft = '5px solid ' + COLORES_EQ[j.eq % 12];
+    d.textContent = j.n + eqn + ' · 🎟️' + ((j.c || []).length);
+    return d;
+  });
+  $('lobby-lista').replaceChildren(...chips.map(c => c.cloneNode(true)));
+  $('jugadores').replaceChildren(...chips);
+  $('lobby-n').textContent = ids.length + (ids.length === 1 ? ' jugador' : ' jugadores');
+  $('jugadores-box').hidden = !ids.length;
+}
+$('empezar').onclick = () => {
+  const c = leerConfig();
+  if(modoEq() === 'manual' && c.equipos.length === 1) return ($('lobby-msg').textContent = 'Poné al menos 2 equipos, o dejá el campo vacío para jugar sin equipos.');
+  vozOn = c.voz; S.seg = c.seg; publicarConfig();
+  $('lobby').hidden = true; $('sala-wrap').hidden = false; $('consola').hidden = false; $('jugadores-box').hidden = false;
+  $('sala-sub').textContent = 'Sala ' + sala + ' · entrá desde el celu con el QR o en ' + URI + '?celu';
+  iniciarSala();
+  publicar({fase:'jugando', bolillas:[], premio:'linea', ganadores:[], gira:null, equipos:c.equipos, ctx:c.ctx, nCart:c.nCart, dichos:c.dichos, t:Date.now()});
+  prevLen = 0; prevGan = 0;
+  $('voz').textContent = vozOn ? '🔊 Voz' : '🔇 Voz';
+};
+function iniciarSala(){
+  if(!drum) drum = crearBolillero($('drum'));
+  else drum.medir();
+  armarTablero();
+}
+function restantes(){ const s = new Set(S.bolillas); const r = []; for(let n = 1; n <= 90; n++) if(!s.has(n)) r.push(n); return r; }
+async function sacar(){
+  if(girando || !S || S.fase !== 'jugando') return;
+  const r = restantes(); if(!r.length) return;
+  girando = true; $('sacar').disabled = true;
+  publicar({gira:Date.now()});
+  await new Promise(ok => setTimeout(ok, 2300));
+  const n = r[Math.floor(Math.random() * r.length)];
+  const bol = [...S.bolillas, n];
+  publicar({bolillas:bol, gira:null, t:Date.now()});
+  girando = false; $('sacar').disabled = false;
+  if(bol.length >= 90) finalizar();
+}
+$('sacar').onclick = () => { autoOff(); sacar(); };
+function autoOff(){ autoOn = false; clearTimeout(autoH); $('auto').textContent = '▶ Automático'; }
+function autoTick(){
+  if(!autoOn) return;
+  if(S.fase !== 'jugando') return autoOff();
+  sacar().then(() => { if(autoOn && S.fase === 'jugando') autoH = setTimeout(autoTick, Math.max(3, S.seg || 8) * 1000); });
+}
+$('auto').onclick = () => {
+  if(autoOn) return autoOff();
+  autoOn = true; $('auto').textContent = '⏸ Pausar automático'; autoTick();
+};
+$('deshacer').onclick = () => {
+  if(girando || !S.bolillas.length || S.fase === 'espera') return;
+  const gan = S.ganadores.filter(g => g.n_bolillas <= S.bolillas.length - 1);
+  const bol = S.bolillas.slice(0, -1);
+  const premio = gan.some(g => g.premio === 'linea') ? 'bingo' : 'linea';
+  prevLen = bol.length;   // no se vuelve a "cantar"
+  publicar({bolillas:bol, ganadores:gan, premio, fase:'jugando'});
+  prevGan = gan.length;
+};
+$('voz').onclick = () => { vozOn = !vozOn; $('voz').textContent = vozOn ? '🔊 Voz' : '🔇 Voz'; };
+function finalizar(){ autoOff(); publicar({fase:'fin', gira:null}); }
+$('fin-btn').onclick = () => {
+  if(S.fase === 'fin'){
+    // nueva partida: cartones nuevos para todos
+    prevLen = 0; prevGan = 0;
+    publicar({fase:'jugando', ronda:(S.ronda || 1) + 1, bolillas:[], premio:'linea', ganadores:[], gira:null, t:Date.now()});
+    $('fin-btn').textContent = 'Terminar'; $('sacar').disabled = false;
+    return;
+  }
+  if(confirm('¿Terminar el bingo?')){ finalizar(); }
+};
+const _pintarFin = aplicar;
+aplicar = function(s){ _pintarFin(s); if(MODO === 'host' && S && $('fin-btn')) $('fin-btn').textContent = S.fase === 'fin' ? '🎱 Nueva partida' : 'Terminar'; };
+
+function procesarCantos(todo){
+  if(MODO !== 'host' || !S || S.fase !== 'jugando') return;
+  Object.entries(todo).sort((a, b) => (a[1].t || 0) - (b[1].t || 0)).forEach(([k, c]) => {
+    if(procesados.has(k)) return;
+    procesados.add(k);
+    if(!c || (c.ronda || 1) !== (S.ronda || 1)) return;
+    const j = jug[c.j]; if(!j || !j.c || !j.c[c.ci]) return;
+    const set = new Set(S.bolillas), cel = j.c[c.ci];
+    const ok = c.tipo === 'bingo' ? tieneBingo(cel, set) : (S.premio === 'linea' && tieneLinea(cel, set));
+    if(!ok || S.fase !== 'jugando') return;
+    const g = {premio:c.tipo, nombre:j.n, eq:j.eq == null ? null : j.eq, id:c.j, ci:c.ci, n_bolillas:S.bolillas.length, t:Date.now()};
+    const ganadores = [...(S.ganadores || [])];
+    if(c.tipo === 'bingo' && !ganadores.some(x => x.premio === 'linea')) ganadores.push(Object.assign({}, g, {premio:'linea'}));
+    ganadores.push(g);
+    if(c.tipo === 'bingo'){ publicar({ganadores, premio:'bingo'}); setTimeout(finalizar, 5200); }
+    else publicar({ganadores, premio:'bingo'});
+  });
+}
+
+// ===================== TV =====================
+async function iniciarTV(){
+  document.body.classList.add('tvmode');
+  $('volver').hidden = true;
+  $('sala-wrap').hidden = false; $('sonido-tv').hidden = false;
+  $('sala-sub').textContent = '';
+  drum = crearBolillero($('drum'));
+  armarTablero(); aplicar(vacio()); prevLen = null;
+  $('sonido-tv').onclick = () => { try{ V.ac && V.ac(); }catch(e){} vozOn = true; hablar('Bingo', false); $('sonido-tv').hidden = true; };
+  if(location.protocol === 'file:') return;
+  await fb();
+  let off = null, actual = null;
+  const seguir = cod => {
+    if(cod === actual) return;
+    if(off) try{ off(); }catch(e){}
+    actual = cod; prevLen = null; sala = cod;
+    $('qr-tv').hidden = false; $('qr-tv-c').textContent = 'Sala ' + cod;
+    dibujarQR($('qr-tv-q'), cod, 110);
+    off = rt.onValue(rf(RAIZ + '/' + cod + '/estado'), x => aplicar(x.val()));
+  };
+  const fija = (qs.get('sala') || '').toUpperCase();
+  if(/^[A-Z]{4}$/.test(fija)) return seguir(fija);
+  rt.onValue(rf(RAIZ + '/_activa'), x => { const v = x.val(); if(v && /^[A-Z]{4}$/.test(v.sala || '')) seguir(v.sala); });
+}
+
+// ===================== CELULAR =====================
+let yo = lsGet('bg_yo', null), cartones = [], marcas = new Set(), celuRonda = 0, ultCelu = null;
+const colorCarton = i => (S && yo && yo.eq != null) ? COLORES_EQ[yo.eq % 12] : COLORES_CARTON[i % COLORES_CARTON.length];
+function guardarCartones(){ lsSet('bg_c_' + sala, {ronda:celuRonda, cartones, marcas:[...marcas]}); }
+function pintarCartones(){
+  const set = new Set((S && S.bolillas) || []), auto = $('celu-auto').checked, ult = S && S.bolillas && S.bolillas[S.bolillas.length - 1];
+  $('celu-cartones').replaceChildren(...cartones.map((cel, ci) => {
+    const caja = document.createElement('div'); caja.className = 'carton'; caja.style.setProperty('--c', colorCarton(ci));
+    caja.innerHTML = '<div class="c-head"><span>CARTÓN N.º ' + (ci + 1) + '</span><span>' + (yo ? esc(yo.nombre) : '') + '</span></div>';
+    const g = document.createElement('div'); g.className = 'c-grid';
+    cel.forEach(n => {
+      if(!n){ const v = document.createElement('div'); v.className = 'cel v'; g.append(v); return; }
+      const b = document.createElement('button');
+      const marcado = (auto && set.has(n)) || marcas.has(n);
+      b.className = 'cel n' + (marcado ? ' m' : '') + (n === ult && S.fase === 'jugando' ? ' nuevo' : '') + (!auto && set.has(n) && !marcas.has(n) ? ' sinmarca' : '');
+      b.textContent = n; b.setAttribute('aria-pressed', marcado ? 'true' : 'false');
+      b.onclick = () => { if(auto) return; if(marcas.has(n)) marcas.delete(n); else marcas.add(n); guardarCartones(); pintarCartones(); };
+      g.append(b);
+    });
+    caja.append(g); return caja;
+  }));
+  // cuánto falta
+  let fl = 9, fb = 99;
+  cartones.forEach(c => { fl = Math.min(fl, faltanLinea(c, set)); fb = Math.min(fb, faltanBingo(c, set)); });
+  const cerca = $('celu-cerca');
+  if(!S || S.fase !== 'jugando') cerca.textContent = '';
+  else if(S.premio === 'linea') cerca.textContent = fl === 0 ? '¡Tenés línea! Cantala.' : fl <= 2 ? '🔥 Te ' + (fl === 1 ? 'falta 1 número' : 'faltan ' + fl + ' números') + ' para la línea' : '';
+  else cerca.textContent = fb === 0 ? '¡Tenés bingo! Cantalo.' : fb <= 3 ? '🔥 Te ' + (fb === 1 ? 'falta 1 número' : 'faltan ' + fb + ' números') + ' para el bingo' : 'Te faltan ' + fb + ' para el bingo';
+}
+function pintarCelu(){
+  if(!S) return;
+  const b = S.bolillas || [], n = b[b.length - 1];
+  $('celu-premio').textContent = (S.ctx ? (S.ctx.emoji || '') + ' ' + S.ctx.nombre + ' · ' : '') + (S.fase === 'fin' ? '🏆 Fin del bingo' : S.fase === 'espera' ? 'Esperando que arranque' : S.premio === 'linea' ? 'Se juega la LÍNEA' : 'Se juega el BINGO');
+  const bola = $('celu-bola');
+  if(S.gira){ bola.textContent = '🎰'; bola.style.removeProperty('--bc'); }
+  else if(n){ bola.textContent = n; bola.style.setProperty('--bc', colorBola(n)); }
+  else bola.textContent = '?';
+  $('celu-ultimas').replaceChildren(...b.slice(-9, -1).reverse().map(x => { const m = document.createElement('div'); m.className = 'mini'; m.textContent = x; m.style.setProperty('--bc', colorBola(x)); return m; }));
+  const g = (S.ganadores || []).slice(-1)[0];
+  $('celu-quien').textContent = g ? (g.premio === 'bingo' ? '🏆 Bingo: ' : '🎯 Línea: ') + g.nombre : '';
+  pintarCartones();
+  const juega = S.fase === 'jugando';
+  $('celu-linea').disabled = !juega || S.premio !== 'linea';
+  $('celu-bingo').disabled = !juega;
+}
+function celuMsg(t){ $('celu-msg').textContent = t; clearTimeout(celuMsg.h); celuMsg.h = setTimeout(() => { $('celu-msg').textContent = ''; }, 4500); }
+function cantar(tipo){
+  if(!S || S.fase !== 'jugando') return celuMsg('El bingo todavía no arrancó.');
+  const set = new Set(S.bolillas);
+  let ci = -1;
+  cartones.forEach((c, i) => { if(ci < 0 && (tipo === 'bingo' ? tieneBingo(c, set) : tieneLinea(c, set))) ci = i; });
+  if(ci < 0){
+    V.fail && V.fail();
+    const fl = Math.min(...cartones.map(c => faltanLinea(c, set))), fb = Math.min(...cartones.map(c => faltanBingo(c, set)));
+    return celuMsg(tipo === 'bingo' ? 'Todavía no tenés bingo: te faltan ' + fb + '.' : 'Todavía no tenés línea: te falta' + (fl === 1 ? ' 1 número.' : 'n ' + fl + ' números.'));
+  }
+  rt.set(rf(RAIZ + '/' + sala + '/canto/' + yo.id + '_' + Date.now()), {j:yo.id, tipo, ci, ronda:celuRonda, t:Date.now()}).catch(e => celuMsg(e.message));
+  celuMsg(tipo === 'bingo' ? '¡Cantaste bingo! Esperá que lo confirmen…' : '¡Cantaste línea! Esperá que la confirmen…');
+  V.ok();
+}
+$('celu-linea').onclick = () => cantar('linea');
+$('celu-bingo').onclick = () => cantar('bingo');
+$('celu-auto').onchange = () => { lsSet('bg_auto', $('celu-auto').checked); pintarCartones(); };
+function registrarJugador(){
+  if(!yo || !sala || !rt) return;
+  rt.set(rf(RAIZ + '/' + sala + '/jug/' + yo.id), {n:yo.nombre, eq:yo.eq == null ? null : yo.eq, c:cartones, t:Date.now()}).catch(() => {});
+}
+function prepararCartones(){
+  const g = lsGet('bg_c_' + sala, null), n = (S && S.nCart) || 1, ronda = (S && S.ronda) || 1;
+  if(g && g.ronda === ronda && g.cartones && g.cartones.length === n){ cartones = g.cartones; marcas = new Set(g.marcas || []); }
+  else{ cartones = cartonesNuevos(n); marcas = new Set(); }
+  celuRonda = ronda; guardarCartones(); registrarJugador();
+}
+function entrarCelu(){
+  $('celu-entrada').hidden = true; $('celu-juego').hidden = false;
+  $('celu-auto').checked = lsGet('bg_auto', true);
+  $('celu-sub').textContent = 'Sala ' + sala + ' · ' + yo.nombre;
+  prepararCartones(); pintarCelu();
+}
+function pedirIdentidad(){
+  $('celu-entrada').hidden = false; $('celu-juego').hidden = true;
+  $('celu-nombre').value = yo ? yo.nombre : '';
+  const eqs = (S && S.equipos) || [];
+  $('celu-eq-box').hidden = !eqs.length;
+  const noms = (S && S.ctx && S.ctx.tipo === 'individual' && S.ctx.jugadores) || [];
+  $('celu-nom-box').hidden = !noms.length;
+  $('celu-nombre-lab').textContent = noms.length ? 'O escribilo si no está' : 'Tu nombre';
+  $('celu-noms').replaceChildren(...noms.map(n => { const b = document.createElement('button'); b.textContent = n; b.style.setProperty('--c', '#ffd35a'); b.onclick = () => { $('celu-nombre').value = n; [...$('celu-noms').children].forEach(x => x.classList.toggle('on', x === b)); }; return b; }));
+  let elegido = yo && yo.eq != null ? yo.eq : null;
+  const caja = $('celu-eqs');
+  const pintarEq = () => caja.replaceChildren(...eqs.map((n, i) => {
+    const b = document.createElement('button'); b.textContent = n; b.style.setProperty('--c', COLORES_EQ[i % 12]);
+    b.className = elegido === i ? 'on' : ''; b.onclick = () => { elegido = i; pintarEq(); }; return b;
+  }));
+  pintarEq();
+  $('celu-ok').onclick = () => {
+    const nombre = $('celu-nombre').value.trim().slice(0, 20);
+    if(!nombre) return ($('celu-err').textContent = 'Escribí tu nombre.');
+    if(eqs.length && elegido === null) return ($('celu-err').textContent = 'Elegí tu equipo.');
+    yo = {id:(yo && yo.id) || Math.random().toString(36).slice(2, 9), nombre, eq:eqs.length ? elegido : null};
+    lsSet('bg_yo', yo); entrarCelu();
+  };
+}
+async function iniciarCelu(){
+  document.body.classList.add('celu');
+  $('celu').hidden = false;
+  if(location.protocol === 'file:'){ $('celu-sub').textContent = 'Abrí el bingo desde su dirección publicada (https).'; return; }
+  await fb();
+  let actual = null, off = null;
+  const seguir = cod => {
+    if(cod === actual) return;
+    if(off) try{ off(); }catch(e){}
+    actual = cod; sala = cod; prevLen = null;
+    off = rt.onValue(rf(RAIZ + '/' + cod + '/estado'), x => {
+      const s = x.val();
+      if(!s){ $('celu-sub').textContent = 'No encuentro la sala ' + cod + '.'; return; }
+      const primera = S === null || prevLen === null;
+      const antes = S;
+      aplicar(s);
+      if(primera){
+        if(yo && lsGet('bg_c_' + cod, null) !== null) entrarCelu(); else pedirIdentidad();
+        $('celu-sub').textContent = yo && !$('celu-juego').hidden ? 'Sala ' + cod + ' · ' + yo.nombre : 'Sala ' + cod;
+      }else if(!$('celu-juego').hidden){
+        if((s.ronda || 1) !== celuRonda){ prepararCartones(); celuMsg('¡Nueva partida! Tenés cartón nuevo.'); }
+        const b = s.bolillas || [];
+        if(antes && b.length > (antes.bolillas || []).length){
+          const n = b[b.length - 1], sale = $('celu-bola'); sale.classList.remove('sale'); void sale.offsetWidth; sale.classList.add('sale');
+          if(cartones.some(c => c.includes(n))){ try{ navigator.vibrate && navigator.vibrate(60); }catch(e){} V.tick && V.tick(.5); }
+          hablarCelu(n);
+        }
+        const gl = (s.ganadores || []).length;
+        pintarCelu();
+      }
+      // el cartón se registra de nuevo si cambió la cantidad pedida
+    });
+  };
+  const fija = (qs.get('sala') || '').toUpperCase();
+  if(/^[A-Z]{4}$/.test(fija)) return seguir(fija);
+  $('celu-sub').textContent = 'Buscando el bingo de la fiesta…';
+  rt.onValue(rf(RAIZ + '/_activa'), x => { const v = x.val(); if(v && /^[A-Z]{4}$/.test(v.sala || '')) seguir(v.sala); else if(!actual) $('celu-sub').textContent = 'Todavía no hay un bingo abierto. Esperá al conductor.'; });
+}
+function hablarCelu(){ /* el celu no habla: canta la TV o el conductor */ }
+
+// ===================== Arranque =====================
+function probarClave(){
+  const pw = $('puerta-pw');
+  if(pw.value.trim() === CLAVE_CONDUCTOR){
+    try{ sessionStorage.setItem('bg_cond', '1'); }catch(e){}
+    pw.value = '';
+    return iniciarHost().catch(e => ($('lobby-msg').textContent = 'No pude abrir la sala: ' + e.message));
+  }
+  $('puerta-err').textContent = 'Contraseña incorrecta, intentá de nuevo.'; pw.select();
+}
+$('puerta-ok').onclick = probarClave;
+$('puerta-pw').addEventListener('keydown', e => { if(e.key === 'Enter') probarClave(); });
+if(window.speechSynthesis) speechSynthesis.getVoices();
+(async () => {
+  if(MODO === 'tv') return iniciarTV();
+  if(MODO === 'celu') return iniciarCelu();
+  let ok = false;
+  try{ ok = sessionStorage.getItem('bg_cond') === '1'; }catch(e){}
+  if(ok) return iniciarHost().catch(e => { $('lobby').hidden = false; $('lobby-msg').textContent = 'No pude abrir la sala: ' + e.message; });
+  $('puerta').hidden = false; $('puerta-pw').focus();
+})().catch(e => console.error(e));
+</script>
+</body>
+</html>
