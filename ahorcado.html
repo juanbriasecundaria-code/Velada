@@ -220,6 +220,7 @@ body.celu main{max-width:520px;padding-top:3.6rem}
       </select>
       <div class="fila" style="margin-top:.4rem">
         <div style="flex:1 1 9rem"><label for="cfg-rondas">Rondas</label><select id="cfg-rondas"><option value="1">1</option><option value="3" selected>3</option><option value="5">5</option></select></div>
+        <div style="flex:1 1 9rem"><label for="cfg-err">Errores permitidos</label><select id="cfg-err"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5" selected>5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select></div>
         <div style="flex:1 1 9rem"><label for="cfg-seg">Tiempo por turno</label><select id="cfg-seg"><option value="15">15 s</option><option value="25" selected>25 s</option><option value="40">40 s</option></select></div>
       </div>
       <label>Categorías del banco</label>
@@ -308,7 +309,8 @@ const URI = location.origin + location.pathname;
 const CLAVE_CONDUCTOR = '100';
 const RAIZ = 'velada/ahorcado';
 const CRUCE_PATH = 'velada/ahorcadoCruce';
-const MAX = 7;
+const MAX_DEF = 7;
+let MAX = MAX_DEF; // errores permitidos (1 a 10); lo elige el conductor y viaja en el estado (S.maxErr)
 const COLORES = ['#e0344a', '#ffb53d', '#4aa8ff', '#3ecf7a', '#b36bff', '#ff6fb0', '#26c6c6', '#ff7a3d'];
 const colorEq = i => COLORES[i % COLORES.length];
 const lsGet = (k, d) => { try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } };
@@ -381,11 +383,13 @@ function confeti(n){
 // ===== El muñeco =====
 // st = errores (0..7). 0 tranquilo → 7 ahorcado (versión caricatura: se va un fantasmita).
 function figura(st, col){
-  st = Math.max(0, Math.min(MAX, st | 0));
+  // st = errores reales; la figura tiene 8 etapas (0..7): con pocos errores permitidos se salta de etapa más rápido.
+  const errReal = Math.max(0, st | 0);
+  st = errReal >= MAX ? 7 : (errReal <= 0 ? 0 : Math.max(1, Math.min(6, Math.floor(errReal / MAX * 7))));
   const skin = ['#ffd9b0', '#ffd9b0', '#fbd2b0', '#f4cfc0', '#ecd0cc', '#e6d3cf', '#c9e0b4', '#d9dbe8'][st];
   const ropeY = [54, 60, 68, 76, 82, 86, 0, 0][st];
   const cx = 130;
-  let s = '<svg class="fig s' + st + '" viewBox="0 0 220 280" role="img" aria-label="Muñeco con ' + st + ' errores de ' + MAX + '">';
+  let s = '<svg class="fig s' + st + '" viewBox="0 0 220 280" role="img" aria-label="Muñeco con ' + errReal + ' errores de ' + MAX + '">';
   // luna y fondo
   s += '<circle cx="182" cy="46" r="30" fill="#fdf3c4" opacity=".1"/><circle cx="182" cy="46" r="19" fill="#fdf3c4" opacity=".9"/><circle cx="175" cy="42" r="4" fill="#e6d79a"/><circle cx="188" cy="53" r="3" fill="#e6d79a"/>';
   if(st >= 6) s += '<polyline class="rayo" points="196,0 176,60 192,60 170,118" fill="none" stroke="#fff6a8" stroke-width="5" stroke-linejoin="round"/>';
@@ -404,8 +408,9 @@ function figura(st, col){
   const colg = st === 7 ? '<g class="colgado">' : '<g>';
   s += colg;
   if(st < 6) s += '<path d="M130 28V' + ropeY + '" stroke="#c9a66b" stroke-width="4" stroke-dasharray="2 0"/><circle cx="130" cy="' + ropeY + '" r="6" fill="none" stroke="#c9a66b" stroke-width="3.5"/>';
-  else s += '<path d="M130 28V120" stroke="#c9a66b" stroke-width="4"/>';
-  s += '<g class="cuerpo">';
+  else if(st === 6) s += '<path d="M130 28V120" stroke="#c9a66b" stroke-width="4"/>';
+  else s += '<path d="M130 28L109 124M130 28L151 124" stroke="#c9a66b" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="130" cy="28" r="5" fill="#8a6a3a"/>';
+  s += st === 7 ? '<g transform="translate(0,-16)"><g class="cuerpo">' : '<g class="cuerpo">';
   if(st < 7) s += '<ellipse cx="130" cy="246" rx="32" ry="5" fill="#000" opacity=".35"/>';
   // piernas
   const dang = st === 7 ? 6 : 0;
@@ -448,7 +453,7 @@ function figura(st, col){
     s += '<g stroke="#444" stroke-width="3" stroke-linecap="round"><path d="M115 106l12 12M127 106l-12 12M133 106l12 12M145 106l-12 12"/></g><path d="M121 129q9 5 18 0" fill="none" stroke="#7a2a1a" stroke-width="3" stroke-linecap="round"/><path d="M129 131v9" stroke="#ff7a8a" stroke-width="5" stroke-linecap="round"/>';
     s += '<ellipse cx="130" cy="139" rx="21" ry="7" fill="none" stroke="#c9a66b" stroke-width="4"/>';
   }
-  s += '</g></g>';
+  s += st === 7 ? '</g></g></g>' : '</g></g>';
   if(st === 7) s += '<g class="fantasma"><path d="M150 70c0-14 8-22 16-22s16 8 16 22v26l-6-5-5 5-5-5-5 5-5-5-6 5z" fill="#fff" opacity=".9"/><circle cx="161" cy="66" r="2.6" fill="#222"/><circle cx="171" cy="66" r="2.6" fill="#222"/><ellipse cx="166" cy="75" rx="3" ry="4" fill="#222"/></g>';
   s += '</svg>';
   return s;
@@ -456,7 +461,7 @@ function figura(st, col){
 
 // ===== Estado =====
 let S = null, recv = 0, prev = null;
-const vacio = () => ({fase:'espera', ronda:0, rondas:3, modo:'banco', equipos:[], ctx:null, patron:'', cat:'', usadas:[], errores:[], vivos:[], turno:null, autor:null, puntos:[], tl:0, seg:25, palabra:'', ganadorRonda:null, motivo:'', msg:''});
+const vacio = () => ({fase:'espera', ronda:0, rondas:3, maxErr:5, modo:'banco', equipos:[], ctx:null, patron:'', cat:'', usadas:[], errores:[], vivos:[], turno:null, autor:null, puntos:[], tl:0, seg:25, palabra:'', ganadorRonda:null, motivo:'', msg:''});
 const nEq = () => (S && S.equipos ? S.equipos.length : 0);
 
 function pintarPalabra(el, patron, nuevos, final){
@@ -534,7 +539,7 @@ function tickReloj(){
 }
 function aplicar(s){
   const antes = S;
-  S = s || vacio(); recv = Date.now();
+  S = s || vacio(); recv = Date.now(); MAX = Math.max(1, Math.min(10, +S.maxErr || MAX_DEF));
   if(!S.usadas) S.usadas = []; if(!S.errores) S.errores = []; if(!S.vivos) S.vivos = []; if(!S.puntos) S.puntos = []; if(!S.equipos) S.equipos = [];
   if(MODO !== 'celu') pintarEscena();
   efectos(antes, S);
@@ -570,7 +575,7 @@ let jug = {}, reg = {}, procesados = new Set(), faseV = null, cruce = null, cruc
 let PAL = '', usadasBanco = new Set(), turnoHasta = 0, palabraHasta = 0, autoSig = null, loop = null;
 const eqDeNombre = n => { if(!cruce) return null; const p = (cruce.players || []).find(x => x.name === n); return p ? (p.side === 'a' ? 0 : 1) : undefined; };
 function publicar(extra){
-  S = Object.assign(S || vacio(), extra || {});
+  S = Object.assign(S || vacio(), extra || {}); MAX = Math.max(1, Math.min(10, +S.maxErr || MAX_DEF));
   S.tl = turnoHasta ? Math.max(0, (turnoHasta - Date.now()) / 1000) : 0;
   if(sala && rt) rt.set(rf(RAIZ + '/' + sala + '/estado'), S).catch(() => {});
   aplicar(S);
@@ -679,7 +684,7 @@ $('empezar').onclick = () => {
   $('lobby').hidden = true; $('sala-wrap').hidden = false; $('consola').hidden = false;
   cruceJugado = cruce ? cruce.id : null; usadasBanco = new Set(); procesados = new Set();
   const n = equipos.length;
-  publicar({fase:'jugando', ronda:0, rondas:+$('cfg-rondas').value, modo:$('cfg-modo').value, seg:+$('cfg-seg').value, equipos, ctx, puntos:Array(n).fill(0), errores:Array(n).fill(0), vivos:Array(n).fill(true), usadas:[], patron:'', cat:'', turno:null, autor:null, palabra:'', ganadorRonda:null, motivo:'', msg:''});
+  publicar({fase:'jugando', ronda:0, rondas:+$('cfg-rondas').value, maxErr:Math.max(1, Math.min(10, +$('cfg-err').value || 5)), modo:$('cfg-modo').value, seg:+$('cfg-seg').value, equipos, ctx, puntos:Array(n).fill(0), errores:Array(n).fill(0), vivos:Array(n).fill(true), usadas:[], patron:'', cat:'', turno:null, autor:null, palabra:'', ganadorRonda:null, motivo:'', msg:''});
   nuevaRonda();
 };
 function elegirPalabraBanco(){
