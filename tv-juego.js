@@ -346,10 +346,10 @@
     '.tvj-row{display:grid;grid-template-columns:7rem 1fr auto;gap:1rem;align-items:center;padding:.7rem 1.1rem;border-radius:14px;background:rgba(255,255,255,.06);font-size:clamp(.9rem,2.2vh,1.5rem)}' +
     '.tvj-row em{font-style:normal;color:var(--vu-acc,#c8f060);font-weight:800}' +
     '.tvj-empty{margin:auto;text-align:center;display:flex;flex-direction:column;gap:.8rem;align-items:center}' +
-    '#tvj-btn{position:fixed;right:.9rem;bottom:5.2rem;z-index:9200;display:inline-flex;gap:.4rem;align-items:center;padding:.4rem .8rem;border-radius:99px;border:1px solid rgba(255,255,255,.18);background:rgba(10,10,14,.72);color:#f0efe8;font:800 .78rem/1 system-ui,sans-serif;cursor:pointer;opacity:.55;backdrop-filter:blur(6px);transition:opacity .2s}' +
+    '#tvj-btn{position:fixed;right:8.6rem;bottom:2.6rem;z-index:9200;display:inline-flex;gap:.4rem;align-items:center;padding:.4rem .8rem;border-radius:99px;border:1px solid rgba(255,255,255,.18);background:rgba(10,10,14,.72);color:#f0efe8;font:800 .78rem/1 system-ui,sans-serif;cursor:pointer;opacity:.55;backdrop-filter:blur(6px);transition:opacity .2s}' +
     '#tvj-btn:hover,#tvj-btn:focus-visible{opacity:1}' +
     'body.tvj-on #tvj-btn{opacity:.8}' +
-    '#tvj-menu{position:fixed;right:.9rem;bottom:7.8rem;z-index:9210;width:min(340px,86vw);max-height:62vh;overflow:auto;display:none;flex-direction:column;gap:.25rem;padding:.6rem;border-radius:16px;background:rgba(14,14,20,.96);border:1px solid rgba(255,255,255,.16);box-shadow:0 20px 50px rgba(0,0,0,.6)}' +
+    '#tvj-menu{position:fixed;right:.9rem;bottom:5.6rem;z-index:9210;width:min(340px,86vw);max-height:62vh;overflow:auto;display:none;flex-direction:column;gap:.25rem;padding:.6rem;border-radius:16px;background:rgba(14,14,20,.96);border:1px solid rgba(255,255,255,.16);box-shadow:0 20px 50px rgba(0,0,0,.6)}' +
     '#tvj-menu.on{display:flex}' +
     '.tvj-mh{font:800 .68rem/1 system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#c8f060;padding:.3rem .5rem .5rem}' +
     '#tvj-menu button{text-align:left;padding:.55rem .7rem;border-radius:10px;border:1px solid transparent;background:transparent;color:#f0efe8;font:700 .9rem/1.2 system-ui,sans-serif;cursor:pointer}' +
@@ -409,7 +409,7 @@
     '.tvj-rk.playing{box-shadow:0 0 0 2px var(--tc),0 10px 30px color-mix(in srgb,var(--tc) 40%,transparent);animation:tvjLive 1.6s ease-in-out infinite}' +
     '@media (max-width:900px){.tvj-prog{display:none}.tvj-podium{gap:.4rem}}' +
     "@media (max-height:820px){.tvj-medal{display:none}.tvj-big{font-size:1.5rem!important}.tvj-pp{font-size:.8rem}.tvj-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr))}.tvj-mc{padding:.3rem .8rem}.tvj-mr{padding-top:.2rem}.tvj-rules li:nth-child(n+4){display:none}.tvj-foot{margin-bottom:5.2rem!important}.tvj-rk .tvj-avs{display:none}}" +
-    '.tvj-foot{margin-bottom:clamp(4.6rem,9vh,5.6rem)}' +
+    '.tvj-foot{margin-bottom:clamp(4.4rem,8vh,5.2rem)}' +
     '@media (prefers-reduced-motion:reduce){#tvj *,#tvj::before{animation:none!important}}';
   st.textContent += css2;
 

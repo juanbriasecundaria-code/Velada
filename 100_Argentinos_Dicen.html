@@ -389,6 +389,37 @@
   @keyframes patGlow { 0%,100% { box-shadow: 0 0 0 1px rgba(200,240,96,0.5), 0 8px 28px rgba(200,240,96,0.25); } 50% { box-shadow: 0 0 0 1px rgba(200,240,96,0.8), 0 8px 42px rgba(200,240,96,0.5); } }
   @media (prefers-reduced-motion: reduce) { .pat-splash *, .pat-splash-bloom { animation: none !important; opacity: 1 !important; transform: none !important; } }
 
+  /* ===== v2 · mismo lenguaje visual que Guess Movies / ¿Quién lo dijo? ===== */
+  .pat-splash-eyebrow{font-size:12px;letter-spacing:.34em;color:var(--gold)}
+  .pat-splash-icon{font-size:clamp(56px,9vw,92px);margin-bottom:.2rem;filter:drop-shadow(0 8px 24px rgba(245,200,66,.35))}
+  .pat-title{line-height:1.05;gap:.05em}
+  .pat-title .pt-1{font-size:clamp(5.5rem,26vw,13rem);line-height:1;padding:0 .12em .04em;font-weight:900}
+  .pat-title .pt-2{font-size:clamp(1.7rem,7.4vw,4.2rem);line-height:1.1;padding:.04em .1em;-webkit-text-stroke-width:1.6px}
+  .pat-splash-sub{font-size:clamp(14px,2.2vw,19px);font-weight:700}
+  .pat-splash-start{font-size:clamp(16px,2.4vw,20px);padding:.95rem 2.6rem;background:linear-gradient(150deg,#e4ff8a,var(--accent) 55%,#8fcf2a);box-shadow:0 0 0 1px rgba(200,240,96,.5),0 10px 34px rgba(200,240,96,.3)}
+  .pat-splash-bloom{width:90vw;height:90vw;max-width:760px;max-height:760px;background:radial-gradient(circle,rgba(245,200,66,.30),rgba(200,240,96,.14) 45%,transparent 68%)}
+  .mode-gate{gap:2.2rem;overflow:hidden;background:radial-gradient(ellipse 80% 60% at 20% 20%,rgba(96,180,240,.20),transparent 60%),radial-gradient(ellipse 70% 60% at 85% 85%,rgba(245,200,66,.18),transparent 60%),rgba(10,10,14,.82)}
+  .mode-gate:before,.mode-gate:after{position:absolute;font-family:Georgia,serif;font-weight:900;line-height:.7;pointer-events:none;font-size:42vw}
+  .mode-gate:before{content:"%";left:3vw;top:-2vw;color:rgba(96,180,240,.09)}
+  .mode-gate:after{content:"%";right:3vw;bottom:-12vw;color:rgba(245,200,66,.09)}
+  .mode-gate .gate-head,.mode-gate .gate-inner{position:relative;z-index:2}
+  .mode-gate .gate-eye{font-size:12px;font-weight:900;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:.5rem}
+  .mode-gate .gate-title{font-size:clamp(2.4rem,6vw,4rem);font-weight:900;letter-spacing:-.03em;line-height:1.1}
+  .mode-gate .gate-sub{font-size:14px;color:var(--muted);margin-top:.5rem}
+  .mode-gate .gate-inner{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:2.2rem;max-width:880px}
+  .mode-gate .gate-pass{order:3;flex:1 0 100%;justify-content:center}
+  .mode-gate .gate-pass .deck-add-input{max-width:240px}
+  .mode-gate .gate-hint{order:4;flex:1 0 100%;margin-top:1.6rem}
+  .mode-gate .gate-btn{position:relative;width:min(380px,86vw);min-height:170px;padding:1.6rem 1.8rem;font-size:28px;font-weight:900;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.45rem;box-shadow:0 16px 40px rgba(0,0,0,.5);transition:transform .18s}
+  .mode-gate .gate-btn:hover{transform:translateY(-6px) rotate(-.8deg)}
+  .mode-gate .gate-btn-sub{font-size:13px;font-weight:700;opacity:.9}
+  .mode-gate .gate-cond .gate-btn-sub{color:#eaf5ff}
+  .mode-gate .gate-cond{background:linear-gradient(145deg,#6cc2ff,#2f7fc9);color:#fff;border-radius:30px 30px 30px 6px}
+  .mode-gate .gate-cond:after{content:"";position:absolute;left:22px;bottom:-23px;width:0;height:0;border:0;border-top:24px solid #2f7fc9;border-left:4px solid transparent;border-right:14px solid transparent}
+  .mode-gate .gate-part{background:linear-gradient(145deg,#ffd95a,#f0b429);color:#2a1d00;border-radius:30px 30px 6px 30px;margin-top:1.4rem}
+  .mode-gate .gate-part:after{content:"";position:absolute;right:22px;bottom:-23px;width:0;height:0;border:0;border-top:24px solid #f0b429;border-right:4px solid transparent;border-left:14px solid transparent}
+  @media (max-width:600px){.mode-gate{overflow-y:auto;justify-content:flex-start;padding-top:2.5rem;gap:1.6rem}.mode-gate .gate-inner{gap:2rem}.mode-gate .gate-btn{min-height:130px;font-size:24px}}
+
 /* ── 100 ARGENTINOS — SURVEY BARS BACKGROUND ── */
 .cad-bars-bg {
   position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
@@ -949,7 +980,7 @@ body.vb-clean .vb-peek { display: flex; }
   <div class="pat-splash-bloom"></div>
   <div class="pat-splash-inner">
     <div class="pat-splash-eyebrow">La Velada del Año</div>
-    <div class="pat-splash-icon">🪄</div>
+    <div class="pat-splash-icon">📊</div>
     <h1 class="pat-title"><span class="pt-1">100</span><span class="pt-2">Argentinos Dicen</span></h1>
     <div class="pat-splash-sub">Adiviná qué respondió la gente</div>
     <button class="pat-splash-start" onclick="dismissSplash()"><span style="font-size:0.8em">▶</span> Comenzar</button>
@@ -962,14 +993,24 @@ body.vb-clean .vb-peek { display: flex; }
 
 <!-- ── PORTÓN DE MODOS ── -->
 <div class="mode-gate" id="mode-gate">
+  <div class="gate-head">
+    <div class="gate-eye">100 Argentinos Dicen</div>
+    <div class="gate-title">Elegí tu rol</div>
+    <div class="gate-sub">El conductor maneja las preguntas · Los participantes ven la pantalla</div>
+  </div>
   <div class="gate-inner">
-    <div class="gate-title">¿Qué es esta pantalla?</div>
-    <button class="gate-btn gate-cond" onclick="gateConductor()">🔒 Conductor</button>
+    <button class="gate-btn gate-cond" onclick="gateConductor()">
+      🎤 Conductor
+      <span class="gate-btn-sub">Controlás el juego y las respuestas</span>
+    </button>
     <div class="gate-pass" id="gate-pass" style="display:none">
       <input id="gate-pass-input" class="deck-add-input" type="password" placeholder="Contraseña" onkeydown="if(event.key==='Enter')gateCheckPass()">
       <button class="deck-add-btn" onclick="gateCheckPass()">Entrar</button>
     </div>
-    <button class="gate-btn gate-part" onclick="applyMode('participant')">📺 Participantes (TV)</button>
+    <button class="gate-btn gate-part" onclick="applyMode('participant')">
+      📺 Participantes
+      <span class="gate-btn-sub">Pantalla para el TV o tu celu</span>
+    </button>
     <div class="gate-hint">El conductor maneja esta ventana (notebook). La de participantes va al TV por HDMI.</div>
   </div>
 </div>
