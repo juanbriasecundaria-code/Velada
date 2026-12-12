@@ -380,6 +380,8 @@ html{background:#190907}
 .celu .celu-acc .acc.confirmar{flex:1 1 100%;min-height:3.2rem;font-size:1.05rem}
 .celu .linea.vert{padding-bottom:10rem}
 </style>
+<link rel="stylesheet" href="velada-ui.css">
+<script src="velada-sfx.js"></script>
 </head>
 <body>
 <main>
@@ -1377,10 +1379,38 @@ async function resolver(x, otra){
   return r;
 }
 async function sonar(t, pos){
+  const dev = encodeURIComponent($('disp').value);
   const body = {uris:[t.uri]};
-  if(pos !== undefined) body.position_ms = pos;
-  else if($('c-azar').checked && t.dur > 70000) body.position_ms = Math.floor(t.dur * (.12 + Math.random() * .45));
-  await api('/me/player/play?device_id=' + encodeURIComponent($('disp').value), {method:'PUT', body:JSON.stringify(body)});
+  let pedida = null;
+  if(pos !== undefined) pedida = pos;
+  else if($('c-azar').checked){
+    // Las canciones guardadas en versiones viejas no traen la duración: se la pedimos a Spotify.
+    if(!(t.dur > 0)){
+      try{
+        const id = String(t.uri).split(':').pop();
+        const j = await api('/tracks/' + id);
+        if(j && j.duration_ms){
+          t.dur = j.duration_ms;
+          const cache = lsGet('rk_uris', {});
+          Object.keys(cache).forEach(k => { if(cache[k] && cache[k].uri === t.uri) cache[k].dur = t.dur; });
+          lsSet('rk_uris', cache);
+        }
+      }catch(e){}
+    }
+    if(t.dur > 70000) pedida = Math.floor(t.dur * (.12 + Math.random() * .45));
+  }
+  if(pedida != null && pedida > 0) body.position_ms = pedida;
+  await api('/me/player/play?device_id=' + dev, {method:'PUT', body:JSON.stringify(body)});
+  // Si el dispositivo estaba dormido Spotify a veces ignora el punto de inicio: lo verificamos y, si hace falta, saltamos.
+  if(pedida != null && pedida > 0){
+    setTimeout(async () => {
+      try{
+        const e = await api('/me/player');
+        if(e && e.item && e.item.uri === t.uri && e.progress_ms < pedida - 8000)
+          await api('/me/player/seek?position_ms=' + pedida + '&device_id=' + dev, {method:'PUT'});
+      }catch(e){}
+    }, 1200);
+  }
 }
 
 // ===== Sonidos (WebAudio) =====
