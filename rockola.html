@@ -1400,16 +1400,38 @@ async function sonar(t, pos){
     if(t.dur > 70000) pedida = Math.floor(t.dur * (.12 + Math.random() * .45));
   }
   if(pedida != null && pedida > 0) body.position_ms = pedida;
-  await api('/me/player/play?device_id=' + dev, {method:'PUT', body:JSON.stringify(body)});
-  // Si el dispositivo estaba dormido Spotify a veces ignora el punto de inicio: lo verificamos y, si hace falta, saltamos.
-  if(pedida != null && pedida > 0){
-    setTimeout(async () => {
-      try{
-        const e = await api('/me/player');
-        if(e && e.item && e.item.uri === t.uri && e.progress_ms < pedida - 8000)
-          await api('/me/player/seek?position_ms=' + pedida + '&device_id=' + dev, {method:'PUT'});
-      }catch(e){}
-    }, 1200);
+  if(!(pedida > 0)){ await api('/me/player/play?device_id=' + dev, {method:'PUT', body:JSON.stringify(body)}); return; }
+
+  // Carga en silencio: bajamos el volumen, damos play, esperamos a que de verdad esté en el punto sorteado
+  // (si Spotify lo ignora, saltamos nosotros) y recién ahí devolvemos el volumen. Así no se oye el arranque.
+  let vol = null;
+  try{
+    const e0 = await api('/me/player');
+    if(e0 && e0.device && typeof e0.device.volume_percent === 'number') vol = e0.device.volume_percent;
+  }catch(e){}
+  let silenciado = false;
+  if(vol !== null && vol > 0){
+    try{ await api('/me/player/volume?volume_percent=0&device_id=' + dev, {method:'PUT'}); silenciado = true; }catch(e){}
+  }
+  try{
+    aviso('Cargando la canción…');
+    await api('/me/player/play?device_id=' + dev, {method:'PUT', body:JSON.stringify(body)});
+    const t0 = Date.now();
+    let saltado = false;
+    while(Date.now() - t0 < 4500){
+      await new Promise(r => setTimeout(r, 300));
+      let e = null;
+      try{ e = await api('/me/player'); }catch(x){}
+      if(!e || !e.item || e.item.uri !== t.uri) continue;
+      if(e.progress_ms >= pedida - 3000) break;
+      if(!saltado){ saltado = true; try{ await api('/me/player/seek?position_ms=' + pedida + '&device_id=' + dev, {method:'PUT'}); }catch(x){} }
+    }
+  } finally {
+    if(silenciado){
+      await new Promise(r => setTimeout(r, 250));
+      try{ await api('/me/player/volume?volume_percent=' + vol + '&device_id=' + dev, {method:'PUT'}); }catch(e){}
+    }
+    aviso('');
   }
 }
 
