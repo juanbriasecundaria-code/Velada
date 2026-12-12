@@ -384,7 +384,7 @@ body.celu .mal .placa{font-size:1.05rem}
 'use strict';
 const $ = id => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
-const MODO = qs.has('tv') ? 'tv' : (qs.has('celu') || qs.has('sala')) ? 'celu' : 'host';
+const MODO = qs.has('tv') ? 'tv' : (qs.has('celu') || qs.has('sala') || qs.has('player') || qs.has('match')) ? 'celu' : 'host';
 const URI = location.origin + location.pathname;
 const CLAVE_CONDUCTOR = '100';
 const RAIZ = 'velada/deal';
