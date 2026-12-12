@@ -4209,6 +4209,10 @@ table.ranking tr:hover td:nth-child(2){background:#202029}
 .dia-ed-wrap>summary::-webkit-details-marker{display:none}
 .dia-ed-wrap[open]>summary{border-bottom:1px solid var(--border2,rgba(255,255,255,.14))}
 .dia-ed-wrap .dia-editor{border:0;margin:0;border-radius:0}
+/* Fases nuevas: mismo color y jerarquía que la Fase grupal */
+.page[data-fx]{--ph:var(--info,#60b4f0)}
+.page[data-fx] .section-title{color:var(--ph)}
+.page[data-fx] .fx-next>div{border-left:4px solid var(--ph)}
 /* Fase grupal: jerarquía en 4 niveles, color de fase azul */
 #page-fase2{--ph:var(--info,#60b4f0)}#page-fase2.active{display:flex;flex-direction:column}
 #page-fase2>:nth-child(1){order:1}#page-fase2>:nth-child(2){order:2}
@@ -8019,7 +8023,7 @@ let _whoFilter = { f1: '', f2: '' };
 function setWhoFilter(phase, value) {
   _whoFilter[phase] = value;
   try { localStorage.setItem('ndj_who_' + phase, value); } catch(e) {}
-  if (phase === 'f1') renderFase1(); else renderFase2();
+  if (phase === 'f1') renderFase1(); else if (phase === 'f2') renderFase2(); else if (window.FasesExtra) FasesExtra.render(); else renderFase2();
 }
 
 function renderMyNext(phase) {
@@ -8041,7 +8045,7 @@ function renderMyNext(phase) {
   const idx = parseInt(who);
   const fixture = phaseCtx(phase).fixture;
   const stateMap = phaseCtx(phase).store;
-  const games = phase === 'f1' ? GAMES_F1 : (RULES_CONFIG ? RULES_CONFIG.f2.map(g => g.name) : []);
+  const games = phase === 'f1' ? GAMES_F1 : (phase === 'f2' ? (RULES_CONFIG ? RULES_CONFIG.f2.map(g => g.name) : []) : phaseCtx(phase).games);
   const mine = fixture.filter(([r, a, b]) => a === idx || b === idx);
   const pending = mine.filter(([r, a, b]) => !stateMap[`${r}-${a}-${b}`]).sort((x, y) => x[0] - y[0]);
 

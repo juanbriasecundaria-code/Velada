@@ -157,11 +157,13 @@
     var h = '<div class="stats-grid"><div class="stat-card"><div class="stat-num">' + done + '</div><div class="stat-label">Duelos jugados</div></div>' +
       '<div class="stat-card"><div class="stat-num">' + (fixture.length - done) + '</div><div class="stat-label">Pendientes</div></div>' +
       '<div class="stat-card"><div class="stat-num">' + (rk[0] ? rk[0].pts : 0) + '</div><div class="stat-label">Puntaje líder</div></div></div>';
+    var B_stats = h; h = '';
 
     if (typeof RoundPlan !== 'undefined' && RoundPlan.impostorOn(state, p.id)) {
       var ic = RoundPlan.impostorClosed(state, p.id), ip = (state.impostor && state.impostor.rounds || []).filter(function (r) { return r.phase === p.id; }).length;
       h += '<div class="card" style="padding:0.7rem 0.9rem;margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;gap:0.6rem;flex-wrap:wrap"><span style="font-size:13px">🕵️ Esta fase incluye el <b>Impostor</b> · ' + (ic ? '<span style="color:var(--success)">✓ Cargado</span>' : ip + ' ronda' + (ip === 1 ? '' : 's') + ' jugada' + (ip === 1 ? '' : 's') + ' · pendiente') + '</span><button class="btn btn-ghost" style="font-size:12px" onclick="goTab(\'impostor\')">Ir al Impostor →</button></div>';
     }
+    var B_imp = h; h = '';
     // ── Configuración (mismo panel colapsable que la Fase grupal) ──
     h += '<details class="control-panel" id="fx-config-' + p.id + '" style="margin-bottom:1.25rem"' + (cfgOpen[p.id] ? ' open' : '') + ' ontoggle="FasesExtra.cfgOpen(\'' + p.id + '\',this.open)"><summary><span class="control-panel-title">🎛️ Configuración de ' + esc(p.nombre) +
       '<span class="control-panel-sub" style="display:block;font-weight:500">' + (p.tipo === 'individual' ? 'Individual' : 'Grupal') + ' · juegos, clasificación y puntos</span></span><span class="rule-chevron">▾</span></summary><div class="control-panel-body">';
@@ -179,8 +181,10 @@
       (p.tipo === 'individual' ? '<label>Se agrupan de a <input type="number" min="1" max="6" value="' + p.clasifican.tamanoGrupo + '" style="width:3.5rem" onchange="FasesExtra.setQual(\'' + p.id + '\',\'tamanoGrupo\',this.value)"></label>' : '') +
       '</div><div style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;font-size:13px;margin-top:0.6rem"><b>Puntos</b><label>Victoria <input type="number" min="0" max="20" value="' + P.win + '" style="width:3.5rem" onchange="FasesExtra.setPts(\'' + p.id + '\',\'win\',this.value)"></label><label>Empate <input type="number" min="0" max="20" value="' + P.draw + '" style="width:3.5rem" onchange="FasesExtra.setPts(\'' + p.id + '\',\'draw\',this.value)"></label></div></div>';
     h += '<div style="margin-top:0.9rem;display:flex;gap:0.5rem;flex-wrap:wrap"><button class="btn" onclick="FasesExtra.rename(\'' + p.id + '\')">Renombrar</button><button class="btn" style="color:var(--danger,#ff5f5f)" onclick="FasesExtra.remove(\'' + p.id + '\')">Eliminar fase</button></div></div></details>';
+    var B_cfg = h; h = '';
 
     h += comodinesHtml(p);
+    var B_como = h; h = '';
 
     h += '<div id="podium-fx-' + p.id + '"></div>';
 
@@ -203,6 +207,7 @@
           (typeof playerAvatarHtml === 'function' ? playerAvatarHtml(r.n, r.i) : '') + '<span>' + esc(r.n) + '</span>' + (cl ? '<span class="classifica-tag">★ Clasifica</span>' : '') + '</div></td>' +
           cells + cell(r.bets) + cell(r.como) + '<td style="text-align:right"><span class="total-pts">' + r.pts + '</span></td></tr>';
       }).join('') + '</tbody></table></div></div>';
+    var B_rank = h; h = '';
 
     // ── Fixture (mismas filas y chips que la Fase grupal) ──
     var digital = function (m) { return typeof BuzzerRounds !== 'undefined' && !!BuzzerRounds.gameId(games[m[3]]); };
@@ -234,13 +239,29 @@
       h += '</div>';
     });
     h += '</div>';
+    var B_fix = h; h = '';
 
-    h += betsHtml(p);
+    var B_bets = betsHtml(p);
     // Ajustes manuales de puntos
     var adj = phaseAdjust(p.id);
     h += '<div class="section-header" style="margin-top:1.25rem"><span class="section-title">Ajustes manuales de puntos</span></div><div class="card" style="padding:0.75rem"><div style="display:flex;gap:0.4rem;flex-wrap:wrap"><select id="fx-adj-n-' + p.id + '" class="rule-edit-input">' + names.map(function (n, i) { return '<option value="' + i + '">' + esc(n) + '</option>'; }).join('') + '</select><input id="fx-adj-p-' + p.id + '" type="number" value="1" style="width:4rem"><input id="fx-adj-l-' + p.id + '" class="rule-edit-input" placeholder="Motivo (opcional)"><button class="btn" onclick="FasesExtra.addAdjust(\'' + p.id + '\')">Agregar</button></div>' +
       adj.map(function (a) { return '<div style="display:flex;gap:0.5rem;align-items:center;font-size:13px;padding:0.25rem 0"><span style="flex:1">' + esc(a.name) + ' · <b>' + (a.pts > 0 ? '+' : '') + a.pts + '</b>' + (a.label ? ' · ' + esc(a.label) : '') + '</span><button class="btn" onclick="FasesExtra.removeAdjust(\'' + p.id + '\',' + a.id + ')">✕</button></div>'; }).join('') + '</div>';
-    return h;
+    var wrapStats = '<div style="margin-top:1.5rem">' + B_stats + '</div>';
+    return nextHtml(p) + '<div id="my-next-' + p.id + '" style="margin-bottom:0.75rem"></div>' + B_imp + B_bets + B_rank + B_fix + h + wrapStats + B_como + B_cfg;
+  }
+
+  // Barra "Próximo" (igual que la de la Fase grupal)
+  function nextHtml(p) {
+    var res = phaseResults(p.id), names = roster(p), games = p.games || [], next = (p.fixture || []).filter(function (m) { return !res[key(m)]; })[0];
+    if (!next) return '';
+    var g = games[next[3]] || '—', c = gameColors(g), A = names[next[1]] || '?', B = names[next[2]] || '?';
+    var rounds = []; (p.fixture || []).forEach(function (m) { if (rounds.indexOf(m[0]) < 0) rounds.push(m[0]); }); rounds.sort(function (a, b) { return a - b; });
+    return '<div class="fx-next" style="margin-bottom:0.75rem"><div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;background:var(--surface2);border:1.5px solid var(--accent);border-radius:var(--radius);padding:0.7rem 1rem">' +
+      '<span class="dot-indicator fase2" style="flex-shrink:0"></span><span style="font-size:10px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent);white-space:nowrap">Próximo</span>' +
+      '<span style="background:' + c[0] + ';color:' + c[1] + ';font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;white-space:nowrap">' + esc(g) + '</span>' +
+      '<span style="font-size:14px;font-weight:700;color:var(--text);flex:1;min-width:0">' + first(A) + ' <span style="color:var(--muted);font-weight:500;font-size:12px">vs</span> ' + first(B) + '</span>' +
+      '<span style="font-size:11px;color:var(--muted);white-space:nowrap">Ronda ' + (rounds.indexOf(next[0]) + 1) + '</span>' +
+      '<button class="btn" style="flex:0 0 auto;width:auto;padding:0.35rem 0.85rem" onclick="openModal(\'' + p.id + '\',\'' + jsq(key(next)) + '\',\'' + jsq(g) + '\',\'' + jsq(A) + '\',\'' + jsq(B) + '\',' + next[1] + ',' + next[2] + ')">Cargar</button></div></div>';
   }
 
   function newHtml() {
@@ -273,6 +294,7 @@
     extras().forEach(function (p) {
       var el = document.getElementById('page-fx-' + p.id); if (!el) return;
       el.innerHTML = pageHtml(p);
+      if (typeof renderMyNext === 'function') { try { renderMyNext(p.id); } catch (e) { console.warn('[mi-proximo]', e); } }
       // Podio animado en vivo, el mismo que la Fase grupal.
       if (typeof renderPodium === 'function') { try { renderPodium('podium-fx-' + p.id, ranking(p).map(function (r) { return { n: r.n, i: r.i, pts: { total: r.pts } }; }), p.id); } catch (e) { console.warn('[podio]', e); } }
     });
