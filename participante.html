@@ -748,6 +748,14 @@ a[href*="buzzer"],a[href*="index.html"][class*="buzz"]{box-shadow:0 10px 30px -1
 @keyframes sfBurst{0%{opacity:1;transform:translate(-50%,-50%) scale(.4)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.2)}}
 .gr-mov.sube{animation:sfUp .9s ease-in-out 4}
 @media (prefers-reduced-motion:reduce){#subida-fx *,.gr-mov.sube{animation:none!important}}
+
+/* ===== v5: vista Individual / Grupal ===== */
+.yo-seg{display:flex;gap:.35rem;padding:.3rem;margin:.2rem auto 1rem;max-width:340px;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid var(--border2)}
+.yo-seg-btn{flex:1;padding:.55rem .6rem;border-radius:99px;border:0;background:transparent;color:var(--muted);font:800 13px inherit;font-family:inherit;cursor:pointer;transition:background .2s,color .2s}
+.yo-seg-btn.on{background:var(--tc,#c8f060);color:#0c0c12;box-shadow:0 4px 14px -4px var(--tc,rgba(200,240,96,.6))}
+.yo-sec{display:contents}
+#app[data-yo="ind"] .yo-grp,#app[data-yo="grp"] .yo-ind{display:none!important}
+.yo-empty-t{font-size:13px;color:var(--muted);line-height:1.5;margin-top:.4rem}
 </style>
 </head>
 <body>
@@ -2077,17 +2085,31 @@ function renderDashboard(myName) {
   const jugadosF1 = (F1_FIXTURE || []).filter(m => (latestState.f1 || {})[m[0]+'-'+m[1]+'-'+m[2]]).length;
   const nocheAvanzada = F2_FIXTURE.filter(m=>(latestState.f2||{})[m[0]+'-'+m[1]+'-'+m[2]]).length >= 3;
 
+  const hasTeam = teamIdx >= 0;
+  let yoMode = 'ind';
+  try { yoMode = localStorage.getItem('ndj_yo_mode') || 'ind'; } catch (e) {}
+  if (yoMode !== 'grp' || !hasTeam) yoMode = 'ind';
+  const teamName = hasTeam ? TEAMS[teamIdx] : '';
+  const tcol = (typeof teamColorOfPlayer==='function') ? teamColorOfPlayer(myName) : null;
+  const headName = yoMode === 'grp' ? teamName.replace(/\s*\/\s*/g, ' & ') : myName;
+  if (app.dataset) app.dataset.yo = yoMode;
+
   app.innerHTML = `
     <div class="gh-header">
-      <div class="gh-avatar-wrap" style="${(typeof teamColorOfPlayer==='function'?teamColorOfPlayer(myName):null)?'--tc:'+(typeof teamColorOfPlayer==='function'?teamColorOfPlayer(myName):null):''}">${avatarHtml(myName, 64)}${(typeof teamColorOfPlayer==='function'?teamColorOfPlayer(myName):null)&&teamIdx>=0?'<span class="gh-team-chip">'+escapeHtml(TEAMS[teamIdx].replace('/',' & '))+'</span>':''}</div>
+      <div class="gh-avatar-wrap" style="${tcol ? '--tc:' + tcol : ''}">${avatarHtml(yoMode === 'grp' ? teamName : myName, 64)}${tcol && hasTeam ? '<span class="gh-team-chip">' + escapeHtml(yoMode === 'grp' ? 'Equipo' : teamName.replace(/\s*\/\s*/g, ' & ')) + '</span>' : ''}</div>
       <div class="gh-eyebrow">🎮 La Velada del Año</div>
-      <div class="gh-title">Hola, ${escapeHtml(myName)} 👋</div>
+      <div class="gh-title">${yoMode === 'grp' ? escapeHtml(headName) : 'Hola, ' + escapeHtml(myName) + ' 👋'}</div>
     </div>
+    ${hasTeam ? `<div class="yo-seg" role="tablist"><button class="yo-seg-btn${yoMode === 'ind' ? ' on' : ''}" data-yo="ind" role="tab">👤 Individual</button><button class="yo-seg-btn${yoMode === 'grp' ? ' on' : ''}" data-yo="grp" role="tab">👥 Grupal</button></div>` : ''}
 
+    <div class="yo-sec yo-grp">
     ${safeBlock(() => renderResumen(myName, myIdx, teamIdx))}
     ${renderNextHero(myIdx, teamIdx)}
     ${safeBlock(() => renderMyFinalPath(myName, teamIdx))}
+    </div>
+    <div class="yo-sec yo-ind">
     ${safeBlock(() => renderMomento(myName, myIdx))}
+    </div>
 
     <a class="gh-buzz-link" href="index.html">
       <span class="gbl-emoji">🔔</span>
@@ -2095,14 +2117,16 @@ function renderDashboard(myName) {
       <span class="gbl-arrow">›</span>
     </a>
 
-    ${((latestState.impostor||{}).rounds||[]).length ? renderImpostorCard(myName) : ''}
-    ${teamIdx >= 0 ? renderPhaseCard('f2', teamIdx, myName) : ''}
-
-    ${teamIdx >= 0 ? safeBlock(() => renderBetCardF2(myName, teamIdx)) : ''}
-    ${typeof renderBetCardsX === 'function' ? safeBlock(() => renderBetCardsX(myName)) : ''}
-
+    <div class="yo-sec yo-ind">
+    ${((latestState.impostor||{}).rounds||[]).length ? renderImpostorCard(myName) : '<div class="card yo-empty"><div class="card-head"><span class="card-label accent-label">Tu juego individual</span></div><div class="yo-empty-t">Todavía no hay resultados individuales. Cuando se juegue el Impostor vas a ver tu ranking y tus puntos acá.</div></div>'}
+    ${typeof renderBetCardsX === 'function' ? safeBlock(() => renderBetCardsX(myName, 'ind')) : ''}
     ${safeBlock(() => renderMiiCard(myName, teamIdx >= 0 ? TEAMS[teamIdx] : null))}
+    </div>
 
+    <div class="yo-sec yo-grp">
+    ${teamIdx >= 0 ? renderPhaseCard('f2', teamIdx, myName) : ''}
+    ${teamIdx >= 0 ? safeBlock(() => renderBetCardF2(myName, teamIdx)) : ''}
+    ${typeof renderBetCardsX === 'function' ? safeBlock(() => renderBetCardsX(myName, 'grp')) : ''}
     ${nocheAvanzada && teamIdx >= 0 ? `<div class="gh-cert-card team">
       <div class="gh-cert-card-emoji">🏆</div>
       <div class="gh-cert-card-text">
@@ -2111,6 +2135,8 @@ function renderDashboard(myName) {
       </div>
       <button class="gh-cert-btn" id="gh-cert-btn-team">Ver certificado</button>
     </div>` : ''}
+    </div>
+    <div class="yo-sec yo-ind">
     <details class="gh-acc" data-acc-key="wall"${accOpen('wall', false) ? ' open' : ''}>
       <summary class="gh-acc-summary">
         <span class="gh-acc-summary-left">
@@ -2125,6 +2151,7 @@ function renderDashboard(myName) {
         <div class="gh-wall-status" id="gh-wall-status"></div>
       </div>
     </details>
+    </div>
     <div class="gh-footer"><span class="gh-dot"></span><span class="gh-connection${liveFromCache || !navigator.onLine ? ' cached' : ''}">${connectionStatusHtml()}</span><br>
       <button class="gh-switch" id="gh-switch-btn">Cambiar de jugador</button>
     </div>
@@ -2140,6 +2167,11 @@ function renderDashboard(myName) {
     el.classList.add('gh-in');
   });
 
+  if (app.querySelectorAll) app.querySelectorAll('.yo-seg-btn').forEach(btn => btn.addEventListener('click', () => {
+    try { localStorage.setItem('ndj_yo_mode', btn.dataset.yo); } catch (e) {}
+    renderDashboard(myName);
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+  }));
   document.getElementById('gh-switch-btn').addEventListener('click', () => {
     localStorage.removeItem('ndj_guest_who');
     globalThis._dashAnimWho = null;
@@ -2568,9 +2600,9 @@ function myBetTallyX(ph, myName) {
   Object.keys(rPts).forEach(rd => { if (rBlown[rd]) lost += rPts[rd]; });
   return { hits, misses, blown: lost > 0, lost, pending, net: hits - lost };
 }
-function renderBetCardsX(myName) {
+function renderBetCardsX(myName, mode) {
   if (typeof FasesView === 'undefined') return '';
-  return FasesView.extras(latestState).filter(ph => (ph.fixture || []).length).map(ph => {
+  return FasesView.extras(latestState).filter(ph => (ph.fixture || []).length).filter(ph => !mode || ((ph.tipo === 'individual') === (mode === 'ind'))).map(ph => {
     const bw = (latestState.betWindowX || {})[ph.id] || { open: false, round: 0 };
     const bets = (latestState.betsX || {})[ph.id] || {}, res = latestState[ph.id] || {}, names = betRosterX(ph), me = myIdxX(ph, myName);
     const indiv = ph.tipo === 'individual';
