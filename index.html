@@ -147,6 +147,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 
 /* ── BUZZ SCREEN ── */
 #buzz-screen{position:relative}
+.au-debate{position:fixed;right:14px;top:14px;z-index:9100;border:1.5px solid var(--gold,#f5c842);background:rgba(20,16,4,.94);color:var(--gold,#f5c842);border-radius:99px;padding:.7rem 1.1rem;font:800 14px system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 .au-sheet{position:fixed;left:0;right:0;bottom:0;z-index:600;padding:1rem 1rem calc(1rem + env(safe-area-inset-bottom));background:rgba(15,15,19,.97);border-top:2px solid var(--accent,#c8f060);border-radius:22px 22px 0 0;box-shadow:0 -14px 44px rgba(0,0,0,.6);text-align:center}
 .au-k{font-size:11px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:var(--accent,#c8f060)}
 .au-q{font-size:1.15rem;font-weight:800;margin:.35rem 0 .7rem}
@@ -749,6 +750,7 @@ body:has(#buzz-screen.active) #main-carousel-bg{opacity:0!important;transition:o
     <div class="bzc-label">Preparate…</div>
   </div>
   <!-- Conductor automático: caja de respuesta del que tiene el turno -->
+  <button class="au-debate" id="au-debate" style="display:none" onclick="autoDebate()">⚖️ Debatir</button>
   <div class="au-sheet" id="au-sheet" style="display:none">
     <div class="au-k">🎤 Tu turno</div>
     <div class="au-q" id="au-q">Escribí tu respuesta</div>
@@ -1286,8 +1288,13 @@ function autoPhoneBind(){
   if(!fbRef || !currentGame || !window.ConductorAuto) return;
   try{
     _autoRef = fbRef.root.child('velada/auto/' + currentGame + '/info');
-    _autoRef.on('value', s => { _autoInfo = s.val() || {}; if(_bzLast) autoPhoneSync(_bzLast); });
+    _autoRef.on('value', s => { _autoInfo = s.val() || {}; const b=document.getElementById('au-debate'); if(b) b.style.display=_autoInfo.on?'block':'none'; if(_bzLast) autoPhoneSync(_bzLast); });
   }catch(e){}
+}
+function autoDebate(){
+  if(!fbRef || !currentGame) return;
+  try{ fbRef.root.child('velada/auto/' + currentGame + '/debate').set({ts:Date.now(),by:bzMyName||bzTeam||''}); }catch(e){}
+  const b=document.getElementById('au-debate'); if(b){ b.textContent='⚖️ Pedido enviado'; setTimeout(()=>{b.textContent='⚖️ Debatir';},2500); }
 }
 function autoMyTurn(d){
   if(!window.ConductorAuto || !_autoInfo || !_autoInfo.on) return null;

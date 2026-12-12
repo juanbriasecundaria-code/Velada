@@ -8,7 +8,7 @@
   var G = 'movies', on = false, bound = false;
   var aref = null, buzz = {}, handled = {}, ph = null, timers = [], judged = null;
 
-  function ready() { return typeof MODE !== 'undefined' && MODE === 'conductor' && typeof fbRef !== 'undefined' && fbRef && typeof fbDb !== 'undefined' && fbDb; }
+  function ready() { return ConductorAuto.picked(G) && typeof MODE !== 'undefined' && MODE === 'conductor' && typeof fbRef !== 'undefined' && fbRef && typeof fbDb !== 'undefined' && fbDb; }
   function later(fn, ms) { var t = setTimeout(fn, ms); timers.push(t); return t; }
   function clearTimers() { timers.forEach(clearTimeout); timers = []; }
   function accepted(c) {
@@ -19,6 +19,7 @@
     if (c.artist) out.push(String(c.artist));
     return out;
   }
+  function hasBonus(c) { return !!(c && (c.type === 'movie' || c.type === 'song') && c.bonusQ && String(c.bonusQ).trim() && c.bonusOptions && c.bonusOptions.length); }
   function label(team) {
     if (GROUP) return String(team);
     return team === 'a' ? nameA : nameB;
@@ -27,6 +28,10 @@
     if (!aref) return;
     var c = currentCard();
     if (!on || !c) { aref.child('info').set({ on: false }); return; }
+    if (ph && ph.stage === 'bonus' && hasBonus(c)) {
+      aref.child('info').set({ on: true, card: (c.id != null ? c.id : cardIdx) + '-bonus', options: c.bonusOptions.slice(), prompt: '🎯 Bonus: ' + c.bonusQ });
+      return;
+    }
     aref.child('info').set({ on: true, card: c.id != null ? c.id : cardIdx, options: [], prompt: c.type === 'song' ? '¿Qué canción es?' : '¿Qué película es?' });
   }
   function status(text, withDebate) {
@@ -35,7 +40,7 @@
   }
   function resetCard() {
     clearTimers();
-    ph = { id: (currentCard() || {}).id, done: false, opened: false };
+    ph = { id: (currentCard() || {}).id, done: false, opened: false, stage: 'main' };
     judged = null; publishInfo();
   }
   function reveal() { if (!revealed) toggleReveal(); }
@@ -43,7 +48,9 @@
   function goNext() {
     if (!on) return;
     nextAfterReveal();
+    if (order.length > 1) randomCard();   // las cartas salen al azar
     if (!order.length) { ConductorAuto.hud('🏁 Se jugaron todas las cartas'); return; }
+    if (order.length > 1) randomCard();   // carta al azar entre las que quedan
     resetCard(); status('Próxima carta…');
     later(function () { if (on && !revealed) { toggleReveal(); ph.opened = true; status('Buzzer abierto · esperando'); armIdle(); } }, 2500);
   }
@@ -56,21 +63,52 @@
     ph.done = true; clearTimers(); stopTimer();
     var c = currentCard();
     phase = 'reveal'; activeBuzzer = null; fbLock(); syncPhaseUI(); sendState();
-    status(msg + ' · era «' + (c ? c.title : '') + '» · siguiente en 7 s', true);
-    later(goNext, 7000);
+    status(msg + ' · era «' + (c ? c.title : '') + '»' + (hasBonus(c) ? ' · ahora la pregunta bonus' : ' · siguiente en 7 s'), true);
+    advance();
   }
   function finishOk(msg) {
     if (!ph || ph.done) return;
     ph.done = true; clearTimers();
-    status(msg + ' · siguiente en 7 s', true);
-    later(goNext, 7000);
+    status(msg + (hasBonus(currentCard()) ? ' · ahora la pregunta bonus' : ' · siguiente en 7 s'), true);
+    advance();
+  }
+  // Después de la película/canción: si la carta tiene pregunta bonus, va la bonus; si no, a la próxima.
+  function advance() {
+    if (ph && ph.stage === 'main' && hasBonus(currentCard())) later(startBonus, 4500);
+    else later(goNext, 7000);
+  }
+  function startBonus() {
+    if (!on || !ph) return;
+    var c = currentCard(); if (!hasBonus(c)) return goNext();
+    clearTimers(); stopTimer();
+    ph.stage = 'bonus'; ph.done = false; ph.opened = true; judged = null;
+    phase = 'idle'; activeBuzzer = null;
+    if (!bonusShown) toggleBonusShown();          // la pregunta aparece en la pantalla de participantes
+    syncPhaseUI(); sendState();
+    publishInfo();
+    fbOpenBuzzer();
+    status('🎯 Pregunta bonus · buzzer abierto');
+    later(function () { if (on && ph && ph.stage === 'bonus' && !ph.done && !ConductorAuto.turn(buzz)) bonusNobody('Nadie respondió la bonus'); }, 45000);
+  }
+  function bonusDone(msg) {
+    if (!ph || ph.done) return;
+    ph.done = true; clearTimers();
+    if (typeof _bonusAdvanceTimer !== 'undefined' && _bonusAdvanceTimer) { clearTimeout(_bonusAdvanceTimer); _bonusAdvanceTimer = null; }
+    status(msg + ' · siguiente en 6 s', true);
+    later(goNext, 6000);
+  }
+  function bonusNobody(msg) {
+    var c = currentCard(); fbLock(); stopTimer(); phase = 'idle'; activeBuzzer = null;
+    bonusAnswer(null);
+    bonusDone(msg + ' · era «' + (c.bonusOptions[c.bonusCorrect] || '') + '»');
   }
 
   function wrong(name, team, text, maybe) {
     var both = !GROUP && _buzzBlocked && _buzzBlocked !== team;
     var lastInGroup = GROUP && (gTurn + 1 >= gQueue.length) && (gTeams.length - gQueue.length) <= 0;
     markWrong();
-    if (both || lastInGroup) { status('✗ ' + label(team) + ' falló', true); later(function () { finishNone('Nadie acertó'); }, 600); }
+    var bonus = ph && ph.stage === 'bonus';
+    if (both || lastInGroup) { status('✗ ' + label(team) + ' falló', true); later(function () { bonus ? bonusNobody('Nadie acertó la bonus') : finishNone('Nadie acertó'); }, 600); }
     else status('✗ ' + label(team) + (text ? ': «' + text + '»' : ' sin respuesta') + (maybe ? ' (casi)' : ''), true);
   }
   function onAnswer(a) {
@@ -79,7 +117,21 @@
     if (!t || a.key !== t.key || !ph || ph.done) return;
     if (!(phase === 'playing_a' || phase === 'playing_b' || phase === 'playing_g')) return;
     handled[a.key] = 1;
-    var c = currentCard(), r = ConductorAuto.judge(a.text, accepted(c));
+    var c = currentCard();
+    if (ph.stage === 'bonus' && hasBonus(c)) {
+      var corr = String(c.bonusOptions[c.bonusCorrect] || '');
+      var okb = ConductorAuto.norm(a.text) === ConductorAuto.norm(corr);
+      judged = { name: a.name, team: a.team, text: a.text, exp: corr, ok: okb, awarded: false, bonus: true };
+      if (okb) {
+        stopTimer(); phase = 'idle'; activeBuzzer = null; judged.awarded = true;
+        bonusAnswer(GROUP ? a.team : a.team);      // +1 y revela la correcta
+        if (GROUP) { try { gPatch({ state: 'locked', queue: null, turn: null, verdict: { team: a.team, name: a.name, ok: true, pts: 1, ts: Date.now() } }); } catch (e) {} }
+        else gmsSendVerdict(a.team, true, 1);
+        bonusDone('✓ ' + label(a.team) + ' acertó la bonus');
+      } else wrong(a.name, a.team, a.text, false);
+      return;
+    }
+    var r = ConductorAuto.judge(a.text, accepted(c));
     judged = { name: a.name, team: a.team, text: a.text, exp: c ? c.title : '', ok: !!r.ok, awarded: false };
     if (r.ok) {
       markCorrect(); judged.awarded = true;
@@ -125,8 +177,8 @@
         try { gmsCelebrate(label(j.team), 1); } catch (e) {}
         clearTimers(); if (ph) ph.done = true; stopTimer();
         phase = 'reveal'; activeBuzzer = null; fbLock(); syncPhaseUI(); sendState();
-        status('⚖️ El debate dio el punto a ' + label(j.team) + ' · siguiente en 7 s', true);
-        later(goNext, 7000);
+        status('⚖️ El debate dio el punto a ' + label(j.team), true);
+        if (j.bonus) { try { bonusAnswer(null); } catch (e) {} later(goNext, 6000); } else advance();
       },
       onNo: function () {
         if (!j.awarded) return;
@@ -141,11 +193,13 @@
     bound = true;
     aref = ConductorAuto.autoRef(fbDb, G);
     aref.child('answer').on('value', function (s) { var a = s.val(); if (a) onAnswer(a); });
+    ConductorAuto.onDebate(aref, function () { if (on && judged) openDebate(); else if (on) status('Todavía no hay nada para debatir'); });
     fbRef.on('value', function (s) { onBuzz(s.val() || {}); });
     if (on) start();
   }
   function start() {
     on = true; handled = {}; resetCard(); status('Automático · listo');
+    if (!revealed && phase === 'idle') { if (order.length > 1) randomCard(); resetCard(); }
     if (!revealed && phase === 'idle') later(function () { if (on && !revealed) { toggleReveal(); ph.opened = true; status('Buzzer abierto · esperando'); armIdle(); } }, 1500);
     else watchTurn();
   }
@@ -164,5 +218,15 @@
     mount();
     if (!bound) { on = ConductorAuto.isOn(G); bind(); }
   }, 700);
+  function apply(v) { if (v) { if (!bound) { on = true; bind(); } else start(); } else { if (bound) stop(); else on = false; } }
+  (function hookMode() {
+    if (typeof applyMode !== 'function') return;
+    var orig = applyMode;
+    applyMode = function (m) {
+      var r = orig.apply(this, arguments);
+      if (m === 'conductor') setTimeout(function () { ConductorAuto.pickMode(G, { remember: false }, apply); }, 150);
+      return r;
+    };
+  })();
   window.gmsAuto = {  start: start, stop: stop, onAnswer: onAnswer };
 })();

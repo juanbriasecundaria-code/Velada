@@ -8,7 +8,7 @@
   var G = 'quien', on = false, bound = false;
   var aref = null, buzz = {}, handled = {}, ph = null, timers = [], judged = null, held = '';
 
-  function ready() { return typeof MODE !== 'undefined' && MODE === 'conductor' && typeof fbBuzzerRef !== 'undefined' && fbBuzzerRef && typeof fbDb !== 'undefined' && fbDb; }
+  function ready() { return ConductorAuto.picked(G) && typeof MODE !== 'undefined' && MODE === 'conductor' && typeof fbBuzzerRef !== 'undefined' && fbBuzzerRef && typeof fbDb !== 'undefined' && fbDb; }
   function later(fn, ms) { var t = setTimeout(fn, ms); timers.push(t); return t; }
   function clearTimers() { timers.forEach(clearTimeout); timers = []; }
   function expected(c) {
@@ -141,13 +141,14 @@
     bound = true;
     aref = ConductorAuto.autoRef(fbDb, G);
     aref.child('answer').on('value', function (s) { var a = s.val(); if (a) onAnswer(a); });
+    ConductorAuto.onDebate(aref, function () { if (on && judged) openDebate(); else if (on) status('Todavía no hay nada para debatir'); });
     fbBuzzerRef.on('value', function (s) { onBuzz(s.val() || {}); });
     if (on) start();
   }
   function start() {
     on = true; handled = {}; resetCard(); status('Automático · buscando equipos');
     if (buzz && ConductorAuto.turn(buzz)) { ph.opened = true; }
-    else if (!buzz.state || buzz.state === 'locked') later(openBuzzer, 1500);
+    else if (!buzz.state || buzz.state === 'locked') { if (!revealed && !(currentCard() || {}).played) { randomCard(); resetCard(); } later(openBuzzer, 1500); }
   }
   function stop() { on = false; clearTimers(); publishInfo(); ConductorAuto.hud(null); }
   function mount() {
@@ -165,5 +166,15 @@
     mount();
     if (!bound) { on = ConductorAuto.isOn(G); bind(); }
   }, 700);
+  function apply(v) { if (v) { if (!bound) { on = true; bind(); } else start(); } else { if (bound) stop(); else on = false; } }
+  (function hookMode() {
+    if (typeof applyMode !== 'function') return;
+    var orig = applyMode;
+    applyMode = function (m) {
+      var r = orig.apply(this, arguments);
+      if (m === 'conductor') setTimeout(function () { ConductorAuto.pickMode(G, { remember: true }, apply); }, 150);
+      return r;
+    };
+  })();
   window.qldAuto = { start: start, stop: stop, onAnswer: onAnswer };
 })();

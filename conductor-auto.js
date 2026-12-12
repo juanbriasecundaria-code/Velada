@@ -81,8 +81,13 @@
       '.ca-knob{width:44px;height:26px;border-radius:99px;background:rgba(255,255,255,.18);position:relative;flex-shrink:0;transition:background .2s}' +
       '.ca-knob:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}' +
       '.ca-switch.on .ca-knob{background:var(--accent,#c8f060)}.ca-switch.on .ca-knob:after{transform:translateX(18px)}' +
-      '#ca-hud{position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:9000;display:none;align-items:center;gap:.5rem;max-width:calc(100vw - 24px);padding:.5rem .8rem;border-radius:99px;background:rgba(15,15,19,.94);border:1.5px solid var(--accent,#c8f060);color:var(--text,#f0efe8);font:700 12px system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.5)}' +
-      '#ca-hud.show{display:flex}#ca-hud button{border:0;border-radius:99px;padding:.35rem .8rem;font:800 12px system-ui,sans-serif;cursor:pointer;background:var(--gold,#f5c842);color:#241a00}' +
+      '#ca-pick{position:fixed;inset:0;z-index:9600;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(5,5,9,.88);backdrop-filter:blur(8px)}#ca-pick.show{display:flex}' +
+      '.cp-box{width:min(460px,100%);padding:1.4rem;border-radius:22px;border:1.5px solid var(--border2,rgba(255,255,255,.16));background:var(--surface,#15151c);color:var(--text,#f0efe8);text-align:center;font-family:system-ui,sans-serif}' +
+      '.cp-k{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.6}.cp-t{font-size:22px;font-weight:900;margin:.3rem 0 1rem}' +
+      '.cp-opt{display:flex;align-items:center;gap:.9rem;width:100%;text-align:left;margin-top:.6rem;padding:.95rem 1rem;border-radius:16px;border:1.5px solid var(--border2,rgba(255,255,255,.16));background:rgba(255,255,255,.04);color:inherit;cursor:pointer;font:inherit}' +
+      '.cp-opt:hover{border-color:var(--accent,#c8f060)}.cp-auto{border-color:var(--accent,#c8f060);background:rgba(200,240,96,.08)}.cp-i{font-size:30px}.cp-opt b{display:block;font-size:16px}.cp-opt small{display:block;font-size:12px;opacity:.7;margin-top:2px}' +
+      '#ca-hud{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:9000;display:none;align-items:center;gap:.7rem;max-width:calc(100vw - 24px);padding:.7rem 1rem;border-radius:99px;background:rgba(15,15,19,.94);border:1.5px solid var(--accent,#c8f060);color:var(--text,#f0efe8);font:700 14px system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.6)}' +
+      '#ca-hud.show{display:flex}#ca-hud button{border:0;border-radius:99px;padding:.55rem 1.1rem;font:800 14px system-ui,sans-serif;cursor:pointer;background:var(--gold,#f5c842);color:#241a00}' +
       '#ca-debate{position:fixed;inset:0;z-index:9500;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.78);padding:1rem}#ca-debate.show{display:flex}' +
       '#ca-debate .cd-box{width:min(520px,100%);background:var(--surface2,#1a1a22);border:1.5px solid var(--gold,#f5c842);border-radius:22px;padding:1.4rem;text-align:center;color:var(--text,#f0efe8);font-family:system-ui,sans-serif}' +
       '#ca-debate .cd-k{font-size:11px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:var(--gold,#f5c842)}' +
@@ -96,11 +101,41 @@
   function mountSwitch(host, game, opts) {
     css(); opts = opts || {};
     if (!host) return null;
-    var el = document.createElement('div');
+    var el = document.createElement('div'); el.setAttribute('data-game', game);
     function paint() { el.className = 'ca-switch' + (isOn(game) ? ' on' : ''); }
     el.innerHTML = '<div class="ca-t">🤖 Conductor automático<small>' + (opts.hint || 'Los celulares responden y el juego corrige y avanza solo. Podés jugar vos también.') + '</small></div><div class="ca-knob"></div>';
     el.onclick = function () { var v = !isOn(game); setOn(game, v); paint(); if (opts.onChange) opts.onChange(v); };
     paint(); host.appendChild(el); return el;
+  }
+  // ── Elección al entrar al modo conductor: manual (vos) o automático ────────
+  var pickedNow = {};
+  function picked(game) { return !!pickedNow[game]; }
+  function refresh(game) {
+    var on = isOn(game);
+    [].forEach.call(document.querySelectorAll('.ca-switch[data-game="' + game + '"]'), function (e) { e.classList.toggle('on', on); });
+  }
+  function pickMode(game, o, cb) {
+    css(); o = o || {};
+    try { if (o.remember && sessionStorage.getItem('ca_picked_' + game) === '1') { pickedNow[game] = 1; cb(isOn(game)); return; } } catch (e) {}
+    var m = document.getElementById('ca-pick');
+    if (!m) { m = document.createElement('div'); m.id = 'ca-pick'; document.body.appendChild(m); }
+    m.innerHTML = '<div class="cp-box"><div class="cp-k">Modo conductor</div><div class="cp-t">¿Cómo querés conducir?</div>' +
+      '<button class="cp-opt cp-man" data-v="0"><span class="cp-i">🎤</span><span><b>Conductor manual</b><small>Vos manejás la partida, como siempre.</small></span></button>' +
+      '<button class="cp-opt cp-auto" data-v="1"><span class="cp-i">🤖</span><span><b>Conductor automático</b><small>La app lleva la partida sola y vos podés jugar desde tu celular.</small></span></button></div>';
+    m.classList.add('show');
+    [].forEach.call(m.querySelectorAll('.cp-opt'), function (b) {
+      b.onclick = function () {
+        var v = b.getAttribute('data-v') === '1';
+        setOn(game, v); pickedNow[game] = 1;
+        try { if (o.remember) sessionStorage.setItem('ca_picked_' + game, '1'); } catch (e) {}
+        m.classList.remove('show'); refresh(game); cb(v);
+      };
+    });
+  }
+  // Pedido de debate desde un celular (botón ⚖️ del buzzer): abre el modal en el conductor.
+  function onDebate(aref, fn) {
+    var first = true;
+    aref.child('debate').on('value', function (sn) { if (first) { first = false; return; } if (sn.val()) fn(); });
   }
   var hudEl = null, hudBtn = null;
   function hud(text, btn) {
@@ -130,5 +165,5 @@
     m.classList.add('show');
   }
 
-  root.ConductorAuto = { norm: norm, sim: sim, judge: judge, turn: turn, isOn: isOn, setOn: setOn, autoRef: autoRef, mountSwitch: mountSwitch, hud: hud, debate: debate };
+  root.ConductorAuto = { norm: norm, sim: sim, judge: judge, turn: turn, isOn: isOn, setOn: setOn, autoRef: autoRef, mountSwitch: mountSwitch, pickMode: pickMode, picked: picked, refresh: refresh, onDebate: onDebate, hud: hud, debate: debate };
 })(typeof window !== 'undefined' ? window : globalThis);
