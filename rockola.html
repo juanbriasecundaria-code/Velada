@@ -470,7 +470,7 @@ body.tvmode #equipos.multi{max-width:none}
     <fieldset id="mazos"><legend>Mazos (se mezclan los marcados)</legend></fieldset>
     <details id="rev-anios">
       <summary>🔎 Revisar los años de las canciones</summary>
-      <p>Compara el año de cada canción de los mazos marcados con la base MusicBrainz (año de la primera edición, no el de un recopilatorio) y te muestra las que no coinciden. Tarda aprox. 1 segundo por canción. Necesita internet.</p>
+      <p>Compara el año de cada canción con dos fuentes (MusicBrainz e iTunes) y se queda con la edición más antigua que encuentra, ignorando versiones en vivo, remixes y remasterizaciones. Si alguna fuente confirma el año actual, no se toca. Solo se tildan solas las correcciones en las que las dos fuentes coinciden (con 1 año de diferencia como máximo); las demás quedan sin tildar para que decidas. Tarda aprox. 1,2 segundos por canción. Necesita internet.</p>
       <button id="rev-ir" type="button" class="principal">Revisar mazos marcados</button>
       <button id="rev-stop" type="button" class="chico" hidden>Detener</button>
       <p id="rev-est" class="nota-rev"></p>
@@ -1430,10 +1430,13 @@ function onAccion(v){
   const ir = $('rev-ir'), stop = $('rev-stop'), est = $('rev-est'), lista = $('rev-lista'), ap = $('rev-aplicar');
   let parar = false, hallazgos = [];
   const espera = ms => new Promise(r => setTimeout(r, ms));
-  const cache = () => lsGet('rk_anios', {});
+  const cache = () => lsGet('rk_anios2', {});
+  const MALO = /\b(live|en vivo|ao vivo|remix|karaoke|cover|tribute|tributo|acoustic|acustico|instrumental|demo|medley|version|edit|mix|remaster|remastered|made famous|originally|session|sessions|unplugged|concierto|concert)\b/;
+  let itOk = true;
+  const limpio = t => norm(String(t || '').replace(/\(.*?\)|\[.*?\]/g, ' '));
   async function mb(x){
     const q = 'recording:"' + x.t.replace(/"/g, '') + '" AND artist:"' + x.a.replace(/"/g, '') + '"';
-    const url = 'https://musicbrainz.org/ws/2/recording?fmt=json&limit=8&query=' + encodeURIComponent(q);
+    const url = 'https://musicbrainz.org/ws/2/recording?fmt=json&limit=100&query=' + encodeURIComponent(q);
     for(let i = 0; i < 3; i++){
       const r = await fetch(url, {headers:{Accept:'application/json'}});
       if(r.status === 503 || r.status === 429){ await espera(2500); continue; }
@@ -1442,23 +1445,41 @@ function onAccion(v){
     }
     throw new Error('MusicBrainz está ocupado, probá en un rato');
   }
-  function anio(x, j){
-    const nt = norm(x.t), na = norm(x.a), ys = [];
+  function anioMB(x, j){
+    const nt = limpio(x.t), na = norm(x.a), ys = [];
     (j.recordings || []).forEach(r => {
-      if((r.score || 0) < 90) return;
-      const t = norm(r.title), a = (r['artist-credit'] || []).map(z => norm(z.name || (z.artist && z.artist.name)));
-      if(!(t === nt || t.startsWith(nt) || nt.startsWith(t))) return;
+      if((r.score || 0) < 85) return;
+      if(MALO.test(norm(r.disambiguation || '') + ' ' + norm(r.title).replace(norm(x.t), ''))) return;
+      if(limpio(r.title) !== nt) return;
+      const a = (r['artist-credit'] || []).map(z => norm(z.name || (z.artist && z.artist.name)));
       if(!a.some(z => z && (z === na || z.includes(na) || na.includes(z)))) return;
       const y = +String(r['first-release-date'] || '').slice(0, 4);
       if(y > 1900) ys.push(y);
     });
     return ys.length ? Math.min(...ys) : null;
   }
+  async function it(x){
+    if(!itOk) return null;
+    try{
+      const r = await fetch('https://itunes.apple.com/search?media=music&entity=song&limit=50&term=' + encodeURIComponent(x.t + ' ' + x.a));
+      if(!r.ok){ itOk = false; return null; }
+      const j = await r.json(), nt = limpio(x.t), na = norm(x.a), ys = [];
+      (j.results || []).forEach(z => {
+        if(limpio(z.trackName) !== nt) return;
+        if(MALO.test(norm(z.trackName).replace(norm(x.t), '') + ' ' + norm(z.collectionName))) return;
+        const a = norm(z.artistName);
+        if(!(a === na || a.includes(na) || na.includes(a))) return;
+        const y = +String(z.releaseDate || '').slice(0, 4);
+        if(y > 1900) ys.push(y);
+      });
+      return ys.length ? Math.min(...ys) : null;
+    }catch(e){ itOk = false; return null; }
+  }
   function pintar(){
     lista.replaceChildren(...hallazgos.map((h, i) => {
       const l = document.createElement('label'); l.className = 'opc';
       const c = document.createElement('input'); c.type = 'checkbox'; c.checked = h.sel; c.onchange = () => { h.sel = c.checked; };
-      const sp = document.createElement('span'); sp.textContent = h.x.t + ' · ' + h.x.a + ': ' + h.x.y + ' → ' + h.nuevo;
+      const sp = document.createElement('span'); sp.textContent = h.x.t + ' · ' + h.x.a + ': ' + h.x.y + ' → ' + h.nuevo + '  (' + h.fuentes + ')';
       l.append(c, sp); return l;
     }));
     ap.hidden = !hallazgos.length;
@@ -1475,15 +1496,24 @@ function onAccion(v){
       for(const x of todas){
         if(parar) break;
         n++; est.textContent = 'Revisando ' + n + ' de ' + todas.length + '… (' + hallazgos.length + ' para corregir)';
-        const k = clave(x); let y = ca[k];
-        if(y === undefined){
-          try{ y = anio(x, await mb(x)); }catch(e){ est.textContent = '⚠️ ' + e.message; break; }
-          ca[k] = y; lsSet('rk_anios', ca);
-          await espera(1100);
+        const k = clave(x); let r = ca[k];
+        if(r === undefined){
+          try{
+            const [j, y2] = await Promise.all([mb(x), it(x)]);
+            r = {m:anioMB(x, j), i:y2};
+          }catch(e){ est.textContent = '⚠️ ' + e.message; break; }
+          ca[k] = r; lsSet('rk_anios2', ca);
+          await espera(1200);
         }
-        if(y == null) sin++;
-        else if(y === x.y) ok++;
-        else{ hallazgos.push({x, nuevo:y, sel:true}); pintar(); }
+        const cand = [r.m, r.i].filter(v => v != null);
+        if(!cand.length) sin++;
+        else if(cand.includes(x.y)) ok++;                       // alguna fuente confirma el año actual
+        else{
+          const nuevo = Math.min(...cand), dos = r.m != null && r.i != null && Math.abs(r.m - r.i) <= 1;
+          // Solo se tilda sola si las dos fuentes coinciden; con una sola fuente queda para que decidas vos.
+          hallazgos.push({x, nuevo, sel:dos, fuentes: dos ? 'MusicBrainz e iTunes coinciden' : (r.m != null ? 'solo MusicBrainz' : 'solo iTunes') + (cand.length > 1 ? ', no coinciden entre sí' : '')});
+          pintar();
+        }
       }
     }finally{ ir.disabled = false; stop.hidden = true; }
     est.textContent = (parar ? 'Detenido. ' : 'Listo. ') + ok + ' coinciden, ' + hallazgos.length + ' para corregir, ' + sin + ' sin datos (no se tocan).';
