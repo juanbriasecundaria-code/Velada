@@ -97,6 +97,8 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 .game-bingo{background:rgba(255,211,90,.13);border-color:#ffd35a;color:#ffd35a}
 .game-ahorcado{background:rgba(179,107,255,.13);border-color:#b36bff;color:#b36bff}
 .game-ahorcado .game-arrow{margin-left:auto;font-size:18px;opacity:.55;line-height:1}
+.game-deal{background:rgba(255,207,74,.13);border-color:#ffcf4a;color:#ffcf4a}
+.game-deal .game-arrow{margin-left:auto;font-size:18px;opacity:.55;line-height:1}
 .game-bingo .game-arrow{margin-left:auto;font-size:18px;opacity:.55;line-height:1}
 .game-rockola .game-arrow{margin-left:auto;font-size:18px;opacity:.55;line-height:1}
 .game-timesup{background:var(--orange-dim);border-color:var(--orange);color:var(--orange)}
@@ -588,6 +590,14 @@ body:has(#buzz-screen.active) #main-carousel-bg{opacity:0!important;transition:o
       </div>
       <span class="game-arrow">›</span>
     </button>
+    <button class="game-btn game-deal" onclick="show('deal-role-screen')">
+      <span class="game-btn-icon">💼</span>
+      <div class="game-btn-info">
+        <span class="game-btn-name">Deal or No Deal</span>
+        <span class="game-btn-sub">26 maletines, el Banquero y el botón rojo</span>
+      </div>
+      <span class="game-arrow">›</span>
+    </button>
     <button class="game-btn game-timesup" onclick="selectGame('timesup')">
       <span class="game-btn-icon">🎭</span>
       <div class="game-btn-info">
@@ -690,6 +700,17 @@ body:has(#buzz-screen.active) #main-carousel-bg{opacity:0!important;transition:o
     <a class="game-btn game-ahorcado" href="ahorcado.html?tv"><span class="game-btn-icon">📺</span><div class="game-btn-info"><span class="game-btn-name">TV</span><span class="game-btn-sub">Pantalla grande: la palabra y los muñecos de todos los equipos</span></div><span class="game-arrow">›</span></a>
     <button class="game-btn game-ahorcado" onclick="selectGame('ahorcado')"><span class="game-btn-icon">📱</span><div class="game-btn-info"><span class="game-btn-name">Participantes</span><span class="game-btn-sub">Los jugadores de la ronda activa entran con su nombre</span></div><span class="game-arrow">›</span></button>
     <a class="game-btn game-ahorcado" href="ahorcado.html?celu"><span class="game-btn-icon">🎉</span><div class="game-btn-info"><span class="game-btn-name">Jugar libre</span><span class="game-btn-sub">Sin cruce: elegí tu nombre y tu equipo</span></div><span class="game-arrow">›</span></a>
+  </div>
+</div>
+
+<div class="screen" id="deal-role-screen" style="position:relative">
+  <button class="back-btn" onclick="show('game-select-screen')">← Volver</button>
+  <div class="game-header"><div class="game-icon">💼</div><div class="game-name">Deal or No Deal</div></div>
+  <div class="section-label">¿Cómo vas a entrar?</div>
+  <div class="submenu" style="margin-top:0">
+    <a class="game-btn game-deal" href="deal_or_no_deal.html"><span class="game-btn-icon">🎛️</span><div class="game-btn-info"><span class="game-btn-name">Conductor</span><span class="game-btn-sub">Arma la partida · 🔒 con contraseña</span></div><span class="game-arrow">›</span></a>
+    <a class="game-btn game-deal" href="deal_or_no_deal.html?tv"><span class="game-btn-icon">📺</span><div class="game-btn-info"><span class="game-btn-name">TV</span><span class="game-btn-sub">Pantalla grande: maletines, montos y el Banquero</span></div><span class="game-arrow">›</span></a>
+    <a class="game-btn game-deal" href="deal_or_no_deal.html?celu"><span class="game-btn-icon">📱</span><div class="game-btn-info"><span class="game-btn-name">Participantes</span><span class="game-btn-sub">Tu celu: el botón rojo, los maletines y el voto del público</span></div><span class="game-arrow">›</span></a>
   </div>
 </div>
 

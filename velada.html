@@ -4489,8 +4489,12 @@ const RULES_DEFAULT = {
 // • Juego aparte, sin puntaje (como Biri Biri): agregarlo a RULES_DEFAULT.extras. Aparece en el Reglamento
 //   y en los atajos del Panel de control.
 // En ambos casos subir RULES_SEQ en uno.
-const RULES_SEQ = 6;
+const RULES_SEQ = 7;
 RULES_DEFAULT.extras = [
+  { name: 'Deal or No Deal', icon: '💼', file: 'deal_or_no_deal.html', since: 7,
+    desc: 'Como el show: 26 maletines con montos de 1 centavo a 1 millón de dólares. Cada jugador (o equipo) elige un maletín, abre los demás de a poco y el Banquero le ofrece plata para quedarse con el trato (Deal) o seguir jugando (No Deal).',
+    format: 'Juego aparte · se juega por turnos y al final de la partida se reparten los puntos',
+    rules: ['Se juega de a uno: una persona o un equipo por turno, desde su celular (botón rojo para el DEAL).','Elige su maletín y abre 6, 5, 4, 3, 2, 1, 1, 1 y 1 maletines; después de cada ronda llama el Banquero.','Si dice DEAL, se lleva la oferta. Si dice NO DEAL, sigue. Al final puede quedarse con su maletín o cambiarlo.','Al cerrar la partida, el que más dólares ganó es 1.º y suma 3 pts; el 2.º suma 1 pt y el resto 0.','Si empatan en el 1.º, cada uno suma 1,5 pts y el siguiente 1 pt (si el 2.º también empata, 0,5 c/u).','Los puntos se cargan al ranking recién cuando el organizador los confirma.'] },
   { name: 'Biri Biri', icon: '🗳️', file: 'biri_biri.html', since: 5,
     desc: 'Juego social de debate para toda la mesa. Quien reparte lee una carta con una frase polémica y cada jugador vota desde su celular: A favor, En contra o Depende. Al final se vota la "Mejor defensa" de la noche.',
     format: 'Juego aparte · sin puntaje ni fixture',
@@ -7215,7 +7219,7 @@ function importarBingoLibre(res) {
 (function esperarBingoLibre() {
   let n = 0;
   const h = setInterval(() => {
-    if (window._rtdb) { clearInterval(h); try { window._rtdb.ref('velada/bingo/resultado').on('value', sn => importarBingoLibre(sn.val())); } catch (e) {} try { window._rtdb.ref('velada/ahorcado/resultado').on('value', sn => importarBingoLibre(sn.val())); } catch (e) {} }
+    if (window._rtdb) { clearInterval(h); try { window._rtdb.ref('velada/bingo/resultado').on('value', sn => importarBingoLibre(sn.val())); } catch (e) {} try { window._rtdb.ref('velada/ahorcado/resultado').on('value', sn => importarBingoLibre(sn.val())); } catch (e) {} try { window._rtdb.ref('velada/deal/resultado').on('value', sn => importarBingoLibre(sn.val())); } catch (e) {} }
     else if (++n > 120) clearInterval(h);
   }, 1000);
 })();
@@ -7239,6 +7243,7 @@ function publicarFaseBingo(tab) {
   payload.t = Date.now();
   Promise.resolve(window._rtdb.ref('velada/bingo/fase').set(payload)).catch(() => { _bingoFaseFirma = null; });
   Promise.resolve(window._rtdb.ref('velada/ahorcado/fase').set(payload)).catch(() => {});
+  Promise.resolve(window._rtdb.ref('velada/deal/fase').set(payload)).catch(() => {});
 }
 
 // ── MINI SCOREBOARD FIJO ─────────────────────────────────────────────
