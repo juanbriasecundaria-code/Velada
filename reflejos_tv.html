@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0620">
+<link rel="icon" type="image/svg+xml" href="icons/reflejos.svg?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/reflejos-32.png?v=1">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/reflejos-64.png?v=1">
+<link rel="apple-touch-icon" href="icons/reflejos-180.png?v=1">
+<title>Reflejos de la TV · La Velada del Año</title>
+<script src="velada-sfx.js"></script>
+<script src="buzzer-rounds.js"></script>
+<script src="auto-live.js"></script>
+<style>
+:root{
+  --fondo:#0b0620; --neon1:#00e5ff; --neon2:#ff2bd6; --neon3:#b6ff3b; --oro:#ffd23b; --tinta:#10092e;
+  --display:"Rubik","Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  --texto:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --c0:#ff3b4e; --c1:#3b82ff; --c2:#2ee27a; --c3:#ffd23b; --c4:#b45cff; --c5:#ff4fd8;
+}
+*{box-sizing:border-box}
+html{background:var(--fondo);-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;font-family:var(--texto);color:#fff;overflow-x:hidden;
+  background:radial-gradient(80% 55% at 15% 0%,rgba(255,43,214,.28),transparent 60%),radial-gradient(80% 55% at 90% 8%,rgba(0,229,255,.25),transparent 60%),linear-gradient(#0d0726,#070316) fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 4px);mix-blend-mode:overlay}
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:40vh;pointer-events:none;z-index:0;
+  background:repeating-linear-gradient(90deg,rgba(0,229,255,.16) 0 1px,transparent 1px 64px),repeating-linear-gradient(0deg,rgba(255,43,214,.12) 0 1px,transparent 1px 48px);
+  -webkit-mask-image:linear-gradient(to top,#000,transparent);mask-image:linear-gradient(to top,#000,transparent)}
+[hidden]{display:none!important}
+button{font:inherit;cursor:pointer}
+main{position:relative;z-index:2;max-width:1400px;margin:0 auto;padding:2.6rem 1rem 3rem}
+.hub-link{position:fixed;top:max(.7rem,env(safe-area-inset-top));left:.8rem;z-index:50;color:var(--neon1);background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.2);padding:.4rem .8rem;border-radius:99px;text-decoration:none;font-weight:700;font-size:.85rem}
+h1.titulo{font:900 clamp(1.8rem,5vw,3.4rem)/1 var(--display);margin:0 0 .3rem;text-align:center;letter-spacing:.04em;color:#fff;
+  text-shadow:0 0 8px var(--neon1),0 0 24px var(--neon1),3px 3px 0 var(--neon2)}
+.sub{text-align:center;opacity:.8;margin:.2rem 0 1.2rem}
+.panel{background:rgba(10,6,34,.7);border:1.5px solid rgba(0,229,255,.35);border-radius:18px;padding:1rem 1.1rem;backdrop-filter:blur(4px);margin:0 auto 1rem;max-width:46rem;box-shadow:0 0 24px rgba(0,229,255,.12)}
+.panel h2{margin:0 0 .6rem;font:800 1.05rem/1.2 var(--display);color:var(--neon1)}
+label{display:block;font-weight:700;font-size:.9rem;margin:.6rem 0 .2rem}
+input,select{width:100%;font:inherit;padding:.7rem .8rem;border-radius:10px;border:2px solid rgba(255,255,255,.2);background:#f1eeff;color:var(--tinta)}
+.tecla{border:0;border-radius:12px;padding:.8rem 1.1rem;font-weight:800;color:#1a0a3a;background:linear-gradient(#e8ff9a,var(--neon3));box-shadow:0 4px 0 #4a6b00,0 8px 16px rgba(0,0,0,.35);min-height:2.9rem}
+.tecla:active{transform:translateY(2px);box-shadow:0 2px 0 #4a6b00}
+.tecla.sec{background:linear-gradient(#6a5cff,#3a2bd0);color:#fff;box-shadow:0 4px 0 #1b1170,0 8px 16px rgba(0,0,0,.35)}
+.tecla:disabled{opacity:.45;filter:grayscale(.5);cursor:not-allowed}
+.fila{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.msg{min-height:1.4em;text-align:center;font-weight:700}
+.chip{display:inline-flex;gap:.35rem;align-items:center;padding:.25rem .65rem;border-radius:99px;background:rgba(255,255,255,.12);font-weight:700;font-size:.85rem}
+.opts{display:flex;gap:.5rem;flex-wrap:wrap}
+.opts label{margin:0;display:flex;gap:.4rem;align-items:center;background:rgba(255,255,255,.1);padding:.5rem .9rem;border-radius:99px;cursor:pointer}
+.opts input{width:auto}
+.sala-cod{font:900 2.2rem/1 var(--display);letter-spacing:.2em;color:var(--neon3);text-shadow:0 0 14px rgba(182,255,59,.6)}
+.join-qr{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+.join-qr canvas,.join-qr img{background:#fff;padding:6px;border-radius:10px}
+.nombres{display:flex;flex-wrap:wrap;gap:.4rem;margin:.4rem 0}
+.nombres button{border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;border-radius:99px;padding:.45rem .9rem;font-weight:800}
+.nombres button.on{background:var(--neon3);color:#1a0a3a;border-color:var(--neon3)}
+.ents{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem}
+.ent-chip{padding:.4rem .8rem;border-radius:12px;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.2);font-weight:800}
+.ent-chip small{display:block;opacity:.7;font-weight:600}
+
+/* ===== Escena ===== */
+.cab{display:flex;justify-content:space-between;align-items:center;gap:1rem;max-width:1200px;margin:0 auto .8rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+.cab .meta{color:var(--neon3);text-shadow:0 0 10px rgba(182,255,59,.6)}
+.cab .ron{color:var(--neon2);text-shadow:0 0 10px rgba(255,43,214,.6)}
+.estim{position:relative;max-width:1200px;margin:0 auto;min-height:min(52vh,30rem);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;text-align:center;padding:1.2rem;border-radius:26px;
+  background:rgba(10,6,34,.72);border:2px solid var(--neon1);box-shadow:0 0 0 4px rgba(0,229,255,.12),0 0 50px rgba(0,229,255,.28),inset 0 0 60px rgba(0,0,0,.55);overflow:hidden}
+.estim .tit{font:900 clamp(2rem,6vw,4.4rem)/1 var(--display);text-shadow:0 0 18px var(--neon2),3px 3px 0 #4a0a64}
+.estim .ico{font-size:clamp(4rem,12vw,8rem);line-height:1;filter:drop-shadow(0 0 22px rgba(0,229,255,.7))}
+.estim .ayuda{font-weight:800;font-size:clamp(1.1rem,2.4vw,1.8rem);opacity:.92}
+.estim .gigante{font:900 clamp(6rem,26vw,18rem)/1 var(--display);text-shadow:0 0 30px currentColor}
+.estim.rojo{background:radial-gradient(circle,#7a0a16,#2a0307);border-color:#ff3b4e;box-shadow:0 0 70px rgba(255,59,78,.55)}
+.estim.verde{background:radial-gradient(circle,#0f9a46,#03320f);border-color:#2ee27a;box-shadow:0 0 90px rgba(46,226,122,.7)}
+.palabra{font:900 clamp(4rem,18vw,13rem)/1 var(--display);letter-spacing:.04em;text-shadow:0 0 30px currentColor}
+.muestra{width:min(44vw,22rem);aspect-ratio:1;border-radius:28px;box-shadow:0 0 60px currentColor,inset 0 0 0 6px rgba(255,255,255,.35)}
+.cron{font:900 clamp(5rem,20vw,14rem)/1 var(--display);font-variant-numeric:tabular-nums;color:var(--neon1);text-shadow:0 0 30px var(--neon1)}
+.cron.oculto{color:var(--neon2);text-shadow:0 0 30px var(--neon2);animation:parp .8s infinite}
+@keyframes parp{50%{opacity:.35}}
+.rejilla{display:grid;gap:.4rem;justify-content:center}
+.rejilla button,.rejilla div{border:0;border-radius:.7rem;background:rgba(255,255,255,.08);font-size:clamp(1.5rem,4.4vw,3rem);line-height:1;padding:.35rem;aspect-ratio:1;color:#fff}
+.rejilla button:active{background:rgba(255,255,255,.25)}
+.mate{font:900 clamp(4rem,14vw,10rem)/1 var(--display);text-shadow:0 0 24px var(--neon3)}
+.ganador{font:900 clamp(2.2rem,7vw,5rem)/1.05 var(--display);color:var(--oro);text-shadow:0 0 22px rgba(255,210,59,.7),3px 3px 0 #6a4200}
+.sec2{font-weight:800;font-size:clamp(1rem,2.2vw,1.6rem);opacity:.9}
+.lista-r{display:flex;flex-direction:column;gap:.3rem;font-weight:800;font-size:clamp(.95rem,1.8vw,1.3rem)}
+.lista-r .g{color:var(--neon3)}
+/* Marcador */
+.marc{display:flex;flex-wrap:wrap;gap:.7rem;justify-content:center;max-width:1200px;margin:1rem auto 0}
+.card{flex:1 1 12rem;max-width:20rem;padding:.7rem .9rem;border-radius:16px;background:rgba(10,6,34,.78);border:2px solid rgba(255,255,255,.18);position:relative;transition:transform .3s,border-color .3s,box-shadow .3s}
+.card .n{font:900 clamp(1rem,1.8vw,1.4rem)/1.1 var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .p{font:900 clamp(2rem,4vw,3.2rem)/1 var(--display);color:var(--neon3);text-shadow:0 0 14px rgba(182,255,59,.6)}
+.card .pips{display:flex;gap:3px;margin-top:.35rem}
+.card .pips i{flex:1;height:.55rem;border-radius:3px;background:rgba(255,255,255,.14)}
+.card .pips i.on{background:linear-gradient(var(--neon1),#0a8fa8);box-shadow:0 0 8px var(--neon1)}
+.card.gana{border-color:var(--oro);box-shadow:0 0 30px rgba(255,210,59,.7);transform:scale(1.05)}
+.card.bloq{opacity:.45;filter:grayscale(.6)}
+.card.bloq::after{content:"⛔";position:absolute;right:.6rem;top:.5rem}
+/* Fin */
+.podio{display:flex;flex-direction:column;gap:.5rem;width:min(100%,30rem)}
+.podio div{display:flex;gap:.7rem;align-items:center;padding:.5rem .9rem;border-radius:12px;background:rgba(255,255,255,.1);font-weight:900;font-size:clamp(1.1rem,2.2vw,1.7rem)}
+.podio div:first-child{background:linear-gradient(90deg,rgba(255,210,59,.35),rgba(255,210,59,.08));border:2px solid var(--oro)}
+.podio .pt{margin-left:auto;color:var(--neon3)}
+.conf{position:fixed;top:-12px;width:10px;height:14px;z-index:70;animation:cae linear forwards;pointer-events:none}
+@keyframes cae{to{transform:translateY(110vh) rotate(720deg)}}
+.panel-cond{max-width:70rem;margin:1.2rem auto 0;display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:center}
+.sala-tv{position:fixed;left:1rem;bottom:1rem;z-index:5;display:flex;gap:.6rem;align-items:center;background:rgba(0,0,0,.6);padding:.5rem .8rem;border-radius:14px;font-weight:800}
+#sonido-tv{position:fixed;right:1rem;bottom:1rem;z-index:80}
+body.tvmode main{padding-top:1rem}
+/* ===== Celu ===== */
+body.celu main{padding:3.2rem .8rem 2rem;max-width:30rem}
+.cl-cab{display:flex;justify-content:space-between;align-items:center;font-weight:900;margin:.2rem 0 .6rem;gap:.5rem}
+.cl-ent{padding:.3rem .7rem;border-radius:99px;background:rgba(255,255,255,.12);font-weight:800;font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}
+.cl-pts{font:900 1.5rem/1 var(--display);color:var(--neon3)}
+.cl-tit{text-align:center;font:900 1.5rem/1.1 var(--display);margin:.3rem 0;text-shadow:0 0 14px var(--neon2)}
+.cl-ayu{text-align:center;opacity:.9;font-weight:700;margin-bottom:.7rem;min-height:1.3em}
+.cl-colores{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}
+.cl-colores button{aspect-ratio:1;border:0;border-radius:22px;box-shadow:0 6px 0 rgba(0,0,0,.4),inset 0 0 0 4px rgba(255,255,255,.28);touch-action:manipulation}
+.cl-colores button:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.4)}
+.cl-opc{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.cl-opc button{padding:1.2rem .4rem;border:0;border-radius:18px;font:900 2.2rem/1 var(--display);color:#1a0a3a;background:linear-gradient(#e8ff9a,var(--neon3));box-shadow:0 5px 0 #4a6b00;touch-action:manipulation}
+.cl-opc button:active{transform:translateY(3px)}
+.cl-gran{width:100%;min-height:42vh;border:0;border-radius:28px;font:900 clamp(2.4rem,12vw,4rem)/1 var(--display);color:#fff;box-shadow:0 8px 0 rgba(0,0,0,.4);touch-action:manipulation;text-shadow:0 3px 0 rgba(0,0,0,.35);user-select:none;-webkit-user-select:none}
+.cl-gran.rojo{background:linear-gradient(#ff5a6a,#b3101f)}
+.cl-gran.verde{background:linear-gradient(#4dff9a,#0fa04a)}
+.cl-gran.azul{background:linear-gradient(#59b6ff,#1a4fd0)}
+.cl-gran:active{transform:translateY(5px)}
+.cl-estado{margin-top:.8rem;text-align:center;font-weight:900;font-size:1.15rem;min-height:1.6em}
+.cl-estado.mal{color:#ff8a94}.cl-estado.bien{color:var(--neon3)}
+.cl-rej{grid-template-columns:repeat(5,1fr)}
+.cl-rej button,.cl-rej div{font-size:1.6rem;padding:.15rem}
+</style>
+</head>
+<body>
+<a class="hub-link" id="volver" href="index.html">← Hub</a>
+<main>
+  <h1 class="titulo" id="titulo">⚡ Reflejos de la TV</h1>
+  <p class="sub" id="subtitulo">Mirá la tele, tocá en tu celu: gana el más rápido.</p>
+
+  <section class="panel" id="puerta" hidden>
+    <h2>🔒 Conductor</h2>
+    <label for="puerta-pw">Contraseña</label>
+    <input id="puerta-pw" type="password" autocomplete="off" inputmode="numeric">
+    <div class="msg" id="puerta-err" style="color:#ff8a94"></div>
+    <div class="fila"><button class="tecla" id="puerta-ok" type="button">Entrar</button></div>
+  </section>
+
+  <section id="lobby" hidden>
+    <div class="panel">
+      <h2>1 · Que entren los jugadores</h2>
+      <div class="join-qr">
+        <div id="lobby-qr"></div>
+        <div><div class="sala-cod" id="lobby-cod">····</div><div id="lobby-url" style="opacity:.75;font-size:.85rem;word-break:break-all"></div>
+          <div style="margin-top:.4rem"><span class="chip" id="lobby-n">0 conectados</span></div></div>
+      </div>
+      <p id="fase-info" style="opacity:.85;font-size:.92rem;margin:.7rem 0 0"></p>
+      <div class="ents" id="lobby-ents"></div>
+    </div>
+    <div class="panel">
+      <h2>2 · Reglas de la partida</h2>
+      <label for="cfg-como">Cómo se juega</label>
+      <select id="cfg-como"></select>
+      <label for="cfg-meta">El primero en llegar a… puntos gana</label>
+      <select id="cfg-meta"><option value="5">5 puntos (rápida)</option><option value="8" selected>8 puntos</option><option value="10">10 puntos (larga)</option></select>
+      <label>Minijuegos</label>
+      <div class="opts" id="cfg-juegos"></div>
+      <div class="fila" style="margin-top:1rem"><button class="tecla" id="empezar" type="button">⚡ Empezar</button></div>
+      <div class="msg" id="lobby-msg"></div>
+    </div>
+  </section>
+
+  <section id="escena-wrap" hidden>
+    <div class="cab"><span class="ron" id="e-ron"></span><span class="meta" id="e-meta"></span></div>
+    <div class="estim" id="estim"></div>
+    <div class="marc" id="marc"></div>
+    <div class="panel-cond" id="panel-cond" hidden>
+      <span class="chip" id="cond-conect"></span>
+      <button class="tecla sec" id="cond-saltar" type="button">⏭️ Saltar minijuego</button>
+      <span id="cond-ajustes" class="fila"></span>
+      <button class="tecla" id="cond-enviar" type="button" hidden>📤 Enviar puntos a la Velada</button>
+      <button class="tecla" id="cond-nueva" type="button" hidden>🔁 Nueva partida</button>
+      <button class="tecla sec" id="cond-anular" type="button">Anular juego</button>
+      <div class="msg" id="cond-msg" style="flex:1 1 100%"></div>
+    </div>
+  </section>
+
+  <section id="celu" hidden>
+    <div class="panel" id="celu-id" hidden>
+      <h2>¿Quién sos?</h2>
+      <div class="nombres" id="celu-nombres"></div>
+      <input id="celu-nombre" placeholder="Tu nombre" maxlength="24" autocomplete="off">
+      <div class="fila" style="margin-top:.6rem"><button class="tecla" id="celu-entrar" type="button">Entrar</button></div>
+      <div class="msg" id="celu-err" style="color:#ff8a94"></div>
+    </div>
+    <div id="celu-juego" hidden>
+      <div class="cl-cab"><span class="cl-ent" id="cl-ent"></span><span class="cl-pts" id="cl-pts"></span></div>
+      <div id="cl-zona"></div>
+    </div>
+    <p class="sub" id="celu-sub"></p>
+  </section>
+</main>
+<div class="sala-tv" id="sala-tv" hidden><div id="qr-tv-q"></div><div><div style="opacity:.7;font-size:.8rem">Sumate desde el celu</div><div class="sala-cod" id="qr-tv-c" style="font-size:1.4rem"></div></div></div>
+<button class="tecla" id="sonido-tv" type="button" hidden>🔊 Activar sonido</button>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const qs = new URLSearchParams(location.search);
+const MODO = qs.has('tv') ? 'tv' : (qs.has('celu') || qs.has('sala')) ? 'celu' : 'host';
+const URI = location.origin + location.pathname;
+const CLAVE_CONDUCTOR = '100';
+const RAIZ = 'velada/reflejos';
+const CRUCE_PATH = 'velada/reflejosCruce';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lsGet = (k, d) => { try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } };
+const lsSet = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const V = window.VeladaSFX || {};
+const sfx = (n, a) => { try{ V[n] && V[n](a); }catch(e){} };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const barajar = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+
+// ===== Catálogo de minijuegos =====
+const COLORES = [
+  {id:0, n:'ROJO', c:'#ff3b4e'}, {id:1, n:'AZUL', c:'#3b82ff'}, {id:2, n:'VERDE', c:'#2ee27a'},
+  {id:3, n:'AMARILLO', c:'#ffd23b'}, {id:4, n:'VIOLETA', c:'#b45cff'}, {id:5, n:'ROSA', c:'#ff4fd8'}
+];
+const JUEGOS = {
+  color:   {t:'Tocá el color', ico:'🎨', ayuda:'Aparece un color en la tele: tocalo en tu celu'},
+  tinta:   {t:'¡Cuidado con la tinta!', ico:'🖍️', ayuda:'Tocá el color de la TINTA, no lo que dice la palabra'},
+  senal:   {t:'Esperá la señal', ico:'🚦', ayuda:'Tocá cuando se ponga VERDE. Si tocás antes, quedás afuera'},
+  parar:   {t:'Parar a tiempo', ico:'⏱️', ayuda:'Mirá el cronómetro: se esconde, pará lo más cerca del tiempo pedido'},
+  distinto:{t:'Encontrá el distinto', ico:'🔎', ayuda:'Hay uno diferente entre todos: tocalo'},
+  mate:    {t:'Cuenta rápida', ico:'🧮', ayuda:'Resolvé y tocá la respuesta correcta'}
+};
+const PARES = [['🙂','🙃'], ['🔴','🟠'], ['🍅','🍎'], ['😀','😁'], ['🐱','🐈'], ['🌕','🌝'], ['⬛','🔲'], ['🟦','🔷'], ['🙈','🙉']];
+function generarJuego(tipo){
+  switch(tipo){
+    case 'color': { const c = ri(0, 5); return {tipo, obj:c, orden:barajar([0, 1, 2, 3, 4, 5])}; }
+    case 'tinta': { const c = ri(0, 5); let w = ri(0, 5); while(w === c) w = ri(0, 5); return {tipo, obj:c, palabra:w, orden:barajar([0, 1, 2, 3, 4, 5])}; }
+    case 'senal': return {tipo, go:false};
+    case 'parar': { const obj = ri(4, 9); return {tipo, obj, ocultar:2}; }
+    case 'distinto': { const [a, b] = pick(PARES).slice().sort(() => Math.random() - .5); const cols = 5, filas = 4; const pos = ri(0, cols * filas - 1); return {tipo, cols, grid:Array.from({length:cols * filas}, (_, i) => i === pos ? b : a), pos}; }
+    case 'mate': {
+      let q, r; const k = ri(0, 2);
+      if(k === 0){ const a = ri(11, 69), b = ri(11, 39); q = a + ' + ' + b; r = a + b; }
+      else if(k === 1){ const a = ri(3, 12), b = ri(3, 12); q = a + ' × ' + b; r = a * b; }
+      else { const b = ri(11, 39), a = b + ri(12, 60); q = a + ' − ' + b; r = a - b; }
+      const set = new Set([r]); while(set.size < 4){ const d = pick([-10, -2, -1, 1, 2, 10, -3, 3, 5, -5]); if(r + d > 0) set.add(r + d); }
+      const op = barajar([...set]); return {tipo, q, op, ok:op.indexOf(r)};
+    }
+  }
+}
+
+// ===== Firebase =====
+const FB_CFG = {
+  apiKey:'AIzaSyB37WkRQqBWVYkZ84AE2u17pAOs_9ZCgCg', authDomain:'guessmovie-905e2.firebaseapp.com',
+  databaseURL:'https://guessmovie-905e2-default-rtdb.firebaseio.com', projectId:'guessmovie-905e2', appId:'1:313601369235:web:f8b28a2ec187a934fa1966'
+};
+const FB_V = 'https://www.gstatic.com/firebasejs/10.12.0/';
+let rt = null;
+async function fb(){
+  if(rt) return rt;
+  const [{initializeApp}, d] = await Promise.all([import(FB_V + 'firebase-app.js'), import(FB_V + 'firebase-database.js')]);
+  rt = {...d, db:d.getDatabase(initializeApp(FB_CFG, 'reflejos'))};
+  return rt;
+}
+const rf = p => rt.ref(rt.db, p);
+const compatDb = () => ({ref:p => ({on:(ev, cb, err) => rt.onValue(rf(p), cb, err), set:v => rt.set(rf(p), v), transaction:fn => rt.runTransaction(rf(p), fn)})});
+const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+const nuevaSala = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), x => LETRAS[x % LETRAS.length]).join('');
+let sala = null;
+function cargarQR(){
+  return new Promise((ok, no) => {
+    if(window.QRCode) return ok();
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+    s.onload = ok; s.onerror = () => no(new Error('QR')); document.head.append(s);
+  });
+}
+async function dibujarQR(el, cod, tam){
+  el.replaceChildren();
+  try{ await cargarQR(); new QRCode(el, {text:URI + '?celu&sala=' + cod, width:tam, height:tam}); }catch(e){ el.textContent = URI + '?celu&sala=' + cod; }
+}
+function confeti(n){
+  const col = ['#00e5ff', '#ff2bd6', '#b6ff3b', '#ffd23b', '#fff', '#b45cff'];
+  for(let i = 0; i < (n || 80); i++){
+    const d = document.createElement('i'); d.className = 'conf';
+    d.style.left = Math.random() * 100 + 'vw'; d.style.background = col[i % col.length];
+    d.style.animationDuration = (2.2 + Math.random() * 2.6) + 's'; d.style.animationDelay = Math.random() * .8 + 's';
+    document.body.append(d); setTimeout(() => d.remove(), 6500);
+  }
+}
+
+// ===== Sonidos =====
+let AC = null;
+function ac(){ try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if(AC.state === 'suspended') AC.resume(); }catch(e){} return AC; }
+function tono(f, t0, dur, vol, tipo){
+  const a = ac(); if(!a) return;
+  const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + t0;
+  o.type = tipo || 'sine'; o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || .25, t + .02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + .05);
+}
+const SND = {
+  tick(){ tono(660, 0, .12, .25, 'square'); },
+  go(){ tono(990, 0, .35, .3, 'square'); },
+  gana(){ [523, 659, 784, 1047].forEach((f, i) => tono(f, i * .08, .3, .28, 'triangle')); },
+  mal(){ tono(220, 0, .25, .3, 'sawtooth'); tono(165, .1, .3, .3, 'sawtooth'); },
+  nadie(){ tono(300, 0, .3, .2, 'triangle'); },
+  intro(){ tono(392, 0, .15, .25, 'square'); tono(523, .12, .25, .25, 'square'); }
+};
+
+// ===== Estado =====
+let S = null, prev = null, llegada = 0;
+const vacio = () => ({fase:'espera', paso:0, meta:8, ronda:0, ents:[], juego:null, bloq:[], ganador:null, msg:'', lista:[], ctx:null, juegosOn:Object.keys(JUEGOS), conectados:0});
+const entPorNombre = n => { if(!S || !n) return null; const k = norm(n); return (S.ents || []).find(e => (e.miembros || []).some(m => norm(m) === k)) || null; };
+
+// ===== Pantalla (host/TV) =====
+const cuentaTxt = {3:'3', 2:'2', 1:'1'};
+function nombreCol(i){ return COLORES[i].n; }
+function pintarMarcador(){
+  const box = $('marc');
+  const gan = S.fase === 'resultado' && S.ganador ? S.ganador.id : null;
+  box.replaceChildren(...(S.ents || []).map(e => {
+    const d = document.createElement('div'); d.className = 'card' + (e.id === gan ? ' gana' : '') + ((S.bloq || []).includes(e.id) && S.fase === 'juego' ? ' bloq' : '');
+    d.innerHTML = '<div class="n">' + esc(e.nombre) + '</div><div class="p">' + e.pts + '</div><div class="pips">' + Array.from({length:S.meta}, (_, i) => '<i class="' + (i < e.pts ? 'on' : '') + '"></i>').join('') + '</div>';
+    return d;
+  }));
+}
+function rejillaHTML(j, tap){
+  const g = document.createElement('div'); g.className = 'rejilla'; g.style.gridTemplateColumns = 'repeat(' + j.cols + ',minmax(0,1fr))';
+  j.grid.forEach((e, i) => { const x = document.createElement(tap ? 'button' : 'div'); x.textContent = e; if(tap) x.onclick = () => tap(i); g.append(x); });
+  return g;
+}
+function pintarEstim(){
+  const el = $('estim'); el.className = 'estim'; el.replaceChildren();
+  const j = S.juego, f = S.fase;
+  const add = (cls, html) => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; el.append(d); return d; };
+  if(f === 'intro' && j){ const m = JUEGOS[j.tipo]; add('ico', m.ico); add('tit', esc(m.t)); add('ayuda', esc(m.ayuda)); return; }
+  if(f === 'cuenta'){ add('gigante', cuentaTxt[S.cuenta] || '¡YA!'); return; }
+  if(f === 'juego' && j){
+    if(j.tipo === 'color'){ const d = add('muestra', ''); d.style.background = d.style.color = COLORES[j.obj].c; add('ayuda', 'Tocá este color'); }
+    else if(j.tipo === 'tinta'){ const d = add('palabra', esc(COLORES[j.palabra].n)); d.style.color = COLORES[j.obj].c; add('ayuda', 'Tocá el color de la TINTA'); }
+    else if(j.tipo === 'senal'){ el.classList.add(j.go ? 'verde' : 'rojo'); add('gigante', j.go ? '¡YA!' : 'ESPERÁ…'); add('ayuda', j.go ? 'Tocá YA' : 'No toques todavía'); }
+    else if(j.tipo === 'parar'){ add('ayuda', 'Pará en <b style="color:var(--neon3);font-size:1.6em">' + j.obj + ',00</b> segundos'); const c = add('cron', '0,00'); c.id = 'cron'; add('ayuda', 'Se va a esconder: contá de cabeza'); }
+    else if(j.tipo === 'distinto'){ el.append(rejillaHTML(j)); add('ayuda', 'Encontrá el que no es igual'); }
+    else if(j.tipo === 'mate'){ add('mate', esc(j.q) + ' = ?'); add('ayuda', 'Tocá la respuesta en tu celu'); }
+    return;
+  }
+  if(f === 'resultado'){
+    const g = S.ganador;
+    if(g){ add('ico', '🏆'); add('ganador', esc(g.nombre) + ' +1'); add('sec2', esc(g.detalle || '')); }
+    else { add('ico', '🤷'); add('tit', 'Nadie sumó'); add('sec2', esc(S.msg || '')); }
+    if(j && j.tipo === 'parar' && (S.detalle || []).length) add('lista-r', S.detalle.map(x => '<span class="' + (g && x.id === g.id ? 'g' : '') + '">' + esc(x.nombre) + ': ' + x.txt + '</span>').join(''));
+    return;
+  }
+  if(f === 'fin'){
+    const ord = rankingFinal();
+    add('ico', '🏆'); add('ganador', esc(ord[0].nombre) + ' gana');
+    const p = add('podio', ord.map((x, i) => '<div><span>' + (i + 1) + '.</span><span>' + esc(x.nombre) + '</span><span class="pt">' + x.pts + ' pts</span></div>').join(''));
+    return;
+  }
+}
+let rafCron = null;
+function animarCron(){
+  cancelAnimationFrame(rafCron);
+  const c = $('cron'); if(!c || !S || S.fase !== 'juego' || !S.juego || S.juego.tipo !== 'parar') return;
+  const paso = () => {
+    const el = document.getElementById('cron'); if(!el || !S || S.fase !== 'juego') return;
+    const t = (performance.now() - llegada) / 1000;
+    if(t >= S.juego.ocultar){ el.textContent = '?,??'; el.classList.add('oculto'); return; }
+    el.textContent = t.toFixed(2).replace('.', ','); rafCron = requestAnimationFrame(paso);
+  };
+  paso();
+}
+function pintarEscena(){
+  if(!S) return;
+  if(S.fase === 'espera'){ $('escena-wrap').hidden = true; if(MODO === 'tv'){ $('titulo').hidden = false; $('subtitulo').hidden = false; } return; }
+  $('escena-wrap').hidden = false; $('subtitulo').hidden = true; if(MODO === 'tv') $('titulo').hidden = true;
+  $('e-ron').textContent = S.fase === 'fin' ? 'Fin de la partida' : 'Ronda ' + S.ronda;
+  $('e-meta').textContent = 'El primero a ' + S.meta + ' gana';
+  pintarEstim(); pintarMarcador(); animarCron();
+  pintarPanelCond();
+}
+function pintarPanelCond(){
+  if(MODO !== 'host') return;
+  $('panel-cond').hidden = false;
+  $('cond-conect').textContent = '📱 ' + (S.conectados || 0) + ' conectados';
+  $('cond-saltar').hidden = !(S.fase === 'juego' || S.fase === 'intro' || S.fase === 'cuenta' || S.fase === 'resultado');
+  $('cond-enviar').hidden = !(S.fase === 'fin' && !(S.ctx && S.ctx.tipo === 'cruce') && S.ctx && S.ctx.fase);
+  $('cond-nueva').hidden = S.fase !== 'fin';
+  const aj = $('cond-ajustes'); aj.replaceChildren(...(S.ents || []).flatMap(e => {
+    const m = document.createElement('button'); m.className = 'tecla sec'; m.textContent = '− ' + e.nombre; m.style.padding = '.5rem .7rem'; m.onclick = () => ajustar(e.id, -1);
+    const p = document.createElement('button'); p.className = 'tecla sec'; p.textContent = '+ ' + e.nombre; p.style.padding = '.5rem .7rem'; p.onclick = () => ajustar(e.id, 1);
+    return [m, p];
+  }));
+}
+function rankingFinal(){
+  return (S.ents || []).slice().sort((a, b) => b.pts - a.pts);
+}
+function repartoPuntos(){
+  const ord = rankingFinal(); const grupos = [];
+  ord.forEach(x => { const g = grupos[grupos.length - 1]; if(g && g[0].pts === x.pts) g.push(x); else grupos.push([x]); });
+  const out = [];
+  grupos.forEach((g, i) => g.forEach(x => out.push({name:x.nombre, pts:i === 0 ? (g.length > 1 ? 1.5 : 3) : i === 1 ? (g.length > 1 ? 0.5 : 1) : 0, puntos:x.pts})));
+  return out;
+}
+
+// ===== Efectos =====
+function aplicar(s, antes){
+  prev = antes !== undefined ? antes : S; S = s || vacio();
+  ['ents', 'bloq', 'lista', 'detalle'].forEach(k => { if(!S[k]) S[k] = []; });
+  if(!prev || prev.fase !== S.fase || prev.paso !== S.paso || (S.juego && prev.juego && S.juego.go !== prev.juego.go)) llegada = performance.now();
+  if(MODO !== 'celu') pintarEscena(); else pintarCelu();
+  efectos(prev, S);
+}
+function efectos(a, b){
+  if(!a || MODO === 'celu') return;
+  if(b.fase === 'intro' && a.fase !== 'intro') SND.intro();
+  if(b.fase === 'cuenta' && (a.fase !== 'cuenta' || a.cuenta !== b.cuenta)) SND.tick();
+  if(b.fase === 'juego' && a.fase !== 'juego' && b.juego && b.juego.tipo !== 'senal') SND.go();
+  if(b.fase === 'juego' && b.juego && b.juego.tipo === 'senal' && b.juego.go && !(a.juego && a.juego.go)) SND.go();
+  if(b.fase === 'juego' && (b.bloq || []).length > (a.bloq || []).length) SND.mal();
+  if(b.fase === 'resultado' && a.fase !== 'resultado'){ if(b.ganador) SND.gana(); else SND.nadie(); }
+  if(b.fase === 'fin' && a.fase !== 'fin'){ sfx('win'); confeti(150); }
+}
+
+// ===================== HOST =====================
+let jug = {}, procesados = new Set(), timers = [], resp = {}, ventana = null, faseV = null, cruce = null, cruceRaw = null, cruceVisto = null, ultimoTipo = null;
+const later = (fn, ms) => { const h = setTimeout(fn, ms); timers.push(h); return h; };
+const limpiarTimers = () => { timers.forEach(clearTimeout); timers = []; ventana = null; };
+function publicar(extra){
+  const antes = S ? JSON.parse(JSON.stringify(S)) : null;
+  S = Object.assign(S || vacio(), extra || {});
+  S.conectados = Object.keys(jug).length;
+  if(sala && rt) rt.set(rf(RAIZ + '/' + sala + '/estado'), S).catch(() => {});
+  aplicar(S, antes);
+}
+function refrescarComo(){
+  const sel = $('cfg-como'), act = sel.value, nuevoId = cruceRaw ? cruceRaw.id : null;
+  const opts = [];
+  if(cruceRaw) opts.push(['cruce', '🏆 Cruce activo: ' + cruceRaw.names.a + ' vs. ' + cruceRaw.names.b]);
+  opts.push(['todos', '👥 Todos contra todos' + (faseV ? ' · ' + (faseV.emoji || '') + ' ' + faseV.nombre + (faseV.tipo === 'grupal' ? ' (equipos)' : ' (individual)') : ' (los que se conecten)')]);
+  sel.replaceChildren(...opts.map(o => Object.assign(document.createElement('option'), {value:o[0], textContent:o[1]})));
+  sel.value = (nuevoId && nuevoId !== cruceVisto) ? 'cruce' : (opts.some(o => o[0] === act) ? act : opts[0][0]);
+  cruceVisto = nuevoId;
+  cruce = cruceRaw && sel.value === 'cruce' ? cruceRaw : null;
+}
+function entidadesPosibles(){
+  if(cruce){
+    return [cruce.names.a, cruce.names.b].filter(Boolean).map((n, i) => ({id:'e' + i, nombre:n, miembros:(cruce.players || []).filter(p => p.teamLabel === n).map(p => p.name), pts:0}));
+  }
+  if(faseV && faseV.tipo === 'grupal' && (faseV.equipos || []).length >= 2){
+    return faseV.equipos.map((n, i) => ({id:'e' + i, nombre:String(n), miembros:String(n).split('/').map(x => x.trim()).filter(Boolean), pts:0}));
+  }
+  if(faseV && faseV.tipo !== 'grupal' && (faseV.jugadores || []).length >= 2){
+    return faseV.jugadores.slice(0, 60).map((n, i) => ({id:'e' + i, nombre:String(n), miembros:[String(n)], pts:0}));
+  }
+  const vistos = new Set(); const out = [];
+  Object.values(jug).forEach(j => { const n = String(j && j.nombre || '').trim(); const k = norm(n); if(!n || vistos.has(k)) return; vistos.add(k); out.push({id:'e' + out.length, nombre:n, miembros:[n], pts:0}); });
+  return out;
+}
+function ctxActual(){
+  if(cruce) return {tipo:'cruce', id:cruce.id, fase:cruce.phase, nombre:'Ronda ' + cruce.round, emoji:'🏆'};
+  if(faseV && faseV.id) return {tipo:faseV.tipo || 'libre', fase:faseV.id, nombre:faseV.nombre, emoji:faseV.emoji || ''};
+  return null;
+}
+function pintarLobby(){
+  refrescarComo();
+  const ents = entidadesPosibles();
+  const info = $('fase-info');
+  if(cruce) info.textContent = '🏆 Cruce de la Velada · Ronda ' + cruce.round + ': ' + cruce.names.a + ' vs. ' + cruce.names.b + '. Juegan los integrantes de cada equipo; el resultado va solo al fixture.';
+  else if(faseV && faseV.tipo === 'grupal') info.textContent = '👥 ' + (faseV.emoji || '') + ' ' + faseV.nombre + ' · todos los equipos juegan a la vez; cada celu cuenta para su equipo.';
+  else info.textContent = '👥 ' + (faseV ? (faseV.emoji || '') + ' ' + faseV.nombre + ' · ' : '') + 'todas las personas juegan a la vez, cada una con su celu.';
+  $('lobby-ents').replaceChildren(...ents.map(e => { const d = document.createElement('div'); d.className = 'ent-chip'; d.innerHTML = esc(e.nombre) + (e.miembros.length > 1 || e.miembros[0] !== e.nombre ? '<small>' + esc(e.miembros.join(', ')) + '</small>' : ''); return d; }));
+  $('empezar').disabled = ents.length < 2;
+  $('lobby-msg').textContent = ents.length < 2 ? 'Faltan jugadores: se necesitan al menos 2 (equipos o personas).' : '';
+  if(S && S.fase === 'espera'){
+    const lista = cruce ? (cruce.players || []).map(p => p.name) : (faseV && (faseV.jugadores || []).length) ? faseV.jugadores.slice(0, 60) : [];
+    publicar({lista, ctx:ctxActual()});
+  }
+}
+function empezarPartida(){
+  ac(); limpiarTimers(); procesados = new Set();
+  const ents = entidadesPosibles();
+  if(ents.length < 2) return;
+  const on = [...document.querySelectorAll('#cfg-juegos input:checked')].map(i => i.value);
+  if(!on.length) return ($('lobby-msg').textContent = 'Elegí al menos un minijuego.');
+  $('lobby').hidden = true;
+  publicar({fase:'intro', paso:S.paso + 1, meta:+$('cfg-meta').value, ronda:0, ents, juego:null, bloq:[], ganador:null, msg:'', detalle:[], juegosOn:on, ctx:ctxActual()});
+  siguienteRonda();
+}
+function siguienteRonda(){
+  limpiarTimers(); resp = {};
+  const on = S.juegosOn && S.juegosOn.length ? S.juegosOn : Object.keys(JUEGOS);
+  let tipo = pick(on.length > 1 ? on.filter(t => t !== ultimoTipo) : on); ultimoTipo = tipo;
+  const juego = generarJuego(tipo);
+  publicar({fase:'intro', paso:S.paso + 1, ronda:S.ronda + 1, juego, bloq:[], ganador:null, msg:'', detalle:[], cuenta:0});
+  later(() => cuentaAtras(juego), 3000);
+}
+function cuentaAtras(juego){
+  if(juego.tipo === 'senal'){ // sin cuenta: pasa directo y la señal llega en un momento al azar
+    publicar({fase:'juego'});
+    const espera = ri(2200, 6500);
+    later(() => { publicar({juego:Object.assign({}, S.juego, {go:true})}); later(() => finalizar(), 4500); }, espera);
+    return;
+  }
+  [3, 2, 1].forEach((n, i) => later(() => publicar({fase:'cuenta', cuenta:n}), i * 800));
+  later(() => {
+    publicar({fase:'juego'});
+    later(() => finalizar(), juego.tipo === 'parar' ? (juego.obj + 3) * 1000 : 9000);
+  }, 2400);
+}
+function ajustar(id, d){
+  if(!S) return;
+  const ents = S.ents.map(e => e.id === id ? Object.assign({}, e, {pts:Math.max(0, e.pts + d)}) : e);
+  publicar({ents});
+  const top = ents.find(e => e.pts >= S.meta);
+  if(top && S.fase !== 'fin') terminar();
+}
+function procesarAcciones(obj){
+  if(MODO !== 'host' || !S) return;
+  Object.keys(obj).forEach(k => {
+    if(procesados.has(k)) return; procesados.add(k);
+    const c = obj[k]; if(!c || c.paso !== S.paso) return;
+    tomar(c);
+  });
+}
+function tomar(c){
+  if(S.fase !== 'juego' || !S.juego) return;
+  const e = entPorNombre(c.quien); if(!e) return;
+  if(resp[e.id] || (S.bloq || []).includes(e.id)) return;
+  const j = S.juego;
+  if(j.tipo === 'senal' && !j.go){ return bloquear(e); }
+  if(j.tipo === 'parar'){
+    resp[e.id] = {rt:+c.rt || 0, ts:Date.now()};
+    if(Object.keys(resp).length + S.bloq.length >= S.ents.length) later(() => finalizar(), 400);
+    return;
+  }
+  let ok = true;
+  if(j.tipo === 'color' || j.tipo === 'tinta') ok = +c.v === j.obj;
+  else if(j.tipo === 'distinto') ok = +c.v === j.pos;
+  else if(j.tipo === 'mate') ok = +c.v === j.ok;
+  if(!ok) return bloquear(e);
+  resp[e.id] = {rt:+c.rt || 0, ts:Date.now()};
+  if(!ventana) ventana = later(() => finalizar(), 600);
+}
+function bloquear(e){
+  const bloq = (S.bloq || []).concat([e.id]);
+  publicar({bloq});
+  if(Object.keys(resp).length + bloq.length >= S.ents.length && !ventana) ventana = later(() => finalizar(), 500);
+}
+let cerrado = false;
+function finalizar(){
+  if(!S || S.fase !== 'juego') return;
+  timers.forEach(clearTimeout); timers = []; ventana = null;
+  const j = S.juego; const ids = Object.keys(resp);
+  let gan = null, detalle = [];
+  if(ids.length){
+    if(j.tipo === 'parar'){
+      const lista = ids.map(id => ({id, d:Math.abs(resp[id].rt / 1000 - j.obj), rt:resp[id].rt, ts:resp[id].ts})).sort((a, b) => a.d - b.d || a.ts - b.ts);
+      gan = lista[0];
+      detalle = lista.map(x => ({id:x.id, nombre:S.ents.find(e => e.id === x.id).nombre, txt:(x.rt / 1000).toFixed(2).replace('.', ',') + ' s (' + (x.d < .005 ? 'clavado' : 'a ' + x.d.toFixed(2).replace('.', ',') + ' s') + ')'}));
+    } else {
+      gan = ids.map(id => ({id, rt:resp[id].rt, ts:resp[id].ts})).sort((a, b) => a.rt - b.rt || a.ts - b.ts)[0];
+    }
+  }
+  let ents = S.ents, ganador = null, msg = '';
+  if(gan){
+    const e = S.ents.find(x => x.id === gan.id);
+    ents = S.ents.map(x => x.id === gan.id ? Object.assign({}, x, {pts:x.pts + 1}) : x);
+    ganador = {id:e.id, nombre:e.nombre, detalle:j.tipo === 'parar' ? detalle.find(x => x.id === e.id).txt : (gan.rt ? (gan.rt / 1000).toFixed(3).replace('.', ',') + ' s' : '')};
+  } else msg = j.tipo === 'senal' ? 'Nadie tocó a tiempo (o todos se adelantaron).' : 'Nadie acertó esta vez.';
+  publicar({fase:'resultado', ents, ganador, msg, detalle});
+  const top = ents.find(e => e.pts >= S.meta);
+  later(() => top ? terminar() : siguienteRonda(), top ? 3200 : 3600);
+}
+function terminar(){
+  limpiarTimers();
+  publicar({fase:'fin', juego:null});
+}
+function pasarRonda(){ // saltar minijuego
+  if(!S) return;
+  limpiarTimers();
+  if(S.fase === 'fin') return;
+  siguienteRonda();
+}
+function cerrarCruce(){ /* el resultado lo publica BuzzerAutoLive (getScore) cuando la partida termina */ }
+function cruceScore(){
+  if(!cruce || !S || S.fase !== 'fin' || !S.ctx || S.ctx.tipo !== 'cruce' || S.ctx.id !== cruce.id) return null;
+  const val = n => ((S.ents || []).find(e => norm(e.nombre) === norm(n)) || {}).pts || 0;
+  return {a:val(cruce.names.a), b:val(cruce.names.b), bonusInfo:{}};
+}
+function enviarPuntos(){
+  if(!S || S.fase !== 'fin') return;
+  if(!S.ctx || !S.ctx.fase){ $('cond-msg').textContent = 'No hay una fase activa en la Velada para cargar los puntos.'; return; }
+  const filas = repartoPuntos().filter(x => x.pts > 0).map(x => ({name:x.name, pts:x.pts}));
+  if(!confirm('¿Enviar los puntos a la Velada?\n\n' + repartoPuntos().map(x => x.name + ' (' + x.puntos + ') → +' + x.pts + ' pts').join('\n'))) return;
+  rt.set(rf(RAIZ + '/resultado'), {token:Date.now().toString(36), juego:'Reflejos de la TV', fase:S.ctx.fase, nombre:S.ctx.nombre, filas, t:Date.now()})
+    .then(() => { $('cond-msg').textContent = 'Enviado. En la Velada aparece un cartel para confirmar: ' + filas.map(f => f.name + ' +' + f.pts).join(', '); })
+    .catch(e => { $('cond-msg').textContent = 'No se pudo enviar: ' + e.message; });
+}
+async function iniciarHost(){
+  $('puerta').hidden = true; $('lobby').hidden = false;
+  S = vacio();
+  $('cfg-juegos').replaceChildren(...Object.keys(JUEGOS).map(k => { const l = document.createElement('label'); l.innerHTML = '<input type="checkbox" value="' + k + '" checked> ' + JUEGOS[k].ico + ' ' + esc(JUEGOS[k].t); return l; }));
+  await fb();
+  sala = nuevaSala();
+  await rt.set(rf(RAIZ + '/' + sala), {creada:Date.now(), estado:S});
+  rt.set(rf(RAIZ + '/_activa'), {sala, t:Date.now()}).catch(() => {});
+  try{ rt.onDisconnect(rf(RAIZ + '/_activa')).remove(); }catch(e){}
+  $('lobby-cod').textContent = sala; $('lobby-url').textContent = URI + '?celu';
+  dibujarQR($('lobby-qr'), sala, 150);
+  rt.onValue(rf(RAIZ + '/fase'), x => { faseV = x.val(); pintarLobby(); });
+  rt.onValue(rf(CRUCE_PATH), x => {
+    const v = x.val();
+    cruceRaw = v && v.fixture && v.fixture.active && v.fixture.names ? v.fixture : null; cruce = cruceRaw;
+    pintarLobby();
+  });
+  if(window.BuzzerAutoLive){ try{ BuzzerAutoLive.start({db:compatDb(), game:'reflejos', legacyPath:CRUCE_PATH, getMatch:() => cruceRaw, getScore:cruceScore}); }catch(e){} }
+  rt.onValue(rf(RAIZ + '/' + sala + '/jug'), x => { jug = x.val() || {}; $('lobby-n').textContent = Object.keys(jug).length + ' conectados'; if(S){ S.conectados = Object.keys(jug).length; pintarPanelCond(); } if(S && S.fase === 'espera') pintarLobby(); });
+  rt.onValue(rf(RAIZ + '/' + sala + '/accion'), x => procesarAcciones(x.val() || {}));
+  pintarLobby();
+}
+$('empezar').onclick = empezarPartida;
+$('cfg-como').addEventListener('change', pintarLobby);
+$('cond-saltar').onclick = pasarRonda;
+$('cond-enviar').onclick = enviarPuntos;
+$('cond-nueva').onclick = () => { limpiarTimers(); procesados = new Set(); $('lobby').hidden = false; $('cond-msg').textContent = ''; publicar(Object.assign(vacio(), {fase:'espera'})); pintarLobby(); };
+$('cond-anular').onclick = () => { if(!confirm('¿Anular el juego? Se pierde lo jugado.')) return; limpiarTimers(); $('lobby').hidden = false; $('cond-msg').textContent = ''; publicar(Object.assign(vacio(), {fase:'espera'})); pintarLobby(); };
+
+// ===================== TV =====================
+async function iniciarTV(){
+  document.body.classList.add('tvmode'); $('volver').hidden = true;
+  $('sonido-tv').hidden = false; $('sonido-tv').onclick = () => { ac(); sfx('ding'); $('sonido-tv').hidden = true; };
+  aplicar(vacio()); $('subtitulo').textContent = 'Esperando que el conductor abra el juego…';
+  if(location.protocol === 'file:') return;
+  await fb();
+  let off = null, actual = null;
+  const seguir = cod => {
+    if(cod === actual) return;
+    if(off) try{ off(); }catch(e){}
+    actual = cod; sala = cod; S = null; prev = null;
+    $('sala-tv').hidden = false; $('qr-tv-c').textContent = cod; dibujarQR($('qr-tv-q'), cod, 90);
+    off = rt.onValue(rf(RAIZ + '/' + cod + '/estado'), x => { const s = x.val(); if(!s) return; if(s.fase === 'espera'){ $('subtitulo').textContent = 'Esperando que el conductor empiece…'; } aplicar(s); });
+  };
+  rt.onValue(rf(RAIZ + '/_activa'), x => { const v = x.val(); if(v && /^[A-Z]{4}$/.test(v.sala || '')) seguir(v.sala); });
+}
+
+// ===================== CELU =====================
+let yo = lsGet('rf_yo', null), visto = {paso:-1, t:0, go:false}, enviado = null;
+function pintarCelu(){
+  if(!S || !yo || $('celu-juego').hidden) return;
+  const e = entPorNombre(yo.nombre);
+  $('cl-ent').textContent = e ? (e.nombre === yo.nombre ? '👤 ' + yo.nombre : '👥 ' + e.nombre) : '👀 ' + yo.nombre;
+  $('cl-pts').textContent = e ? e.pts + ' / ' + S.meta : '';
+  const z = $('cl-zona'); z.replaceChildren();
+  const add = (cls, html) => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; z.append(d); return d; };
+  const f = S.fase, j = S.juego;
+  if(f === 'espera'){ add('cl-ayu', 'Esperando que el conductor empiece…'); return; }
+  if(f === 'fin'){ const o = rankingFinal(); add('cl-tit', '🏆 ' + esc(o[0].nombre) + ' gana'); add('cl-ayu', o.map((x, i) => (i + 1) + '. ' + esc(x.nombre) + ' · ' + x.pts).join('<br>')); return; }
+  if(!e){ add('cl-tit', 'Mirá la tele'); add('cl-ayu', S.ctx && S.ctx.tipo === 'cruce' ? 'Tu nombre no está en este cruce.' : 'Tu equipo no está en esta ronda.'); return; }
+  if(f === 'intro' && j){ const m = JUEGOS[j.tipo]; add('cl-tit', m.ico + ' ' + esc(m.t)); add('cl-ayu', esc(m.ayuda)); enviado = null; return; }
+  if(f === 'cuenta'){ add('cl-tit', cuentaTxt[S.cuenta] || '¡YA!'); add('cl-ayu', 'Preparate…'); return; }
+  if(f === 'resultado'){ add('cl-tit', S.ganador ? (S.ganador.id === e.id ? '🎉 ¡Punto para vos!' : '🏆 ' + esc(S.ganador.nombre)) : '🤷 Nadie sumó'); add('cl-ayu', esc((S.ganador && S.ganador.detalle) || S.msg || '')); return; }
+  if(f !== 'juego' || !j) return;
+  if(visto.paso !== S.paso){ visto = {paso:S.paso, t:performance.now(), go:false}; enviado = null; }
+  if(j.tipo === 'senal' && j.go && !visto.go){ visto.go = true; visto.t = performance.now(); try{ navigator.vibrate && navigator.vibrate(60); }catch(x){} }
+  const bloq = (S.bloq || []).includes(e.id), ya = enviado === S.paso;
+  const estado = d => { const x = add('cl-estado' + (bloq ? ' mal' : ya ? ' bien' : ''), bloq ? '⛔ Quedaste afuera esta ronda' : ya ? '✅ Enviado, esperá el resultado…' : ''); return x; };
+  const mandar = (v) => {
+    if(bloq || ya || !S || S.fase !== 'juego') return;
+    enviado = S.paso; const rtms = Math.round(performance.now() - visto.t);
+    try{ navigator.vibrate && navigator.vibrate(30); }catch(x){}
+    enviarAccion({v, rt:rtms}); pintarCelu();
+  };
+  const inactivo = bloq || ya;
+  if(j.tipo === 'color' || j.tipo === 'tinta'){
+    add('cl-ayu', j.tipo === 'tinta' ? 'Tocá el color de la TINTA' : 'Tocá el color que ves en la tele');
+    const g = add('cl-colores', ''); j.orden.forEach(ci => { const b = document.createElement('button'); b.style.background = COLORES[ci].c; b.disabled = inactivo; b.setAttribute('aria-label', 'color'); b.onclick = () => mandar(ci); g.append(b); });
+  } else if(j.tipo === 'senal'){
+    const b = document.createElement('button'); b.className = 'cl-gran ' + (j.go ? 'verde' : 'rojo'); b.textContent = j.go ? '¡YA!' : 'ESPERÁ…'; b.disabled = bloq || ya; b.onpointerdown = ev => { ev.preventDefault(); mandar(1); }; z.append(b);
+  } else if(j.tipo === 'parar'){
+    add('cl-ayu', 'Pará en ' + j.obj + ' segundos (mirá la tele)');
+    const b = document.createElement('button'); b.className = 'cl-gran azul'; b.textContent = 'PARAR'; b.disabled = inactivo; b.onpointerdown = ev => { ev.preventDefault(); mandar(1); }; z.append(b);
+  } else if(j.tipo === 'distinto'){
+    add('cl-ayu', 'Tocá el que es distinto');
+    const g = rejillaHTML(j, inactivo ? null : (i => mandar(i))); g.classList.add('cl-rej'); z.append(g);
+  } else if(j.tipo === 'mate'){
+    add('cl-tit', esc(j.q) + ' = ?');
+    const g = add('cl-opc', ''); j.op.forEach((n, i) => { const b = document.createElement('button'); b.textContent = n; b.disabled = inactivo; b.onclick = () => mandar(i); g.append(b); });
+  }
+  estado();
+}
+function enviarAccion(c){
+  if(!rt || !sala || !S || !yo) return;
+  const id = 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  rt.set(rf(RAIZ + '/' + sala + '/accion/' + id), Object.assign({paso:S.paso, quien:yo.nombre, ts:Date.now()}, c)).catch(() => {});
+}
+function entrarCelu(){
+  $('celu-id').hidden = true; $('celu-juego').hidden = false; $('celu-sub').textContent = '';
+  if(rt && sala && yo) rt.set(rf(RAIZ + '/' + sala + '/jug/' + yo.id), {nombre:yo.nombre, t:Date.now()}).catch(() => {});
+  if(S) pintarCelu();
+}
+function pedirIdentidad(){
+  $('celu-id').hidden = false;
+  const lista = (S && S.lista) || [];
+  const cont = $('celu-nombres'); cont.replaceChildren(...lista.map(n => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.onclick = () => { $('celu-nombre').value = n; [...cont.children].forEach(x => x.classList.toggle('on', x === b)); };
+    return b;
+  }));
+  $('celu-nombre').value = (yo && yo.nombre) || '';
+}
+$('celu-entrar').onclick = () => {
+  const nombre = $('celu-nombre').value.trim();
+  if(!nombre) return ($('celu-err').textContent = 'Poné tu nombre.');
+  yo = {id:(yo && yo.id) || Math.random().toString(36).slice(2, 9), nombre}; lsSet('rf_yo', yo); entrarCelu();
+};
+async function iniciarCelu(){
+  document.body.classList.add('celu'); $('celu').hidden = false; $('titulo').style.fontSize = '1.8rem'; $('subtitulo').hidden = true;
+  if(location.protocol === 'file:'){ $('celu-sub').textContent = 'Abrí el juego desde su dirección publicada (https).'; return; }
+  await fb();
+  let actual = null, off = null;
+  const seguir = cod => {
+    if(cod === actual) return;
+    if(off) try{ off(); }catch(e){}
+    actual = cod; sala = cod; S = null; prev = null;
+    off = rt.onValue(rf(RAIZ + '/' + cod + '/estado'), x => {
+      const s = x.val();
+      if(!s){ $('celu-sub').textContent = 'No encuentro la sala ' + cod + '.'; return; }
+      const primera = S === null;
+      aplicar(s);
+      if(primera){
+        const pj = (qs.get('player') || '').slice(0, 24);
+        if(pj){ yo = {id:(yo && yo.id) || Math.random().toString(36).slice(2, 9), nombre:pj}; lsSet('rf_yo', yo); entrarCelu(); }
+        else if(yo && yo.nombre) entrarCelu(); else pedirIdentidad();
+      }
+      if(!$('celu-id').hidden && (S.lista || []).length) pedirIdentidad();
+    });
+  };
+  const fija = (qs.get('sala') || '').toUpperCase();
+  if(/^[A-Z]{4}$/.test(fija)) return seguir(fija);
+  $('celu-sub').textContent = 'Buscando el juego…';
+  rt.onValue(rf(RAIZ + '/_activa'), x => { const v = x.val(); if(v && /^[A-Z]{4}$/.test(v.sala || '')) seguir(v.sala); else if(!actual) $('celu-sub').textContent = 'Todavía no hay un juego abierto. Esperá al conductor.'; });
+}
+
+// ===================== Arranque =====================
+function probarClave(){
+  const pw = $('puerta-pw');
+  if(pw.value.trim() === CLAVE_CONDUCTOR){
+    try{ sessionStorage.setItem('rf_cond', '1'); }catch(e){}
+    pw.value = '';
+    return iniciarHost().catch(e => { $('lobby').hidden = false; $('lobby-msg').textContent = 'No pude abrir la sala: ' + e.message; });
+  }
+  $('puerta-err').textContent = 'Contraseña incorrecta, intentá de nuevo.'; pw.select();
+}
+$('puerta-ok').onclick = probarClave;
+$('puerta-pw').addEventListener('keydown', e => { if(e.key === 'Enter') probarClave(); });
+(async () => {
+  if(MODO === 'tv') return iniciarTV();
+  if(MODO === 'celu') return iniciarCelu();
+  let ok = false;
+  try{ ok = sessionStorage.getItem('rf_cond') === '1'; }catch(e){}
+  if(ok) return iniciarHost().catch(e => { $('lobby').hidden = false; $('lobby-msg').textContent = 'No pude abrir la sala: ' + e.message; });
+  $('puerta').hidden = false; $('puerta-pw').focus();
+})().catch(e => console.error(e));
+</script>
+</body>
+</html>
