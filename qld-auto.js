@@ -11,9 +11,39 @@
   function ready() { return ConductorAuto.picked(G) && typeof MODE !== 'undefined' && MODE === 'conductor' && typeof fbBuzzerRef !== 'undefined' && fbBuzzerRef && typeof fbDb !== 'undefined' && fbDb; }
   function later(fn, ms) { var t = setTimeout(fn, ms); timers.push(t); return t; }
   function clearTimers() { timers.forEach(clearTimeout); timers = []; }
-  function expected(c) {
-    if (!c) return '';
-    return String((c.optionsFor === 'ending' ? c.ending : (c.who || c.ending)) || '');
+  // Se acepta tanto el autor (quién lo dijo) como lo que dice (cómo termina la cita).
+  function acceptedFor(c) {
+    if (!c) return [];
+    var a = [];
+    [c.who, c.ending].forEach(function (x) { x = String(x || '').trim(); if (x && a.indexOf(x) < 0) a.push(x); });
+    return a;
+  }
+  function expected(c) { return acceptedFor(c).join(' / '); }
+  // Reproduce el clip/audio de la carta sola (el conductor automático no toca nada).
+  function playCardMedia() {
+    try {
+      if (typeof condYtPlayer !== 'undefined' && condYtPlayer && condYtPlayer.playVideo) { condYtPlayer.playVideo(); return; }
+      if (typeof condVideoEl !== 'undefined' && condVideoEl && condVideoEl.play) { var p = condVideoEl.play(); if (p && p.catch) p.catch(function () {}); }
+    } catch (e) {}
+  }
+  function stopCardMedia() {
+    try {
+      if (typeof condYtPlayer !== 'undefined' && condYtPlayer && condYtPlayer.pauseVideo) condYtPlayer.pauseVideo();
+      if (typeof condVideoEl !== 'undefined' && condVideoEl && condVideoEl.pause) condVideoEl.pause();
+    } catch (e) {}
+  }
+  // Cuánto esperar antes de pasar a la próxima carta: si hay clip de revelación (sale a los 5 s), se deja terminar.
+  function nextDelay(cb) {
+    var c = currentCard(), full = c && Array.isArray(deck) ? deck.find(function (x) { return x && x.id === c.id; }) : null;
+    var raw = full && full.revealType && full.revealType !== 'none' ? (full.revealUrl || full.revealData) : '';
+    if (!raw) return cb(7000);
+    var done = false, el = document.createElement(String(full.revealType).indexOf('video') === 0 ? 'video' : 'audio');
+    function fin(sec) { if (done) return; done = true; cb(Math.min(5000 + (sec > 0 ? sec * 1000 : 20000) + 3000, 120000)); }
+    el.preload = 'metadata';
+    el.onloadedmetadata = function () { fin(el.duration); };
+    el.onerror = function () { fin(0); };
+    setTimeout(function () { fin(0); }, 3000);
+    try { el.src = typeof qPlayable === 'function' ? qPlayable(raw) : raw; } catch (e) { fin(0); }
   }
   function teamOf(idx) { return (typeof teams !== 'undefined' ? teams : []).find(function (t) { return String(t.index) === String(idx); }); }
   function winReached() {
@@ -28,7 +58,7 @@
     var opts = (c.optionsFor && typeof normOptions === 'function') ? normOptions(c).map(function (o) { return o.text; }).filter(Boolean) : [];
     aref.child('info').set({
       on: true, card: c.id != null ? c.id : cardIdx, options: opts,
-      prompt: c.optionsFor === 'ending' || (!c.who && c.ending) ? '¿Cómo termina?' : '¿Quién lo dijo?'
+      prompt: !c.who && c.ending ? '¿Cómo termina?' : (c.who && c.ending ? '¿Quién lo dijo? (o cómo termina)' : '¿Quién lo dijo?')
     });
   }
   function status(text, withDebate) {
@@ -52,6 +82,7 @@
     var c = currentCard(); if (c && !c.played) { c.played = true; saveDeckLocal(); fbPushDeck(); }
     randomCard();
     resetCard();
+    later(playCardMedia, 800);
     later(openBuzzer, 2500);
     status('Próxima carta…');
   }
@@ -66,8 +97,9 @@
     ph.done = true; clearTimers();
     if (!keepVerdict) fbLockBuzzer();            // si ya hay veredicto en el buzzer, no se pisa (el celu lo está mostrando)
     reveal();
-    status(msg + ' · siguiente en 7 s', true);
-    later(goNext, 7000);
+    stopCardMedia();
+    status(msg + ' · siguiente carta en unos segundos', true);
+    nextDelay(function (ms) { if (on && ph && ph.done) later(goNext, ms); });
   }
 
   function onAnswer(a) {
@@ -75,7 +107,7 @@
     var t = ConductorAuto.turn(buzz);
     if (!t || a.key !== t.key || ph && ph.done) return;
     handled[a.key] = 1;
-    var c = currentCard(), exp = expected(c), r = ConductorAuto.judge(a.text, [exp]);
+    var c = currentCard(), exp = expected(c), r = ConductorAuto.judge(a.text, acceptedFor(c));
     judged = { name: a.name, team: a.team, text: a.text, exp: exp, ok: !!r.ok, maybe: !!r.maybe, awarded: false };
     var team = teamOf(a.team), nm = team ? team.label : a.name;
     if (r.ok) {
@@ -93,7 +125,7 @@
   function onBuzz(d) {
     buzz = d || {};
     if (!on || !ready()) return;
-    if (!ph || ph.idx !== cardIdx || ph.id !== (currentCard() || {}).id) { resetCard(); if (buzz.state === 'locked' || !buzz.state) later(openBuzzer, 2500); }
+    if (!ph || ph.idx !== cardIdx || ph.id !== (currentCard() || {}).id) { resetCard(); if (buzz.state === 'locked' || !buzz.state) { later(playCardMedia, 800); later(openBuzzer, 2500); } }
     var t = ConductorAuto.turn(buzz);
     if (t && ph && !ph.done) {
       ph.opened = true;
@@ -132,8 +164,8 @@
     if (ph) ph.done = true;
     fbLockBuzzer(); reveal();
     if (typeof fbSendVerdict === 'function') later(function () { fbSendVerdict(j.name, true, 1); }, 400);
-    status('⚖️ El debate dio el punto a ' + t.label + ' · siguiente en 7 s', true);
-    later(goNext, 7000);
+    status('⚖️ El debate dio el punto a ' + t.label + ' · siguiente carta en unos segundos', true);
+    nextDelay(function (ms) { if (on) later(goNext, ms); });
   }
 
   // ── Encendido / apagado ────────────────────────────────────────────────
@@ -147,7 +179,7 @@
     if (on) start();
   }
   function start() {
-    on = true; handled = {}; ConductorAuto.blind(G, true, function () { ConductorAuto.setOn(G, false); ConductorAuto.refresh(G); stop(); }); resetCard(); status('Automático · buscando equipos');
+    on = true; handled = {}; ConductorAuto.blind(G, true, function () { ConductorAuto.setOn(G, false); ConductorAuto.refresh(G); stop(); }); resetCard(); later(playCardMedia, 1500); status('Automático · buscando equipos');
     if (buzz && ConductorAuto.turn(buzz)) { ph.opened = true; }
     else if (!buzz.state || buzz.state === 'locked') { if (!revealed && !(currentCard() || {}).played) { randomCard(); resetCard(); } later(openBuzzer, 1500); }
   }

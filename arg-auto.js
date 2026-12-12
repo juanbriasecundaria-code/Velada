@@ -119,7 +119,7 @@
     try {
       var mo = document.getElementById('member-overlay'); if (mo && mo.classList.contains('open')) confirmMemberPicker();
       var po = document.getElementById('gm-pair-overlay'); if (po && po.classList.contains('open')) gmConfirmPair();
-    } catch (e) {}
+    } catch (e) { status('⚠️ No pude confirmar el cruce/integrantes: ' + e.message); }
   }
   function startNext() {
     if (!on || round) return;
