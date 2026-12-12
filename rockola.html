@@ -993,7 +993,7 @@ const DECKS = {
 let robEq = null, roboIni = null, activos = [0, 1];
 let MAZO = [], orden = [], eq = [], turno = 0, c = null, sel = null, rob = null, modo = 'propio', fase = 'listo', meta = 10, ganador = null, resultado = '', muerte = false, acierto = [null, null], gano = false, ultimo = false;
 const MAX = 5;
-let fichaRonda = null;
+let fichaRonda = null; const dadas = new Set();
 let AUTO = false, autoKey = '', autoDesde = 0, autoBusy = false, dijo = null, dijoSala = null, debatePro = false;
 let dif = 'clasico', pendPro = false, pistaUsada = false, tema = null, coopFin = null, coopPend = null, errores = 0, hist = [];
 let introActivo = false, introSalto = false, introCancel = [], resumenVisto = false, flipPend = false, cruce = null, cruceJugado = null, vol = 50, DEVS = [];
@@ -1136,7 +1136,7 @@ function empezar(){
     if(pool.length < 20) return aviso('Solo quedan ' + pool.length + ' canciones que no sonaron antes. Tocá "Olvidar historial" o sumá mazos.');
   }
   dif = (document.querySelector('input[name=dif]:checked') || {}).value || 'clasico';
-  AUTO = !!($('c-auto') && $('c-auto').checked); autoKey = ''; dijo = null;
+  AUTO = !!($('c-auto') && $('c-auto').checked); autoKey = ''; dijo = null; dadas.clear();
   if(cruce && dif === 'coop') dif = 'clasico';
   MAZO = pool; orden = []; nTema = 0;
   meta = Math.max(3, +$('meta').value || 10);
@@ -1568,6 +1568,7 @@ function onAccion(v){
   document.body.appendChild(pill);
   pill.querySelector('#auto-man').onclick = () => { AUTO = false; autoSt(''); publicar(); };
   function autoSt(t){ pill.hidden = !t; pill.querySelector('#auto-t').textContent = t ? '🤖 ' + t : ''; }
+  function dijoDe(i){ const d = dijo && dijo['e' + i]; return d && d.ronda === ronda ? d : null; }
   function titulos(t){ t = String(t || ''); const a = [t, t.replace(/\(.*?\)|\[.*?\]/g, ''), t.split(/\s[-–:]\s/)[0]].map(x => x.trim()).filter(Boolean); return a.filter((x, i) => a.indexOf(x) === i); }
   function escucharDijo(){
     if(!sala || !rt || dijoSala === sala) return;
@@ -1575,7 +1576,7 @@ function onAccion(v){
     try{ rt.onValue(rf('rockola/' + sala + '/dijo'), s => { dijo = s.val(); }); }catch(e){}
   }
   function juzgarPro(){
-    const d = dijo && dijo.ronda === ronda && dijo.eq === turno ? dijo : null;
+    const d = dijoDe(turno);
     if(!d) return false;
     const ra = ConductorAuto.judge(d.a || '', [c.a]), rt2 = ConductorAuto.judge(d.t || '', titulos(c.t));
     if(ra.ok && rt2.ok){ revelar(true); return true; }
@@ -1613,15 +1614,15 @@ function onAccion(v){
       // Ficha por decir artista y título (modo clásico / cooperativo): se juzga una vez por canción, al revelar
       if(dif !== 'pro' && fichaRonda !== ronda){
         fichaRonda = ronda;
-        const d = dijo && dijo.ronda === ronda && dijo.eq === turno ? dijo : null;
-        if(d && !gano){
+        eq.forEach((q, i) => {
+          const d = dijoDe(i); if(!d) return;
           const ra = ConductorAuto.judge(d.a || '', [c.a]), rt2 = ConductorAuto.judge(d.t || '', titulos(c.t));
-          const tq = turno, dar = () => { if(tq === turno && fase === 'revelado'){ if(gano) return; gano = true; resultado += ' 🎤 +1 ficha por decir artista y título.'; } if(eq[tq].f < MAX) eq[tq].f++; pintar(); };
+          const dar = () => { if(dadas.has(ronda + ':' + i)) return; dadas.add(ronda + ':' + i); if(q.f < MAX) q.f++; if(i === turno && fase === 'revelado') resultado += ' 🎤 ' + q.n + ' dijo artista y título: +1 ficha.'; else if(fase === 'revelado') resultado += ' 🎤 ' + q.n + ' también lo dijo: +1 ficha.'; pintar(); };
           if(ra.ok && rt2.ok) dar();
           else if((ra.ok || ra.maybe) && (rt2.ok || rt2.maybe)){
-            ConductorAuto.debate({ who: eq[turno].n + ' dijo', given: (d.a || '—') + ' · ' + (d.t || '—'), expected: c.a + ' · ' + c.t, onYes: dar, onNo: () => {} });
+            ConductorAuto.debate({ who: q.n + ' dijo', given: (d.a || '—') + ' · ' + (d.t || '—'), expected: c.a + ' · ' + c.t, onYes: dar, onNo: () => {} });
           }
-        }
+        });
       }
       autoSt('Siguiente turno en unos segundos…');
       if(t > 9000 && !autoBusy){ autoBusy = true; try{ await continuar(); }catch(e){} autoBusy = false; autoDesde = Date.now(); }
@@ -2180,6 +2181,61 @@ $('celu-ir').onclick = () => { location.search = '?sala=' + $('celu-c').value.tr
 
 let roboModo = false;
 let pend = null, pendRonda = null;
+
+// ===== Hoja para adivinar artista y título (celu) =====
+let dj = {ronda:null, a:'', t:'', sent:false, auto:null}, djCtx = null, djEl = null;
+function djCrear(){
+  if(djEl) return djEl;
+  const st = document.createElement('style');
+  st.textContent = '#dj-hoja{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-start;justify-content:center;padding:max(14vh,4rem) 1rem 1rem;background:rgba(10,4,2,.72);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .18s}'
+    + '#dj-hoja.ver{opacity:1;pointer-events:auto}'
+    + '#dj-hoja .caja{width:min(26rem,100%);background:linear-gradient(180deg,#4a2a18,#2c160c);border:2px solid var(--ambar,#ffb53d);border-radius:1.2rem;padding:1.1rem 1rem 1rem;box-shadow:0 20px 50px rgba(0,0,0,.6);transform:translateY(14px) scale(.98);transition:transform .2s cubic-bezier(.2,.9,.3,1.2)}'
+    + '#dj-hoja.ver .caja{transform:none}'
+    + '#dj-hoja h3{margin:0 0 .15rem;font:400 1.5rem/1.1 var(--display,inherit);color:var(--ambar,#ffb53d)}'
+    + '#dj-hoja p{margin:0 0 .8rem;color:#ffe2a8;font-size:.9rem;line-height:1.3}'
+    + '#dj-hoja input{display:block;width:100%;box-sizing:border-box;margin:0 0 .55rem;padding:.8rem .9rem;border-radius:.8rem;border:2px solid #0000;background:#fff6dc;color:#2a1608;font-size:1.05rem}'
+    + '#dj-hoja input:focus{outline:none;border-color:var(--ambar,#ffb53d)}'
+    + '#dj-hoja .fila{display:flex;gap:.5rem;margin-top:.3rem}'
+    + '#dj-hoja button{flex:1;min-height:3rem;border-radius:.9rem;font-weight:800;font-size:1rem;cursor:pointer;border:2px solid #0000}'
+    + '#dj-hoja .ok{background:linear-gradient(180deg,#4ecb7e,#1f9d55);color:#06240f}'
+    + '#dj-hoja .no{background:#ffffff18;color:#ffe2a8;border-color:#ffffff30;flex:.6}'
+    + '.celu .celu-acc .acc.adivinar{background:linear-gradient(180deg,#ffd37a,#ffb53d)!important;color:#2a1608!important;border:2px solid #7a4a00!important;flex:1 1 100%;min-height:3rem;font-size:.95rem}'
+    + '.celu .celu-acc .acc.ok{background:#2f6b45!important;color:#eaffee!important;border:2px solid #2f6b45!important;flex:1 1 100%;min-height:3rem;font-size:.95rem}';
+  document.head.appendChild(st);
+  djEl = document.createElement('div'); djEl.id = 'dj-hoja'; djEl.setAttribute('role', 'dialog'); djEl.setAttribute('aria-modal', 'true');
+  djEl.innerHTML = '<div class="caja"><h3>🎤 ¿Qué canción es?</h3><p id="dj-sub"></p><input id="dj-a" placeholder="Artista o banda" autocomplete="off" autocapitalize="words" enterkeyhint="next"><input id="dj-t" placeholder="Título de la canción" autocomplete="off" autocapitalize="words" enterkeyhint="send"><div class="fila"><button class="no" type="button" id="dj-x">Ahora no</button><button class="ok" type="button" id="dj-ok">Enviar</button></div></div>';
+  document.body.appendChild(djEl);
+  const A = djEl.querySelector('#dj-a'), T = djEl.querySelector('#dj-t');
+  A.onkeydown = ev => { if(ev.key === 'Enter'){ ev.preventDefault(); T.focus(); } };
+  T.onkeydown = ev => { if(ev.key === 'Enter'){ ev.preventDefault(); djEnviar(); } };
+  djEl.querySelector('#dj-ok').onclick = djEnviar;
+  djEl.querySelector('#dj-x').onclick = djCerrar;
+  djEl.onclick = ev => { if(ev.target === djEl) djCerrar(); };
+  return djEl;
+}
+function djAbrir(){
+  if(!djCtx) return;
+  const h = djCrear(), A = h.querySelector('#dj-a'), T = h.querySelector('#dj-t');
+  if(dj.ronda !== djCtx.ronda){ dj = {ronda:djCtx.ronda, a:'', t:'', sent:false, auto:dj.auto}; }
+  A.value = dj.a; T.value = dj.t;
+  h.querySelector('#dj-sub').textContent = djCtx.pro ? 'En modo Pro tenés que decir los dos para quedarte con la carta.' : 'Si acertás artista y título, ganás 1 ficha. Podés cambiarlo hasta que se revele.';
+  h.querySelector('#dj-ok').textContent = dj.sent ? 'Enviar de nuevo' : 'Enviar';
+  h.classList.add('ver');
+  setTimeout(() => (A.value ? T : A).focus(), 120);
+}
+function djCerrar(){ if(djEl){ djEl.classList.remove('ver'); try{ document.activeElement && document.activeElement.blur(); }catch(e){} } }
+function djEnviar(){
+  if(!djCtx) return djCerrar();
+  const A = djEl.querySelector('#dj-a'), T = djEl.querySelector('#dj-t');
+  const a = A.value.trim(), t = T.value.trim();
+  if(!a && !t){ (A.focus(), A.style.borderColor = '#e0344a'); return; }
+  dj.a = a; dj.t = t; dj.sent = true;
+  try{ navigator.vibrate && navigator.vibrate(40); }catch(e){}
+  try{ rt.set(rf('rockola/' + djCtx.cod + '/dijo/e' + djCtx.e), {ronda:djCtx.ronda, eq:djCtx.e, a, t, ts:Date.now()}).catch(err => aviso(err.message)); }catch(err){ aviso(err.message); }
+  djCerrar();
+  const m = $('celu-msg'); if(m) m.textContent = '🎤 Enviaste: ' + (a || '—') + ' · ' + (t || '—');
+  const b = document.querySelector('#celu-acc .acc.adivinar'); if(b){ b.textContent = '✓ Enviado · tocá para cambiar'; b.classList.remove('adivinar'); b.classList.add('ok'); }
+}
 function pintarCelu(s, e, cod){
   const msg = $('celu-msg'), linea = $('celu-linea');
   if(!s || s.fase === 'espera' || !s.eq){
@@ -2230,28 +2286,17 @@ function pintarCelu(s, e, cod){
       else bt(s.sel == null ? '🥷 ¡Robo! (esperá que elijan)' : '🥷 ¡Robo! · 1 ficha', () => { roboModo = true; enviar('robo-ini'); pintarCelu(s, e, cod); }, q.f < 1 || s.sel == null, 'robo');
     }
   }
+  // Conductor automático: adivinar artista y título (hoja flotante, sin ocupar lugar en la pantalla)
+  const quiere = !!(s.auto && s.fase === 'eligiendo' && s.ganador == null && (s.pro ? (mio && s.sel != null) : true));
+  djCtx = quiere ? {cod, e, ronda:s.ronda, pro:!!s.pro} : null;
+  if(!quiere) djCerrar();
+  if(quiere){
+    const enviado = dj.ronda === s.ronda && dj.sent;
+    bt(enviado ? '✓ Enviado · tocá para cambiar' : (s.pro ? '🎤 Decir artista y título' : '🎤 Adivinar canción · +1 ficha'), () => djAbrir(), false, enviado ? 'ok' : 'adivinar');
+    if(s.pro && !enviado && dj.auto !== s.ronda){ dj.auto = s.ronda; setTimeout(djAbrir, 250); }   // en Pro se abre sola al confirmar la posición
+  }
   $('celu-acc').replaceChildren(...btns); $('celu-acc').hidden = !btns.length;
 
-  // Conductor automático + modo Pro: el equipo escribe artista y título desde su celu
-  let box = $('celu-dijo');
-  if(!box){
-    box = document.createElement('div'); box.id = 'celu-dijo'; box.hidden = true;
-    box.style.cssText = 'display:grid;gap:.4rem;margin:.6rem 0';
-    box.innerHTML = '<input id="dj-a" placeholder="Artista" autocomplete="off" style="padding:.6rem;border-radius:10px;border:1px solid #888;font-size:1rem"><input id="dj-t" placeholder="Título de la canción" autocomplete="off" style="padding:.6rem;border-radius:10px;border:1px solid #888;font-size:1rem"><button id="dj-ok" class="acc" type="button">🎤 Enviar</button>';
-    $('celu-acc').after(box);
-  }
-  const quiere = !!(s.auto && mio && s.fase === 'eligiendo' && s.ganador == null && (!s.pro || s.sel != null));
-  const lblEnv = s.pro ? '🎤 Enviar artista y título' : '🎤 Artista y título (+1 ficha si acertás)';
-  box.hidden = !quiere;
-  if(quiere){
-    const ok = box.querySelector('#dj-ok');
-    ok.disabled = box.dataset.env === String(s.ronda);
-    ok.textContent = ok.disabled ? '✓ Enviado' : lblEnv;
-    ok.onclick = () => {
-      box.dataset.env = String(s.ronda); ok.disabled = true; ok.textContent = '✓ Enviado';
-      rt.set(rf('rockola/' + cod + '/dijo'), {ronda:s.ronda, eq:e, a:box.querySelector('#dj-a').value.trim(), t:box.querySelector('#dj-t').value.trim(), ts:Date.now()}).catch(err => aviso(err.message));
-    };
-  }
   if(s.rob != null && rival) msg.textContent += mioRobo ? ' 🥷 Robo pedido: si ' + s.eq[s.turno].n + ' falla, la carta es tuya.' : ' 🥷 ' + s.eq[s.rq].n + ' ya pidió el robo.';
   if(roboModo){
     const r = s.eq[s.turno];
