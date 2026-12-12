@@ -157,9 +157,11 @@
       (o.given != null ? '<div class="cd-row"><b>' + esc(o.who || 'Respondió') + '</b>' + esc(o.given) + '</div>' : '') +
       (o.expected ? '<div class="cd-row"><b>' + esc(o.expectedLabel || 'Respuesta de la carta') + '</b>' + esc(o.expected) + '</div>' : '') +
       '<div style="font-size:12px;opacity:.7;margin-top:.6rem">Pónganse de acuerdo entre los dos equipos y toquen el veredicto.</div>' +
-      '<div class="cd-btns"><button class="cd-yes">✓ Vale</button><button class="cd-no">✗ No vale</button></div><button class="cd-x">Cerrar sin decidir</button></div>';
+      (o.choices && o.choices.length
+        ? '<div style="font-size:12px;opacity:.8;margin:.6rem 0 .3rem">Si vale, ¿a cuál de las respuestas del tablero corresponde?</div><div class="cd-ch" style="display:flex;flex-direction:column;gap:.35rem">' + o.choices.map(function (c, i) { return '<button class="cd-yes cd-pick" data-i="' + i + '" style="width:100%">✓ ' + esc(c) + '</button>'; }).join('') + '</div><div class="cd-btns" style="margin-top:.5rem"><button class="cd-no">✗ No vale</button></div>'
+        : '<div class="cd-btns"><button class="cd-yes">✓ Vale</button><button class="cd-no">✗ No vale</button></div>') + '<button class="cd-x">Cerrar sin decidir</button></div>';
     function close() { m.classList.remove('show'); }
-    m.querySelector('.cd-yes').onclick = function () { close(); if (o.onYes) o.onYes(); };
+    [].forEach.call(m.querySelectorAll('.cd-yes'), function (bt) { bt.onclick = function () { close(); if (o.onYes) o.onYes(bt.getAttribute('data-i') == null ? null : Number(bt.getAttribute('data-i'))); }; });
     m.querySelector('.cd-no').onclick = function () { close(); if (o.onNo) o.onNo(); };
     m.querySelector('.cd-x').onclick = close;
     m.classList.add('show');

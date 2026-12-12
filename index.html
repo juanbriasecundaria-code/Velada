@@ -1298,6 +1298,11 @@ function autoDebate(){
 }
 function autoMyTurn(d){
   if(!window.ConductorAuto || !_autoInfo || !_autoInfo.on) return null;
+  // Juegos por turnos que decide el conductor (100 Argentinos): el celu responde cuando info.team es su equipo.
+  if(_autoInfo.mode==='turns'){
+    if(_autoInfo.team==null || _autoInfo.seq==null) return null;
+    return String(bzTeam)===String(_autoInfo.team) ? {key:'T'+_autoInfo.seq, name:String(bzMyName||bzTeam), team:String(bzTeam)} : null;
+  }
   const t = ConductorAuto.turn(d); if(!t) return null;
   if(d.fixture && d.fixture.group){
     const side = currentGame==='quien' ? (d.fixture.players||[]).find(p=>p.name===bzTeam)?.side : bzTeam;
