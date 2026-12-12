@@ -379,6 +379,27 @@ html{background:#190907}
 .celu .celu-acc .acc{flex:1 1 0;min-height:2.6rem;font-size:.85rem;padding:.4rem .5rem;box-shadow:0 6px 16px rgba(0,0,0,.55)}
 .celu .celu-acc .acc.confirmar{flex:1 1 100%;min-height:3.2rem;font-size:1.05rem}
 .celu .linea.vert{padding-bottom:10rem}
+
+/* ===== v12 · 2 a 6 equipos ===== */
+.eqs{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:0 1rem}
+.nota-eq{font-size:.9rem;opacity:.8;margin:.2rem 0 .6rem}
+.eq.e2::before{background:radial-gradient(circle at 35% 30%,#bfe0ff,#4aa8ff 55%,#1b5a99);box-shadow:0 0 .5em rgba(74,168,255,.9)}
+.eq.e3::before{background:radial-gradient(circle at 35% 30%,#c9ffd9,#3ecf7a 55%,#16703b);box-shadow:0 0 .5em rgba(62,207,122,.9)}
+.eq.e4::before{background:radial-gradient(circle at 35% 30%,#e6ccff,#b36bff 55%,#5a2a99);box-shadow:0 0 .5em rgba(179,107,255,.9)}
+.eq.e5::before{background:radial-gradient(circle at 35% 30%,#ffd0e6,#ff6fb0 55%,#992a62);box-shadow:0 0 .5em rgba(255,111,176,.9)}
+.eq.e2 input{border-color:#4aa8ff}.eq.e3 input{border-color:#3ecf7a}.eq.e4 input{border-color:#b36bff}.eq.e5 input{border-color:#ff6fb0}
+#equipos.multi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem 1rem;align-items:start}
+#equipos.multi .equipo{margin:0}
+#equipos.multi.m5 .nota{min-width:5.6rem;padding:.35rem .55rem}
+#equipos.multi.m5 .nota b{font-size:1.25rem}#equipos.multi.m5 .nota small{font-size:.72rem}
+@media (max-width:900px){#equipos.multi{grid-template-columns:1fr}}
+body.tvmode #equipos.multi{max-width:none}
+.pan.lista{justify-content:flex-start;gap:calc(var(--u)*.45)}
+.pan.lista .tit{font:700 calc(var(--u)*1.5)/1 var(--texto);color:var(--rojo);letter-spacing:.08em}
+.pan.lista .fila{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:calc(var(--u)*.4);width:100%;font:700 calc(var(--u)*1.5)/1.15 var(--texto);padding:calc(var(--u)*.3) calc(var(--u)*.55);border-radius:calc(var(--u)*.5);text-align:left;background:rgba(58,29,12,.1)}
+.pan.lista .fila span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pan.lista .fila.act{background:var(--ambar);box-shadow:0 0 calc(var(--u)*1) rgba(255,181,61,.9)}
+#celu-eqs{display:flex;flex-direction:column;gap:.6rem}
 </style>
 <link rel="stylesheet" href="velada-ui.css">
 <script src="velada-sfx.js"></script>
@@ -424,10 +445,18 @@ html{background:#190907}
   </div>
   <div class="tarjeta">
     <h2>🎤 Equipos</h2>
-    <div class="duo">
+    <label>Cantidad de equipos
+      <select id="nEq"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+    </label>
+    <div class="eqs" id="eqs">
       <label class="eq e0">Equipo 1<input id="n0" value="Equipo 1"></label>
       <label class="eq e1">Equipo 2<input id="n1" value="Equipo 2"></label>
+      <label class="eq e2" hidden>Equipo 3<input id="n2" value="Equipo 3"></label>
+      <label class="eq e3" hidden>Equipo 4<input id="n3" value="Equipo 4"></label>
+      <label class="eq e4" hidden>Equipo 5<input id="n4" value="Equipo 5"></label>
+      <label class="eq e5" hidden>Equipo 6<input id="n5" value="Equipo 6"></label>
     </div>
+    <p id="eqs-nota" class="nota-eq" hidden>Con más de 2 equipos: cualquier rival puede pedir el robo (el primero que lo pida), todos juegan su turno final cuando alguien llega a la meta y gana quien tenga más cartas.</p>
     <label>Cartas para ganar<input id="meta" type="number" min="3" max="20" value="10"></label>
   </div>
   <div class="tarjeta">
@@ -465,7 +494,7 @@ html{background:#190907}
   </details>
   <details id="pantallas" class="tarjeta" open>
     <summary>🖥️ Pantallas de la rockola</summary>
-    <p>Abrí la <b>TV</b> en la pantalla grande: muestra solo la rockola y las líneas del tiempo de los dos equipos, y se actualiza sola con lo que hagas acá. Los <b>participantes</b> entran desde el QR de arriba.</p>
+    <p>Abrí la <b>TV</b> en la pantalla grande: muestra solo la rockola y las líneas del tiempo de los equipos, y se actualiza sola con lo que hagas acá. Los <b>participantes</b> entran desde el QR de arriba.</p>
     <p class="pant-fila"><code id="tv-url"></code>
     <button id="tv-abrir" class="chico">📺 Abrir TV</button>
     <button id="tv-copiar" class="chico">Copiar enlace</button></p>
@@ -814,6 +843,7 @@ html{background:#190907}
         <button id="cont" class="tecla principal">Siguiente turno</button>
         <button id="comprar" class="tecla">Comprar carta (3 fichas)</button>
         <button id="saltar" class="tecla">Saltar (1 ficha)</button>
+        <select id="robo-quien" class="tecla" aria-label="Quién roba" hidden></select>
         <button id="robo" class="tecla">¡Robo!</button>
         <button id="gano" class="tecla">+1 ficha (dijeron artista y título)</button>
         <button id="pista" class="tecla">💡 Pista: década (1 ficha)</button>
@@ -851,7 +881,7 @@ html{background:#190907}
   </section>
   <section id="celu-eq" class="panel" hidden>
     <p>¿Qué equipo son?</p>
-    <button id="celu-e0">Equipo 1</button><button id="celu-e1">Equipo 2</button>
+    <div id="celu-eqs"></div>
   </section>
   <section id="celu-esp" class="panel" hidden>
     <p id="celu-esp-t"></p>
@@ -944,6 +974,7 @@ const DECKS = {
   'Navidad':P('White Christmas|Bing Crosby|1942;Santa Baby|Eartha Kitt|1953;Jingle Bell Rock|Bobby Helms|1957;Blue Christmas|Elvis Presley|1957;Rockin Around the Christmas Tree|Brenda Lee|1958;Feliz Navidad|José Feliciano|1970;Happy Xmas War Is Over|John Lennon|1971;Merry Xmas Everybody|Slade|1973;Wonderful Christmastime|Paul McCartney|1979;Last Christmas|Wham!|1984;Do They Know Its Christmas|Band Aid|1984;Driving Home for Christmas|Chris Rea|1986;Fairytale of New York|The Pogues|1987;All I Want for Christmas Is You|Mariah Carey|1994;Mistletoe|Justin Bieber|2011;Santa Tell Me|Ariana Grande|2014'),
   'Disney y animadas':PD('Whistle While You Work|Blancanieves|1937;When You Wish Upon a Star|Pinocho|1940;Bibidi Babidi Bu|Cenicienta|1950;Bella Notte|La Dama y el Vagabundo|1955;Supercalifragilisticoespialidoso|Mary Poppins|1964;The Bare Necessities|El Libro de la Selva|1967;Parte de Tu Mundo|La Sirenita|1989;Un Mundo Ideal|Aladdín|1992;El Ciclo Sin Fin|El Rey León|1994;Hakuna Matata|El Rey León|1994;Yo Soy Tu Amigo Fiel|Toy Story|1995;Colores en el Viento|Pocahontas|1995;Reflejo|Mulan|1998;Veo en Ti la Luz|Enredados|2010;Libre Soy|Frozen|2013;Recuérdame|Coco|2017;No Se Habla de Bruno|Encanto|2021;Breaking Free|High School Musical|2006;Were All in This Together|High School Musical|2006;What Time Is It|High School Musical 2|2007;Now or Never|High School Musical 3|2008;This Is Me|Camp Rock|2008;Cruisin for a Bruisin|Teen Beach Movie|2013;Meant to Be|Teen Beach Movie|2013;Rotten to the Core|Descendants|2015;My Year|Zombies|2018;Someday|Zombies|2018')
 };
+let robEq = null, roboIni = null, activos = [0, 1];
 let MAZO = [], orden = [], eq = [], turno = 0, c = null, sel = null, rob = null, modo = 'propio', fase = 'listo', meta = 10, ganador = null, resultado = '', muerte = false, acierto = [null, null], gano = false, ultimo = false;
 const MAX = 5;
 let dif = 'clasico', pendPro = false, pistaUsada = false, tema = null, coopFin = null, coopPend = null, errores = 0, hist = [];
@@ -956,7 +987,14 @@ const vistos = new Set(lsGet('rk_vistos', []));
 const marcarVisto = x => { vistos.add(clave(x)); lsSet('rk_vistos', [...vistos].slice(-4000)); };
 Object.assign(DECKS, lsGet('rk_mazos', {}));
 let verLin = null, nTema = 0;
-const hayLinea = () => verLin === null ? ncel.some(n => n === 0) : verLin;
+const nCfg = () => cruce ? 2 : Math.min(6, Math.max(2, +($('nEq') && $('nEq').value) || 2));
+const nAct = () => (eq.length && !$('juego').hidden) ? eq.length : nCfg();
+const robador = () => {
+  if(eq.length <= 2) return 1 - turno;
+  const v = +$('robo-quien').value;
+  return (v >= 0 && v !== turno && eq[v]) ? v : (turno + 1) % eq.length;
+};
+const hayLinea = () => verLin === null ? ncel.slice(0, nAct()).some(n => n === 0) : verLin;
 const fichasEl = n => {
   const s = document.createElement('span');
   s.className = 'fichas'; s.setAttribute('role', 'img');
@@ -1080,9 +1118,11 @@ function empezar(){
   MAZO = pool; orden = []; nTema = 0;
   meta = Math.max(3, +$('meta').value || 10);
   const L0 = [robar()];
-  eq = [0, 1].map(i => ({n:$('n' + i).value.trim() || 'Equipo ' + (i + 1), l:dif === 'coop' ? L0 : [robar()], f:2}));
+  const N = nCfg();
+  eq = Array.from({length:N}, (_, i) => ({n:$('n' + i).value.trim() || 'Equipo ' + (i + 1), l:dif === 'coop' ? L0 : [robar()], f:2}));
+  activos = eq.map((_, i) => i); robEq = null; roboIni = null;
   turno = 0; c = null; sel = null; rob = null; modo = 'propio'; fase = 'listo';
-  ganador = null; resultado = ''; muerte = false; acierto = [null, null]; gano = false;
+  ganador = null; resultado = ''; muerte = false; acierto = Array(N).fill(null); gano = false;
   pendPro = false; pistaUsada = false; coopFin = null; coopPend = null; errores = 0; hist = []; tema = null;
   resumenVisto = false; $('resumen').hidden = true;
   cruceJugado = cruce ? cruce.id : null;
@@ -1118,7 +1158,7 @@ function revelar(dijo){
   if(dif === 'pro' && dijo === undefined){ pendPro = true; return pintar(); }
   pendPro = false;
   const coop = dif === 'coop';
-  const l = eq[turno].l, o = eq[1 - turno];
+  const l = eq[turno].l, o = eq[rob !== null && robEq !== null ? robEq : robador()];
   const ok = k => (!l[k - 1] || l[k - 1].y <= c.y) && (!l[k] || c.y <= l[k].y);
   const pos = ok(sel), bien = pos && (dif !== 'pro' || dijo === true);
   acierto[turno] = bien; ultimo = bien;
@@ -1137,8 +1177,8 @@ function revelar(dijo){
     if(!bien){ errores++; resultado += ' Errores: ' + errores + '/3.'; if(errores >= 3) coopPend = 'perdio'; }
     else if(l.length >= meta) coopPend = 'gano';
     if(coopPend) resultado += coopPend === 'gano' ? ' ¡Completaron la línea!' : ' Se acabaron los errores.';
-  }else if(turno === 0 && !muerte && eq[0].l.length >= meta) resultado += ' ¡Llegó a la meta! El otro equipo juega su turno final.';
-  hist.push({turno, c, bien, pos, robado});
+  }else if(bien && !muerte && l.length >= meta && activos.indexOf(turno) < activos.length - 1) resultado += ' ¡Llegó a la meta! ' + (eq.length > 2 ? 'Los equipos que faltan juegan' : 'El otro equipo juega') + ' su turno final.';
+  hist.push({turno, c, bien, pos, robado, ladron:robado ? eq.indexOf(o) : null});
   fase = 'revelado'; flipPend = true;
   sfx(bien ? 'bien' : 'mal');
   if(bien) confeti(.9);
@@ -1149,21 +1189,34 @@ function revelar(dijo){
 async function continuar(){
   await api('/me/player/pause', {method:'PUT'}).catch(() => {});
   aviso('');
+  const finRonda = activos.indexOf(turno) === activos.length - 1;
   if(dif === 'coop'){ if(coopPend){ coopFin = coopPend; ganador = 0; } }
-  else if(turno === 1) evaluar();
-  turno = 1 - turno; c = null; sel = null; rob = null; modo = 'propio'; resultado = ''; fase = 'listo'; pendPro = false;
+  else if(finRonda) evaluar();
+  turno = finRonda ? activos[0] : activos[(activos.indexOf(turno) + 1) % activos.length];
+  c = null; sel = null; rob = null; modo = 'propio'; resultado = ''; fase = 'listo'; pendPro = false;
   if(ganador !== null) finDePartida();
   else cartel('¡Siguiente turno!', eq[turno].n + (muerte ? ' · muerte súbita' : ''));
   pintar();
 }
 
 function evaluar(){
-  const [a, b] = eq.map(e => e.l.length >= meta);
   if(!muerte){
-    if(a && b){ muerte = true; aviso('⚖️ Empate: muerte súbita. Cada equipo juega una canción por ronda; gana el que acierte cuando el otro falle.'); }
-    else if(a || b) ganador = a ? 0 : 1;
-  }else if(acierto[0] !== acierto[1]) ganador = acierto[0] ? 0 : 1;
-  acierto = [null, null];
+    const llegaron = eq.map((_, i) => i).filter(i => eq[i].l.length >= meta);
+    if(llegaron.length){
+      const mx = Math.max(...llegaron.map(i => eq[i].l.length));
+      const tope = llegaron.filter(i => eq[i].l.length === mx);
+      if(tope.length === 1) ganador = tope[0];
+      else{
+        muerte = true; activos = tope;
+        aviso('⚖️ Empate (' + tope.map(i => eq[i].n).join(', ') + '): muerte súbita. Los empatados juegan una canción por ronda; gana el que acierte cuando los demás fallen.');
+      }
+    }
+  }else{
+    const oks = activos.filter(i => acierto[i]);
+    if(oks.length === 1) ganador = oks[0];
+    else if(oks.length > 1) activos = oks;
+  }
+  acierto = Array(eq.length).fill(null);
 }
 
 const HUES = {1940:45, 1950:18, 1960:340, 1970:32, 1980:292, 1990:192, 2000:140, 2010:255, 2020:215};
@@ -1178,7 +1231,7 @@ function nota(x){
   return d;
 }
 
-function pintar(){ vista(); publicar(); }
+function pintar(){ if(rob === null && !MODO_TV) robEq = null; vista(); publicar(); }
 
 function fila(l1, l2){
   const t = document.createElement('b'), d = document.createElement('span');
@@ -1188,10 +1241,11 @@ function fila(l1, l2){
 
 function vista(){
   if(introActivo) return;
-  const carta = $('carta'), e = eq[turno], o = eq[1 - turno], jug = ganador === null;
+  const carta = $('carta'), e = eq[turno], o = eq[robEq !== null && rob !== null ? robEq : robador()], jug = ganador === null;
+  if(fase !== 'eligiendo') roboIni = null;
   carta.className = '';
   if(!jug) fila(textoFin());
-  else if(fase === 'listo') fila('Turno de ' + e.n, muerte ? 'Muerte súbita' : turno === 1 && eq[0].l.length >= meta ? 'Turno final' : '');
+  else if(fase === 'listo') fila('Turno de ' + e.n, muerte ? 'Muerte súbita' : eq.some(q => q.l.length >= meta) ? 'Turno final' : '');
   else if(fase === 'eligiendo') fila('Sonando…', '¿Dónde va, ' + e.n + '?');
   else { fila(c.t, 'de ' + c.a + ' (' + c.y + ')'); carta.className = (ultimo ? 'ok' : 'mal') + (flipPend ? ' flip' : ''); flipPend = false; }
   if(fase === 'revelado') aviso(resultado);
@@ -1215,7 +1269,18 @@ function vista(){
   $('saltar').disabled = e.f < 1;
   $('robo').hidden = fase !== 'eligiendo' || dif === 'coop' || pendPro;
   $('robo').disabled = rob === null && (sel === null || o.f < 1);
-  $('robo').textContent = rob !== null ? 'Cancelar robo' : modo === 'robo' ? 'Elegí el hueco…' : '¡Robo! (1 ficha de ' + o.n + ')';
+  const rq = $('robo-quien');
+  rq.hidden = !(eq.length > 2 && fase === 'eligiendo' && dif !== 'coop' && !pendPro && rob === null);
+  if(!rq.hidden){
+    const prev = rq.value, riv = eq.map((q, i) => i).filter(i => i !== turno);
+    const marca = riv.map(i => i + ':' + eq[i].n + ':' + eq[i].f).join('|');
+    if(rq.dataset.m !== marca){
+      rq.replaceChildren(...riv.map(i => { const op = document.createElement('option'); op.value = i; op.textContent = '🥷 ' + eq[i].n + ' · ' + eq[i].f + ' fichas'; return op; }));
+      rq.dataset.m = marca;
+      if(riv.map(String).includes(prev)) rq.value = prev;
+    }
+  }
+  $('robo').textContent = rob !== null ? 'Cancelar robo' + (eq.length > 2 && robEq !== null ? ' (' + eq[robEq].n + ')' : '') : modo === 'robo' ? 'Elegí el hueco…' : '¡Robo! (1 ficha de ' + o.n + ')';
   $('cont').hidden = !(jug && fase === 'revelado');
   $('gano').hidden = !(jug && fase === 'revelado') || dif === 'pro';
   $('gano').disabled = gano || e.f >= MAX;
@@ -1228,8 +1293,7 @@ function vista(){
   $('ver-res').hidden = ganador === null;
   $('mute').textContent = mudo ? '🔇 Sin sonidos' : '🔊 Sonidos';
   $('consola').hidden = [...$('consola').children].every(x => x.hidden);
-  eq.forEach((q, i) => {
-    const act = i === turno && jug, p = $('pan' + i);
+  const panel = (p, q, act) => {
     p.className = 'abs pan' + (act ? ' activo' : '');
     const nom = document.createElement('div'), rej = document.createElement('div'), cnt = document.createElement('div');
     nom.className = 'nom'; nom.textContent = q.n; nom.title = q.n;
@@ -1237,10 +1301,26 @@ function vista(){
     for(let k = 0; k < meta; k++){ const m = document.createElement('i'); m.className = 'boton' + (k < q.l.length ? ' on' : ''); rej.append(m); }
     cnt.className = 'cnt'; cnt.textContent = q.l.length + '/' + meta;
     p.replaceChildren(nom, rej, cnt, fichasEl(q.f));
-  });
+  };
+  if(eq.length <= 2){
+    eq.forEach((q, i) => panel($('pan' + i), q, i === turno && jug));
+  }else{
+    // 3 a 6 equipos: a la izquierda el equipo en turno; a la derecha la tabla de todos
+    panel($('pan0'), eq[turno], jug);
+    const p1 = $('pan1'); p1.className = 'abs pan lista';
+    const tit = document.createElement('div'); tit.className = 'tit'; tit.textContent = 'EQUIPOS';
+    p1.replaceChildren(tit, ...eq.map((q, i) => {
+      const f = document.createElement('div'); f.className = 'fila' + (i === turno && jug ? ' act' : '');
+      const n = document.createElement('span'), k = document.createElement('b');
+      n.textContent = q.n; n.title = q.n; k.textContent = q.l.length + '/' + meta;
+      f.append(n, k); return f;
+    }));
+  }
   ahoraVista();
   const ver = hayLinea();
   $('equipos').hidden = !ver;
+  $('equipos').classList.toggle('multi', eq.length > 2);
+  $('equipos').classList.toggle('m5', eq.length > 4);
   $('sala').classList.toggle('con-lineas', ver);
   $('lineas').textContent = ver ? 'Ocultar líneas de tiempo' : 'Mostrar líneas de tiempo';
   $('equipos').replaceChildren(...(ver ? eq.map((q, i) => {
@@ -1258,7 +1338,7 @@ function vista(){
       b.disabled = !(i === turno && fase === 'eligiendo');
       b.onclick = () => {
         if(pendPro) return;
-        if(modo === 'robo'){ if(k !== sel) rob = k; modo = 'propio'; }
+        if(modo === 'robo'){ if(k !== sel){ rob = k; robEq = robador(); } modo = 'propio'; }
         else{ sel = k; if(rob === sel) rob = null; }
         pintar();
       };
@@ -1277,7 +1357,7 @@ $('buscar').onclick = seguro(dispositivos);
 $('empezar').onclick = seguro(empezar);
 $('sig').onclick = seguro(() => siguiente(false));
 $('saltar').onclick = seguro(() => siguiente(true));
-$('robo').onclick = () => { if(rob !== null) rob = null; else modo = modo === 'robo' ? 'propio' : 'robo'; pintar(); };
+$('robo').onclick = () => { if(rob !== null){ rob = null; robEq = null; } else modo = modo === 'robo' ? 'propio' : 'robo'; pintar(); };
 const hacerComprar = () => {
   const e = eq[turno];
   if(e.f < 3) return;
@@ -1312,15 +1392,16 @@ function onAccion(v){
   if(v.tipo === 'pista' && e === turno && fase === 'eligiendo' && !pendPro){ hacerPista(); aviso('📱 ' + q.n + ' compró la pista'); }
   else if(v.tipo === 'repetir' && e === turno && fase === 'eligiendo' && !pendPro){ seguro(hacerRepetir)(); }
   else if(v.tipo === 'comprar' && e === turno && fase === 'listo' && !muerte){ hacerComprar(); }
-  else if(v.tipo === 'robo' && e !== turno && fase === 'eligiendo' && dif !== 'coop' && !pendPro && sel !== null && q.f >= 1 && v.k >= 0 && v.k <= eq[turno].l.length && v.k !== sel){
-    rob = v.k; modo = 'propio'; pintar(); aviso('📱 ' + q.n + ' va por el robo');
+  else if(v.tipo === 'robo' && e !== turno && rob === null && (roboIni === null || roboIni === e) && fase === 'eligiendo' && dif !== 'coop' && !pendPro && sel !== null && q.f >= 1 && v.k >= 0 && v.k <= eq[turno].l.length && v.k !== sel){
+    rob = v.k; robEq = e; roboIni = null; modo = 'propio'; pintar(); aviso('📱 ' + q.n + ' va por el robo');
     if(cuentaPausa){ clearTimeout(cuentaPausa); cuentaPausa = null; cuentaIr(3); }
   }
-  else if(v.tipo === 'robo-no' && e !== turno && (rob !== null || cuentaPausa)){ rob = null; pintar(); if(cuentaPausa){ clearTimeout(cuentaPausa); cuentaPausa = null; cuentaIr(3); } }
-  else if(v.tipo === 'robo-ini' && e !== turno && fase === 'eligiendo' && dif !== 'coop' && !pendPro && sel !== null && q.f >= 1 && cuentaN !== null){
+  else if(v.tipo === 'robo-no' && e !== turno && (robEq === e || roboIni === e) && (rob !== null || cuentaPausa)){ rob = null; robEq = null; roboIni = null; pintar(); if(cuentaPausa){ clearTimeout(cuentaPausa); cuentaPausa = null; cuentaIr(3); } }
+  else if(v.tipo === 'robo-ini' && e !== turno && rob === null && roboIni === null && fase === 'eligiendo' && dif !== 'coop' && !pendPro && sel !== null && q.f >= 1 && cuentaN !== null){
+    roboIni = e;
     // el rival está eligiendo dónde robar: se frena la cuenta (máx. 15 s) y se retoma al decidir
     cuentaStop(); aviso('🥷 ' + q.n + ' está pensando el robo…'); cuentaN = 0; publicar(); cuentaN = null;
-    cuentaPausa = setTimeout(() => { aviso(''); cuentaIr(3); }, 15000);
+    cuentaPausa = setTimeout(() => { roboIni = null; aviso(''); cuentaIr(3); }, 15000);
   }
 }
 $('gano').onclick = () => { gano = true; if(eq[turno].f < MAX) eq[turno].f++; pintar(); };
@@ -1400,38 +1481,22 @@ async function sonar(t, pos){
     if(t.dur > 70000) pedida = Math.floor(t.dur * (.12 + Math.random() * .45));
   }
   if(pedida != null && pedida > 0) body.position_ms = pedida;
-  if(!(pedida > 0)){ await api('/me/player/play?device_id=' + dev, {method:'PUT', body:JSON.stringify(body)}); return; }
-
-  // Carga en silencio: bajamos el volumen, damos play, esperamos a que de verdad esté en el punto sorteado
-  // (si Spotify lo ignora, saltamos nosotros) y recién ahí devolvemos el volumen. Así no se oye el arranque.
-  let vol = null;
-  try{
-    const e0 = await api('/me/player');
-    if(e0 && e0.device && typeof e0.device.volume_percent === 'number') vol = e0.device.volume_percent;
-  }catch(e){}
-  let silenciado = false;
-  if(vol !== null && vol > 0){
-    try{ await api('/me/player/volume?volume_percent=0&device_id=' + dev, {method:'PUT'}); silenciado = true; }catch(e){}
-  }
-  try{
-    aviso('Cargando la canción…');
-    await api('/me/player/play?device_id=' + dev, {method:'PUT', body:JSON.stringify(body)});
-    const t0 = Date.now();
-    let saltado = false;
-    while(Date.now() - t0 < 4500){
-      await new Promise(r => setTimeout(r, 300));
-      let e = null;
-      try{ e = await api('/me/player'); }catch(x){}
-      if(!e || !e.item || e.item.uri !== t.uri) continue;
-      if(e.progress_ms >= pedida - 3000) break;
-      if(!saltado){ saltado = true; try{ await api('/me/player/seek?position_ms=' + pedida + '&device_id=' + dev, {method:'PUT'}); }catch(x){} }
-    }
-  } finally {
-    if(silenciado){
-      await new Promise(r => setTimeout(r, 250));
-      try{ await api('/me/player/volume?volume_percent=' + vol + '&device_id=' + dev, {method:'PUT'}); }catch(e){}
-    }
-    aviso('');
+  await api('/me/player/play?device_id=' + dev, {method:'PUT', body:JSON.stringify(body)});
+  // Sin tocar el volumen ni el dispositivo (se probó y dejaba todo mudo / cambiaba de dispositivo).
+  // Si Spotify ignora el punto de inicio, lo detectamos enseguida y saltamos para que se oiga lo mínimo.
+  if(pedida > 0){
+    setTimeout(async () => {
+      for(let i = 0; i < 4; i++){
+        try{
+          const e = await api('/me/player');
+          if(e && e.item && e.item.uri === t.uri){
+            if(e.progress_ms < pedida - 5000) await api('/me/player/seek?position_ms=' + pedida + '&device_id=' + dev, {method:'PUT'});
+            return;
+          }
+        }catch(x){}
+        await new Promise(r => setTimeout(r, 300));
+      }
+    }, 350);
   }
 }
 
@@ -1555,14 +1620,14 @@ function armarResumen(){
   $('res-t').textContent = textoFin();
   const filas = [];
   eq.forEach((q, i) => {
-    if(dif === 'coop' && i === 1) return;
+    if(dif === 'coop' && i >= 1) return;
     const h = dif === 'coop' ? hist : hist.filter(x => x.turno === i);
     const ac = h.filter(x => x.bien).length;
     let r = 0, m = 0; h.forEach(x => { r = x.bien ? r + 1 : 0; m = Math.max(m, r); });
     const caja = document.createElement('div'), t = document.createElement('h3'), ul = document.createElement('ul');
     caja.className = 'res-eq'; t.textContent = dif === 'coop' ? 'Todos juntos' : q.n;
     const datos = [['Cartas', q.l.length + '/' + meta], ['Aciertos', ac + ' de ' + h.length], ['Mejor racha', m]];
-    if(dif !== 'coop') datos.push(['Robos logrados', hist.filter(x => x.robado && x.turno !== i).length], ['Fichas', q.f]);
+    if(dif !== 'coop') datos.push(['Robos logrados', hist.filter(x => x.robado && x.ladron === i).length], ['Fichas', q.f]);
     else datos.push(['Errores', errores + '/3']);
     datos.forEach(([a, b]) => { const li = document.createElement('li'), s1 = document.createElement('span'), s2 = document.createElement('b'); s1.textContent = a; s2.textContent = b; li.append(s1, s2); ul.append(li); });
     caja.append(t, ul); filas.push(caja);
@@ -1698,6 +1763,7 @@ function aplicarCruce(){
     r.disabled = !!cruce;
     if(cruce && r.checked) document.querySelector('input[name=dif][value=clasico]').checked = true;
   });
+  ajustarEquipos();
   ['n0', 'n1'].forEach((id, i) => {
     const el = $(id); el.readOnly = !!cruce;
     if(cruce) el.value = cruce.names[i ? 'b' : 'a'];
@@ -1741,7 +1807,7 @@ const FB_CFG = {
   appId:'1:313601369235:web:f8b28a2ec187a934fa1966'
 };
 const FB_V = 'https://www.gstatic.com/firebasejs/10.12.0/';
-let rt = null, sala = null, ronda = 0, ncel = [0, 0];
+let rt = null, sala = null, ronda = 0, ncel = [0, 0, 0, 0, 0, 0];
 async function fb(){
   if(rt) return rt;
   const [{initializeApp}, d] = await Promise.all([import(FB_V + 'firebase-app.js'), import(FB_V + 'firebase-database.js')]);
@@ -1766,16 +1832,17 @@ function cargarQR(){
 }
 
 function rotular(){
-  [0, 1].forEach(i => {
+  for(let i = 0; i < 6; i++){
     const t = $('celus-t' + i);
     if(t) t.textContent = ($('n' + i).value.trim() || 'Equipo ' + (i + 1)) + ' · ' + ncel[i] + (ncel[i] === 1 ? ' celular' : ' celulares');
-  });
+  }
 }
 
 async function dibujarQR(){
   const caja = $('celus-qr');
   caja.replaceChildren();
-  [0, 1].forEach(i => {
+  const N = nCfg();
+  Array.from({length:N}, (_, i) => i).forEach(i => {
     const d = document.createElement('div'), t = document.createElement('b'), q = document.createElement('div');
     d.className = 'qr'; t.id = 'celus-t' + i; q.id = 'celus-q' + i;
     d.append(t, q);
@@ -1783,12 +1850,12 @@ async function dibujarQR(){
   });
   rotular();
   await cargarQR();
-  [0, 1].forEach(i => new QRCode($('celus-q' + i), {text:URI + '?sala=' + sala + '&eq=' + i, width:160, height:160}));
+  Array.from({length:N}, (_, i) => i).forEach(i => new QRCode($('celus-q' + i), {text:URI + '?sala=' + sala + '&eq=' + i, width:160, height:160}));
 }
 
 function contarCelus(v){
   v = v || {};
-  ncel = [0, 1].map(i => Object.keys(v['e' + i] || {}).length);
+  ncel = [0, 1, 2, 3, 4, 5].map(i => Object.keys(v['e' + i] || {}).length);
   rotular();
   if(eq.length && !$('juego').hidden) vista();
 }
@@ -1819,13 +1886,13 @@ function onVoto(v){
 }
 
 function esperar(){
-  if(sala && rt) rt.set(rf('rockola/' + sala + '/estado'), {fase:'espera'}).catch(() => {});
+  if(sala && rt) rt.set(rf('rockola/' + sala + '/estado'), {fase:'espera', nEq:nCfg(), nombres:Array.from({length:nCfg()}, (_, i) => $('n' + i).value.trim() || 'Equipo ' + (i + 1))}).catch(() => {});
 }
 
 function publicar(){
   if(!sala || !rt) return;
   rt.set(rf('rockola/' + sala + '/estado'), {
-    ronda, turno, fase, sel, meta, ganador, cuenta: cuentaN, rob: fase === 'eligiendo' ? rob : null, muerte, max: MAX,
+    ronda, turno, fase, sel, meta, ganador, cuenta: cuentaN, rob: fase === 'eligiendo' ? rob : null, rq: fase === 'eligiendo' && rob !== null ? robEq : null, ri: fase === 'eligiendo' ? roboIni : null, muerte, max: MAX,
     carta: fase === 'revelado' && c ? {t:c.t, a:c.a, y:c.y} : null,
     res: fase === 'revelado' ? resultado : '',
     fin: ganador !== null ? textoFin() : null, coop: dif === 'coop', pro: dif === 'pro', err: errores,
@@ -1869,12 +1936,23 @@ async function iniciarCelus(){
   dibujarQR().catch(e => aviso(e.message));
 }
 
-['n0', 'n1'].forEach(id => $(id).addEventListener('input', rotular));
+function ajustarEquipos(){
+  const N = nCfg();
+  for(let i = 0; i < 6; i++) $('n' + i).closest('label').hidden = i >= N;
+  $('eqs-nota').hidden = N <= 2;
+  $('nEq').disabled = !!cruce;
+  if(cruce) $('nEq').value = '2';
+}
+$('nEq').addEventListener('change', () => {
+  ajustarEquipos(); rotular();
+  if(sala && $('juego').hidden){ dibujarQR().catch(() => {}); esperar(); }
+});
+['n0', 'n1', 'n2', 'n3', 'n4', 'n5'].forEach(id => $(id).addEventListener('input', () => { rotular(); if(sala && $('juego').hidden) esperar(); }));
+ajustarEquipos();
 addEventListener('pagehide', () => { if(sala && rt){ rt.remove(rf('rockola/' + sala)); rt.remove(rf('rockola/_activa')); } });
 
 // --- Celular de cada equipo (rockola.html?sala=ABCD&eq=0) ---
 $('celu-ir').onclick = () => { location.search = '?sala=' + $('celu-c').value.trim().toUpperCase(); };
-[0, 1].forEach(i => { $('celu-e' + i).onclick = () => { location.search = '?sala=' + qs.get('sala') + '&eq=' + i; }; });
 
 let roboModo = false;
 let pend = null, pendRonda = null;
@@ -1902,7 +1980,9 @@ function pintarCelu(s, e, cod){
   if(s.coop && s.ganador == null) msg.textContent += ' · Errores ' + (s.err || 0) + '/3';
   const enviar = (tipo, k) => rt.set(rf('rockola/' + cod + '/accion'), {ronda:s.ronda, eq:e, tipo, k:k == null ? null : k, t:Date.now()}).catch(err => aviso(err.message));
   const rival = !mio && s.ganador == null && s.fase === 'eligiendo' && !s.coop;
-  if(!rival || s.rob != null) roboModo = false;
+  const mioRobo = s.rq == null ? true : s.rq === e;
+  const otroIni = s.ri != null && s.ri !== e;
+  if(!rival || s.rob != null || otroIni) roboModo = false;
   const btns = [];
   const bt = (txt, fn, dis, cls) => { const b = document.createElement('button'); b.className = 'acc ' + (cls || ''); b.textContent = txt; b.disabled = !!dis; b.onclick = fn; btns.push(b); };
   if(s.ganador == null){
@@ -1920,13 +2000,14 @@ function pintarCelu(s, e, cod){
     }
     if(mio && s.fase === 'listo' && !s.muerte) bt('🛒 Comprar carta · 3 fichas', () => enviar('comprar'), q.f < 3);
     if(rival){
-      if(s.rob != null) bt('✖ Cancelar robo', () => enviar('robo-no'), false, 'robo');
+      if(s.rob != null){ if(mioRobo) bt('✖ Cancelar robo', () => enviar('robo-no'), false, 'robo'); }
+      else if(otroIni) bt('🥷 ' + s.eq[s.ri].n + ' está pensando el robo…', () => {}, true, 'robo');
       else if(roboModo) bt('✖ Cancelar', () => { roboModo = false; enviar('robo-no'); pintarCelu(s, e, cod); });
       else bt(s.sel == null ? '🥷 ¡Robo! (esperá que elijan)' : '🥷 ¡Robo! · 1 ficha', () => { roboModo = true; enviar('robo-ini'); pintarCelu(s, e, cod); }, q.f < 1 || s.sel == null, 'robo');
     }
   }
   $('celu-acc').replaceChildren(...btns); $('celu-acc').hidden = !btns.length;
-  if(s.rob != null && rival) msg.textContent += ' 🥷 Robo pedido: si ' + s.eq[s.turno].n + ' falla, la carta es tuya.';
+  if(s.rob != null && rival) msg.textContent += mioRobo ? ' 🥷 Robo pedido: si ' + s.eq[s.turno].n + ' falla, la carta es tuya.' : ' 🥷 ' + s.eq[s.rq].n + ' ya pidió el robo.';
   if(roboModo){
     const r = s.eq[s.turno];
     msg.textContent = '🥷 Tocá en la línea de ' + r.n + ' dónde creés que va la canción.';
@@ -2000,11 +2081,21 @@ async function modoCelu(){
     if(qs.get('sala')) aviso('Ese código no es válido. Son 4 letras.');
     return;
   }
-  if(e !== '0' && e !== '1'){ $('celu-eq').hidden = false; return; }
   await fb();
   if(!(await rt.get(rf('rockola/' + cod + '/creada'))).val()){
     $('celu-cod').hidden = false;
     return aviso('No existe la sala ' + cod + '. Revisá el código.');
+  }
+  if(!/^[0-5]$/.test(e || '')){
+    const est = (await rt.get(rf('rockola/' + cod + '/estado'))).val() || {};
+    const n = Math.min(6, Math.max(2, est.nEq || (est.eq && est.eq.length) || 2));
+    $('celu-eqs').replaceChildren(...Array.from({length:n}, (_, i) => {
+      const b = document.createElement('button');
+      b.textContent = (est.nombres && est.nombres[i]) || (est.eq && est.eq[i] && est.eq[i].n) || 'Equipo ' + (i + 1);
+      b.onclick = () => { location.search = '?sala=' + cod + '&eq=' + i; };
+      return b;
+    }));
+    $('celu-eq').hidden = false; return;
   }
   entrarSala(cod, e);
 }
@@ -2092,7 +2183,7 @@ function tvEstado(s){
   const ok = s && s.eq && s.fase !== 'espera';
   introActivo = false; verLin = true; pendPro = false; modo = 'propio';
   if(!ok){
-    eq = [0, 1].map(i => ({n:(s && s.eq && s.eq[i] && s.eq[i].n) || 'Equipo ' + (i + 1), f:0, l:[]}));
+    eq = Array.from({length:Math.min(6, Math.max(2, (s && (s.nEq || (s.eq && s.eq.length))) || 2))}, (_, i) => ({n:(s && s.nombres && s.nombres[i]) || (s && s.eq && s.eq[i] && s.eq[i].n) || 'Equipo ' + (i + 1), f:0, l:[]}));
     turno = 0; fase = 'listo'; ganador = null; resultado = ''; meta = 10; sel = null; rob = null; c = null; muerte = false; dif = 'clasico'; errores = 0; nTema = 0;
     vista();
     $('carta').replaceChildren(Object.assign(document.createElement('b'), {textContent:'Esperando al conductor…'}), Object.assign(document.createElement('span'), {textContent:'La partida empieza en un momento'}));
@@ -2102,7 +2193,7 @@ function tvEstado(s){
   }
   eq = s.eq.map(q => ({n:q.n, f:q.f || 0, l:q.l || []}));
   turno = s.turno || 0; fase = s.fase; meta = s.meta || 10;
-  sel = s.sel == null ? null : s.sel; rob = s.rob == null ? null : s.rob;
+  sel = s.sel == null ? null : s.sel; rob = s.rob == null ? null : s.rob; robEq = s.rq == null ? null : s.rq;
   ganador = s.ganador == null ? null : s.ganador; muerte = !!s.muerte;
   resultado = s.res || ''; errores = s.err || 0; nTema = s.ronda || 0;
   dif = s.coop ? 'coop' : s.pro ? 'pro' : 'clasico';
