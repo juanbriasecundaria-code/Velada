@@ -8547,7 +8547,7 @@ function phaseCtx(phase) {
   if (phase === 'f2') return { fixture: F2_FIXTURE, games: GAMES_F2, roster: TEAMS, store: state.f2, label: '' };
   const p = (typeof phaseById === 'function' && phaseById(phase)) || {};
   if (!state[phase]) state[phase] = {};
-  const nm = String((p.emoji || '') + ' ' + (p.nombre || phase)).trim().replace(/[<>&"']/g, '');
+  const nm = String(p.nombre || phase).trim().replace(/[<>&"']/g, '');
   return { fixture: p.fixture || [], games: p.games || [], roster: phaseRosterOf(p), store: state[phase], label: nm };
 }
 // Comodines (ruleta) por fase: f1 → 'comodines', f2 → 'comodinesF2', fases nuevas → 'comodines_<id>'.
@@ -13866,7 +13866,7 @@ const PANIC_BACKUP = 'ndj_panic_backup';
 
 // Fases nuevas (f3, f4…): entran al reparto del Modo pánico igual que Impostor y Fase grupal.
 function panicExtras() { return (typeof getPhases === 'function' ? getPhases() : []).filter(p => p.id !== 'f1' && p.id !== 'f2' && (p.fixture || []).length); }
-function panicLabel(p) { return String((p.emoji || '') + ' ' + (p.nombre || p.id)).trim(); }
+function panicLabel(p) { return String(p.nombre || p.id).trim(); }
 function panicInfo(fase) {
   const fx    = phaseCtx(fase).fixture;
   const store = phaseCtx(fase).store;
@@ -18302,7 +18302,7 @@ function podiumReveal(phaseKind, onContinue) {
   if (xPhase) {
     sorted = FasesView.rank(xPhase, state, PLAYERS, TEAMS).map(r => ({ n: r.n, i: r.i, pts: r.pts }))
       .sort((a, b) => b.pts - a.pts);
-    eyebrow = `${xPhase.emoji || '🎯'} ${xPhase.nombre} · Podio final`;
+    eyebrow = `${xPhase.nombre} · Podio final`;
   } else if (phaseKind === 'individual') {
     const ppts = (typeof getPlayerPoints === 'function') ? getPlayerPoints() : PLAYERS.map(() => ({ total: 0 }));
     sorted = PLAYERS.map((n, i) => ({ n, i, pts: (ppts[i] ? ppts[i].total : 0) }))

@@ -96,7 +96,7 @@
   // opt: { me, tv }
   function html(p, state, PL, TM, opt) {
     opt = opt || {}; var big = !!opt.tv, fs = big ? 26 : 14, rows = rank(p, state, PL, TM), pr = progress(p, state), q = +(p.clasifican && p.clasifican.cantidad) || 0, medals = ['🥇', '🥈', '🥉'];
-    var h = '<div style="color:var(--text,#f0efe8);font-size:' + fs + 'px"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.6em"><b style="font-size:1.15em">' + esc(p.emoji) + ' ' + esc(p.nombre) + '</b><span style="opacity:.65;font-size:.8em">' + pr.done + '/' + pr.total + ' partidos' + (q ? ' · clasifican ' + q : '') + '</span></div>';
+    var h = '<div style="color:var(--text,#f0efe8);font-size:' + fs + 'px"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.6em"><b style="font-size:1.15em">' + esc(p.nombre) + '</b><span style="opacity:.65;font-size:.8em">' + pr.done + '/' + pr.total + ' partidos' + (q ? ' · clasifican ' + q : '') + '</span></div>';
     h += rows.map(function (r, k) {
       var me = mine(r.n, opt), cl = q && k < q;
       return '<div style="display:flex;align-items:center;gap:.6em;padding:.45em .7em;margin-bottom:.3em;border-radius:10px;border:1px solid ' + (me ? 'var(--accent,#c8f060)' : 'var(--border2,rgba(255,255,255,.12))') + ';background:' + (me ? 'rgba(200,240,96,.12)' : cl ? 'rgba(96,180,240,.10)' : 'rgba(255,255,255,.03)') + '">' +

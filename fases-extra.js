@@ -290,7 +290,7 @@
       t.onclick = function () { goTab(tab); }; after.parentNode.insertBefore(t, after.nextSibling); after = t;
       var pg = document.createElement('div'); pg.className = 'page'; pg.id = 'page-' + tab; pg.setAttribute('data-fx', '1'); final.parentNode.insertBefore(pg, final);
     };
-    extras().forEach(function (p) { mk('fx-' + p.id, p.emoji + ' ' + p.nombre); });
+    extras().forEach(function (p) { mk('fx-' + p.id, String(p.nombre)); });
   }
   function render() {
     extras().forEach(function (p) {
@@ -330,7 +330,7 @@
       var t = p.tipo === 'individual' ? Math.max(1, +p.clasifican.tamanoGrupo || 1) : 1, k = 0;
       for (var i = 0; i < top.length; i += t, k++) {
         var nm = p.tipo === 'individual' ? top.slice(i, i + t).join(' / ') : top[i];
-        if (nm === name) { var res = phaseResults(p.id); return { label: p.emoji + ' ' + p.nombre, pos: i + 1, done: (p.fixture || []).every(function (m) { return res[key(m)]; }) }; }
+        if (nm === name) { var res = phaseResults(p.id); return { label: String(p.nombre), pos: i + 1, done: (p.fixture || []).every(function (m) { return res[key(m)]; }) }; }
       }
     }
     return null;
@@ -362,7 +362,7 @@
     if (!el) { el = document.createElement('div'); el.id = 'fx-seeds-root'; var br = document.getElementById('bracket-root'); fin.insertBefore(el, br || null); }
     el.innerHTML = seedsHtml();
   }
-  function init() { ensurePhases(); ensureDom(); render(); }
+  function init() { ensurePhases(); extras().forEach(function (p) { if (p.emoji === '🎯' || p.emoji === '🏁') p.emoji = ''; }); ensureDom(); render(); }
 
   root.FasesExtra = {
     newHtml: newHtml, cfgOpen: function (id, v) { cfgOpen[id] = !!v; },
@@ -373,7 +373,7 @@
       var name = (document.getElementById('fx-new-name').value || '').trim(), tipo = document.getElementById('fx-new-tipo').value, src = document.getElementById('fx-new-copy').value;
       if (!name) { showToast('⚠️', 'Escribí un nombre para la fase'); return; }
       var id = nextId();
-      getPhases().push({ id: id, nombre: name, tipo: tipo, emoji: tipo === 'individual' ? '🎯' : '🏁', games: src ? gamesOf(src) : [], fixture: [], clasifican: { cantidad: 0, tamanoGrupo: tipo === 'individual' ? 2 : 1 } });
+      getPhases().push({ id: id, nombre: name, tipo: tipo, emoji: '', games: src ? gamesOf(src) : [], fixture: [], clasifican: { cantidad: 0, tamanoGrupo: tipo === 'individual' ? 2 : 1 } });
       ensurePhases(); saveState(); ensureDom(); render(); if (typeof renderReglas === 'function') { try { renderReglas(); } catch (e) {} } cfgOpen[id] = true; render(); goTab('fx-' + id); showToast('✅', 'Fase creada');
     },
     togglePlayer: function (id, name) { var p = phaseById(id); if (!p || hasResults(p)) return; p.out = p.out || []; var i = p.out.indexOf(name); if (i < 0) p.out.push(name); else p.out.splice(i, 1); resetFixture(p); commit('Participantes actualizados'); },
@@ -427,7 +427,7 @@
       var ex = extras(); if (!ex.length) return '';
       return '<div class="section-header" style="margin-top:2rem"><span class="section-title">Fases adicionales</span></div>' + ex.map(function (p) {
         var P = FasesView.pts(p);
-        return '<div class="card" style="padding:0.9rem;margin-bottom:0.6rem"><b>' + esc(p.emoji) + ' ' + esc(p.nombre) + '</b> <span style="color:var(--muted);font-size:12px">· ' + (p.tipo === 'individual' ? 'individual' : 'grupal') + '</span><div style="font-size:13px;margin-top:0.35rem">Juegos: ' + ((p.games || []).map(esc).join(', ') || 'sin elegir') + '<br>Victoria ' + P.win + ' pts · Empate ' + P.draw + ' pts · ' + (p.modo === 'todos' ? 'Todos contra todos' : 'Cada uno juega todos los juegos') + '<br>Clasifican a la Final: ' + (+p.clasifican.cantidad || 'sin definir') + (p.tipo === 'individual' && +p.clasifican.cantidad ? ' (equipos de a ' + p.clasifican.tamanoGrupo + ')' : '') + '</div></div>';
+        return '<div class="card" style="padding:0.9rem;margin-bottom:0.6rem"><b>' + esc(p.nombre) + '</b> <span style="color:var(--muted);font-size:12px">· ' + (p.tipo === 'individual' ? 'individual' : 'grupal') + '</span><div style="font-size:13px;margin-top:0.35rem">Juegos: ' + ((p.games || []).map(esc).join(', ') || 'sin elegir') + '<br>Victoria ' + P.win + ' pts · Empate ' + P.draw + ' pts · ' + (p.modo === 'todos' ? 'Todos contra todos' : 'Cada uno juega todos los juegos') + '<br>Clasifican a la Final: ' + (+p.clasifican.cantidad || 'sin definir') + (p.tipo === 'individual' && +p.clasifican.cantidad ? ' (equipos de a ' + p.clasifican.tamanoGrupo + ')' : '') + '</div></div>';
       }).join('');
     },
     setPts: function (id, f, v) { var p = phaseById(id); if (!p) return; p.pts = Object.assign({ win: 3, draw: 1 }, p.pts); p.pts[f] = Math.max(0, parseInt(v, 10) || 0); commit(); },

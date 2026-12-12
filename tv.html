@@ -2238,7 +2238,7 @@ function renderFxTV() {
   ex.forEach(p => {
     let b = bar.querySelector('[data-view="fx-' + p.id + '"]');
     if (!b) { b = document.createElement('button'); b.className = 'tv-phase-tab'; b.setAttribute('data-fx', '1'); b.dataset.view = 'fx-' + p.id; b.onclick = () => setTVBothView('fx-' + p.id); bar.appendChild(b); }
-    b.textContent = p.emoji + ' ' + p.nombre;
+    b.textContent = p.nombre;
     b.classList.toggle('active', _tvBothView === 'fx-' + p.id);
   });
   if (/^fx-/.test(_tvBothView)) {
