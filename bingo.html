@@ -121,6 +121,27 @@ body.celu main{max-width:520px;padding-top:3.6rem}
 .eqs-btn button{flex:1 1 40%;border:3px solid var(--c);background:rgba(0,0,0,.3);color:#fff;border-radius:12px;padding:.7rem;font-weight:800}
 .eqs-btn button.on{background:var(--c);color:#fff}
 @media (prefers-reduced-motion:reduce){.cas.ult,.cel.n.nuevo{animation:none}#bola-actual.sale,.bola-celu.sale{animation:none;opacity:1;transform:none}}
+/* ===== v2: premios, cruce, pausa, ranking, cuenta atrás ===== */
+#cuenta{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;display:grid;place-items:center;pointer-events:none;
+  font:900 clamp(5rem,22vw,11rem)/1 var(--display);color:#fff;text-shadow:0 6px 0 rgba(0,0,0,.4),0 0 40px rgba(255,211,90,.9);opacity:0}
+#cuenta.on{animation:cuenta .75s ease-out both}
+@keyframes cuenta{0%{opacity:0;transform:scale(2)}25%{opacity:1}100%{opacity:0;transform:scale(.6)}}
+body.tiembla main{animation:tiembla .5s linear 2}
+@keyframes tiembla{25%{transform:translate(-8px,4px) rotate(-.5deg)}50%{transform:translate(8px,-4px) rotate(.5deg)}75%{transform:translate(-6px,-3px)}}
+.fx-carton{display:inline-block;margin-top:1rem;background:var(--papel);border:4px solid var(--c,#2f5fd0);border-radius:12px;padding:.5rem;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.fx-carton .c-grid{width:min(78vw,520px)}
+.fx-carton .cel{font-size:clamp(.9rem,3.2vw,1.8rem)}
+.rank{display:flex;flex-direction:column;gap:.3rem;margin-top:.7rem}
+.rank-fila{display:flex;align-items:center;gap:.6rem;padding:.4rem .7rem;border-radius:10px;background:rgba(255,255,255,.07);border-left:6px solid var(--c,#888);font-weight:800}
+.rank-fila b{margin-left:auto;font:900 1.2rem/1 var(--display);color:var(--oro)}
+.rank-tit{font:800 .9rem/1 var(--display);color:var(--oro);margin-top:.9rem}
+.cal{display:inline-flex;gap:.4rem;align-items:center;padding:.25rem .7rem;border-radius:99px;background:rgba(255,120,40,.25);border:1px solid #ff8a3d;font-weight:800;font-size:.9rem}
+.pausa-tag{padding:.3rem .9rem;border-radius:99px;background:#e63946;font-weight:900}
+.live-st{position:fixed;left:.6rem;bottom:.3rem;font:11px system-ui,sans-serif;opacity:.65;max-width:70vw;pointer-events:none;z-index:5}
+.cruce-nota{background:rgba(255,181,61,.16);border:2px solid #ffb53d;border-radius:.8rem;padding:.6rem 1rem;margin:.6rem 0;font-weight:700}
+details.mas{margin-top:.6rem}details.mas summary{cursor:pointer;font-weight:800;color:var(--oro)}
+textarea{width:100%;min-height:7rem;font:inherit;padding:.6rem;border-radius:10px;border:2px solid rgba(255,255,255,.2);background:#fff7e0;color:#2b0f33}
+.chk{display:flex;gap:.5rem;align-items:center;font-weight:700;margin:.3rem 0}.chk input{width:auto}
 </style>
 </head>
 <body>
@@ -141,7 +162,7 @@ body.celu main{max-width:520px;padding-top:3.6rem}
   <!-- Armado (conductor) -->
   <section id="lobby" hidden style="max-width:760px;margin:0 auto">
     <h1 class="titulo">🎱 Bingo</h1>
-    <p class="sub">Armá la partida. Los cartones se reparten solos y al azar en cada celular.</p>
+    <p class="sub">Armá la partida. Los cartones los reparte el conductor, al azar.</p>
     <div class="panel">
       <h2>Para que se sumen los jugadores</h2>
       <div class="join-qr">
@@ -156,7 +177,8 @@ body.celu main{max-width:520px;padding-top:3.6rem}
       <div id="lobby-lista" class="fila" style="margin-top:.8rem"></div>
     </div>
     <div class="panel" style="margin-top:1rem">
-      <h2>Configuración</h2>
+      <h2>Equipos y fixture</h2>
+      <div id="cruce-nota" class="cruce-nota" hidden></div>
       <label for="cfg-modo">¿Cómo se arman los equipos?</label>
       <select id="cfg-modo">
         <option value="auto" selected>Según la fase activa de la Velada</option>
@@ -168,14 +190,30 @@ body.celu main{max-width:520px;padding-top:3.6rem}
         <label for="cfg-eq">Equipos (separados por coma · hasta 12)</label>
         <input id="cfg-eq" placeholder="Ej.: Los Rojos, Los Azules, Los Verdes">
       </div>
+    </div>
+    <div class="panel" style="margin-top:1rem">
+      <h2>Premios (siempre termina con el BINGO)</h2>
+      <label class="chk"><input type="checkbox" id="pr-esquinas"> 📐 Cuatro esquinas · 1 punto</label>
+      <label class="chk"><input type="checkbox" id="pr-linea" checked> 🎯 Línea · 1 punto</label>
+      <label class="chk"><input type="checkbox" id="pr-doble"> ✌️ Dos líneas · 1 punto</label>
+      <label class="chk"><input type="checkbox" checked disabled> 🏆 Bingo · 3 puntos</label>
       <div class="fila" style="margin-top:.4rem">
         <div style="flex:1 1 10rem"><label for="cfg-cart">Cartones por jugador</label>
           <select id="cfg-cart"><option>1</option><option>2</option><option>3</option></select></div>
         <div style="flex:1 1 10rem"><label for="cfg-seg">Bolilla automática cada</label>
           <select id="cfg-seg"><option value="6">6 s</option><option value="8" selected>8 s</option><option value="12">12 s</option><option value="18">18 s</option></select></div>
       </div>
-      <label style="display:flex;gap:.5rem;align-items:center"><input id="cfg-voz" type="checkbox" checked style="width:auto"> Cantar los números con voz</label>
-      <label style="display:flex;gap:.5rem;align-items:center"><input id="cfg-dichos" type="checkbox" checked style="width:auto"> Agregar los dichos de siempre («el 90, el abuelo»)</label>
+    </div>
+    <div class="panel" style="margin-top:1rem">
+      <h2>Voz y dichos</h2>
+      <label class="chk"><input id="cfg-voz" type="checkbox" checked> Cantar los números con voz</label>
+      <label for="cfg-voice">Voz</label>
+      <select id="cfg-voice"><option value="">Automática (español)</option></select>
+      <label class="chk"><input id="cfg-dichos" type="checkbox" checked> Decir los dichos de siempre («el 90, el abuelo»)</label>
+      <details class="mas"><summary>Editar los dichos</summary>
+        <p style="opacity:.75;margin:.4rem 0">Uno por línea, con el formato <b>número=dicho</b>.</p>
+        <textarea id="cfg-dichos-txt" spellcheck="false"></textarea>
+      </details>
     </div>
     <p id="lobby-msg" class="msg"></p>
     <div class="fila" style="justify-content:center">
@@ -191,24 +229,35 @@ body.celu main{max-width:520px;padding-top:3.6rem}
       <div class="izq">
         <div class="drumwrap">
           <canvas id="drum" aria-label="Bolillero"></canvas>
+          <div id="cuenta" aria-hidden="true"></div>
           <div id="bola-actual" role="status" aria-live="polite"><span id="bola-num"></span><small id="bola-dicho"></small></div>
         </div>
         <div class="ultimas" id="ultimas" aria-label="Últimas bolillas"></div>
         <div id="consola" hidden>
           <button id="sacar" class="tecla">🎱 Sacar bolilla</button>
           <button id="auto" class="tecla sec">▶ Automático</button>
+          <button id="pausa" class="tecla sec">⏸ Pausa</button>
           <button id="deshacer" class="tecla sec">↩ Deshacer</button>
           <button id="voz" class="tecla sec">🔊 Voz</button>
           <button id="fin-btn" class="tecla rojo">Terminar</button>
         </div>
+        <div id="envio" hidden class="fila" style="justify-content:center">
+          <button id="enviar-pts" class="tecla">📤 Enviar puntos a la Velada</button>
+        </div>
+        <p class="msg" id="envio-msg"></p>
       </div>
       <div>
         <div class="estado-linea">
           <div class="premio-ahora" id="premio-ahora">Jugando por la LÍNEA</div>
+          <div class="fila" style="justify-content:center"><span class="cal" id="cal" hidden></span><span class="pausa-tag" id="pausa-tag" hidden>⏸ En pausa</span></div>
           <div class="ganadores" id="ganadores"></div>
         </div>
         <div class="tablero" id="tablero" style="margin-top:.8rem" aria-label="Tablero de 90 números"></div>
         <p class="contador" id="contador"></p>
+        <div class="panel" id="rank-box" style="margin-top:.8rem" hidden>
+          <h2 id="rank-tit">Puntos</h2>
+          <div class="rank" id="rank"></div>
+        </div>
         <div class="panel" id="jugadores-box" style="margin-top:.8rem" hidden>
           <h2>Jugadores</h2>
           <div id="jugadores" class="fila"></div>
@@ -248,7 +297,7 @@ body.celu main{max-width:520px;padding-top:3.6rem}
         <div class="bola-celu" id="celu-bola">?</div>
       </div>
       <div class="ultimas" id="celu-ultimas" style="justify-content:flex-start;margin-top:.5rem"></div>
-      <div id="celu-cartones"></div>
+      <div id="celu-cartones"><p class="msg">Preparando tu cartón…</p></div>
       <p class="msg" id="celu-msg"></p>
       <label style="display:flex;gap:.5rem;align-items:center;justify-content:center;font-weight:700">
         <input id="celu-auto" type="checkbox" checked style="width:auto"> Marcar los números solo
@@ -260,8 +309,9 @@ body.celu main{max-width:520px;padding-top:3.6rem}
     </div>
   </section>
 </main>
-<div id="premio-fx" aria-live="assertive"><div><div class="grande" id="fx-t"></div><div class="quien" id="fx-q"></div></div></div>
-
+<div id="premio-fx" aria-live="assertive"><div><div class="grande" id="fx-t"></div><div class="quien" id="fx-q"></div><div id="fx-c"></div></div></div>
+<script src="buzzer-rounds.js"></script>
+<script src="auto-live.js"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -270,14 +320,23 @@ const MODO = qs.has('tv') ? 'tv' : (qs.has('celu') || qs.has('sala')) ? 'celu' :
 const URI = location.origin + location.pathname;
 const CLAVE_CONDUCTOR = '100';
 const RAIZ = 'velada/bingo';
+const CRUCE_PATH = 'velada/bingoCruce';
 const COLORES_EQ = ['#e0202c', '#ffb53d', '#4aa8ff', '#3ecf7a', '#b36bff', '#ff6fb0', '#26c6c6', '#ff7a3d', '#9acd32', '#8d6e63', '#5c6bc0', '#c2185b'];
 const COLORES_CARTON = ['#d8333c', '#2f5fd0', '#1f9d63', '#d9780f'];
-const DICHOS = {1:'el solito', 11:'las piernitas', 15:'la niña bonita', 22:'los dos patitos', 77:'las dos hachas', 88:'las dos gordas', 90:'el abuelo'};
+const DICHOS_BASE = {1:'el solito', 2:'el patito', 7:'el bastón', 11:'las piernitas', 13:'la mala suerte', 15:'la niña bonita', 21:'la mayoría de edad', 22:'los dos patitos', 77:'las dos hachas', 88:'las dos gordas', 90:'el abuelo'};
+const PREMIOS = {
+  esquinas:{n:'Cuatro esquinas', pts:1, ico:'📐'},
+  linea:{n:'Línea', pts:1, ico:'🎯'},
+  doble:{n:'Dos líneas', pts:1, ico:'✌️'},
+  bingo:{n:'Bingo', pts:3, ico:'🏆'}
+};
+const ORDEN = ['esquinas', 'linea', 'doble', 'bingo'];
 const HUES = [48, 18, 340, 32, 292, 192, 140, 255, 215, 0];
 const colorBola = n => 'hsl(' + HUES[Math.min(9, Math.floor((n - 1) / 10))] + ' 85% 62%)';
 const lsGet = (k, d) => { try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } };
 const lsSet = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const colorEq = i => COLORES_EQ[i % 12];
 
 // ===== Cartones: 3 filas × 9 columnas, 5 números por fila, 15 en total, por decenas =====
 function nuevoCarton(){
@@ -308,17 +367,32 @@ function nuevoCarton(){
   }
   throw new Error('No pude armar un cartón');
 }
-const firma = cel => cel.join(',');
 function cartonesNuevos(n){
   const out = [], vistas = new Set();
-  while(out.length < n){ const c = nuevoCarton(), f = firma(c); if(!vistas.has(f)){ vistas.add(f); out.push(c); } }
+  while(out.length < n){ const c = nuevoCarton(), f = c.join(','); if(!vistas.has(f)){ vistas.add(f); out.push(c); } }
   return out;
 }
 const filasDe = cel => [0, 1, 2].map(r => cel.slice(r * 9, r * 9 + 9).filter(Boolean));
+const esquinasDe = cel => { const a = filasDe(cel)[0], c = filasDe(cel)[2]; return [a[0], a[a.length - 1], c[0], c[c.length - 1]]; };
 const tieneLinea = (cel, set) => filasDe(cel).some(f => f.every(n => set.has(n)));
 const tieneBingo = (cel, set) => cel.filter(Boolean).every(n => set.has(n));
 const faltanLinea = (cel, set) => Math.min(...filasDe(cel).map(f => f.filter(n => !set.has(n)).length));
 const faltanBingo = (cel, set) => cel.filter(n => n && !set.has(n)).length;
+function cumple(tipo, cel, set){
+  if(tipo === 'bingo') return tieneBingo(cel, set);
+  if(tipo === 'linea') return tieneLinea(cel, set);
+  if(tipo === 'esquinas') return esquinasDe(cel).every(n => set.has(n));
+  if(tipo === 'doble') return filasDe(cel).filter(f => f.every(n => set.has(n))).length >= 2;
+  return false;
+}
+function faltan(tipo, cel, set){
+  if(tipo === 'bingo') return faltanBingo(cel, set);
+  if(tipo === 'linea') return faltanLinea(cel, set);
+  if(tipo === 'esquinas') return esquinasDe(cel).filter(n => !set.has(n)).length;
+  if(tipo === 'doble'){ const f = filasDe(cel).map(r => r.filter(n => !set.has(n)).length).sort((a, b) => a - b); return f[0] + f[1]; }
+  return 99;
+}
+const nombrePremio = k => (PREMIOS[k] || PREMIOS.linea).n;
 
 // ===== Firebase (mismo proyecto que la Rockola) =====
 const FB_CFG = {
@@ -337,11 +411,16 @@ async function fb(){
   return rt;
 }
 const rf = p => rt.ref(rt.db, p);
+const compatDb = () => ({ref:p => ({
+  on:(ev, cb, err) => rt.onValue(rf(p), cb, err),
+  set:v => rt.set(rf(p), v),
+  transaction:fn => rt.runTransaction(rf(p), fn)
+})});
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 const nuevaSala = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), x => LETRAS[x % LETRAS.length]).join('');
 let sala = null;
 
-// ===== Efectos =====
+// ===== Efectos y voz =====
 const V = window.VeladaSFX || {tick(){}, reveal(){}, win(){}, ok(){}, fail(){}, level(){}};
 function confeti(n){
   const col = ['#ffd35a', '#e63946', '#4aa8ff', '#3ecf7a', '#b36bff', '#fff'];
@@ -354,21 +433,35 @@ function confeti(n){
     document.body.append(d); setTimeout(() => d.remove(), 6000);
   }
 }
-let vozOn = true;
-function hablar(n, dichos){
+const UN = ['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince','dieciséis','diecisiete','dieciocho','diecinueve','veinte','veintiuno','veintidós','veintitrés','veinticuatro','veinticinco','veintiséis','veintisiete','veintiocho','veintinueve'];
+const DEC = ['', '', '', 'treinta', 'cuarenta', 'cincuenta', 'sesenta', 'setenta', 'ochenta', 'noventa'];
+function numPal(n){ if(n < 30) return UN[n]; const d = Math.floor(n / 10), u = n % 10; return DEC[d] + (u ? ' y ' + UN[u] : ''); }
+let vozOn = true, vozNombre = lsGet('bg_voz', '');
+function elegirVoz(){
+  const vs = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+  return vs.find(x => vozNombre && x.name === vozNombre) || vs.find(x => /es[-_]AR/i.test(x.lang)) || vs.find(x => /es[-_](MX|US|419)/i.test(x.lang)) || vs.find(x => /^es/i.test(x.lang)) || null;
+}
+function decir(txt){
   if(!vozOn || !window.speechSynthesis) return;
   try{
-    const txt = String(n) + (dichos && DICHOS[n] ? '. ' + DICHOS[n] : '');
-    const u = new SpeechSynthesisUtterance(txt);
-    const vs = speechSynthesis.getVoices();
-    const v = vs.find(x => /es[-_]AR/i.test(x.lang)) || vs.find(x => /es[-_](MX|US|419)/i.test(x.lang)) || vs.find(x => /^es/i.test(x.lang));
+    const u = new SpeechSynthesisUtterance(txt), v = elegirVoz();
     if(v) u.voice = v;
     u.lang = v ? v.lang : 'es-AR'; u.rate = .92;
     speechSynthesis.cancel(); speechSynthesis.speak(u);
   }catch(e){}
 }
+function cantarBola(n){
+  const d = S && S.dichos && S.dmap && S.dmap[n];
+  decir((d ? d + '. ' : '') + 'El ' + numPal(n) + (n >= 10 ? '. ' + String(n).split('').map(x => numPal(+x)).join(' ') : ''));
+}
+function parseDichos(txt){
+  const m = {};
+  String(txt || '').split('\n').forEach(l => { const k = l.match(/^\s*(\d{1,2})\s*[=:]\s*(.+?)\s*$/); if(k && +k[1] >= 1 && +k[1] <= 90) m[+k[1]] = k[2].slice(0, 40); });
+  return m;
+}
+const dichosTxt = m => Object.keys(m).sort((a, b) => a - b).map(k => k + '=' + m[k]).join('\n');
 
-// ===== Bolillero (canvas): bolillas que rebotan dentro de una jaula que gira =====
+// ===== Bolillero (canvas) =====
 function crearBolillero(cv){
   const ctx = cv.getContext('2d');
   let W = 0, H = 0, cx = 0, cy = 0, R = 0, r = 0;
@@ -416,18 +509,15 @@ function crearBolillero(cv){
   }
   function dibujar(){
     ctx.clearRect(0, 0, W, H);
-    // pie y patas
     ctx.lineCap = 'round';
     ctx.strokeStyle = '#8f98ad'; ctx.lineWidth = Math.max(4, R * .045);
     const by = cy + R * 1.32;
     ctx.beginPath(); ctx.moveTo(cx - R * .28, cy + R * .93); ctx.lineTo(cx - R * .62, by);
     ctx.moveTo(cx + R * .28, cy + R * .93); ctx.lineTo(cx + R * .62, by); ctx.stroke();
     ctx.fillStyle = '#4b3a78'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(cx - R * .85, by - 2, R * 1.7, R * .09, 8) : ctx.rect(cx - R * .85, by - 2, R * 1.7, R * .09); ctx.fill();
-    // fondo de la jaula
     const gr = ctx.createRadialGradient(cx, cy, R * .1, cx, cy, R);
     gr.addColorStop(0, 'rgba(255,255,255,.06)'); gr.addColorStop(1, 'rgba(255,255,255,.16)');
     ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.2832); ctx.fill();
-    // bolillas
     for(const b of balls){
       const sg = ctx.createRadialGradient(b.x - r * .35, b.y - r * .35, r * .1, b.x, b.y, r);
       sg.addColorStop(0, '#fff'); sg.addColorStop(.7, '#e8e8ee'); sg.addColorStop(1, '#a9a9b8');
@@ -435,7 +525,6 @@ function crearBolillero(cv){
       ctx.fillStyle = '#b3121c'; ctx.font = '800 ' + Math.round(r * .95) + 'px system-ui,sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(b.n, b.x, b.y + 1);
     }
-    // alambres que giran
     ctx.strokeStyle = 'rgba(210,218,235,.85)'; ctx.lineWidth = Math.max(2, R * .022);
     for(let k = 0; k < 6; k++){
       const rx = Math.abs(Math.cos(ang * .5 + k * Math.PI / 6)) * R;
@@ -444,7 +533,6 @@ function crearBolillero(cv){
     ctx.beginPath(); ctx.ellipse(cx, cy, R, R * .2, 0, 0, 6.2832); ctx.stroke();
     ctx.lineWidth = Math.max(4, R * .05); ctx.strokeStyle = '#cfd6e6';
     ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.2832); ctx.stroke();
-    // manivela
     const ax = cx + R, ay = cy;
     ctx.lineWidth = Math.max(4, R * .045); ctx.strokeStyle = '#8f98ad';
     ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax + R * .12, ay); ctx.stroke();
@@ -462,11 +550,34 @@ function crearBolillero(cv){
   return {girar:on => { wObj = on ? 6.5 : .5; }, medir};
 }
 
+// ===== Puntajes (lo calculan todos a partir de los ganadores) =====
+function puntajesEq(s){
+  const n = (s.equipos || []).length; if(!n) return null;
+  const a = Array(n).fill(0);
+  (s.ganadores || []).forEach(g => { if(g.eq != null && a[g.eq] != null) a[g.eq] += g.pts || 0; });
+  return a;
+}
+function filasRanking(s){
+  const gan = s.ganadores || [];
+  if((s.equipos || []).length){
+    const a = puntajesEq(s);
+    return s.equipos.map((n, i) => ({name:n, pts:a[i], c:colorEq(i)})).sort((x, y) => y.pts - x.pts);
+  }
+  const m = {};
+  gan.forEach(g => { m[g.nombre] = (m[g.nombre] || 0) + (g.pts || 0); });
+  return Object.keys(m).map(k => ({name:k, pts:m[k], c:'#ffd35a'})).sort((x, y) => y.pts - x.pts);
+}
+function cartonMini(cel, set, color){
+  const g = document.createElement('div'); g.className = 'c-grid';
+  cel.forEach(n => { const d = document.createElement('div'); d.className = n ? 'cel n' + (set.has(n) ? ' m' : '') : 'cel v'; if(n) d.textContent = n; g.append(d); });
+  const w = document.createElement('div'); w.className = 'fx-carton'; w.style.setProperty('--c', color); w.append(g); return w;
+}
+
 // ===== Estado y dibujo compartido (conductor y TV) =====
-let S = null;         // último estado (host: autoritativo; TV: el publicado)
+let S = null;
 let drum = null;
 let prevLen = null, prevGira = null, prevGan = null;
-const vacio = () => ({fase:'espera', ronda:1, bolillas:[], premio:'linea', ganadores:[], nCart:1, equipos:[], ctx:null, gira:null, t:0, dichos:true});
+const vacio = () => ({fase:'espera', ronda:1, bolillas:[], premios:['linea', 'bingo'], premio:'linea', ganadores:[], nCart:1, equipos:[], ctx:null, gira:null, pausa:false, cal:0, t:0, dichos:true, dmap:DICHOS_BASE});
 
 function armarTablero(){
   const t = $('tablero'); if(t.childElementCount) return;
@@ -483,43 +594,67 @@ function pintarSala(){
   const gan = S.ganadores || [];
   const pa = $('premio-ahora');
   const fl = S.ctx ? (S.ctx.emoji || '') + ' ' + S.ctx.nombre + ' · ' : '';
-  pa.textContent = fl + (S.fase === 'fin' ? '🏆 ¡Fin del bingo!' : S.fase === 'espera' ? 'Ya casi arranca…' : S.premio === 'linea' ? 'Jugando por la LÍNEA' : 'Jugando por el BINGO');
-  $('ganadores').replaceChildren(...gan.map(g => { const d = document.createElement('div'); d.className = 'ganador'; d.innerHTML = (g.premio === 'bingo' ? '🏆 BINGO' : '🎯 LÍNEA') + ' <b>' + esc(nombreGan(g)) + '</b>'; return d; }));
-  if(S.bolillas.length && !$('bola-actual').classList.contains('sale')) mostrarBola(b[b.length - 1], false);
-  if(!S.bolillas.length){ $('bola-actual').classList.remove('ver', 'sale'); }
+  const pr = PREMIOS[S.premio] || PREMIOS.linea;
+  pa.textContent = fl + (S.fase === 'fin' ? '🏆 ¡Fin del bingo!' : S.fase === 'espera' ? 'Ya casi arranca…' : pr.ico + ' Se juega: ' + pr.n);
+  $('pausa-tag').hidden = !(S.pausa && S.fase === 'jugando');
+  const cal = $('cal'); cal.hidden = !(S.cal > 0 && S.fase === 'jugando');
+  if(!cal.hidden) cal.textContent = '🔥 ' + S.cal + (S.cal === 1 ? ' jugador a 1 número' : ' jugadores a 1 número') + ' de: ' + pr.n;
+  $('ganadores').replaceChildren(...gan.map(g => { const d = document.createElement('div'); d.className = 'ganador'; d.innerHTML = (PREMIOS[g.premio] || PREMIOS.linea).ico + ' ' + esc(nombrePremio(g.premio).toUpperCase()) + ' <b>' + esc(nombreGan(g)) + '</b> <span style="margin-left:auto;opacity:.8">+' + (g.pts || 0) + '</span>'; return d; }));
+  const rank = filasRanking(S), rb = $('rank-box');
+  rb.hidden = !rank.length || !gan.length;
+  if(!rb.hidden){
+    $('rank-tit').textContent = S.ctx && S.ctx.tipo === 'cruce' ? '🏆 Marcador del cruce' : (S.equipos || []).length ? 'Puntos por equipo' : 'Puntos por jugador';
+    $('rank').replaceChildren(...rank.map(r => { const d = document.createElement('div'); d.className = 'rank-fila'; d.style.setProperty('--c', r.c); d.innerHTML = esc(r.name) + '<b>' + r.pts + '</b>'; return d; }));
+  }
+  if(b.length && !$('bola-actual').classList.contains('sale')) mostrarBola(b[b.length - 1], false);
+  if(!b.length){ $('bola-actual').classList.remove('ver', 'sale'); }
 }
 function mostrarBola(n, animar){
   const el = $('bola-actual');
   el.style.setProperty('--bc', colorBola(n));
   $('bola-num').textContent = n;
-  $('bola-dicho').textContent = S && S.dichos && DICHOS[n] ? DICHOS[n] : '';
+  $('bola-dicho').textContent = S && S.dichos && S.dmap && S.dmap[n] ? S.dmap[n] : '';
   el.classList.add('ver');
   if(animar){ el.classList.remove('sale'); void el.offsetWidth; el.classList.add('sale'); setTimeout(() => el.classList.remove('sale'), 1200); }
 }
+function cuentaAtras(){
+  const c = $('cuenta'); if(!c) return;
+  [3, 2, 1].forEach((n, i) => setTimeout(() => {
+    c.textContent = n; c.classList.remove('on'); void c.offsetWidth; c.classList.add('on'); V.tick && V.tick(.3 + i * .2);
+  }, i * 750));
+}
 function aplicar(s){
-  const nuevo = s || vacio();
-  S = nuevo;
+  S = s || vacio();
+  if(!S.dmap) S.dmap = DICHOS_BASE;
   if(prevLen === null){ prevLen = (S.bolillas || []).length; prevGira = S.gira || null; prevGan = (S.ganadores || []).length; pintarSala(); return; }
   const len = (S.bolillas || []).length;
-  if(S.gira && S.gira !== prevGira){ drum && drum.girar(true); V.tick(); }
+  if(S.gira && S.gira !== prevGira){ drum && drum.girar(true); cuentaAtras(); }
   if(!S.gira && prevGira){ drum && drum.girar(false); }
   prevGira = S.gira || null;
   pintarSala();
   if(len > prevLen){
     const n = S.bolillas[len - 1];
-    mostrarBola(n, true); V.reveal(); hablar(n, S.dichos);
+    mostrarBola(n, true); V.reveal(); cantarBola(n);
   }
   prevLen = len;
   const gl = (S.ganadores || []).length;
   if(gl > prevGan){ anunciar(S.ganadores[gl - 1]); }
   prevGan = gl;
+  if(MODO === 'host' && $('fin-btn')){
+    $('fin-btn').textContent = S.fase === 'fin' ? '🎱 Nueva partida' : 'Terminar';
+    $('pausa').textContent = S.pausa ? '▶ Seguir' : '⏸ Pausa';
+  }
 }
 function anunciar(g){
-  $('fx-t').textContent = g.premio === 'bingo' ? '¡BINGO!' : '¡LÍNEA!';
+  const esB = g.premio === 'bingo';
+  $('fx-t').textContent = '¡' + nombrePremio(g.premio).toUpperCase() + '!';
   $('fx-q').textContent = nombreGan(g);
-  $('premio-fx').classList.add('ver'); confeti(g.premio === 'bingo' ? 140 : 70); V.win();
-  hablar(g.premio === 'bingo' ? 'Bingo de ' + g.nombre : 'Línea de ' + g.nombre, false);
-  clearTimeout(anunciar.h); anunciar.h = setTimeout(() => $('premio-fx').classList.remove('ver'), 4800);
+  const fx = $('fx-c'); fx.replaceChildren();
+  if(g.cel){ fx.append(cartonMini(g.cel, new Set(g.marcadas || (S.bolillas || [])), g.eq != null ? colorEq(g.eq) : '#2f5fd0')); }
+  $('premio-fx').classList.add('ver'); confeti(esB ? 140 : 70); V.win();
+  if(esB){ document.body.classList.add('tiembla'); setTimeout(() => document.body.classList.remove('tiembla'), 1100); }
+  decir((esB ? 'Bingo de ' : nombrePremio(g.premio) + ' de ') + g.nombre);
+  clearTimeout(anunciar.h); anunciar.h = setTimeout(() => $('premio-fx').classList.remove('ver'), 6500);
 }
 $('premio-fx').onclick = () => $('premio-fx').classList.remove('ver');
 
@@ -539,16 +674,20 @@ async function dibujarQR(el, cod, tam){
 }
 
 // ===================== CONDUCTOR =====================
-let jug = {}, procesados = new Set(), autoH = null, girando = false, autoOn = false;
+let jug = {}, cartHost = {}, jugOk = {}, procesados = new Set(), autoH = null, girando = false, autoOn = false;
+let faseV = null, cruce = null, cruceJugado = null;
 const publicar = extra => {
   S = Object.assign(S || vacio(), extra || {});
   if(sala && rt) rt.set(rf(RAIZ + '/' + sala + '/estado'), S).catch(() => {});
   aplicar(S);
 };
+const eqDeNombre = n => { if(!cruce) return null; const p = (cruce.players || []).find(x => x.name === n); return p ? (p.side === 'a' ? 0 : 1) : undefined; };
 
 async function iniciarHost(){
   $('puerta').hidden = true; $('lobby').hidden = false;
   S = vacio();
+  $('cfg-dichos-txt').value = dichosTxt(lsGet('bg_dmap', DICHOS_BASE));
+  llenarVoces();
   await fb();
   sala = nuevaSala();
   await rt.set(rf(RAIZ + '/' + sala), {creada:Date.now(), estado:S});
@@ -558,45 +697,98 @@ async function iniciarHost(){
   $('lobby-url').textContent = URI + '?celu';
   dibujarQR($('lobby-qr'), sala, 150);
   rt.onValue(rf(RAIZ + '/fase'), x => { faseV = x.val(); pintarFaseInfo(); if(S && S.fase === 'espera') publicarConfig(); });
-  rt.onValue(rf(RAIZ + '/' + sala + '/jug'), s => { jug = s.val() || {}; pintarJugadores(); });
+  rt.onValue(rf(CRUCE_PATH), x => {
+    const v = x.val();
+    cruce = v && v.fixture && v.fixture.active && v.fixture.names ? v.fixture : null;
+    pintarFaseInfo();
+    if(S && S.fase === 'espera') publicarConfig();
+    else if(cruce && cruceJugado && cruce.id !== cruceJugado) $('envio-msg').textContent = 'Cambió el cruce de la Velada. Tocá «Nueva partida» para jugar el nuevo.';
+  });
+  rt.onValue(rf(RAIZ + '/' + sala + '/jug'), s => { jug = s.val() || {}; asignarCartones(); pintarJugadores(); });
   rt.onValue(rf(RAIZ + '/' + sala + '/canto'), s => procesarCantos(s.val() || {}));
+  if(window.BuzzerAutoLive){
+    BuzzerAutoLive.start({
+      db:compatDb(), game:'bingo', legacyPath:CRUCE_PATH, getMatch:() => cruce,
+      getScore:() => { if(!(cruce && cruceJugado === cruce.id && S && S.fase !== 'espera')) return null; const p = puntajesEq(S) || [0, 0]; return {a:p[0] || 0, b:p[1] || 0, bonusInfo:{}}; }
+    });
+  }
   publicarConfig();
 }
-let faseV = null;   // fase activa publicada por la Velada
-function modoEq(){ return $('cfg-modo').value; }
+function llenarVoces(){
+  const sel = $('cfg-voice'); if(!window.speechSynthesis) return;
+  const poner = () => {
+    const vs = speechSynthesis.getVoices().filter(v => /^es/i.test(v.lang));
+    sel.replaceChildren(new Option('Automática (español)', ''), ...vs.map(v => new Option(v.name + ' (' + v.lang + ')', v.name)));
+    sel.value = vozNombre || '';
+  };
+  poner(); speechSynthesis.onvoiceschanged = poner;
+}
+$('cfg-voice').onchange = () => { vozNombre = $('cfg-voice').value; lsSet('bg_voz', vozNombre); decir('Probando la voz. El treinta y tres.'); };
+
+let _mod = 'auto';
+function modoEq(){ return cruce ? 'cruce' : $('cfg-modo').value; }
+function premiosElegidos(){ return ORDEN.filter(k => k === 'bingo' || ($('pr-' + k) && $('pr-' + k).checked)); }
 function leerConfig(){
   const m = modoEq();
   let equipos = [], ctx = null;
-  if(m === 'manual') equipos = $('cfg-eq').value.split(',').map(x => x.trim()).filter(Boolean).slice(0, 12);
+  if(m === 'cruce'){
+    equipos = [cruce.names.a, cruce.names.b];
+    ctx = {tipo:'cruce', id:cruce.id, fase:cruce.phase, nombre:'Ronda ' + cruce.round, emoji:'🏆', jugadores:(cruce.players || []).map(p => ({name:p.name, side:p.side}))};
+  }else if(m === 'manual') equipos = $('cfg-eq').value.split(',').map(x => x.trim()).filter(Boolean).slice(0, 12);
   else if(m === 'auto' && faseV){
-    ctx = {id:faseV.id, nombre:faseV.nombre, emoji:faseV.emoji || '', tipo:faseV.tipo};
+    ctx = {id:faseV.id, fase:faseV.id, nombre:faseV.nombre, emoji:faseV.emoji || '', tipo:faseV.tipo};
     if(faseV.tipo === 'grupal') equipos = (faseV.equipos || []).slice(0, 12);
     else ctx.jugadores = (faseV.jugadores || []).slice(0, 60);
   }
-  return {equipos, ctx, nCart:+$('cfg-cart').value || 1, seg:+$('cfg-seg').value || 8, dichos:$('cfg-dichos').checked, voz:$('cfg-voz').checked};
+  const dmap = parseDichos($('cfg-dichos-txt').value);
+  const premios = premiosElegidos();
+  return {equipos, ctx, premios, dmap, nCart:+$('cfg-cart').value || 1, seg:+$('cfg-seg').value || 8, dichos:$('cfg-dichos').checked, voz:$('cfg-voz').checked};
 }
 function publicarConfig(){
   const c = leerConfig(); vozOn = c.voz;
-  S = Object.assign(S, {equipos:c.equipos, ctx:c.ctx, nCart:c.nCart, dichos:c.dichos});
+  S = Object.assign(S, {equipos:c.equipos, ctx:c.ctx, nCart:c.nCart, dichos:c.dichos, dmap:c.dmap, premios:c.premios, premio:c.premios[0]});
   if(sala && rt) rt.set(rf(RAIZ + '/' + sala + '/estado'), S).catch(() => {});
 }
 function pintarFaseInfo(){
   const m = modoEq();
   $('cfg-eq-box').hidden = m !== 'manual';
+  $('cfg-modo').disabled = !!cruce;
+  const nota = $('cruce-nota'); nota.hidden = !cruce;
+  if(cruce) nota.textContent = '🏆 Cruce de la Velada · Ronda ' + cruce.round + ': ' + cruce.names.a + ' vs. ' + cruce.names.b + '. Solo juegan sus integrantes y el marcador (línea 1, bingo 3) va solo al ranking.';
   const el = $('fase-info');
-  if(m === 'manual') el.textContent = 'Equipos a mano';
+  if(m === 'cruce') el.textContent = 'Los equipos vienen del cruce activo.';
+  else if(m === 'manual') el.textContent = 'Equipos a mano';
   else if(m === 'no') el.textContent = 'Sin equipos: cada jugador suma solo.';
   else if(!faseV) el.textContent = 'Esperando la fase activa de la Velada… (abrí la Velada en la pestaña de la fase). Mientras tanto se juega sin equipos.';
   else el.textContent = (faseV.emoji || '') + ' ' + faseV.nombre + ' · ' + (faseV.tipo === 'grupal' ? (faseV.equipos || []).length + ' equipos: ' + (faseV.equipos || []).join(' | ') : 'individual (cada uno juega por su nombre)');
 }
-['cfg-modo', 'cfg-eq', 'cfg-cart', 'cfg-seg', 'cfg-dichos', 'cfg-voz'].forEach(id => { $(id).addEventListener('input', () => { if(MODO === 'host' && S && S.fase === 'espera') publicarConfig(); }); });
+['cfg-modo', 'cfg-eq', 'cfg-cart', 'cfg-seg', 'cfg-dichos', 'cfg-voz', 'cfg-dichos-txt', 'pr-esquinas', 'pr-linea', 'pr-doble'].forEach(id => { $(id).addEventListener('input', () => { if(MODO === 'host' && S && S.fase === 'espera'){ pintarFaseInfo(); publicarConfig(); try{ localStorage.setItem('bg_dmap', JSON.stringify(parseDichos($('cfg-dichos-txt').value))); }catch(e){} } }); });
+
+// Los cartones los genera y guarda el conductor: el celu solo los muestra (así nadie puede inventarse uno).
+function nuevoLoteHost(id){
+  cartHost[id] = cartonesNuevos(S.nCart || 1);
+  if(sala && rt) rt.set(rf(RAIZ + '/' + sala + '/cart/' + id), {ronda:S.ronda || 1, c:cartHost[id]}).catch(() => {});
+}
+function asignarCartones(){
+  Object.keys(jug).forEach(id => {
+    const j = jug[id]; if(!j || !j.n) return;
+    let eq = j.eq == null ? null : +j.eq;
+    if(cruce && S && S.ctx && S.ctx.tipo === 'cruce'){
+      const e = eqDeNombre(j.n);
+      if(e === undefined){ if(jugOk[id] !== false){ jugOk[id] = false; rt.set(rf(RAIZ + '/' + sala + '/cart/' + id), {rechazado:true}).catch(() => {}); } return; }
+      eq = e;
+    }
+    jugOk[id] = {n:String(j.n).slice(0, 20), eq};
+    if(!cartHost[id]) nuevoLoteHost(id);
+  });
+}
 function pintarJugadores(){
-  const ids = Object.keys(jug);
+  const ids = Object.keys(jugOk).filter(id => jugOk[id]);
   const chips = ids.map(id => {
-    const j = jug[id], d = document.createElement('span'); d.className = 'chip';
+    const j = jugOk[id], d = document.createElement('span'); d.className = 'chip';
     const eqn = j.eq != null && S.equipos[j.eq] ? ' · ' + S.equipos[j.eq] : '';
-    if(j.eq != null) d.style.borderLeft = '5px solid ' + COLORES_EQ[j.eq % 12];
-    d.textContent = j.n + eqn + ' · 🎟️' + ((j.c || []).length);
+    if(j.eq != null) d.style.borderLeft = '5px solid ' + colorEq(j.eq);
+    d.textContent = j.n + eqn + ' · 🎟️' + ((cartHost[id] || []).length);
     return d;
   });
   $('lobby-lista').replaceChildren(...chips.map(c => c.cloneNode(true)));
@@ -611,7 +803,10 @@ $('empezar').onclick = () => {
   $('lobby').hidden = true; $('sala-wrap').hidden = false; $('consola').hidden = false; $('jugadores-box').hidden = false;
   $('sala-sub').textContent = 'Sala ' + sala + ' · entrá desde el celu con el QR o en ' + URI + '?celu';
   iniciarSala();
-  publicar({fase:'jugando', bolillas:[], premio:'linea', ganadores:[], gira:null, equipos:c.equipos, ctx:c.ctx, nCart:c.nCart, dichos:c.dichos, t:Date.now()});
+  Object.keys(cartHost).forEach(id => { if((cartHost[id] || []).length !== c.nCart) nuevoLoteHost(id); });
+  cruceJugado = cruce ? cruce.id : null;
+  procesados = new Set();
+  publicar({fase:'jugando', bolillas:[], premios:c.premios, premio:c.premios[0], ganadores:[], gira:null, pausa:false, cal:0, equipos:c.equipos, ctx:c.ctx, nCart:c.nCart, dichos:c.dichos, dmap:c.dmap, t:Date.now()});
   prevLen = 0; prevGan = 0;
   $('voz').textContent = vozOn ? '🔊 Voz' : '🔇 Voz';
 };
@@ -621,15 +816,20 @@ function iniciarSala(){
   armarTablero();
 }
 function restantes(){ const s = new Set(S.bolillas); const r = []; for(let n = 1; n <= 90; n++) if(!s.has(n)) r.push(n); return r; }
+function calcularCalientes(bol){
+  const set = new Set(bol); let n = 0;
+  Object.keys(cartHost).forEach(id => { if(!jugOk[id]) return; if(cartHost[id].some(c => faltan(S.premio, c, set) === 1)) n++; });
+  return n;
+}
 async function sacar(){
-  if(girando || !S || S.fase !== 'jugando') return;
+  if(girando || !S || S.fase !== 'jugando' || S.pausa) return;
   const r = restantes(); if(!r.length) return;
   girando = true; $('sacar').disabled = true;
   publicar({gira:Date.now()});
   await new Promise(ok => setTimeout(ok, 2300));
   const n = r[Math.floor(Math.random() * r.length)];
   const bol = [...S.bolillas, n];
-  publicar({bolillas:bol, gira:null, t:Date.now()});
+  publicar({bolillas:bol, gira:null, cal:calcularCalientes(bol), t:Date.now()});
   girando = false; $('sacar').disabled = false;
   if(bol.length >= 90) finalizar();
 }
@@ -642,31 +842,49 @@ function autoTick(){
 }
 $('auto').onclick = () => {
   if(autoOn) return autoOff();
+  if(S.pausa) publicar({pausa:false});
   autoOn = true; $('auto').textContent = '⏸ Pausar automático'; autoTick();
 };
+$('pausa').onclick = () => { if(S.fase !== 'jugando') return; if(!S.pausa) autoOff(); publicar({pausa:!S.pausa}); };
 $('deshacer').onclick = () => {
   if(girando || !S.bolillas.length || S.fase === 'espera') return;
   const gan = S.ganadores.filter(g => g.n_bolillas <= S.bolillas.length - 1);
   const bol = S.bolillas.slice(0, -1);
-  const premio = gan.some(g => g.premio === 'linea') ? 'bingo' : 'linea';
-  prevLen = bol.length;   // no se vuelve a "cantar"
-  publicar({bolillas:bol, ganadores:gan, premio, fase:'jugando'});
+  const hechos = new Set(gan.map(g => g.premio));
+  const premio = (S.premios || ['linea', 'bingo']).find(k => !hechos.has(k)) || 'bingo';
+  prevLen = bol.length;
+  publicar({bolillas:bol, ganadores:gan, premio, fase:'jugando', cal:calcularCalientes(bol)});
   prevGan = gan.length;
 };
 $('voz').onclick = () => { vozOn = !vozOn; $('voz').textContent = vozOn ? '🔊 Voz' : '🔇 Voz'; };
-function finalizar(){ autoOff(); publicar({fase:'fin', gira:null}); }
+function finalizar(){ autoOff(); publicar({fase:'fin', gira:null, pausa:false}); pintarEnvio(); }
+function pintarEnvio(){
+  const e = $('envio'); if(!e) return;
+  const libre = S && S.ctx && S.ctx.tipo !== 'cruce' && S.ctx.fase && (S.ganadores || []).length;
+  e.hidden = !(S && S.fase === 'fin' && libre);
+}
 $('fin-btn').onclick = () => {
   if(S.fase === 'fin'){
-    // nueva partida: cartones nuevos para todos
-    prevLen = 0; prevGan = 0;
-    publicar({fase:'jugando', ronda:(S.ronda || 1) + 1, bolillas:[], premio:'linea', ganadores:[], gira:null, t:Date.now()});
-    $('fin-btn').textContent = 'Terminar'; $('sacar').disabled = false;
+    prevLen = 0; prevGan = 0; procesados = new Set();
+    Object.keys(jugOk).forEach(id => { if(jugOk[id]) nuevoLoteHost(id); });
+    const c = leerConfig();
+    cruceJugado = cruce ? cruce.id : null;
+    publicar({fase:'jugando', ronda:(S.ronda || 1) + 1, bolillas:[], premios:c.premios, premio:c.premios[0], ganadores:[], gira:null, pausa:false, cal:0, t:Date.now()});
+    $('sacar').disabled = false; $('envio').hidden = true; $('envio-msg').textContent = '';
     return;
   }
   if(confirm('¿Terminar el bingo?')){ finalizar(); }
 };
-const _pintarFin = aplicar;
-aplicar = function(s){ _pintarFin(s); if(MODO === 'host' && S && $('fin-btn')) $('fin-btn').textContent = S.fase === 'fin' ? '🎱 Nueva partida' : 'Terminar'; };
+$('enviar-pts').onclick = () => {
+  const rk = filasRanking(S).filter(r => r.pts > 0);
+  if(!rk.length) return ($('envio-msg').textContent = 'Todavía no hay puntos para enviar.');
+  // Puesto → puntos de la Velada: 1.º 3, 2.º 2, 3.º 1 (los empatados comparten el puesto).
+  let puesto = 0, ant = null;
+  const filas = rk.map((r, i) => { if(r.pts !== ant){ puesto = i; ant = r.pts; } return {name:r.name, pts:Math.max(0, 3 - puesto)}; }).filter(f => f.pts > 0);
+  rt.set(rf(RAIZ + '/resultado'), {token:Date.now().toString(36), fase:S.ctx.fase, nombre:S.ctx.nombre, filas, t:Date.now()})
+    .then(() => { $('envio-msg').textContent = 'Enviado. En la Velada aparece un cartel para confirmar: ' + filas.map(f => f.name + ' +' + f.pts).join(', '); })
+    .catch(e => { $('envio-msg').textContent = 'No se pudo enviar: ' + e.message; });
+};
 
 function procesarCantos(todo){
   if(MODO !== 'host' || !S || S.fase !== 'jugando') return;
@@ -674,28 +892,30 @@ function procesarCantos(todo){
     if(procesados.has(k)) return;
     procesados.add(k);
     if(!c || (c.ronda || 1) !== (S.ronda || 1)) return;
-    const j = jug[c.j]; if(!j || !j.c || !j.c[c.ci]) return;
-    const set = new Set(S.bolillas), cel = j.c[c.ci];
-    const ok = c.tipo === 'bingo' ? tieneBingo(cel, set) : (S.premio === 'linea' && tieneLinea(cel, set));
-    if(!ok || S.fase !== 'jugando') return;
-    const g = {premio:c.tipo, nombre:j.n, eq:j.eq == null ? null : j.eq, id:c.j, ci:c.ci, n_bolillas:S.bolillas.length, t:Date.now()};
-    const ganadores = [...(S.ganadores || [])];
-    if(c.tipo === 'bingo' && !ganadores.some(x => x.premio === 'linea')) ganadores.push(Object.assign({}, g, {premio:'linea'}));
-    ganadores.push(g);
-    if(c.tipo === 'bingo'){ publicar({ganadores, premio:'bingo'}); setTimeout(finalizar, 5200); }
-    else publicar({ganadores, premio:'bingo'});
+    const cs = cartHost[c.j], j = jugOk[c.j]; if(!cs || !j || !cs[c.ci]) return;
+    if(S.fase !== 'jugando') return;
+    if(c.tipo !== 'bingo' && c.tipo !== S.premio) return;
+    const set = new Set(S.bolillas), cel = cs[c.ci];
+    if(!cumple(c.tipo, cel, set)) return;
+    const g = {premio:c.tipo, nombre:j.n, eq:j.eq == null ? null : j.eq, id:c.j, ci:c.ci, n_bolillas:S.bolillas.length, pts:PREMIOS[c.tipo].pts, cel, marcadas:[...S.bolillas], t:Date.now()};
+    const ganadores = [...(S.ganadores || []), g];
+    if(c.tipo === 'bingo'){ publicar({ganadores, pausa:false}); setTimeout(finalizar, 6800); return; }
+    const lista = S.premios || ['linea', 'bingo'], sig = lista[lista.indexOf(c.tipo) + 1] || 'bingo';
+    autoOff();
+    publicar({ganadores, premio:sig, pausa:true, cal:calcularCalientes(S.bolillas)});
   });
 }
 
 // ===================== TV =====================
 async function iniciarTV(){
   document.body.classList.add('tvmode');
+  vozOn = false;
   $('volver').hidden = true;
   $('sala-wrap').hidden = false; $('sonido-tv').hidden = false;
   $('sala-sub').textContent = '';
   drum = crearBolillero($('drum'));
   armarTablero(); aplicar(vacio()); prevLen = null;
-  $('sonido-tv').onclick = () => { try{ V.ac && V.ac(); }catch(e){} vozOn = true; hablar('Bingo', false); $('sonido-tv').hidden = true; };
+  $('sonido-tv').onclick = () => { try{ V.ding && V.ding(); }catch(e){} vozOn = true; decir('Bingo'); $('sonido-tv').hidden = true; };
   if(location.protocol === 'file:') return;
   await fb();
   let off = null, actual = null;
@@ -713,10 +933,11 @@ async function iniciarTV(){
 }
 
 // ===================== CELULAR =====================
-let yo = lsGet('bg_yo', null), cartones = [], marcas = new Set(), celuRonda = 0, ultCelu = null;
-const colorCarton = i => (S && yo && yo.eq != null) ? COLORES_EQ[yo.eq % 12] : COLORES_CARTON[i % COLORES_CARTON.length];
-function guardarCartones(){ lsSet('bg_c_' + sala, {ronda:celuRonda, cartones, marcas:[...marcas]}); }
+let yo = lsGet('bg_yo', null), cartones = [], marcas = new Set(), celuRonda = 0, bloqueoHasta = 0, cartOff = null, ultCerca = 99;
+const colorCarton = i => (S && yo && yo.eq != null) ? colorEq(yo.eq) : COLORES_CARTON[i % COLORES_CARTON.length];
+function guardarMarcas(){ lsSet('bg_m_' + sala, {ronda:celuRonda, marcas:[...marcas]}); }
 function pintarCartones(){
+  if(!cartones.length){ $('celu-cartones').innerHTML = '<p class="msg">Preparando tu cartón…</p>'; return; }
   const set = new Set((S && S.bolillas) || []), auto = $('celu-auto').checked, ult = S && S.bolillas && S.bolillas[S.bolillas.length - 1];
   $('celu-cartones').replaceChildren(...cartones.map((cel, ci) => {
     const caja = document.createElement('div'); caja.className = 'carton'; caja.style.setProperty('--c', colorCarton(ci));
@@ -728,90 +949,108 @@ function pintarCartones(){
       const marcado = (auto && set.has(n)) || marcas.has(n);
       b.className = 'cel n' + (marcado ? ' m' : '') + (n === ult && S.fase === 'jugando' ? ' nuevo' : '') + (!auto && set.has(n) && !marcas.has(n) ? ' sinmarca' : '');
       b.textContent = n; b.setAttribute('aria-pressed', marcado ? 'true' : 'false');
-      b.onclick = () => { if(auto) return; if(marcas.has(n)) marcas.delete(n); else marcas.add(n); guardarCartones(); pintarCartones(); };
+      b.onclick = () => { if(auto) return; if(marcas.has(n)) marcas.delete(n); else marcas.add(n); guardarMarcas(); pintarCartones(); };
       g.append(b);
     });
     caja.append(g); return caja;
   }));
-  // cuánto falta
-  let fl = 9, fb = 99;
-  cartones.forEach(c => { fl = Math.min(fl, faltanLinea(c, set)); fb = Math.min(fb, faltanBingo(c, set)); });
+  let fl = 99;
+  const prem = S && S.premio ? S.premio : 'linea';
+  cartones.forEach(c => { fl = Math.min(fl, faltan(prem, c, set)); });
   const cerca = $('celu-cerca');
   if(!S || S.fase !== 'jugando') cerca.textContent = '';
-  else if(S.premio === 'linea') cerca.textContent = fl === 0 ? '¡Tenés línea! Cantala.' : fl <= 2 ? '🔥 Te ' + (fl === 1 ? 'falta 1 número' : 'faltan ' + fl + ' números') + ' para la línea' : '';
-  else cerca.textContent = fb === 0 ? '¡Tenés bingo! Cantalo.' : fb <= 3 ? '🔥 Te ' + (fb === 1 ? 'falta 1 número' : 'faltan ' + fb + ' números') + ' para el bingo' : 'Te faltan ' + fb + ' para el bingo';
+  else if(fl === 0) cerca.textContent = '¡Lo tenés! Cantalo: ' + nombrePremio(prem) + '.';
+  else if(fl <= 2 || prem === 'bingo' && fl <= 4) cerca.textContent = '🔥 Te ' + (fl === 1 ? 'falta 1 número' : 'faltan ' + fl + ' números') + ' para: ' + nombrePremio(prem);
+  else cerca.textContent = '';
+  if(S && S.fase === 'jugando' && fl === 1 && ultCerca !== 1){ try{ navigator.vibrate && navigator.vibrate([80, 60, 80, 60, 160]); }catch(e){} V.level && V.level(); }
+  ultCerca = S && S.fase === 'jugando' ? fl : 99;
 }
 function pintarCelu(){
   if(!S) return;
   const b = S.bolillas || [], n = b[b.length - 1];
-  $('celu-premio').textContent = (S.ctx ? (S.ctx.emoji || '') + ' ' + S.ctx.nombre + ' · ' : '') + (S.fase === 'fin' ? '🏆 Fin del bingo' : S.fase === 'espera' ? 'Esperando que arranque' : S.premio === 'linea' ? 'Se juega la LÍNEA' : 'Se juega el BINGO');
+  const pr = PREMIOS[S.premio] || PREMIOS.linea;
+  $('celu-premio').textContent = (S.ctx ? (S.ctx.emoji || '') + ' ' + S.ctx.nombre + ' · ' : '') + (S.fase === 'fin' ? '🏆 Fin del bingo' : S.fase === 'espera' ? 'Esperando que arranque' : S.pausa ? '⏸ En pausa' : pr.ico + ' Se juega: ' + pr.n);
   const bola = $('celu-bola');
   if(S.gira){ bola.textContent = '🎰'; bola.style.removeProperty('--bc'); }
   else if(n){ bola.textContent = n; bola.style.setProperty('--bc', colorBola(n)); }
   else bola.textContent = '?';
   $('celu-ultimas').replaceChildren(...b.slice(-9, -1).reverse().map(x => { const m = document.createElement('div'); m.className = 'mini'; m.textContent = x; m.style.setProperty('--bc', colorBola(x)); return m; }));
   const g = (S.ganadores || []).slice(-1)[0];
-  $('celu-quien').textContent = g ? (g.premio === 'bingo' ? '🏆 Bingo: ' : '🎯 Línea: ') + g.nombre : '';
+  $('celu-quien').textContent = g ? (PREMIOS[g.premio] || PREMIOS.linea).ico + ' ' + nombrePremio(g.premio) + ': ' + nombreGan(g) : '';
   pintarCartones();
-  const juega = S.fase === 'jugando';
-  $('celu-linea').disabled = !juega || S.premio !== 'linea';
-  $('celu-bingo').disabled = !juega;
+  const juega = S.fase === 'jugando' && cartones.length > 0;
+  const bl = b.length < bloqueoHasta;
+  const bt = $('celu-linea');
+  bt.hidden = S.premio === 'bingo';
+  bt.textContent = pr.ico + ' ¡' + pr.n.toUpperCase() + '!';
+  bt.disabled = !juega || bl; $('celu-bingo').disabled = !juega || bl;
+  if(bl) celuMsg('Cantaste sin tenerlo: esperá ' + (bloqueoHasta - b.length) + ' bolilla(s) para volver a cantar.');
 }
 function celuMsg(t){ $('celu-msg').textContent = t; clearTimeout(celuMsg.h); celuMsg.h = setTimeout(() => { $('celu-msg').textContent = ''; }, 4500); }
 function cantar(tipo){
   if(!S || S.fase !== 'jugando') return celuMsg('El bingo todavía no arrancó.');
+  if(S.pausa) return celuMsg('El conductor está verificando. Esperá un momento.');
   const set = new Set(S.bolillas);
   let ci = -1;
-  cartones.forEach((c, i) => { if(ci < 0 && (tipo === 'bingo' ? tieneBingo(c, set) : tieneLinea(c, set))) ci = i; });
+  cartones.forEach((c, i) => { if(ci < 0 && cumple(tipo, c, set)) ci = i; });
   if(ci < 0){
-    V.fail && V.fail();
-    const fl = Math.min(...cartones.map(c => faltanLinea(c, set))), fb = Math.min(...cartones.map(c => faltanBingo(c, set)));
-    return celuMsg(tipo === 'bingo' ? 'Todavía no tenés bingo: te faltan ' + fb + '.' : 'Todavía no tenés línea: te falta' + (fl === 1 ? ' 1 número.' : 'n ' + fl + ' números.'));
+    V.fail && V.fail(); bloqueoHasta = S.bolillas.length + 3; pintarCelu();
+    const f = Math.min(...cartones.map(c => faltan(tipo, c, set)));
+    return celuMsg('Todavía no tenés ' + nombrePremio(tipo).toLowerCase() + ': te ' + (f === 1 ? 'falta 1 número' : 'faltan ' + f + ' números') + '. Quedás 3 bolillas sin poder cantar.');
   }
   rt.set(rf(RAIZ + '/' + sala + '/canto/' + yo.id + '_' + Date.now()), {j:yo.id, tipo, ci, ronda:celuRonda, t:Date.now()}).catch(e => celuMsg(e.message));
-  celuMsg(tipo === 'bingo' ? '¡Cantaste bingo! Esperá que lo confirmen…' : '¡Cantaste línea! Esperá que la confirmen…');
+  celuMsg('¡Cantaste ' + nombrePremio(tipo).toLowerCase() + '! Esperá que lo confirmen…');
   V.ok();
 }
-$('celu-linea').onclick = () => cantar('linea');
+$('celu-linea').onclick = () => cantar(S && S.premio ? S.premio : 'linea');
 $('celu-bingo').onclick = () => cantar('bingo');
 $('celu-auto').onchange = () => { lsSet('bg_auto', $('celu-auto').checked); pintarCartones(); };
-function registrarJugador(){
-  if(!yo || !sala || !rt) return;
-  rt.set(rf(RAIZ + '/' + sala + '/jug/' + yo.id), {n:yo.nombre, eq:yo.eq == null ? null : yo.eq, c:cartones, t:Date.now()}).catch(() => {});
-}
-function prepararCartones(){
-  const g = lsGet('bg_c_' + sala, null), n = (S && S.nCart) || 1, ronda = (S && S.ronda) || 1;
-  if(g && g.ronda === ronda && g.cartones && g.cartones.length === n){ cartones = g.cartones; marcas = new Set(g.marcas || []); }
-  else{ cartones = cartonesNuevos(n); marcas = new Set(); }
-  celuRonda = ronda; guardarCartones(); registrarJugador();
-}
 function entrarCelu(){
   $('celu-entrada').hidden = true; $('celu-juego').hidden = false;
   $('celu-auto').checked = lsGet('bg_auto', true);
   $('celu-sub').textContent = 'Sala ' + sala + ' · ' + yo.nombre;
-  prepararCartones(); pintarCelu();
+  lsSet('bg_j_' + sala, 1);
+  rt.set(rf(RAIZ + '/' + sala + '/jug/' + yo.id), {n:yo.nombre, eq:yo.eq == null ? null : yo.eq, t:Date.now()}).catch(() => {});
+  if(cartOff) try{ cartOff(); }catch(e){}
+  cartOff = rt.onValue(rf(RAIZ + '/' + sala + '/cart/' + yo.id), x => {
+    const d = x.val();
+    if(!d) return;
+    if(d.rechazado){ lsSet('bg_j_' + sala, 0); celuMsg('Tu nombre no está en este cruce.'); pedirIdentidad(); return; }
+    if(!d.c) return;
+    if(d.ronda !== celuRonda){
+      const g = lsGet('bg_m_' + sala, null);
+      marcas = g && g.ronda === d.ronda ? new Set(g.marcas || []) : new Set();
+      if(celuRonda && d.ronda > celuRonda) celuMsg('¡Nueva partida! Tenés cartón nuevo.');
+      celuRonda = d.ronda; bloqueoHasta = 0; ultCerca = 99;
+    }
+    cartones = d.c; guardarMarcas(); pintarCelu();
+  });
+  pintarCelu();
 }
 function pedirIdentidad(){
   $('celu-entrada').hidden = false; $('celu-juego').hidden = true;
   $('celu-nombre').value = yo ? yo.nombre : '';
-  const eqs = (S && S.equipos) || [];
+  const cr = S && S.ctx && S.ctx.tipo === 'cruce';
+  const eqs = cr ? [] : ((S && S.equipos) || []);
   $('celu-eq-box').hidden = !eqs.length;
-  const noms = (S && S.ctx && S.ctx.tipo === 'individual' && S.ctx.jugadores) || [];
+  const noms = ((S && S.ctx && S.ctx.jugadores) || []).map(j => typeof j === 'string' ? {name:j, eq:null} : {name:j.name, eq:j.side === 'a' ? 0 : 1});
   $('celu-nom-box').hidden = !noms.length;
-  $('celu-nombre-lab').textContent = noms.length ? 'O escribilo si no está' : 'Tu nombre';
-  $('celu-noms').replaceChildren(...noms.map(n => { const b = document.createElement('button'); b.textContent = n; b.style.setProperty('--c', '#ffd35a'); b.onclick = () => { $('celu-nombre').value = n; [...$('celu-noms').children].forEach(x => x.classList.toggle('on', x === b)); }; return b; }));
-  let elegido = yo && yo.eq != null ? yo.eq : null;
+  $('celu-nombre-lab').textContent = cr ? 'Solo juegan los del cruce' : noms.length ? 'O escribilo si no está' : 'Tu nombre';
+  $('celu-nombre').hidden = $('celu-nombre-lab').hidden = cr;
+  let elegido = yo && yo.eq != null ? yo.eq : null, eqNom = null;
+  $('celu-noms').replaceChildren(...noms.map(n => { const b = document.createElement('button'); b.textContent = n.name; b.style.setProperty('--c', n.eq == null ? '#ffd35a' : colorEq(n.eq)); b.onclick = () => { $('celu-nombre').value = n.name; eqNom = n.eq; [...$('celu-noms').children].forEach(x => x.classList.toggle('on', x === b)); }; return b; }));
   const caja = $('celu-eqs');
   const pintarEq = () => caja.replaceChildren(...eqs.map((n, i) => {
-    const b = document.createElement('button'); b.textContent = n; b.style.setProperty('--c', COLORES_EQ[i % 12]);
+    const b = document.createElement('button'); b.textContent = n; b.style.setProperty('--c', colorEq(i));
     b.className = elegido === i ? 'on' : ''; b.onclick = () => { elegido = i; pintarEq(); }; return b;
   }));
   pintarEq();
   $('celu-ok').onclick = () => {
     const nombre = $('celu-nombre').value.trim().slice(0, 20);
-    if(!nombre) return ($('celu-err').textContent = 'Escribí tu nombre.');
+    if(!nombre) return ($('celu-err').textContent = cr ? 'Tocá tu nombre.' : 'Escribí tu nombre.');
     if(eqs.length && elegido === null) return ($('celu-err').textContent = 'Elegí tu equipo.');
-    yo = {id:(yo && yo.id) || Math.random().toString(36).slice(2, 9), nombre, eq:eqs.length ? elegido : null};
+    const eq = cr ? (eqNom == null ? null : eqNom) : eqs.length ? elegido : null;
+    yo = {id:(yo && yo.id) || Math.random().toString(36).slice(2, 9), nombre, eq};
     lsSet('bg_yo', yo); entrarCelu();
   };
 }
@@ -824,7 +1063,7 @@ async function iniciarCelu(){
   const seguir = cod => {
     if(cod === actual) return;
     if(off) try{ off(); }catch(e){}
-    actual = cod; sala = cod; prevLen = null;
+    actual = cod; sala = cod; prevLen = null; S = null;
     off = rt.onValue(rf(RAIZ + '/' + cod + '/estado'), x => {
       const s = x.val();
       if(!s){ $('celu-sub').textContent = 'No encuentro la sala ' + cod + '.'; return; }
@@ -832,20 +1071,16 @@ async function iniciarCelu(){
       const antes = S;
       aplicar(s);
       if(primera){
-        if(yo && lsGet('bg_c_' + cod, null) !== null) entrarCelu(); else pedirIdentidad();
-        $('celu-sub').textContent = yo && !$('celu-juego').hidden ? 'Sala ' + cod + ' · ' + yo.nombre : 'Sala ' + cod;
+        if(yo && lsGet('bg_j_' + cod, 0)) entrarCelu(); else pedirIdentidad();
+        if($('celu-juego').hidden) $('celu-sub').textContent = 'Sala ' + cod;
       }else if(!$('celu-juego').hidden){
-        if((s.ronda || 1) !== celuRonda){ prepararCartones(); celuMsg('¡Nueva partida! Tenés cartón nuevo.'); }
         const b = s.bolillas || [];
         if(antes && b.length > (antes.bolillas || []).length){
           const n = b[b.length - 1], sale = $('celu-bola'); sale.classList.remove('sale'); void sale.offsetWidth; sale.classList.add('sale');
           if(cartones.some(c => c.includes(n))){ try{ navigator.vibrate && navigator.vibrate(60); }catch(e){} V.tick && V.tick(.5); }
-          hablarCelu(n);
         }
-        const gl = (s.ganadores || []).length;
         pintarCelu();
       }
-      // el cartón se registra de nuevo si cambió la cantidad pedida
     });
   };
   const fija = (qs.get('sala') || '').toUpperCase();
@@ -853,7 +1088,6 @@ async function iniciarCelu(){
   $('celu-sub').textContent = 'Buscando el bingo de la fiesta…';
   rt.onValue(rf(RAIZ + '/_activa'), x => { const v = x.val(); if(v && /^[A-Z]{4}$/.test(v.sala || '')) seguir(v.sala); else if(!actual) $('celu-sub').textContent = 'Todavía no hay un bingo abierto. Esperá al conductor.'; });
 }
-function hablarCelu(){ /* el celu no habla: canta la TV o el conductor */ }
 
 // ===================== Arranque =====================
 function probarClave(){
