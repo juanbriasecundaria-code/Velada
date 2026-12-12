@@ -879,6 +879,54 @@ body.vb-clean .vb-peek { display: flex; }
   .p-board .feud-slot.team-b .slot-pts{background:linear-gradient(180deg,#ff5a5a,#b51f2e)!important}
   .p-board .feud-slot.team-none .slot-pts{background:linear-gradient(180deg,#667,#334)!important}
   .p-board .feud-slot.team-a,.p-board .feud-slot.team-b,.p-board .feud-slot.team-none{opacity:1!important}
+
+  /* ===== v3: escenario limpio + tablero central con marcadores a los costados ===== */
+  #participant-root{
+    background:
+      radial-gradient(60% 45% at 50% -8%, rgba(165,95,245,.42), transparent 70%),
+      radial-gradient(45% 40% at 92% 108%, rgba(40,160,255,.24), transparent 70%),
+      radial-gradient(40% 35% at 6% 104%, rgba(245,200,66,.13), transparent 70%),
+      repeating-linear-gradient(115deg, rgba(255,255,255,.022) 0 2px, transparent 2px 54px),
+      linear-gradient(180deg,#130b3d 0%,#0a1250 55%,#050a2b 100%)!important;
+  }
+  #participant-root::after{display:block!important;bottom:0;height:8px;opacity:.7}
+  #participant-root::before{height:8px;opacity:.9}
+  /* pantalla de espera: título grande y centrado */
+  .p-wrap:has(.p-title){justify-content:center;min-height:calc(100vh - 7rem);gap:1.6rem}
+  .p-wrap:has(.p-title) .p-title{animation:pFloat 5s ease-in-out infinite;filter:drop-shadow(0 10px 40px rgba(200,240,96,.3))}
+  .p-wrap:has(.p-title) .p-title .pt-1{font-size:clamp(5.5rem,22vw,15rem)!important;line-height:.82}
+  .p-wrap:has(.p-title) .p-title .pt-2{font-size:clamp(1.6rem,6.5vw,4.6rem)!important;-webkit-text-stroke-width:2px}
+  .p-wrap:has(.p-title) .round-score{max-width:760px}
+  .p-wrap:has(.p-title) .p-wait-msg{color:#9fb8ff;letter-spacing:.14em;text-transform:uppercase;font-size:clamp(.9rem,1.8vw,1.3rem);animation:pPulse 2.2s ease-in-out infinite}
+  @keyframes pFloat{50%{transform:translateY(-10px)}}
+  @keyframes pPulse{50%{opacity:.45}}
+  /* tablero */
+  .p-board{padding:14px!important;background:linear-gradient(180deg,rgba(6,14,70,.92),rgba(3,8,36,.95))!important;border:3px solid #6fc4ff!important;border-radius:20px!important;box-shadow:0 0 0 5px rgba(8,16,80,.9),0 0 46px rgba(79,184,255,.45),0 30px 60px -20px rgba(0,0,0,.8)!important}
+  .p-board .feud-slot{position:relative;min-height:clamp(54px,9.4vh,120px)!important;border-radius:12px!important}
+  .p-board .feud-slot::after{content:'';position:absolute;inset:0 0 52% 0;background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,0));pointer-events:none;border-radius:inherit}
+  .p-board .feud-slot:not(.revealed) .slot-rank{background:radial-gradient(circle at 35% 30%,#fff2b0,#f5c842 55%,#b07d12)!important;color:#2b1c00!important;border:2px solid #fff3c4!important;border-radius:50%!important;box-shadow:0 0 16px rgba(245,200,66,.55)!important;font-size:22px!important}
+  .p-board .slot-text{font-size:clamp(1.1rem,2.6vw,2.7rem)!important}
+  .p-board .slot-pts{min-width:78px!important;height:clamp(40px,6.2vh,72px)!important;font-size:clamp(22px,3.4vw,44px)!important}
+  .p-question{font-size:clamp(1.4rem,3vw,3.2rem)!important}
+  @media(max-width:640px){.p-board .slot-text{font-size:.95rem!important;overflow-wrap:normal!important;word-break:normal!important}.p-board .slot-pts{min-width:58px!important}}
+  /* escritorio / TV: marcadores a los lados */
+  @media (min-width:1000px){
+    #participant-root{padding-left:2.4vw;padding-right:2.4vw}
+    .p-wrap:has(.p-board){max-width:none!important;width:100%;display:grid;grid-template-columns:minmax(190px,1fr) minmax(0,920px) minmax(190px,1fr);column-gap:2.4vw;row-gap:.9rem;align-items:start}
+    .p-wrap:has(.p-board) .round-score{display:contents}
+    .p-wrap:has(.p-board) .rs-team{grid-row:1/span 5;align-self:center;padding:1.6rem .8rem!important;border-radius:18px!important;min-height:min(46vh,380px);justify-content:center;gap:.4rem}
+    .p-wrap:has(.p-board) .rs-team.rs-a,.p-wrap:has(.p-board) .rs-team:first-child{grid-column:1}
+    .p-wrap:has(.p-board) .rs-team.rs-b,.p-wrap:has(.p-board) .rs-team:last-child{grid-column:3}
+    .p-wrap:has(.p-board) .rs-name{font-size:clamp(14px,1.7vw,26px)!important;text-align:center}
+    .p-wrap:has(.p-board) .rs-score{font-size:clamp(3.6rem,8vw,8rem)!important;line-height:1}
+    .p-wrap:has(.p-board) .rs-team.in-control::after{content:'● EN CONTROL';margin-top:.6rem;font-size:clamp(10px,1vw,14px);font-weight:900;letter-spacing:.2em;color:#ffd84a}
+    .p-wrap:has(.p-board) .pot-box{grid-column:2;grid-row:3;justify-self:center;flex-direction:row!important;align-items:baseline;gap:.9rem;padding:.25rem 1.8rem!important;width:auto;flex:none!important}
+    .p-wrap:has(.p-board) .pot-value{font-size:clamp(2rem,3.4vw,3.4rem)!important}
+    .p-wrap:has(.p-board) .p-question{grid-column:2;grid-row:1}
+    .p-wrap:has(.p-board) .p-status{grid-column:2;grid-row:2;justify-self:center}
+    .p-wrap:has(.p-board) .p-board{grid-column:2;grid-row:4}
+    .p-wrap:has(.p-board) .strikes-row{grid-column:2;grid-row:5;justify-self:center}
+  }
 </style>
 <style>.hub-link{position:fixed;top:0;left:max(.6rem,env(safe-area-inset-left));height:44px;margin-top:env(safe-area-inset-top);display:inline-flex;align-items:center;z-index:9992;font-size:11px;font-weight:700;color:rgba(240,239,232,0.7);background:transparent;border:none;padding:0 .3rem;text-decoration:none;letter-spacing:0.04em;transition:color 0.15s;white-space:nowrap}.hub-link:hover{color:#f0efe8}</style><script src="team-maps.js?v=20261005d"></script><script src="buzzer-rounds.js?v=20261211r"></script><script src="buzz-fair.js?v=20261126a"></script><script src="auto-live.js?v=20261005d"></script>
 <script src="round-host.js?v=20261005d"></script>

@@ -4064,6 +4064,14 @@ body.solo-impostor #tv-btn{ opacity:.42 }
   overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 .pr-del{ background:none; border:none; color:var(--danger); font-size:9px;
   cursor:pointer; font-family:inherit; padding:1px }
+
+/* ===== v2: portada y barra superior ===== */
+.nav-logo{margin-left:6.4rem!important;white-space:nowrap}
+@media (max-width:520px){.nav-logo{margin-left:6.2rem!important;font-size:13px!important}}
+.splash-inner{position:relative;isolation:isolate}
+.splash-inner::before{content:'';position:absolute;inset:-14% -22%;z-index:-1;pointer-events:none;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(12,12,16,.9) 0%,rgba(12,12,16,.72) 55%,rgba(12,12,16,0) 100%)}
+.splash-title{text-shadow:0 6px 40px rgba(0,0,0,.45)}
 </style>
 <style>.hub-link{position:fixed;top:max(0.75rem,env(safe-area-inset-top));left:max(0.75rem,env(safe-area-inset-left));z-index:99999;font-size:11px;font-weight:700;color:rgba(240,239,232,0.7);background:rgba(10,10,14,0.6);border:1px solid rgba(255,255,255,0.1);border-radius:99px;padding:0.38rem 0.85rem;text-decoration:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);letter-spacing:0.04em;transition:color 0.15s,border-color 0.15s;white-space:nowrap}.hub-link:hover{color:#f0efe8;border-color:rgba(255,255,255,0.25)}body:has(.ceremony.show) .hub-link{display:none}</style><script src="team-maps.js?v=20261005d"></script><script src="buzzer-rounds.js?v=20261211r"></script>
 <script src="velada-rounds.js?v=20261211r"></script>

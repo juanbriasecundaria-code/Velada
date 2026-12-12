@@ -411,6 +411,38 @@ body { animation: appEnter .32s ease-out both; }
 .submenu .game-arrow{display:none}
 .submenu .game-btn:after{content:'';position:absolute;inset:auto -20% -40% auto;width:60%;height:60%;border-radius:50%;background:currentColor;opacity:.08;pointer-events:none}
 @media(max-width:560px){.submenu{grid-template-columns:1fr 1fr;gap:.6rem!important}.submenu .game-btn{min-height:128px}.submenu .game-btn-icon{font-size:40px!important}.submenu .game-btn-name{font-size:14px!important}.submenu .game-btn-sub{font-size:10.5px!important}}
+
+/* ===== v3: buzzer arcade ===== */
+body:has(#buzz-screen.active) #main-carousel-bg{opacity:0!important;transition:opacity .3s}
+#buzz-screen{background:radial-gradient(90% 55% at 50% 48%,var(--bz-glow,rgba(96,180,240,.20)),transparent 70%),radial-gradient(120% 60% at 50% 100%,rgba(255,255,255,.04),transparent 60%)}
+#buzz-screen:has(.team-b){--bz-glow:rgba(245,200,66,.20)}
+#buzz-screen:has(.team-indiv){--bz-glow:rgba(192,96,232,.22)}
+#buzz-screen .back-btn{z-index:8}
+.bz-game-tag{position:static!important;order:-1;align-self:center;margin:3.6rem 0 .6rem;padding:.3rem .8rem;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid var(--border2);font-size:10px;letter-spacing:.18em;max-width:90%;text-align:center}
+.bz-team-name{font-size:1.5rem!important;font-weight:900!important;letter-spacing:-.02em;margin:.2rem 0 .5rem!important}
+.bz-status{display:inline-block;padding:.45rem 1rem;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid var(--border2);font-size:13px!important;min-height:0!important;margin-bottom:.4rem}
+.bz-status.open{background:rgba(76,219,122,.14);border-color:rgba(76,219,122,.5);color:var(--green)!important;animation:bzPill 1s ease-in-out infinite}
+.bz-status.won{background:rgba(76,219,122,.18);border-color:var(--green)}
+@keyframes bzPill{50%{box-shadow:0 0 0 6px rgba(76,219,122,.12)}}
+/* botón: domo 3D sobre base */
+.bz-buzz-btn{--c:96,180,240;--cs:var(--blue);position:relative;width:min(300px,72vw)!important;height:min(300px,72vw)!important;border:0!important;margin:1rem 0 1.6rem!important;
+  background:radial-gradient(circle at 36% 28%,rgba(255,255,255,.55) 0,rgba(255,255,255,0) 22%),radial-gradient(circle at 50% 40%,rgba(var(--c),1) 0,rgba(var(--c),.78) 62%,rgba(var(--c),.55) 100%)!important;
+  color:#0c0c12!important;box-shadow:0 14px 0 rgba(var(--c),.38),0 14px 0 6px #15151d,0 30px 50px -10px rgba(var(--c),.55),inset 0 -14px 24px rgba(0,0,0,.28),inset 0 8px 14px rgba(255,255,255,.35)!important;
+  transition:transform .08s,box-shadow .12s,opacity .2s}
+.bz-buzz-btn::before{content:'';position:absolute;inset:-14px;border-radius:50%;border:2px dashed rgba(var(--c),.35);pointer-events:none}
+.bz-buzz-btn.team-b{--c:245,200,66}
+.bz-buzz-btn.team-indiv{--c:192,96,232}
+.bz-buzz-btn.open::before{border-style:solid;animation:bzRing 1.2s ease-out infinite}
+@keyframes bzRing{0%{transform:scale(.97);opacity:1}100%{transform:scale(1.14);opacity:0}}
+.bz-buzz-btn.open{box-shadow:0 14px 0 rgba(var(--c),.38),0 14px 0 6px #15151d,0 30px 70px -6px rgba(var(--c),.85),inset 0 -14px 24px rgba(0,0,0,.28),inset 0 8px 14px rgba(255,255,255,.35)!important}
+.bz-buzz-btn:active:not(.locked){transform:translateY(12px)!important;box-shadow:0 2px 0 rgba(var(--c),.38),0 2px 0 6px #15151d,0 10px 30px -6px rgba(var(--c),.7),inset 0 -8px 16px rgba(0,0,0,.3)!important}
+.bz-buzz-btn.locked{opacity:.4!important;filter:saturate(.35)}
+.bz-buzz-icon{font-size:64px!important;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25))}
+.bz-buzz-text{font-size:30px!important;letter-spacing:.04em!important;text-shadow:0 2px 0 rgba(255,255,255,.35)}
+/* reacciones: barra de vidrio abajo */
+.bz-reacts{padding:.45rem .7rem;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid var(--border2);backdrop-filter:blur(8px);margin-bottom:max(.8rem,env(safe-area-inset-bottom))}
+.bz-react{width:44px!important;height:44px!important;background:rgba(255,255,255,.07)!important}
+@media (max-height:640px){.bz-buzz-btn{width:min(220px,58vw)!important;height:min(220px,58vw)!important;margin:.6rem 0 1rem!important}.bz-game-tag{margin-top:3.2rem}}
 </style>
 <script src="qld-turns.js?v=20261005d"></script><script src="buzzer-rounds.js?v=20261211r"></script><script src="buzz-fair.js?v=20261126a"></script>
 </head>
