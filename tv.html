@@ -3280,7 +3280,7 @@ function tvShowRoundIntro(payload) {
       : '';
     ov.innerHTML =
       '<div class="ri-head">' +
-        '<div class="ri-eyebrow">' + (payload.phase === 'f1' ? 'Impostor' : 'Fase grupal') + '</div>' +
+        '<div class="ri-eyebrow">' + (payload.label || (payload.phase === 'f1' ? 'Impostor' : 'Fase grupal')) + '</div>' +
         '<div class="ri-title">Ronda ' + payload.round + '</div>' +
         '<div class="ri-sub">Cada uno a su mesa</div>' +
       '</div>' +

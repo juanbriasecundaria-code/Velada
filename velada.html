@@ -9091,16 +9091,20 @@ function editSpecialPtsF1(idx) {
 // arranca. Sirve de aviso práctico ("vayan a sus mesas") y de transición.
 function showRoundIntro(phase, round) {
   const isF1 = phase === 'f1';
-  const fx    = isF1 ? F1_FIXTURE : F2_FIXTURE;
-  const ents  = isF1 ? PLAYERS : TEAMS;
-  const store = isF1 ? state.f1 : state.f2;
+  const isX  = phase !== 'f1' && phase !== 'f2';           // fase nueva (f3, f4…)
+  const xc   = isX ? phaseCtx(phase) : null;
+  const fx    = isX ? xc.fixture : (isF1 ? F1_FIXTURE : F2_FIXTURE);
+  const ents  = isX ? xc.roster : (isF1 ? PLAYERS : TEAMS);
+  const store = isX ? xc.store : (isF1 ? state.f1 : state.f2);
   const duels = fx.filter(m => m[0] === round);
+  const roundNum = isX ? ([...new Set(fx.map(m => m[0]))].sort((a, b) => a - b).indexOf(round) + 1) : round;
+  const phaseLabel = isX ? xc.label : (isF1 ? 'Impostor' : 'Fase grupal');
   if (!duels.length) { showToast('⚠️', 'No hay duelos en esa ronda', false); return; }
 
-  const gameName = (gi) => isF1
+  const gameName = (gi) => isX ? (xc.games[gi] || '?') : isF1
     ? ((RULES_CONFIG && RULES_CONFIG.f1 && RULES_CONFIG.f1[gi]) ? RULES_CONFIG.f1[gi].name : (GAMES_F1[gi] || '?'))
     : ((RULES_CONFIG && RULES_CONFIG.f2 && RULES_CONFIG.f2[gi]) ? RULES_CONFIG.f2[gi].name : (GAMES_F2[gi] || '?'));
-  const gameIcon = (gi) => isF1
+  const gameIcon = (gi) => isX ? ((RULES_CONFIG && RULES_CONFIG.f2 && (RULES_CONFIG.f2.find(g => g.name === xc.games[gi]) || {}).icon) || '🎲') : isF1
     ? ((RULES_CONFIG && RULES_CONFIG.f1 && RULES_CONFIG.f1[gi]) ? RULES_CONFIG.f1[gi].icon : '🎮')
     : ((RULES_CONFIG && RULES_CONFIG.f2 && RULES_CONFIG.f2[gi]) ? RULES_CONFIG.f2[gi].icon : '🎲');
 
@@ -9139,8 +9143,8 @@ function showRoundIntro(phase, round) {
   ov.className = 'round-intro';
   ov.innerHTML = `
     <div class="ri-head">
-      <div class="ri-eyebrow">${isF1 ? 'Impostor' : 'Fase grupal'}</div>
-      <div class="ri-title">Ronda ${round}</div>
+      <div class="ri-eyebrow">${_escC(phaseLabel)}</div>
+      <div class="ri-title">Ronda ${roundNum}</div>
       <div class="ri-sub">Cada uno a su mesa</div>
     </div>
     <div class="ri-grid">${cards}</div>
@@ -9150,7 +9154,7 @@ function showRoundIntro(phase, round) {
   requestAnimationFrame(() => ov.classList.add('show'));
 
   // Replica el mismo anuncio en la ventana de TV, si está abierta.
-  broadcastRoundIntro({ type: 'show', phase: phase, round: round, cards: cardsData, resting: restingNames });
+  broadcastRoundIntro({ type: 'show', phase: phase, round: roundNum, label: phaseLabel, cards: cardsData, resting: restingNames });
 
   const close = () => {
     ov.classList.remove('show'); setTimeout(() => ov.remove(), 350);
@@ -9171,8 +9175,13 @@ function broadcastRoundIntro(payload) {
   if (window._bc) window._bc.postMessage({ key: 'ndj_roundintro', data: payload });
 }
 
+function firstPendingRoundX(phase) {
+  const c = phaseCtx(phase), rs = [...new Set(c.fixture.map(m => m[0]))].sort((a, b) => a - b);
+  for (const r of rs) if (c.fixture.some(m => m[0] === r && !c.store[m[0] + '-' + m[1] + '-' + m[2]])) return r;
+  return 0;
+}
 function showNextRoundIntro(phase) {
-  const r = phase === 'f1' ? firstPendingRound() : firstPendingRoundF2();
+  const r = phase === 'f1' ? firstPendingRound() : (phase === 'f2' ? firstPendingRoundF2() : firstPendingRoundX(phase));
   if (!r) { showToast('🏁', 'No quedan rondas pendientes', false); return; }
   showRoundIntro(phase, r);
 }
@@ -13855,6 +13864,9 @@ function resetElencoEdits() {
 // Guarda una copia para poder deshacerlo.
 const PANIC_BACKUP = 'ndj_panic_backup';
 
+// Fases nuevas (f3, f4…): entran al reparto del Modo pánico igual que Impostor y Fase grupal.
+function panicExtras() { return (typeof getPhases === 'function' ? getPhases() : []).filter(p => p.id !== 'f1' && p.id !== 'f2' && (p.fixture || []).length); }
+function panicLabel(p) { return String((p.emoji || '') + ' ' + (p.nombre || p.id)).trim(); }
 function panicInfo(fase) {
   const fx    = phaseCtx(fase).fixture;
   const store = phaseCtx(fase).store;
@@ -13880,6 +13892,14 @@ function panicRitmo() {
     F2_FIXTURE.forEach(m => {
       const r = state.f2[m[0] + '-' + m[1] + '-' + m[2]];
       if (r && typeof r.t === 'number') marcas.push({ ronda: m[0], fase: 'f2', t: r.t });
+    });
+  } catch (e) {}
+  try {
+    panicExtras().forEach(p => {
+      (p.fixture || []).forEach(m => {
+        const r = (state[p.id] || {})[m[0] + '-' + m[1] + '-' + m[2]];
+        if (r && typeof r.t === 'number') marcas.push({ ronda: m[0], fase: p.id, t: r.t });
+      });
     });
   } catch (e) {}
   if (marcas.length < 2) return null;
@@ -13947,14 +13967,17 @@ function panicPlan() {
   const caben = Math.floor(paraRondas / por);
 
   const f1 = panicInfo('f1'), f2 = panicInfo('f2');
+  const extra = panicExtras().map(p => ({ id: p.id, nom: panicLabel(p), info: panicInfo(p.id), k: 0 }));
   let k1 = 0, k2 = 0, libres = caben;
   if (f1.pendientes > 0 && libres > 0) { k1 = 1; libres--; }
   if (f2.pendientes > 0 && libres > 0) { k2 = 1; libres--; }
-  while (libres > 0 && (k1 < f1.pendientes || k2 < f2.pendientes)) {
+  extra.forEach(x => { if (x.info.pendientes > 0 && libres > 0) { x.k = 1; libres--; } });
+  while (libres > 0 && (k1 < f1.pendientes || k2 < f2.pendientes || extra.some(x => x.k < x.info.pendientes))) {
     if (k1 < f1.pendientes && libres > 0) { k1++; libres--; }
     if (k2 < f2.pendientes && libres > 0) { k2++; libres--; }
+    extra.forEach(x => { if (x.k < x.info.pendientes && libres > 0) { x.k++; libres--; } });
   }
-  return { min, por, caben, f1, f2, k1, k2, esp, minEsp, paraRondas };
+  return { min, por, caben, f1, f2, k1, k2, extra, esp, minEsp, paraRondas };
 }
 
 function openPanicMode() {
@@ -14025,17 +14048,19 @@ function updatePanicPreview() {
   }
 
   const corta1 = p.f1.pendientes - p.k1, corta2 = p.f2.pendientes - p.k2;
-  const totalMin = (p.k1 + p.k2) * p.por + p.minEsp;
+  const kX = p.extra.reduce((a, x) => a + x.k, 0);
+  const totalMin = (p.k1 + p.k2 + kX) * p.por + p.minEsp;
   const fin = new Date(Date.now() + totalMin * 60000);
   // Formato 24 h: "00:28" y no "12:28 a. m."
   const hh = fin.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false });
 
   el.innerHTML = `
-    <div class="pn-big">${p.k1 + p.k2} ronda${p.k1 + p.k2 === 1 ? '' : 's'}</div>
+    <div class="pn-big">${p.k1 + p.k2 + kX} ronda${p.k1 + p.k2 + kX === 1 ? '' : 's'}</div>
     <div class="pn-small">todo terminaría ~<b>${hh}</b> · ${totalMin} min en total</div>
     <div class="pn-rows">
       <div><span>🎮 Impostor</span><b>${p.k1} de ${p.f1.pendientes}</b>${corta1 > 0 ? `<em>−${corta1}</em>` : ''}</div>
       <div><span>👥 Fase grupal</span><b>${p.k2} de ${p.f2.pendientes}</b>${corta2 > 0 ? `<em>−${corta2}</em>` : ''}</div>
+      ${p.extra.map(x => `<div><span>${_escC(x.nom)}</span><b>${x.k} de ${x.info.pendientes}</b>${x.info.pendientes - x.k > 0 ? `<em>−${x.info.pendientes - x.k}</em>` : ''}</div>`).join('')}
       ${p.esp.map(x => `<div class="pn-esp-row"><span>${x.nom}</span><b>${x.min} min</b></div>`).join('')}
     </div>`;
 }
@@ -14046,10 +14071,11 @@ function renderPanicEstado() {
   if (!el) return;
   const r = panicRitmo();
   const f1 = panicInfo('f1'), f2 = panicInfo('f2');
+  const xTxt = (b) => panicExtras().map(p => { const i = panicInfo(p.id); return ' · ' + _escC(panicLabel(p)) + ': ' + (b ? '<b>' : '') + i.ultima + (b ? '/' : ' de ') + i.total + (b ? '</b>' : ''); }).join('');
 
   if (!r) {
     el.innerHTML = `<div class="pn-est-linea">Todavía no hay suficientes rondas jugadas para medir el ritmo.</div>
-      <div class="pn-est-linea">🎮 Impostor: ${f1.ultima} de ${f1.total} · 👥 Fase grupal: ${f2.ultima} de ${f2.total}</div>`;
+      <div class="pn-est-linea">🎮 Impostor: ${f1.ultima} de ${f1.total} · 👥 Fase grupal: ${f2.ultima} de ${f2.total}${xTxt(false)}</div>`;
     return;
   }
 
@@ -14058,7 +14084,7 @@ function renderPanicEstado() {
 
   el.innerHTML = `
     <div class="pn-est-linea">⏱️ Llevan jugando <b>${llevan}</b> · ${r.rondasCerradas} ronda${r.rondasCerradas === 1 ? '' : 's'} cerrada${r.rondasCerradas === 1 ? '' : 's'}</div>
-    <div class="pn-est-linea">🎮 Impostor: <b>${f1.ultima}/${f1.total}</b> · 👥 Fase grupal: <b>${f2.ultima}/${f2.total}</b></div>
+    <div class="pn-est-linea">🎮 Impostor: <b>${f1.ultima}/${f1.total}</b> · 👥 Fase grupal: <b>${f2.ultima}/${f2.total}</b>${xTxt(true)}</div>
     ${r.promedio ? `<div class="pn-est-linea destacada">📊 Ritmo real: <b>${r.promedio} min</b> por ronda
       <button class="pn-usar" onclick="usarRitmoReal(${r.promedio})">usar este valor</button></div>` : ''}
     ${r.desdeUltimaMin > 12 ? `<div class="pn-est-linea aviso">⚠️ Hace ${r.desdeUltimaMin} min que no se carga un resultado</div>` : ''}`;
@@ -14072,19 +14098,21 @@ function usarRitmoReal(min) {
 function applyPanic() {
   const p = panicPlan();
   if (p.caben <= 0) { showToast('⚠️', 'Poné más minutos', false); return; }
-  const corta = (p.f1.pendientes - p.k1) + (p.f2.pendientes - p.k2);
+  const corta = (p.f1.pendientes - p.k1) + (p.f2.pendientes - p.k2) + p.extra.reduce((a, x) => a + x.info.pendientes - x.k, 0);
   if (corta <= 0) { showToast('✓', 'Ya entra todo en ese tiempo', false); return; }
   if (!confirm('Se van a eliminar ' + corta + ' ronda(s) del fixture.\n\nLo ya jugado no se toca y podés deshacerlo después.\n\n¿Seguimos?')) return;
 
   try {
     localStorage.setItem(PANIC_BACKUP, JSON.stringify({
-      f1: F1_FIXTURE, f2: F2_FIXTURE, byes2: F2_BYES, ts: Date.now()
+      f1: F1_FIXTURE, f2: F2_FIXTURE, byes2: F2_BYES, ts: Date.now(),
+      extra: panicExtras().map(x => ({ id: x.id, fixture: JSON.parse(JSON.stringify(x.fixture)), byes: JSON.parse(JSON.stringify(x.byes || {})) }))
     }));
   } catch (e) {}
 
   const corte1 = p.f1.ultima + p.k1, corte2 = p.f2.ultima + p.k2;
   F1_FIXTURE = F1_FIXTURE.filter(m => m[0] <= corte1);
   F2_FIXTURE = F2_FIXTURE.filter(m => m[0] <= corte2);
+  p.extra.forEach(x => { const ph = phaseById(x.id); if (ph) ph.fixture = ph.fixture.filter(m => m[0] <= x.info.ultima + x.k); });
   F1_BYES = computeF1Byes(F1_FIXTURE, PLAYERS.length);
 
   state.f1FixtureSnapshot = { fixture: F1_FIXTURE };
@@ -14092,7 +14120,7 @@ function applyPanic() {
   saveState();
 
   closePanic();
-  renderFase1(); renderFase2();
+  renderFase1(); renderFase2(); if (window.FasesExtra) FasesExtra.render();
   showToast('✂️', 'Fixture recortado — ' + corta + ' ronda(s) menos', false);
 }
 
@@ -14103,13 +14131,14 @@ function undoPanic() {
   F1_FIXTURE = bk.f1;
   F2_FIXTURE = bk.f2;
   if (bk.byes2) F2_BYES = bk.byes2;
+  (bk.extra || []).forEach(x => { const ph = phaseById(x.id); if (ph) { ph.fixture = x.fixture; ph.byes = x.byes; } });
   F1_BYES = computeF1Byes(F1_FIXTURE, PLAYERS.length);
   state.f1FixtureSnapshot = { fixture: F1_FIXTURE };
   state.f2FixtureSnapshot = { fixture: F2_FIXTURE, byes: F2_BYES };
   saveState();
   try { localStorage.removeItem(PANIC_BACKUP); } catch (e) {}
   closePanic();
-  renderFase1(); renderFase2();
+  renderFase1(); renderFase2(); if (window.FasesExtra) FasesExtra.render();
   showToast('↺', 'Fixture restaurado', false);
 }
 
