@@ -2542,6 +2542,86 @@
   @keyframes crFadeIn { to { opacity: 1; } }
   @keyframes crHintOut { to { opacity: 0; } }
 
+
+  /* ============ CRÉDITOS · CÁMARA, ATMÓSFERA Y MONTAJE ============ */
+  .cr-fx { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+  .credits-close, .credits-hint { z-index: 6; }
+  .cr-fx canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* Grano de película (ruido animado) */
+  .cr-grain { position: absolute; inset: -50%; opacity: .11; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    animation: crGrain .9s steps(6) infinite; }
+  @keyframes crGrain { 0%{transform:translate(0,0)} 17%{transform:translate(-4%,3%)} 34%{transform:translate(3%,-5%)} 51%{transform:translate(-6%,-2%)} 68%{transform:translate(5%,4%)} 85%{transform:translate(-2%,6%)} 100%{transform:translate(0,0)} }
+  /* Viñeta */
+  .cr-vignette { position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 46%, transparent 52%, rgba(0,0,0,.55) 100%); }
+  /* Parpadeo sutil de proyector */
+  .cr-flick { position: absolute; inset: 0; background: #fff; opacity: 0; animation: crFlick 4.3s steps(1) infinite; mix-blend-mode: soft-light; }
+  @keyframes crFlick { 0%{opacity:0} 8%{opacity:.05} 9%{opacity:0} 31%{opacity:.04} 32%{opacity:0} 57%{opacity:.07} 58.5%{opacity:0} 83%{opacity:.04} 84%{opacity:0} }
+  /* Haces de luz de proyector */
+  .cr-beam { position: absolute; top: -12%; width: 46vw; height: 130%; transform-origin: 50% 0;
+    background: linear-gradient(to bottom, rgba(255,236,190,.20), rgba(255,236,190,.05) 55%, transparent 85%);
+    clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%); filter: blur(34px); mix-blend-mode: screen; opacity: .45; }
+  .cr-beam.b1 { left: 6vw; animation: crBeamA 17s ease-in-out infinite alternate; }
+  .cr-beam.b2 { right: 4vw; animation: crBeamB 23s ease-in-out infinite alternate; opacity: .32; }
+  @keyframes crBeamA { from { transform: rotate(-16deg) } to { transform: rotate(-5deg) } }
+  @keyframes crBeamB { from { transform: rotate(14deg) } to { transform: rotate(4deg) } }
+  /* Barras de cine: arrancan en formato panorámico y se abren (IMAX) en el campeón */
+  .cr-bar { position: absolute; left: 0; right: 0; background: #000; z-index: 3; height: 13vh;
+    transition: height 2.8s cubic-bezier(.7,0,.2,1); }
+  .cr-bar.t { top: 0; } .cr-bar.b { bottom: 0; }
+  .credits.imax .cr-bar { height: 0; }
+  .credits.imax .credits-viewport { animation: crOpen 2.8s cubic-bezier(.4,0,.2,1); }
+  @keyframes crOpen { 0%{transform:scale(1)} 45%{transform:scale(1.035)} 100%{transform:scale(1)} }
+  /* Flash de cámara */
+  .cr-flash { position: absolute; inset: 0; background: #fff; opacity: 0; z-index: 4; }
+  .cr-flash.go { animation: crFlash .55s ease-out; }
+  @keyframes crFlash { 0%{opacity:.0} 8%{opacity:.6} 100%{opacity:0} }
+  /* Capas de parallax del fondo */
+  .cr-bg-layer { position: absolute; inset: 0; will-change: transform; }
+  .cr-bg-layer.l1 span { opacity: .06; }
+  .cr-bg-layer.l3 { filter: blur(2.2px); }
+  .cr-bg-layer.l3 span { opacity: .12; }
+  /* Aberración cromática muy leve en el texto */
+  .credits-roll .cr-name, .credits-roll .cr-fin { text-shadow: .9px 0 rgba(255,60,90,.16), -.9px 0 rgba(60,200,255,.16); }
+  /* Brillo que barre los títulos de categoría */
+  .cr-role { position: relative; overflow: hidden; padding-top: .3rem; padding-bottom: .3rem; }
+  .cr-role::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 38%;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,.5), transparent); transform: skewX(-20deg); opacity: 0; }
+  .cr-block.cr-in .cr-role::after { animation: crShine 1.6s ease .35s 1 both; }
+  @keyframes crShine { 0%{left:-60%;opacity:1} 100%{left:130%;opacity:1} }
+  /* Campeón: rayos de luz girando detrás */
+  .cr-champ-fig { position: relative; }
+  .cr-champ-fig::before { content: ""; position: absolute; left: 50%; top: 52%; width: min(130vw, 760px); height: min(130vw, 760px);
+    transform: translate(-50%,-50%); z-index: -1; opacity: 0; pointer-events: none;
+    background: repeating-conic-gradient(from 0deg, rgba(255,214,102,.26) 0 6deg, transparent 6deg 18deg);
+    -webkit-mask-image: radial-gradient(circle, #000 0, transparent 66%); mask-image: radial-gradient(circle, #000 0, transparent 66%); }
+  .cr-block.cr-in .cr-champ-fig::before { opacity: 1; transition: opacity 1.8s ease; animation: crRays 46s linear infinite; }
+  @keyframes crRays { to { transform: translate(-50%,-50%) rotate(360deg); } }
+  .cr-name.champ .cr-ch { display: inline-block; opacity: 0; transform: translateY(.5em) scale(.8); animation: crCh .5s cubic-bezier(.2,1.2,.3,1) forwards; }
+  @keyframes crCh { to { opacity: 1; transform: none; } }
+  /* Fotos: Ken Burns + polaroid que se revela + entradas cruzadas */
+  .cr-kb { display: block; overflow: hidden; border-radius: 1px; }
+  .cr-block.cr-in .cr-kb img, .cr-block.cr-in .cr-wall-cell img { animation: crKen var(--kd, 15s) ease-in-out infinite alternate; }
+  @keyframes crKen { from { transform: scale(1.03) translate(0,0); } to { transform: scale(1.24) translate(var(--kx,-4%), var(--ky,3%)); } }
+  .cr-block.cr-in .cr-photo-frame { animation: crPolIn 1.4s cubic-bezier(.2,1.1,.3,1) both; }
+  @keyframes crPolIn { from { opacity: 0; transform: translateY(70px) rotate(-11deg) scale(.86); } 60% { opacity: 1; } }
+  .cr-block.cr-in .cr-photo-frame .cr-kb img { animation: crDevelop 3.2s ease .5s both, crKen 16s ease-in-out infinite alternate; }
+  @keyframes crDevelop { from { filter: sepia(1) brightness(.3) contrast(1.4); } to { filter: none; } }
+  .cr-wall-cell { --r: 0deg; --fx: 0px; opacity: 0; transform: translateX(var(--fx)) rotate(calc(var(--r) + 14deg)) scale(.78);
+    transition: opacity .7s ease calc(var(--i) * 110ms), transform .95s cubic-bezier(.2,.95,.3,1.15) calc(var(--i) * 110ms), filter .6s ease, box-shadow .6s ease; }
+  .cr-block.cr-in .cr-wall-cell { opacity: 1; transform: rotate(var(--r)); }
+  .cr-wall.has-spot .cr-wall-cell { filter: brightness(.45); }
+  .cr-wall .cr-wall-cell.cr-spot { filter: none; transform: rotate(0deg) scale(1.9); z-index: 5; box-shadow: 0 20px 60px rgba(0,0,0,.8), 0 0 0 3px rgba(255,255,255,.85); transition-delay: 0s; }
+  .cr-wall-cell.cr-spot span { font-size: 12px; }
+  .cr-block.cr-in .cr-fin { animation: crFinPulse 2.4s ease-in-out infinite; }
+  @keyframes crFinPulse { 50% { text-shadow: 0 0 40px rgba(245,200,66,.7), .9px 0 rgba(255,60,90,.16), -.9px 0 rgba(60,200,255,.16); } }
+  @media (prefers-reduced-motion: reduce) {
+    .cr-fx { display: none; }
+    .cr-wall-cell { opacity: 1; transform: rotate(var(--r)); transition: none; }
+    .cr-block.cr-in .cr-kb img, .cr-block.cr-in .cr-wall-cell img, .cr-block.cr-in .cr-photo-frame, .cr-block.cr-in .cr-role::after, .cr-champ-fig::before { animation: none !important; }
+  }
+
   /* Fondo decorativo fijo de los créditos: mismos íconos tenues del podio,
      quedan quietos en pantalla mientras el texto pasa por encima */
   /* Antes quedaba clavado (posición fija, sin transform). Ahora se anima con un
@@ -16103,7 +16183,7 @@ function rollCredits() {
     const fnCap = localStorage.getItem('ndj_foto_noche_cap') || 'la noche';
     if (fnSrc) {
       photoHtml = `<div class="cr-block"><div class="cr-divider"></div><div class="cr-role role-final">Foto de la noche</div>
-        <div class="cr-photo"><div class="cr-photo-frame"><img src="${fnSrc}" alt=""><div class="cr-photo-cap">${esc(fnCap)}</div></div></div></div>`;
+        <div class="cr-photo"><div class="cr-photo-frame"><span class="cr-kb"><img src="${fnSrc}" alt=""></span><div class="cr-photo-cap">${esc(fnCap)}</div></div></div></div>`;
     }
   } catch (e) {}
 
@@ -16114,7 +16194,8 @@ function rollCredits() {
       // Rotación leve y determinística por celda (aire "collage", no grilla prolija)
       const cells = _wall.map((p, i) => {
         const rot = (((i * 47) % 9) - 4) * 1.1; // ~ -4.4° a 4.4°
-        return '<div class="cr-wall-cell" style="transform:rotate(' + rot.toFixed(1) + 'deg)"><img src="' + p.src + '" alt="">'
+        const fx = (i % 2 ? 1 : -1) * 90, kx = ((i * 37) % 9) - 4, ky = ((i * 53) % 7) - 3, kd = 12 + (i * 5) % 9;
+        return '<div class="cr-wall-cell" style="--r:' + rot.toFixed(1) + 'deg;--i:' + i + ';--fx:' + fx + 'px;--kx:' + kx + '%;--ky:' + ky + '%;--kd:' + kd + 's"><img src="' + p.src + '" alt="">'
           + (p.by ? '<span>' + esc(p.by) + '</span>' : '') + '</div>';
       }).join('');
       wallHtml = '<div class="cr-block"><div class="cr-divider"></div><div class="cr-role role-final">La noche en fotos</div>'
@@ -16137,7 +16218,7 @@ function rollCredits() {
     });
     podioFotosHtml = orden.map(sub => {
       const cards = grupos[sub].map(slot =>
-        `<div class="cr-podio-foto"><div class="cr-photo-frame"><img src="${podioData[slot.key]}" alt="">`
+        `<div class="cr-podio-foto"><div class="cr-photo-frame"><span class="cr-kb"><img src="${podioData[slot.key]}" alt=""></span>`
         + `<div class="cr-photo-cap">${slot.medal} ${esc(slot.label)}</div></div></div>`
       ).join('');
       return `<div class="cr-block"><div class="cr-divider"></div><div class="cr-role role-final">${esc(sub)}</div>`
@@ -16258,10 +16339,12 @@ function rollCredits() {
     { icon: '✨', top: '96%', left: '30%', size: 30, rot: 10 },
     { icon: '🎈', top: '95%', left: '58%', size: 38, rot: -6 },
   ];
+  // Tres capas de profundidad (lejana, media, cercana): cada una deriva a distinta velocidad.
   const creditsDecoHtml = '<div class="cr-bg-deco" aria-hidden="true">'
-    + CREDITS_DECO_ICONS.map(d =>
-      `<span style="top:${d.top};left:${d.left};font-size:${d.size}px;transform:rotate(${d.rot}deg)">${d.icon}</span>`
-    ).join('')
+    + [1, 2, 3].map(L => '<div class="cr-bg-layer l' + L + '" data-f="' + L + '">'
+      + CREDITS_DECO_ICONS.filter((d, i) => (i % 3) + 1 === L).map(d =>
+        `<span style="top:${d.top};left:${d.left};font-size:${Math.round(d.size * (L === 1 ? 0.8 : L === 3 ? 1.7 : 1))}px;transform:rotate(${d.rot}deg)">${d.icon}</span>`
+      ).join('') + '</div>').join('')
     + '</div>';
 
   // Podios de las fases adicionales (solo las que ya tienen resultados)
@@ -16336,6 +16419,7 @@ function rollCredits() {
   `;
 
   overlay.innerHTML = html
+    + '<div class="cr-fx" aria-hidden="true"><div class="cr-beam b1"></div><div class="cr-beam b2"></div><canvas id="cr-dust"></canvas><div class="cr-vignette"></div><div class="cr-grain"></div><div class="cr-flick"></div><canvas id="cr-confetti"></canvas><div class="cr-flash" id="cr-flash"></div><div class="cr-bar t"></div><div class="cr-bar b"></div></div>'
     + '<div class="cr-watermark" aria-hidden="true"><span class="cr-wm-icon">🎮</span>La Velada del Año</div>'
     + '<button class="credits-close" onclick="event.stopPropagation(); closeCredits()">✕ Salir</button>'
     + '<div class="credits-hint">tocá para pausar · Esc para salir</div>';
@@ -16347,6 +16431,8 @@ function rollCredits() {
 
   const roll = document.getElementById('credits-roll');
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  overlay.classList.remove('imax');
+  if (!reduce) { try { crFxStart(); } catch (e) { console.warn('[créditos] fx', e); } }
 
   _creditsPaused = false;
   _rollStarted = false;
@@ -16415,11 +16501,117 @@ function observeCreditsBlocks() {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
         entry.target.classList.add('cr-in');
+        try { crOnBlock(entry.target); } catch (e) {}
         _creditsBlockObserver.unobserve(entry.target);
       }
     });
   }, { root: null, threshold: 0.08 });
   blocks.forEach(b => _creditsBlockObserver.observe(b));
+}
+
+
+// ── Efectos de cámara y atmósfera de los créditos ───────────────────────
+let _crFx = null;
+function crFxStart() {
+  crFxStop();
+  const dust = document.getElementById('cr-dust'), conf = document.getElementById('cr-confetti');
+  if (!dust || !conf) return;
+  const fx = _crFx = { alive: true, raf: 0, last: 0, parts: [], conf: [], spotT: null, barsT: null, dpr: Math.min(2, window.devicePixelRatio || 1) };
+  const size = () => { [dust, conf].forEach(c => { c.width = Math.round(c.clientWidth * fx.dpr); c.height = Math.round(c.clientHeight * fx.dpr); }); };
+  size(); fx.onResize = size; window.addEventListener('resize', size);
+  // Motas de polvo en el haz del proyector
+  const W = () => dust.width, H = () => dust.height;
+  for (let i = 0; i < 70; i++) fx.parts.push({ x: Math.random(), y: Math.random(), r: .6 + Math.random() * 1.8, vy: .004 + Math.random() * .012, vx: (Math.random() - .5) * .006, ph: Math.random() * 6.28 });
+  const dctx = dust.getContext('2d'), cctx = conf.getContext('2d');
+  const COLORS = ['#f5c842', '#ffe08a', '#ff7eb6', '#60b4f0', '#c8f060', '#ffffff', '#e84040'];
+  const frame = (ts) => {
+    if (!fx.alive) return;
+    const ov = document.getElementById('credits');
+    if (!ov || !ov.classList.contains('show')) { fx.raf = requestAnimationFrame(frame); return; }
+    const dt = Math.min(.05, (ts - (fx.last || ts)) / 1000); fx.last = ts;
+    const k = _creditsPaused ? 0 : 1;
+    dctx.clearRect(0, 0, W(), H());
+    fx.parts.forEach(p => {
+      p.y -= p.vy * dt * 60 * k * .25; p.x += p.vx * dt * 60 * k * .25 + Math.sin(ts / 2300 + p.ph) * .00012;
+      if (p.y < -.02) { p.y = 1.02; p.x = Math.random(); } if (p.x < -.02) p.x = 1.02; if (p.x > 1.02) p.x = -.02;
+      const tw = .35 + .65 * (.5 + .5 * Math.sin(ts / 900 + p.ph));
+      dctx.globalAlpha = .5 * tw; dctx.fillStyle = '#ffe9bd';
+      dctx.beginPath(); dctx.arc(p.x * W(), p.y * H(), p.r * fx.dpr, 0, 6.283); dctx.fill();
+    });
+    cctx.clearRect(0, 0, conf.width, conf.height);
+    for (let i = fx.conf.length - 1; i >= 0; i--) {
+      const c = fx.conf[i];
+      c.vy += 900 * dt * fx.dpr * .55; c.vx *= (1 - .45 * dt); c.x += c.vx * dt; c.y += c.vy * dt; c.rot += c.vr * dt; c.life -= dt;
+      if (c.life <= 0 || c.y > conf.height + 40) { fx.conf.splice(i, 1); continue; }
+      cctx.save(); cctx.translate(c.x, c.y); cctx.rotate(c.rot); cctx.scale(1, Math.cos(c.rot * 2.3));
+      cctx.globalAlpha = Math.min(1, c.life * 1.4); cctx.fillStyle = c.col; cctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h); cctx.restore();
+    }
+    fx.raf = requestAnimationFrame(frame);
+  };
+  fx.raf = requestAnimationFrame(frame);
+  // Foco en una foto del muro cada tanto
+  fx.spotT = setInterval(() => {
+    if (_creditsPaused) return;
+    const cells = Array.prototype.filter.call(document.querySelectorAll('#credits .cr-wall-cell'), c => {
+      const r = c.getBoundingClientRect(); return r.top > window.innerHeight * .22 && r.bottom < window.innerHeight * .78 && r.left > 40 && r.right < window.innerWidth - 40;
+    });
+    if (!cells.length) return;
+    const c = cells[Math.floor(Math.random() * cells.length)], wall = c.parentElement;
+    c.classList.add('cr-spot'); wall.classList.add('has-spot'); crFlash();
+    setTimeout(() => { c.classList.remove('cr-spot'); wall.classList.remove('has-spot'); }, 3300);
+  }, 6500);
+  // Respaldo: si el campeón no llegara a mostrarse, igual se abre el formato
+  fx.barsT = setTimeout(crOpenBars, 70000);
+}
+function crFxStop() {
+  const fx = _crFx; if (!fx) return;
+  fx.alive = false; cancelAnimationFrame(fx.raf);
+  clearInterval(fx.spotT); clearTimeout(fx.barsT);
+  window.removeEventListener('resize', fx.onResize);
+  _crFx = null;
+}
+function crOpenBars() { const o = document.getElementById('credits'); if (o && !o.classList.contains('imax')) { o.classList.add('imax'); crFlash(); } }
+function crFlash() { const f = document.getElementById('cr-flash'); if (!f) return; f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
+function crConfetti(n, fromX) {
+  const fx = _crFx, c = document.getElementById('cr-confetti'); if (!fx || !c) return;
+  const d = fx.dpr, W = c.width, H = c.height, COLORS = ['#f5c842', '#ffe08a', '#ff7eb6', '#60b4f0', '#c8f060', '#ffffff', '#e84040'];
+  for (let i = 0; i < n && fx.conf.length < 420; i++) {
+    const x = fromX == null ? Math.random() * W : fromX * W;
+    const side = fromX == null ? 0 : (fromX < .5 ? 1 : -1);
+    fx.conf.push({
+      x, y: fromX == null ? -20 * d : H * (.98), w: (6 + Math.random() * 7) * d, h: (9 + Math.random() * 10) * d,
+      vx: (side * (260 + Math.random() * 520) + (Math.random() - .5) * 300) * d,
+      vy: (fromX == null ? 80 + Math.random() * 200 : -(900 + Math.random() * 900)) * d,
+      rot: Math.random() * 6.28, vr: (Math.random() - .5) * 14, life: 3.2 + Math.random() * 2.2, col: COLORS[(Math.random() * COLORS.length) | 0]
+    });
+  }
+}
+function crTypewriter(el) {
+  if (!el || el.dataset.crTw) return; el.dataset.crTw = '1';
+  let i = 0;
+  const walk = (node) => Array.prototype.slice.call(node.childNodes).forEach(ch => {
+    if (ch.nodeType === 3) {
+      const frag = document.createDocumentFragment();
+      Array.prototype.forEach.call(ch.textContent, (g) => { const s = document.createElement('span'); s.className = 'cr-ch'; s.style.animationDelay = (i++ * 70) + 'ms'; s.textContent = g === ' ' ? ' ' : g; frag.appendChild(s); });
+      node.replaceChild(frag, ch);
+    } else if (ch.nodeType === 1 && !ch.classList.contains('cr-pts')) walk(ch);
+  });
+  walk(el);
+}
+// Qué hace cada bloque cuando entra en pantalla
+function crOnBlock(b) {
+  if (!_crFx) return;
+  if (b.querySelector('.cr-champ-fig')) {
+    crOpenBars();
+    setTimeout(() => { crFlash(); crConfetti(120, .08); crConfetti(120, .92); }, 650);
+    setTimeout(() => { crConfetti(90, null); }, 1700);
+    setTimeout(() => { crConfetti(70, .2); crConfetti(70, .8); }, 3200);
+    crTypewriter(b.querySelector('.cr-name.champ'));
+  } else if (b.querySelector('.cr-photo, .cr-podio-fotos-row, .cr-wall')) {
+    setTimeout(crFlash, 250);
+  } else if (b.querySelector('.cr-fin')) {
+    setTimeout(() => { crFlash(); crConfetti(110, .1); crConfetti(110, .9); crConfetti(80, null); }, 300);
+  }
 }
 
 function startRoll(speed) {
@@ -16438,8 +16630,20 @@ function startRoll(speed) {
     // (antes quedaba completamente clavado), acotado para no irse de pantalla.
     if (bgDeco) {
       const traveled = startY - y;
-      const drift = Math.min(window.innerHeight * 0.55, traveled * 0.05);
-      bgDeco.style.transform = `translateY(${drift}px)`;
+      const capY = window.innerHeight * 0.85;
+      const layers = bgDeco.querySelectorAll('.cr-bg-layer');
+      if (layers.length) {
+        // Parallax por profundidad: las capas cercanas se mueven más y con vaivén lateral
+        layers.forEach(l => {
+          const f = +l.dataset.f || 1;
+          const dy = Math.min(capY, traveled * 0.025 * f * f);
+          const dx = Math.sin(ts / 5200 * f + f) * 9 * f;
+          l.style.transform = `translate3d(${dx.toFixed(1)}px,${dy.toFixed(1)}px,0)`;
+        });
+      } else {
+        const drift = Math.min(window.innerHeight * 0.55, traveled * 0.05);
+        bgDeco.style.transform = `translateY(${drift}px)`;
+      }
     }
     if (y <= -(roll.offsetHeight + 40)) { creditsEnded(); return; }
     _creditsAF = requestAnimationFrame(frame);
@@ -16500,6 +16704,7 @@ function closeCredits() {
   if (_creditsEndTimer) { clearTimeout(_creditsEndTimer); _creditsEndTimer = null; }
   if (_creditsAutoCloseTimer) { clearTimeout(_creditsAutoCloseTimer); _creditsAutoCloseTimer = null; }
   stopCreditsAudio();
+  try { crFxStop(); } catch (e) {}
   overlay.onclick = null;
   overlay.classList.add('credits-out');
   document.body.classList.remove('credits-active');
