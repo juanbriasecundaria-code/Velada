@@ -866,7 +866,8 @@ body.vb-clean .vb-peek { display: flex; }
 .pat-title .tl{position:relative;font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:1.18em;height:1.28em;border-radius:.16em;
   background:linear-gradient(160deg,#f7e8bd,#e3c982);color:#3a2812;-webkit-text-fill-color:#3a2812;font-weight:900;
   box-shadow:0 .1em 0 #a8843e,0 .2em .4em rgba(0,0,0,.5);transform:rotate(var(--r,0deg));animation:tlIn .5s cubic-bezier(.2,.9,.3,1.3) backwards;animation-delay:var(--d,0s)}
-.pat-title .tl:after{content:attr(data-v);position:absolute;right:.12em;bottom:.08em;font-size:.32em;font-weight:800;opacity:.7}
+.pat-title .tl{font-size:.86em;width:1.37em;height:1.49em;padding-bottom:.12em;box-sizing:border-box}
+.pat-title .tl:after{content:attr(data-v);position:absolute;right:.1em;bottom:.06em;font-size:.36em;font-weight:800;opacity:.75}
 .pat-title .pt-2 .tl{background:linear-gradient(160deg,#c8f060,#9fd03a);box-shadow:0 .1em 0 #5f8a14,0 .2em .4em rgba(0,0,0,.5);color:#1c2a05;-webkit-text-fill-color:#1c2a05}
 .pat-title .sp{display:inline-block;width:.45em}
 @keyframes tlIn{from{opacity:0;transform:translateY(-1.2em) rotate(calc(var(--r,0deg) * 4))}}
@@ -878,7 +879,8 @@ body.vb-clean .vb-peek { display: flex; }
 .cfs-w{display:inline-flex;gap:.12em}
 .cfs-t{position:relative;font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:1.25em;height:1.4em;border-radius:.16em;font-weight:900;color:#3b2a10;
   background:linear-gradient(160deg,#f7e7b4,#e2c27a);box-shadow:0 .08em 0 #a8803a,0 .22em .45em rgba(0,0,0,.6);animation:tilePop .5s cubic-bezier(.2,1.4,.4,1) both}
-.cfs-t b{position:absolute;right:.1em;bottom:.04em;font-size:.34em;font-weight:800;opacity:.75}
+.cfs-t{font-size:.86em;width:1.45em;height:1.63em;padding-bottom:.1em;box-sizing:border-box}
+.cfs-t b{position:absolute;right:.1em;bottom:.04em;font-size:.4em;font-weight:800;opacity:.75}
 @keyframes tilePop{from{transform:translateY(-40px) rotate(-14deg) scale(.4);opacity:0}to{transform:none;opacity:1}}
 .roulette-item{background:linear-gradient(160deg,#f7e7b4,#e2c27a)!important;color:#3b2a10!important;border-radius:6px!important;font-weight:900!important;box-shadow:inset 0 -3px 0 #a8803a}
 .roulette-item.winner{background:linear-gradient(160deg,#d6ff6e,#9fd03a)!important;color:#1c2a05!important;box-shadow:inset 0 -3px 0 #5f8a14,0 0 18px rgba(200,240,96,.6)}

@@ -168,7 +168,7 @@ body.vb-clean .vb-peek { display: flex; }
 .sp-emblem{position:relative;width:clamp(92px,24vw,124px);height:clamp(78px,20vw,106px);margin-bottom:.35rem;
   opacity:0;animation:spRise .6s cubic-bezier(.2,.7,.2,1) .13s forwards;display:flex;align-items:center;justify-content:center}
 .sp-emblem-svg{position:relative;width:100%;height:100%;filter:drop-shadow(0 6px 20px rgba(192,96,232,.45))}
-.sp-title{font-size:clamp(2.2rem,10vw,4.2rem);font-weight:900;letter-spacing:-.03em;line-height:1;
+.sp-title{font-size:clamp(2.2rem,10vw,4.2rem);font-weight:900;letter-spacing:-.03em;line-height:1.08;padding:.06em .16em .16em;margin:0 -.16em;
   background:linear-gradient(120deg,var(--purple) 0%,#e8a0ff 50%,var(--gold) 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
   opacity:0;transform:translateY(18px);animation:spRise .65s cubic-bezier(.2,.7,.2,1) .21s forwards}
@@ -691,9 +691,9 @@ body { animation: appEnter .32s ease-out both; }
 #gate .gate-btn:hover{transform:translateY(-6px) rotate(-.8deg)}
 #gate .gate-btn-sub{font-size:13px;font-weight:700;opacity:.8}
 #gate .gate-cond{background:linear-gradient(145deg,#c64ff0,#8a2fc0);color:#fff;border-radius:30px 30px 30px 6px}
-#gate .gate-cond:after{content:"";position:absolute;left:22px;bottom:-22px;border:14px solid transparent;border-top:24px solid #8a2fc0;border-left-width:4px}
+#gate .gate-cond:after{content:"";position:absolute;left:22px;bottom:-23px;width:0;height:0;border:0;border-top:24px solid #8a2fc0;border-left:4px solid transparent;border-right:14px solid transparent}
 #gate .gate-part{background:linear-gradient(145deg,#ffd95a,#f0b429);color:#2a1d00;border-radius:30px 30px 6px 30px;margin-top:1.4rem}
-#gate .gate-part:after{content:"";position:absolute;right:22px;bottom:-22px;border:14px solid transparent;border-top:24px solid #f0b429;border-right-width:4px}
+#gate .gate-part:after{content:"";position:absolute;right:22px;bottom:-23px;width:0;height:0;border:0;border-top:24px solid #f0b429;border-right:4px solid transparent;border-left:14px solid transparent}
 
 /* ===== v3: globos de diálogo y espera ===== */
 .cc-prompt,.part-prompt{position:relative;background:linear-gradient(180deg,#f7f3ff,#e4d9fb)!important;color:#241438!important;border:3px solid #241438!important;border-radius:26px!important;

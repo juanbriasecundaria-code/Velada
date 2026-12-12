@@ -26,6 +26,7 @@ function _onFbScriptLoad(){
 }
 function _onFbScriptError(){ window._fbScriptsDone = true; console.warn('[Firebase] script load failed — running offline'); if(window._fbReadyCb) window._fbReadyCb(); }
 </script>
+<script src="velada-fotos.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js" onload="_onFbScriptLoad()" onerror="_onFbScriptError()"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js" onload="_onFbScriptLoad()" onerror="_onFbScriptError()"></script>
 <style>
@@ -1649,7 +1650,15 @@ function fmt(n){
 }
 
 // ─── UI HELPERS ──────────────────────────────────────────────────
-function _setText(id, v){ const el=document.getElementById(id); if(el) el.textContent = v; }
+// Nombres de equipo con las fotos de sus integrantes (velada-fotos.js)
+const _FOTO_IDS = { 'pick-a-name':38, 'pick-b-name':38, 'sb-name-a':30, 'sb-name-b':30, 'chip-a-name':24, 'chip-b-name':24,
+  'next-chip-a-name':24, 'next-chip-b-name':24, 'rv-ans-a-name':26, 'rv-ans-b-name':26, 'win-name':44 };
+function _setText(id, v){
+  const el = document.getElementById(id); if(!el) return;
+  if(_FOTO_IDS[id] && window.VeladaFotos && v != null && v !== '—'){ el.dataset.fv = v; el.innerHTML = VeladaFotos.row(v, _FOTO_IDS[id]); }
+  else { delete el.dataset.fv; el.textContent = v; }
+}
+if(window.VeladaFotos) VeladaFotos.onChange(() => { Object.keys(_FOTO_IDS).forEach(id => { const el = document.getElementById(id); if(el && el.dataset.fv) el.innerHTML = VeladaFotos.row(el.dataset.fv, _FOTO_IDS[id]); }); });
 function showScreen(name){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   const el = document.getElementById('screen-'+name);
