@@ -4093,6 +4093,14 @@ nav{backdrop-filter:blur(10px);background:rgba(15,15,19,.92)!important}
   .nav-tabs{order:3;flex:0 0 100%!important;display:flex;border-top:1px solid var(--border)}
   .nav-tab{flex:1 1 0!important;text-align:center;padding:.7rem .2rem!important;font-size:12.5px!important;white-space:nowrap}
 }
+
+/* ===== v4: tablas y tarjeta de próximo cruce ===== */
+[id^="next-match-"] span[style*="flex:1;min-width:0"]{flex:1 1 150px!important;min-width:150px!important}
+.player-name-inner{flex-wrap:nowrap;white-space:nowrap;min-width:max-content}
+.player-name-inner .classifica-tag{flex-shrink:0;font-size:9px;padding:1px 6px}
+table.ranking td:nth-child(2),table.ranking th:nth-child(2){position:sticky;left:0;z-index:2;background:var(--surface,#1a1a22)}
+table.ranking tr:hover td:nth-child(2){background:#202029}
+@media (max-width:600px){.player-name-inner .classifica-tag{display:none}}
 </style>
 <style>.hub-link{position:fixed;top:max(0.75rem,env(safe-area-inset-top));left:max(0.75rem,env(safe-area-inset-left));z-index:99999;font-size:11px;font-weight:700;color:rgba(240,239,232,0.7);background:rgba(10,10,14,0.6);border:1px solid rgba(255,255,255,0.1);border-radius:99px;padding:0.38rem 0.85rem;text-decoration:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);letter-spacing:0.04em;transition:color 0.15s,border-color 0.15s;white-space:nowrap}.hub-link:hover{color:#f0efe8;border-color:rgba(255,255,255,0.25)}body:has(.ceremony.show) .hub-link{display:none}</style><script src="team-maps.js?v=20261005d"></script><script src="buzzer-rounds.js?v=20261211r"></script>
 <script src="velada-rounds.js?v=20261211r"></script>
