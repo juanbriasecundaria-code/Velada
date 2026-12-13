@@ -81,8 +81,45 @@
       +'</span>';
   };
   try{Object.defineProperty(window,'BET_WINDOW_MS',{configurable:true,get:function(){var n=0;try{n=parseInt(localStorage.getItem('ndj_bet_secs'),10);}catch(e){}return (n>=15&&n<=300?n:60)*1000;}});}catch(e){window.BET_WINDOW_MS=60000;}
+
+  // ===== Apuestas especiales (doble o nada + largas) =====
+  function pullBetsL(){
+    if(typeof window._fbRead!=='function')return Promise.resolve(false);
+    return Promise.resolve(window._fbRead('betsL')).then(function(d){
+      if(!d)return false; var r=JSON.parse(d); if(!r||typeof r!=='object')return false;
+      var ch=JSON.stringify(r)!==JSON.stringify(state.betsL||{}); state.betsL=r; return ch;
+    }).catch(function(){return false;});
+  }
+  if(typeof setInterval==="function")setInterval(function(){pullBetsL().then(function(ch){if(ch)try{saveState();}catch(e){}});},25000);
+  window.openEspeciales=function(){
+    var E=state.largas=state.largas||{abiertas:false,res:{}}; E.res=E.res||{};
+    var old=document.getElementById('esp-ov'); if(old)old.remove();
+    var ov=document.createElement('div'); ov.id='esp-ov';
+    ov.style.cssText='position:fixed;inset:0;z-index:9800;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:1rem';
+    var tOpts=function(sel){return '<option value="">— sin definir —</option>'+TEAMS.map(function(t,i){return '<option value="'+i+'"'+(String(sel)===String(i)?' selected':'')+'>'+t+'</option>';}).join('');};
+    var pOpts=function(sel){return '<option value="">— sin definir —</option>'+PLAYERS.map(function(n){return '<option value="'+n.replace(/"/g,'&quot;')+'"'+(sel===n?' selected':'')+'>'+n+'</option>';}).join('');};
+    var sty='width:100%;margin:.2rem 0 .8rem;padding:.5rem;border-radius:10px;background:#1e1e2a;color:#fff;border:1px solid #444';
+    ov.innerHTML='<div style="background:#14141c;color:#f0efe8;border-radius:20px;padding:1.4rem;max-width:460px;width:100%;max-height:90vh;overflow:auto;border:1px solid #333;font-family:system-ui,sans-serif">'+
+      '<h3 style="margin:0 0 .4rem">🔮 Apuestas especiales</h3>'+
+      '<p style="opacity:.75;font-size:.85rem;margin:0 0 1rem">Los celus apuestan <b>campeón</b> (+3), <b>MVP</b> (+3) y <b>equipo con más puntos</b> (+2) mientras estén abiertas. Además cada uno tiene un <b>doble o nada</b> por noche sobre un duelo. Cargá los resultados reales al final y los puntos se suman solos.</p>'+
+      '<label style="display:flex;gap:.6rem;align-items:center;margin-bottom:1rem;font-weight:800"><input type="checkbox" id="esp-ab" '+(E.abiertas?'checked':'')+'> Apuestas largas abiertas</label>'+
+      '<label>🏆 Campeón (equipo)</label><select id="esp-c" style="'+sty+'">'+tOpts(E.res.campeon)+'</select>'+
+      '<label>⭐ MVP (persona)</label><select id="esp-m" style="'+sty+'">'+pOpts(E.res.mvp)+'</select>'+
+      '<label>📈 Equipo que más puntos suma</label><select id="esp-t" style="'+sty+'">'+tOpts(E.res.topPts)+'</select>'+
+      '<div id="esp-n" style="font-size:.8rem;opacity:.7;margin-bottom:.8rem"></div>'+
+      '<div style="display:flex;gap:.6rem"><button id="esp-ok" style="flex:1;padding:.7rem;border:0;border-radius:99px;background:#c8f060;color:#0a0a0e;font-weight:900">Guardar</button><button id="esp-x" style="padding:.7rem 1.2rem;border-radius:99px;background:transparent;color:#fff;border:1px solid #555">Cerrar</button></div></div>';
+    document.body.appendChild(ov);
+    pullBetsL().then(function(){var L=state.betsL||{};var n=['campeon','mvp','topPts'].map(function(k){return Object.keys((L.largas||{})[k]||{}).length;});var d=Object.keys(L.doble||{}).length;var el=document.getElementById('esp-n');if(el)el.textContent='Apostaron: campeón '+n[0]+' · MVP '+n[1]+' · más puntos '+n[2]+' · doble o nada '+d;});
+    ov.querySelector('#esp-x').onclick=function(){ov.remove();};
+    ov.querySelector('#esp-ok').onclick=function(){
+      var v=function(id){return ov.querySelector(id).value;};
+      E.abiertas=ov.querySelector('#esp-ab').checked;
+      E.res={}; if(v('#esp-c')!=='')E.res.campeon=+v('#esp-c'); if(v('#esp-t')!=='')E.res.topPts=+v('#esp-t'); if(v('#esp-m')!=='')E.res.mvp=v('#esp-m');
+      pullBetsL().then(function(){state.largas=E;saveState();ov.remove();if(typeof showToast==='function')showToast('🔮','Apuestas especiales guardadas',true);});
+    };
+  };
   window.setBetSecs=function(v){try{localStorage.setItem('ndj_bet_secs',String(parseInt(v,10)||60));}catch(e){}if(typeof showToast==='function')showToast('⏱','Las apuestas durarán '+(parseInt(v,10)||60)+' s',true);};
-  window.betSecsSelect=function(){var cur=BET_WINDOW_MS/1000;return '<span style="display:inline-block;margin:.3rem 0">⏱ Duran <select onchange="setBetSecs(this.value)" style="background:var(--surface2,#222);color:inherit;border:1px solid var(--border,#444);border-radius:8px;padding:2px 6px">'+[30,45,60,90,120,180].map(function(n){return '<option value="'+n+'"'+(n===cur?' selected':'')+'>'+n+' s</option>';}).join('')+'</select> <label style="margin-left:.6rem;cursor:pointer"><input type="checkbox" '+(localStorage.getItem('ndj_bet_auto')==='1'?'checked ':'')+'onchange="localStorage.setItem(\'ndj_bet_auto\',this.checked?\'1\':\'0\');showToast(\'🤖\',this.checked?\'Apuestas automáticas: se abren al mostrar la ronda y se cierran al empezar\':\'Apuestas manuales\',true)"> abrir/cerrar solas</label></span><br>';};
+  window.betSecsSelect=function(){var cur=BET_WINDOW_MS/1000;return '<span style="display:inline-block;margin:.3rem 0">⏱ Duran <select onchange="setBetSecs(this.value)" style="background:var(--surface2,#222);color:inherit;border:1px solid var(--border,#444);border-radius:8px;padding:2px 6px">'+[30,45,60,90,120,180].map(function(n){return '<option value="'+n+'"'+(n===cur?' selected':'')+'>'+n+' s</option>';}).join('')+'</select> <button type="button" onclick="openEspeciales()" style="margin-left:.4rem;padding:2px 10px;border-radius:99px;border:1px solid var(--border,#444);background:transparent;color:inherit;cursor:pointer">🔮 Especiales</button> <label style="margin-left:.6rem;cursor:pointer"><input type="checkbox" '+(localStorage.getItem('ndj_bet_auto')==='1'?'checked ':'')+'onchange="localStorage.setItem(\'ndj_bet_auto\',this.checked?\'1\':\'0\');showToast(\'🤖\',this.checked?\'Apuestas automáticas: se abren al mostrar la ronda y se cierran al empezar\':\'Apuestas manuales\',true)"> abrir/cerrar solas</label></span><br>';};
   window.BET_GROUP_NAMES={guess:'Guess Movies/Songs',argentinos:'100 Argentinos Dicen',qld:'¿Quién lo dijo?'};
   window.betCountdownSpan=function(bw){
     return bw&&bw.open&&bw.closesAt?' <b data-bet-countdown="'+bw.closesAt+'" style="color:var(--gold)">⏱ '+Math.max(0,Math.ceil((bw.closesAt-Date.now())/1000))+' s</b>':'';
@@ -131,6 +168,7 @@
     const one=(name,fn)=>Promise.resolve().then(()=>window._fbRead(name)).then(d=>{if(!d)return;const r=JSON.parse(d);if(r&&typeof r==='object')fn(r);}).catch(()=>{});
     const all=Promise.all([
       one('betsF2',r=>{state.betsF2=state.betsF2||{};Object.keys(r).forEach(k=>{state.betsF2[k]=Object.assign(state.betsF2[k]||{},r[k]);});}),
+      one('betsL',r=>{state.betsL=r;}),
       one('betsX',r=>{state.betsX=state.betsX||{};Object.keys(r).forEach(pid=>{state.betsX[pid]=state.betsX[pid]||{};Object.keys(r[pid]||{}).forEach(k=>{state.betsX[pid][k]=Object.assign(state.betsX[pid][k]||{},r[pid][k]);});});})
     ]);
     return Promise.race([all,new Promise(res=>setTimeout(res,2500))]);

@@ -61,8 +61,9 @@
     },
     ids: function(fixture,games,withImpostor) {
       const ids=Array.from(new Set((fixture||[]).map(m=>'duel:'+m[0]))).sort((a,b)=>Number(a.slice(5))-Number(b.slice(5)));
-      if((games||[]).includes('Guess Movie/Song'))ids.push('guess');
-      if((games||[]).includes('100 Argentinos Dicen'))ids.push('argentinos');
+      const md=(this.modes||root.F2_GAME_MODES||{});
+      if((games||[]).includes('Guess Movie/Song')&&md['Guess Movie/Song']!=='cruces')ids.push('guess');
+      if((games||[]).includes('100 Argentinos Dicen')&&md['100 Argentinos Dicen']!=='cruces')ids.push('argentinos');
       return ids.concat(withImpostor===false?[]:['impostor']).concat(['qld']);
     },
     order: function(state,fixture,games) {
@@ -73,6 +74,7 @@
 
   function prep(ctx) {
     const st = Object.assign({ f1: {}, f2: {}, impostor: { rounds: [] } }, ctx.state || {});
+    if (st.fixtureCfg && st.fixtureCfg.modes) root.F2_GAME_MODES = Object.assign({}, st.fixtureCfg.modes);
     if (!st.f1) st.f1 = {};
     if (!st.f2) st.f2 = {};
     let rules = ctx.rules || null;
@@ -117,7 +119,7 @@
 
   function betStatsF2(state, name, tIdx, TEAMS, QLD_POINTS) {
     const betsF2 = state.betsF2 || {}, f2 = state.f2 || {};
-    const rWon = {}, rBlown = {}, order = [];
+    const rWon = {}, rBlown = {}, order = [], pk = {};
     let hits = 0, misses = 0;
     Object.keys(betsF2).forEach(key => {
       const b = betsF2[key] && betsF2[key][name];
@@ -125,19 +127,28 @@
       if (key.indexOf('g:') === 0) {
         const w = ganadoresRondaGrupal(state, key.slice(2), TEAMS, QLD_POINTS);
         if (!w) return;
-        if (w.indexOf(b) >= 0) { hits++; rWon[key] = (rWon[key] || 0) + groupBetHitPts(TEAMS.length) + riskBonus(betsF2[key], b); order.push([key, true]); }
-        else { misses++; order.push([key, false]); if (b === tIdx) rBlown[key] = true; }
+        if (w.indexOf(b) >= 0) { hits++; rWon[key] = (rWon[key] || 0) + groupBetHitPts(TEAMS.length) + riskBonus(betsF2[key], b); pk[key] = groupBetHitPts(TEAMS.length) + riskBonus(betsF2[key], b); order.push([key, true]); }
+        else { misses++; pk[key] = 0; order.push([key, false]); if (b === tIdx) rBlown[key] = true; }
         return;
       }
       const res = f2[key];
       if (!res || res.winner === 'empate') return;
       const parts = key.split('-').map(Number);
       const rk = 'r' + parts[0];
-      if (b === res.winner) { hits++; rWon[rk] = (rWon[rk] || 0) + 1 + riskBonus(betsF2[key], b); order.push([key, true]); }
-      else { misses++; order.push([key, false]); if (parts[1] === tIdx || parts[2] === tIdx) rBlown[rk] = true; }
+      if (b === res.winner) { hits++; rWon[rk] = (rWon[rk] || 0) + 1 + riskBonus(betsF2[key], b); pk[key] = 1 + riskBonus(betsF2[key], b); order.push([key, true]); }
+      else { misses++; pk[key] = 0; order.push([key, false]); if (parts[1] === tIdx || parts[2] === tIdx) rBlown[rk] = true; }
     });
     let net = 0, lost = 0;
     Object.keys(rWon).forEach(rk => { if (rBlown[rk]) lost += rWon[rk]; else net += rWon[rk]; });
+    // Apuestas especiales: "doble o nada" (una por noche) y apuestas largas
+    const L = state.betsL || {}, E = state.largas || {}, res = E.res || {};
+    const dk = L.doble && L.doble[name];
+    if (dk && Object.prototype.hasOwnProperty.call(pk, dk)) { if (pk[dk] > 0) net += pk[dk]; else net -= 1; }
+    [['campeon', 3], ['topPts', 2], ['mvp', 3]].forEach(c => {
+      const pick = L.largas && L.largas[c[0]] && L.largas[c[0]][name];
+      if (pick === undefined || res[c[0]] === undefined || res[c[0]] === null || res[c[0]] === '') return;
+      if (pick === res[c[0]]) { net += c[1]; hits++; } else misses++;
+    });
     // racha: aciertos seguidos (en el orden de rondas) y mejor racha
     const rn = k => k.indexOf('g:') === 0 ? 1000 + (order.findIndex(o => o[0] === k)) : (Number(k.split('-')[0]) || 0) * 10;
     order.sort((a, b) => rn(a[0]) - rn(b[0]));

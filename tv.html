@@ -2662,6 +2662,7 @@ function showIdleFact() {
   }, 500);
 }
 function idleTick() {
+  if (window._tvRotating) return;
   const box = document.getElementById('tv-idle');
   const evoBox = document.getElementById('tv-evo');
   if (!box) return;

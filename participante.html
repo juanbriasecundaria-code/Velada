@@ -710,6 +710,7 @@ a[href*="buzzer"],a[href*="index.html"][class*="buzz"]{box-shadow:0 10px 30px -1
   .gt-go+.gt-ok{margin-top:1rem;background:transparent;color:inherit;border:1px solid rgba(255,255,255,.3)}
   .gt-go.sm{margin-top:.7rem;padding:.6rem 1.4rem;font-size:.95rem}
   .gh-b-rk{display:flex;align-items:center;gap:.5rem;padding:.4rem .6rem;border-radius:10px;background:rgba(255,255,255,.05);margin-bottom:.3rem;font-size:.9rem}.gh-b-rk i{font-style:normal;width:1.5em;text-align:center;font-weight:900}.gh-b-rk span{flex:1;font-weight:700}.gh-b-rk em{font-style:normal;color:#ff9a3c;font-weight:800}.gh-b-rk small{opacity:.65}.gh-b-rk.me{outline:1px solid var(--accent,#c8f060)}.gh-b-rk b{min-width:2em;text-align:right}
+  .gh-b-esp{margin-top:.6rem}.esp-l{display:block;font-weight:700;font-size:.9rem;margin-bottom:.5rem}.esp-l select{display:block;width:100%;margin-top:.25rem;padding:.55rem;border-radius:10px;background:rgba(255,255,255,.07);color:inherit;border:1px solid rgba(255,255,255,.18);font-size:.95rem}.esp-n{font-size:.8rem;opacity:.7;margin:.2rem 0 .6rem}
 </style>
 <link rel="stylesheet" href="velada-ui.css">
 <script src="velada-sfx.js"></script>
@@ -2397,11 +2398,83 @@ function renderBetCardF2(myName, myTeamIdx) {
       ${betFeedback.f2 ? `<div class="gh-bet-feedback${betFeedback.f2.startsWith('✓') ? '' : ' error'}">${escapeHtml(betFeedback.f2)}</div>` : ''}
       <div class="gh-b-list">${openRows || '<div class="gh-b-none" style="padding:0.6rem 0">Todavía no hay nada para apostar: las apuestas se abren al arrancar cada ronda.</div>'}</div>
       ${restSection}
+      ${typeof especialesHtml === 'function' ? especialesHtml(myName) : ''}
       ${typeof rankApostadoresHtml === "function" ? rankApostadoresHtml(myName) : ""}
       <div class="gh-bet-status" id="gh-bet-status-f2"></div>
     </div>
   </details>`;
 }
+
+
+async function saveEspecial(kind, field, myName, val) {
+  return runTransaction(db, async tx => {
+    const ref = doc(db, 'ndj', 'betsL');
+    const snap = await tx.get(ref);
+    const st = await tx.get(doc(db, 'ndj', 'state'));
+    const cur = st.exists() ? JSON.parse(st.data().data) : {};
+    const all = snap.exists() ? JSON.parse(snap.data().data || '{}') : {};
+    if (kind === 'largas') {
+      if (!(cur.largas && cur.largas.abiertas)) throw new Error('Las apuestas largas están cerradas');
+      all.largas = all.largas || {}; all.largas[field] = all.largas[field] || {}; all.largas[field][myName] = val;
+    } else {
+      if ((cur.f2 || {})[val]) throw new Error('Ese duelo ya terminó');
+      all.doble = all.doble || {};
+      const prev = all.doble[myName];
+      if (prev && prev !== val && (cur.f2 || {})[prev]) throw new Error('Tu doble o nada ya se usó');
+      all.doble[myName] = val;
+    }
+    tx.set(ref, { data: JSON.stringify(all), ts: Date.now() });
+    return all;
+  });
+}
+
+function especialesHtml(myName) {
+  try {
+    const E = latestState.largas || {}, L = latestState.betsL || {}, res = E.res || {};
+    const mine = f => ((L.largas || {})[f] || {})[myName];
+    const tOpt = (sel) => '<option value="">Elegir…</option>' + TEAMS.map((t, i) => `<option value="${i}"${sel === i ? ' selected' : ''}>${escapeHtml(String(t))}</option>`).join('');
+    const pOpt = (sel) => '<option value="">Elegir…</option>' + PLAYERS.map(n => `<option value="${escapeHtml(n)}"${sel === n ? ' selected' : ''}>${escapeHtml(n)}</option>`).join('');
+    const dis = E.abiertas ? '' : ' disabled';
+    const ok = f => res[f] === undefined || res[f] === null ? '' : (mine(f) === res[f] ? ' ✅' : ' ❌');
+    const largas = `
+      <label class="esp-l">🏆 Campeón${ok('campeon')} <small>(+3)</small><select data-esp="largas" data-f="campeon" data-t="n"${dis}>${tOpt(mine('campeon'))}</select></label>
+      <label class="esp-l">⭐ MVP de la noche${ok('mvp')} <small>(+3)</small><select data-esp="largas" data-f="mvp" data-t="s"${dis}>${pOpt(mine('mvp'))}</select></label>
+      <label class="esp-l">📈 Equipo que más puntos suma${ok('topPts')} <small>(+2)</small><select data-esp="largas" data-f="topPts" data-t="n"${dis}>${tOpt(mine('topPts'))}</select></label>
+      ${E.abiertas ? '' : '<div class="esp-n">Las apuestas largas están cerradas.</div>'}`;
+    const bets = latestState.betsF2 || {}, f2 = latestState.f2 || {};
+    const mias = Object.keys(bets).filter(k => k.indexOf('g:') !== 0 && typeof (bets[k] || {})[myName] === 'number' && !f2[k]);
+    const dk = (L.doble || {})[myName];
+    const dUsed = dk && f2[dk];
+    const lbl = k => { const p = k.split('-').map(Number); return 'R' + p[0] + ': ' + String(TEAMS[p[1]] || '?').split('/')[0] + ' vs ' + String(TEAMS[p[2]] || '?').split('/')[0]; };
+    const dblSel = dUsed ? `<div class="esp-n">Tu doble o nada ya se jugó: ${f2[dk] && bets[dk] && bets[dk][myName] === f2[dk].winner ? '¡acertaste! ✅ (puntos x2)' : 'falló ❌ (−1)'}</div>` :
+      `<label class="esp-l">⚡ Doble o nada <small>(una vez por noche)</small><select data-esp="doble"><option value="">${mias.length ? 'Elegí cuál de tus apuestas' : 'Apostá primero a un duelo'}</option>${mias.map(k => `<option value="${k}"${dk === k ? ' selected' : ''}>${escapeHtml(lbl(k))}</option>`).join('')}</select></label>
+       <div class="esp-n">Si acertás ese duelo, sus puntos se duplican. Si fallás, perdés 1.</div>`;
+    return `<div class="gh-b-esp"><div class="gh-bet-sub" style="margin:.8rem 0 .4rem"><b>🔮 Apuestas especiales</b></div>${largas}${dblSel}</div>`;
+  } catch (e) { return ''; }
+}
+
+document.addEventListener('change', async ev => {
+  const t = ev.target;
+  if (!t || !t.dataset || !t.dataset.esp) return;
+  let name = null; try { name = localStorage.getItem('ndj_guest_who'); } catch (e) {}
+  if (!name) return;
+  try {
+    if (t.dataset.esp === 'largas') {
+      const val = t.dataset.t === 'n' ? (t.value === '' ? null : Number(t.value)) : t.value;
+      if (val === null || val === '') return;
+      latestState.betsL = await (async () => JSON.parse(JSON.stringify(await saveEspecial('largas', t.dataset.f, name, val))))();
+    } else if (t.value) {
+      latestState.betsL = await saveEspecial('doble', null, name, t.value);
+    }
+    try { buzz([40]); } catch (e) {}
+  } catch (e) { alert(e.message || 'No se pudo guardar'); }
+  if (ready) render();
+});
+
+onSnapshot(doc(db, 'ndj', 'betsL'), (snap) => {
+  if (!snap.exists()) return;
+  try { const o = JSON.parse(snap.data().data); if (o && typeof o === 'object') { latestState.betsL = o; if (ready) render(); } } catch (e) {}
+}, () => {});
 
 function rankApostadoresHtml(myName) {
   try {

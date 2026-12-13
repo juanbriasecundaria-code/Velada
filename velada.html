@@ -3881,6 +3881,11 @@ nav{backdrop-filter:blur(10px);background:rgba(15,15,19,.92)!important}
 .player-name-inner .classifica-tag{flex-shrink:0;font-size:9px;padding:1px 6px}
 table.ranking td:nth-child(2),table.ranking th:nth-child(2){position:sticky;left:0;z-index:2;background:var(--surface,#1a1a22)}
 table.ranking tr:hover td:nth-child(2){background:#202029}
+table.ranking tr.classifica td:nth-child(2){background:linear-gradient(rgba(200,240,96,.10),rgba(200,240,96,.10)),var(--surface,#1a1a22)}
+#page-fase2 table.ranking tr.classifica td:nth-child(2){background:linear-gradient(rgba(96,180,240,.10),rgba(96,180,240,.10)),var(--surface,#1a1a22)}
+table.ranking tr.classifica-pending td:nth-child(2){background:linear-gradient(rgba(245,200,66,.08),rgba(245,200,66,.08)),var(--surface,#1a1a22)}
+table.ranking td:nth-child(2){box-shadow:6px 0 8px -6px rgba(0,0,0,.6)}
+
 @media (max-width:600px){.player-name-inner .classifica-tag{display:none}}
 
 .fh{position:relative;overflow:hidden;border-radius:22px;padding:1.4rem 1.2rem 1.2rem;margin-bottom:1.25rem;border:1px solid rgba(245,200,66,.35);
@@ -5350,10 +5355,28 @@ function computeF2Byes(fixture, numTeams) {
   return computeGenericByes(fixture, numTeams);
 }
 
+const F2_TV_TOKENS = ['blockbuster', 'reflejo', 'deal', 'ahorcado', 'bingo', 'rockola', 'guess', 'erudito', 'mario', 'dijo', 'argentinos'];
+function f2Cfg() { state.fixtureCfg = state.fixtureCfg || {}; state.fixtureCfg.tv = state.fixtureCfg.tv || {}; state.fixtureCfg.modes = state.fixtureCfg.modes || {}; return state.fixtureCfg; }
+function f2TvExclusive() { return f2Cfg().tvExclusive !== false; }
+function f2UsesTV(name) {
+  const c = f2Cfg();
+  if (Object.prototype.hasOwnProperty.call(c.tv, name)) return !!c.tv[name];
+  const n = String(name || '').toLowerCase();
+  return F2_TV_TOKENS.some(t => n.includes(t));
+}
+// 'comun' = todos los equipos juntos en una misma ronda; 'cruces' = duelos entre equipos (como los demás juegos)
+function f2GameMode(name) {
+  const m = f2Cfg().modes[name];
+  return m === 'cruces' || m === 'comun' ? m : 'comun';
+}
+function f2PublishModes() {
+  const o = {}; ['Guess Movie/Song', '100 Argentinos Dicen'].forEach(g => { o[g] = f2GameMode(g); });
+  window.F2_GAME_MODES = o; try { RoundPlan.modes = o; } catch (e) {}
+}
 function f2StationIndices() {
   const argIdx = GAMES_F2.indexOf('100 Argentinos Dicen');
   const guessIdx = GAMES_F2.indexOf('Guess Movie/Song');
-  return GAMES_F2.map((_, i) => i).filter(i => i !== argIdx && i !== guessIdx && GAMES_F2[i] !== 'Mario Party');
+  return GAMES_F2.map((_, i) => i).filter(i => (i !== argIdx || f2GameMode('100 Argentinos Dicen') === 'cruces') && (i !== guessIdx || f2GameMode('Guess Movie/Song') === 'cruces') && GAMES_F2[i] !== 'Mario Party');
 }
 
 const F2_FORBIDDEN_GAME_PAIRS = [
@@ -5373,6 +5396,13 @@ function f2ForbiddenStationPairs(stations) {
   return f2ForbiddenGamePairs()
     .map(([gi, gj]) => [stations.indexOf(gi), stations.indexOf(gj)])
     .filter(([si, sj]) => si >= 0 && sj >= 0);
+}
+
+function f2RespectsTV(fix) {
+  if (!f2TvExclusive()) return true;
+  const byRound = {};
+  (fix || []).forEach(m => { if (f2UsesTV(GAMES_F2[m[3]]) && GAMES_F2[m[3]] !== 'Mario Party') { byRound[m[0]] = (byRound[m[0]] || new Set()).add(m[3]); } });
+  return Object.keys(byRound).every(r => byRound[r].size <= 1);
 }
 
 function f2RespectsForbiddenPairs(fix) {
@@ -5419,11 +5449,78 @@ function marioPartyFixtureIsValid(fix,n) {
   return counts.every(c=>c===1 || (n%2 && c===2)) && counts.filter(c=>c===2).length===n%2;
 }
 
+
+// Generador que respeta "una sola pantalla de TV por ronda" y reparte los descansos
+function generateTVAwareFixture(n, stations, forbiddenPairs, budgetMs) {
+  const S = stations.length;
+  if (n < 2 || S < 1) return null;
+  const tv = stations.map(g => f2UsesTV(GAMES_F2[g]));
+  const forb = forbiddenPairs || [];
+  const t0 = Date.now(), budget = budgetMs || 900;
+  let best = null, bestSc = Infinity, seed = 987654321;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  const pcKey = (a, b) => Math.min(a, b) + '_' + Math.max(a, b);
+
+  function attempt() {
+    const need = Array.from({ length: n }, () => new Set(Array.from({ length: S }, (_, i) => i)));
+    const pc = {}, byes = new Array(n).fill(0), plays = new Array(n).fill(0);
+    let rested = new Set();
+    const fixture = [];
+    let consec = 0;
+    for (let r = 1; r <= 80; r++) {
+      if (need.every(x => !x.size)) break;
+      const used = new Set(), playing = new Set(), ms = [];
+      let tvUsed = false;
+      const prio = () => Array.from({ length: n }, (_, i) => i).filter(t => !playing.has(t))
+        .sort((a, b) => ((rested.has(b) ? 1 : 0) - (rested.has(a) ? 1 : 0)) || (byes[a] - byes[b] === 0 ? (need[b].size - need[a].size) : byes[b] - byes[a]) || (rnd() - 0.5));
+      const forbOk = st => !forb.some(p => (p[0] === st && used.has(p[1])) || (p[1] === st && used.has(p[0])));
+      let guard = 0;
+      while (guard++ < 12) {
+        const order = prio();
+        let made = false;
+        for (const a of order) {
+          if (playing.has(a)) continue;
+          let choice = null, cScore = -Infinity;
+          for (const b of order) {
+            if (b === a || playing.has(b)) continue;
+            for (const st of need[a]) {
+              if (used.has(st) || !forbOk(st) || (tv[st] && tvUsed)) continue;
+              const mutual = need[b].has(st);
+              if (!mutual && need[b].size) continue;       // el rival ya la jugó: solo como relleno si no queda otra
+              const sc = (mutual ? 10 : 0) - (pc[pcKey(a, b)] || 0) * 4 + (tv[st] ? 2 : 0) + (rested.has(b) ? 5 : 0) - byes[b] * 0.3 + rnd() * 2;
+              if (sc > cScore) { cScore = sc; choice = [a, b, st]; }
+            }
+          }
+          if (choice) { const [x, y, st] = choice; used.add(st); playing.add(x); playing.add(y); if (tv[st]) tvUsed = true; ms.push(choice); made = true; break; }
+        }
+        if (!made) break;
+      }
+      if (!ms.length) return null;
+      ms.forEach(([a, b, st]) => { need[a].delete(st); need[b].delete(st); pc[pcKey(a, b)] = (pc[pcKey(a, b)] || 0) + 1; plays[a]++; plays[b]++; fixture.push([r, a, b, st]); });
+      const nowRest = new Set(); for (let t = 0; t < n; t++) if (!playing.has(t)) { byes[t]++; nowRest.add(t); if (rested.has(t)) consec++; }
+      rested = nowRest;
+    }
+    if (need.some(x => x.size)) return null;
+    const rounds = fixture.reduce((m, x) => Math.max(m, x[0]), 0);
+    let rep = 0; Object.keys(pc).forEach(k => { if (pc[k] > 2) rep += pc[k] - 2; });
+    const sc = rounds * 3 + consec * 12 + (Math.max(...byes) - Math.min(...byes)) * 6 + rep;
+    return { fixture, sc, consec };
+  }
+  for (let k = 0; k < 4000 && Date.now() - t0 < budget; k++) {
+    const r = attempt();
+    if (r && r.sc < bestSc) { best = r; bestSc = r.sc; }
+  }
+  return best ? { fixture: best.fixture, byes: computeGenericByes(best.fixture, n) } : null;
+}
+
 function generateF2Fixture(n) {
   if(n<2) return {fixture:[],byes:{}};
   const stations = f2StationIndices();
   const forbidden = f2ForbiddenStationPairs(stations);
-  const r = generateCoverageFixture(n, stations.length, forbidden);
+  const tvCount = f2TvExclusive() ? stations.filter(g => f2UsesTV(GAMES_F2[g])).length : 0;
+  let r = null;
+  if (tvCount >= 2) { try { r = generateTVAwareFixture(n, stations, forbidden, 1200); } catch (e) { console.warn('Fixture con TV falló', e); } }
+  if (!r) r = generateCoverageFixture(n, stations.length, forbidden);
   const fixture = r.fixture.map(m => [m[0], m[1], m[2], stations[m[3]], ...m.slice(4)]);
   const marioRound=fixture.reduce((mx,m)=>Math.max(mx,m[0]),0)+1;
   fixture.push(...generateMarioPartyMatches(n,marioRound));
@@ -5440,7 +5537,7 @@ function f2FixtureIsValid(fix, nTeams, nGames) {
     if (!(a >= 0 && a < nTeams && b >= 0 && b < nTeams && a !== b && g >= 0 && g < nGames)) return false;
     seen.add(a); seen.add(b);
   }
-  return seen.size === nTeams && f2CoversStations(fix) && marioPartyFixtureIsValid(fix,nTeams) && f2RespectsForbiddenPairs(fix);
+  return seen.size === nTeams && f2CoversStations(fix) && marioPartyFixtureIsValid(fix,nTeams) && f2RespectsForbiddenPairs(fix) && f2RespectsTV(fix);
 }
 
 function ensureF2Fixture(force) {
@@ -5488,6 +5585,7 @@ function regenerateF2Fixture() {
 }
 
 function restoreRosterAndFixtures() {
+  try { f2PublishModes(); } catch (e) {}
   if (Array.isArray(state.playersSnapshot) && state.playersSnapshot.length) {
     PLAYERS.length = 0;
     state.playersSnapshot.forEach(n => PLAYERS.push(n));
@@ -7478,7 +7576,7 @@ function renderFixtureF2() {
     <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap">
       <button class="fixture-edit-toggle" onclick="openAutoResultadosModal()">🔄 Cargar resultados automáticamente</button>
       ${canEdit
-        ? `<button class="fixture-edit-toggle" onclick="generateF2FixtureNow()">🎲 Generar fixture</button><button class="fixture-edit-toggle ${editing ? 'active' : ''}" onclick="toggleFixtureEdit('f2')">${editing ? '✓ Cerrar editor' : '✏️ Editar enfrentamientos'}</button>`
+        ? `<button class="fixture-edit-toggle" onclick="openFixtureCfg()">⚙️ Reglas del fixture</button><button class="fixture-edit-toggle" onclick="generateF2FixtureNow()">🎲 Generar fixture</button><button class="fixture-edit-toggle ${editing ? 'active' : ''}" onclick="toggleFixtureEdit('f2')">${editing ? '✓ Cerrar editor' : '✏️ Editar enfrentamientos'}</button>`
         : `<span style="font-size:11px;color:var(--muted);opacity:0.6">🔒 Fijo (hay resultados)</span>`
       }
     </div>
@@ -7553,6 +7651,41 @@ function renderFixtureF2() {
   }
 
   container.innerHTML = toggleHtml + html;
+}
+
+
+function openFixtureCfg() {
+  const locked = Object.keys(state.f2 || {}).length || (typeof hasCommonRoundResults === 'function' && hasCommonRoundResults());
+  const old = document.getElementById('fxcfg-ov'); if (old) old.remove();
+  const ov = document.createElement('div'); ov.id = 'fxcfg-ov';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:9800;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:1rem';
+  const games = GAMES_F2.filter(g => g !== 'Mario Party');
+  const rows = games.map(g => {
+    const own = g === 'Guess Movie/Song' || g === '100 Argentinos Dicen';
+    const mode = f2GameMode(g);
+    return `<div style="display:flex;align-items:center;gap:.6rem;padding:.45rem .6rem;border-radius:12px;background:rgba(255,255,255,.05);margin-bottom:.35rem">
+      <span style="flex:1;font-weight:700">${g}</span>
+      ${own ? `<select data-fxmode="${g}" style="background:#1e1e2a;color:#fff;border:1px solid #444;border-radius:8px;padding:.3rem"><option value="comun"${mode === 'comun' ? ' selected' : ''}>Todos juntos (una ronda)</option><option value="cruces"${mode === 'cruces' ? ' selected' : ''}>Cruces (duelos)</option></select>` : ''}
+      <label style="white-space:nowrap;cursor:pointer"><input type="checkbox" data-fxtv="${g}" ${f2UsesTV(g) ? 'checked' : ''}> 📺 TV</label></div>`;
+  }).join('');
+  ov.innerHTML = `<div style="background:#14141c;color:#f0efe8;border-radius:20px;padding:1.3rem;max-width:560px;width:100%;max-height:90vh;overflow:auto;border:1px solid #333;font-family:system-ui,sans-serif">
+    <h3 style="margin:0 0 .4rem">⚙️ Reglas del fixture</h3>
+    <label style="display:flex;gap:.6rem;align-items:center;margin:0 0 .8rem;padding:.7rem .9rem;border-radius:14px;background:rgba(200,240,96,.1);border:1px solid rgba(200,240,96,.35);font-weight:800;cursor:pointer"><input type="checkbox" id="fxcfg-excl" ${f2TvExclusive() ? 'checked' : ''}> 📺 Una sola pantalla de TV por ronda (los juegos de TV no se cruzan)</label>
+    <p style="opacity:.75;font-size:.85rem;margin:0 0 .9rem">Con la casilla activada, los juegos marcados con <b>📺 TV</b> nunca se juegan a la vez en la misma ronda (hay una sola pantalla). Si la desactivás, pueden cruzarse y salen menos rondas. El generador además reparte los descansos parejo y evita que un equipo descanse dos rondas seguidas cuando se puede. Para <b>Guess Movies/Songs</b> y <b>100 Argentinos</b> elegís si juegan todos juntos en una ronda o en cruces.</p>
+    ${rows}
+    <p style="opacity:.7;font-size:.8rem;margin:.6rem 0">Con muchos juegos de TV hay más rondas y más descansos (cada uno de ellos ocupa una ronda entera de la TV): desactivá la casilla de arriba si preferís menos rondas. ${locked ? '<b style="color:#f5c842">Ya hay resultados cargados: los cambios no regeneran el fixture.</b>' : ''}</p>
+    <div style="display:flex;gap:.6rem"><button id="fxcfg-ok" style="flex:1;padding:.7rem;border:0;border-radius:99px;background:#c8f060;color:#0a0a0e;font-weight:900">${locked ? 'Guardar' : 'Guardar y regenerar fixture'}</button><button id="fxcfg-x" style="padding:.7rem 1.2rem;border-radius:99px;background:transparent;color:#fff;border:1px solid #555">Cancelar</button></div></div>`;
+  document.body.appendChild(ov);
+  ov.querySelector('#fxcfg-x').onclick = () => ov.remove();
+  ov.querySelector('#fxcfg-ok').onclick = () => {
+    const c = f2Cfg();
+    c.tvExclusive = ov.querySelector('#fxcfg-excl').checked;
+    ov.querySelectorAll('[data-fxtv]').forEach(i => { c.tv[i.getAttribute('data-fxtv')] = i.checked; });
+    ov.querySelectorAll('[data-fxmode]').forEach(i => { c.modes[i.getAttribute('data-fxmode')] = i.value; });
+    f2PublishModes(); try { saveState(); } catch (e) {}
+    ov.remove();
+    if (!locked) generateF2FixtureNow(); else { try { renderFase2(); } catch (e) {} showToast('⚙️', 'Reglas guardadas', false); }
+  };
 }
 
 function generateF2FixtureNow() {

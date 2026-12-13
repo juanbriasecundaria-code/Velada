@@ -11,10 +11,10 @@
   };
   var live = {};
   var sel = null;
-  var rotCur = null, rotAt = 0, rotIdx = -1, ROT_KEY = 'ndj_tv_rot_s';
-  var rotSecs = (function () { try { return +localStorage.getItem(ROT_KEY) || 20; } catch (e) { return 20; } })();
+  var rotCur = null, rotAt = 0, rotIdx = -1, ROT_KEY = 'ndj_tv_rot_s2';
+  var rotSecs = (function () { try { return +localStorage.getItem(ROT_KEY) || 12; } catch (e) { return 12; } })();
   var rulesShown = {}, seenMatch = null, rulesTimer = null;
-  function effSel() { return sel === 'rotar' ? rotCur : sel; }
+  function effSel() { if (sel !== 'rotar') return sel; if (!rotCur || rotCur.indexOf('#') === 0) return null; return rotCur; }
   var last = { sig: '', cur: '', liveSig: '' };
   var menuOpen = false;
 
@@ -126,9 +126,9 @@
     m.classList.toggle('on', menuOpen);
     if (!menuOpen) return;
     var rules = rulesF2();
-    var items = [{ k: null, t: '📊 Marcador general', s: 'La TV de siempre' }, { k: 'rotar', t: '🔁 Rotar pantallas', s: 'Marcador y juegos terminados, cada ' + rotSecs + ' s' }, { k: 'auto', t: '🔄 Automático', s: 'Sigue al juego que está sumando puntos' }, { k: 'apuestas', t: '🔮 Apuestas', s: 'Mejores apostadores y quién eligió a quién' }, { k: '__rules', t: '📜 Mostrar reglas ahora', s: 'Pantalla de reglas del juego en curso (10 s)' }];
-    rules.forEach(function (r) { items.push({ k: r.name, t: (r.icon || '🎲') + ' ' + r.name, s: /rockola|bingo|ahorcado|deal or no deal|reflejos|blockbuster/i.test(r.name) ? 'Abre su pantalla propia' : '' }); });
-    var secs = [10, 20, 30, 60].map(function (n) { return '<button type="button" class="tvj-sec' + (rotSecs === n ? ' on' : '') + '" data-sec="' + n + '">' + n + ' s</button>'; }).join('');
+    var items = [{ k: null, t: '📊 Marcador general', s: 'La TV de siempre' }, { k: 'rotar', t: '🔁 Rotar pantallas', s: 'Marcadores, gráfico, datos, fotos, apuestas y juegos terminados, cada ' + rotSecs + ' s' }, { k: 'auto', t: '🔄 Automático', s: 'Sigue al juego que está sumando puntos' }, { k: 'apuestas', t: '🔮 Apuestas', s: 'Mejores apostadores y quién eligió a quién' }, { k: '__rules', t: '📜 Mostrar reglas ahora', s: 'Pantalla de reglas del juego en curso (10 s)' }];
+    rules.forEach(function (r) { items.push({ k: r.name, t: (r.icon || '🎲') + ' ' + r.name, s: '' }); });
+    var secs = [8, 12, 20, 30].map(function (n) { return '<button type="button" class="tvj-sec' + (rotSecs === n ? ' on' : '') + '" data-sec="' + n + '">' + n + ' s</button>'; }).join('');
     m.innerHTML = '<div class="tvj-mh">Qué proyecta esta pantalla</div>' + items.map(function (it, i) {
       var on = (it.k == null && !sel) || (it.k != null && it.k !== '__rules' && sel && norm(sel) === norm(it.k));
       return '<button type="button" data-i="' + i + '" class="' + (on ? 'on' : '') + '">' + esc(it.t) + (it.s ? '<small>' + esc(it.s) + '</small>' : '') + '</button>';
@@ -140,12 +140,6 @@
       btn.onclick = function () {
         var it = items[+btn.getAttribute('data-i')];
         if (it.k === '__rules') { menuOpen = false; drawMenu(); var cg = compute(readState()); if (cg.r) showRules(cg.r); else toast('Elegí un juego o esperá a que arranque uno'); return; }
-        if (it.k && /rockola/i.test(it.k)) { location.href = 'rockola.html?tv'; return; }
-        if (it.k && /bingo/i.test(it.k)) { location.href = 'bingo.html?tv'; return; }
-        if (it.k && /ahorcado/i.test(it.k)) { location.href = 'ahorcado.html?tv'; return; }
-        if (it.k && /deal or no deal/i.test(it.k)) { location.href = 'deal_or_no_deal.html?tv'; return; }
-        if (it.k && /reflejos/i.test(it.k)) { location.href = 'reflejos_tv.html?tv'; return; }
-        if (it.k && /blockbuster/i.test(it.k)) { location.href = 'blockbuster.html?tv'; return; }
         sel = it.k; ls(KEY, it.k); menuOpen = false; drawMenu(); last.sig = ''; if (sel === 'rotar') { rotIdx = -1; rotAt = 0; rotTick(true); } else render();
         try { var u = new URL(location.href); u.searchParams.delete('juego'); history.replaceState(null, '', u); } catch (e) {}
       };
@@ -469,23 +463,58 @@
       var entries = fx.filter(function (m) { return m[3] === gi; });
       if (!entries.length) return;
       var pend = entries.filter(function (m) { return !(st.f2 && st.f2[m[0] + '-' + m[1] + '-' + m[2]]); });
-      if (!pend.length && !/rockola|bingo|ahorcado|deal or no deal|reflejos|blockbuster/i.test(r.name)) out.push(r.name);
+      if (!pend.length) out.push(r.name);
     });
     return out;
   }
+  function $(id) { return document.getElementById(id); }
+  function slides() {
+    var out = [], tabs = [];
+    try { tabs = Array.prototype.map.call(document.querySelectorAll('#tv-phase-tabs .tv-phase-tab'), function (b) { return b.getAttribute('data-view'); }); } catch (e) {}
+    var both = document.body.classList.contains('phase-both') && tabs.length;
+    if (both) tabs.forEach(function (v) { out.push('#m:' + v); }); else out.push('#m:');
+    out.push('#evo');
+    out.push('#datos');
+    try { if (typeof _tvWall !== 'undefined' && _tvWall && _tvWall.length) out.push('#fotos'); } catch (e) {}
+    out.push('apuestas');
+    doneGames().forEach(function (g) { out.push(g); });
+    return out;
+  }
+  function limpiarExtras() {
+    ['tv-idle', 'tv-evo', 'tv-wall'].forEach(function (id) { var e = $(id); if (e) e.classList.remove('show'); });
+  }
+  function applySlide(c) {
+    window._tvRotating = true;
+    limpiarExtras();
+    if (!c || c.indexOf('#') !== 0) { render(); return; }
+    render();
+    try {
+      if (c.indexOf('#m:') === 0) { var v = c.slice(3); if (v && typeof setTVBothView === 'function') setTVBothView(v); }
+      else if (c === '#evo') { if (typeof renderEvoChart === 'function') { renderEvoChart(); $('tv-evo').classList.add('show'); } }
+      else if (c === '#fotos') { if (typeof tickWall === 'function') tickWall(); }
+      else if (c === '#datos') {
+        var f = buildIdleFacts(window._tvLastState || readState(), window._tvLastPlayers || [], window._tvLastTeams || []);
+        var box = $('tv-idle');
+        if (f.length && box) { var x = f[Math.floor(Math.random() * f.length)];
+          box.innerHTML = '<div class="tv-idle-lbl">Mientras tanto…</div><div class="tv-idle-big">' + x.big + '</div><div class="tv-idle-mid">' + x.lbl + '</div><div class="tv-idle-sub">' + x.sub + '</div>'; box.classList.add('show'); }
+      }
+    } catch (e) { console.warn('rotación:', e); }
+  }
   function rotTick(force) {
-    if (sel !== 'rotar' || menuOpen) return;
+    if (sel !== 'rotar') { if (window._tvRotating) { window._tvRotating = false; limpiarExtras(); } return; }
+    if (menuOpen) return;
     var now = Date.now();
     var e = lastLiveEntry();
     if (e && now - (e.t || 0) < 90000) {
       var g = gameOfMatchId(fixture(readState()), e.matchId), rl = rulesF2()[g];
-      if (rl && rotCur !== rl.name) { rotCur = rl.name; rotAt = now; last.sig = ''; render(); }
+      if (rl && rotCur !== rl.name) { rotCur = rl.name; rotAt = now; last.sig = ''; limpiarExtras(); render(); }
       return;
     }
     if (!force && now - rotAt < rotSecs * 1000) return;
-    var list = [null].concat(doneGames());
+    var list = slides();
     rotIdx = (rotIdx + 1) % list.length;
     rotCur = list[rotIdx]; rotAt = now; last.sig = '';
+    applySlide(rotCur);
     render();
   }
   function showRules(r) {
