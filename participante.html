@@ -709,6 +709,7 @@ a[href*="buzzer"],a[href*="index.html"][class*="buzz"]{box-shadow:0 10px 30px -1
   .gt-go{display:inline-block;margin-top:1.6rem;padding:1rem 2.6rem;border-radius:99px;background:var(--accent,#c8f060);color:#0a0a0e;font-weight:900;font-size:1.15rem;text-decoration:none;box-shadow:0 8px 28px rgba(0,0,0,.4)}
   .gt-go+.gt-ok{margin-top:1rem;background:transparent;color:inherit;border:1px solid rgba(255,255,255,.3)}
   .gt-go.sm{margin-top:.7rem;padding:.6rem 1.4rem;font-size:.95rem}
+  .gh-b-rk{display:flex;align-items:center;gap:.5rem;padding:.4rem .6rem;border-radius:10px;background:rgba(255,255,255,.05);margin-bottom:.3rem;font-size:.9rem}.gh-b-rk i{font-style:normal;width:1.5em;text-align:center;font-weight:900}.gh-b-rk span{flex:1;font-weight:700}.gh-b-rk em{font-style:normal;color:#ff9a3c;font-weight:800}.gh-b-rk small{opacity:.65}.gh-b-rk.me{outline:1px solid var(--accent,#c8f060)}.gh-b-rk b{min-width:2em;text-align:right}
 </style>
 <link rel="stylesheet" href="velada-ui.css">
 <script src="velada-sfx.js"></script>
@@ -2389,15 +2390,28 @@ function renderBetCardF2(myName, myTeamIdx) {
     <div class="gh-acc-body">
       <div class="gh-bet-sub">Cada acierto suma <b>1 punto a tu equipo</b> en los duelos y <b>2 puntos</b> si apostás quién gana una ronda de todos los equipos. Tenés <b>1 minuto</b> desde que arranca la ronda.<br>
         ⚠️ Podés apostar al duelo de tu propio equipo, pero si lo perdés <b>se anulan solo los puntos de apuestas de esa ronda</b>; los de otras rondas se mantienen.<br>
-        🤝 Si el duelo termina en <b>empate</b>, la apuesta no suma ni resta.</div>
+        🤝 Si el duelo termina en <b>empate</b>, la apuesta no suma ni resta.<br>
+        🎯 Si acertás con el lado que eligió <b>el 25% o menos</b> de los apostadores (con 4+ apostando), ganás <b>+1 extra</b>. Arriesgar paga.</div>
       ${banner}
       ${resume}
       ${betFeedback.f2 ? `<div class="gh-bet-feedback${betFeedback.f2.startsWith('✓') ? '' : ' error'}">${escapeHtml(betFeedback.f2)}</div>` : ''}
       <div class="gh-b-list">${openRows || '<div class="gh-b-none" style="padding:0.6rem 0">Todavía no hay nada para apostar: las apuestas se abren al arrancar cada ronda.</div>'}</div>
       ${restSection}
+      ${typeof rankApostadoresHtml === "function" ? rankApostadoresHtml(myName) : ""}
       <div class="gh-bet-status" id="gh-bet-status-f2"></div>
     </div>
   </details>`;
+}
+
+function rankApostadoresHtml(myName) {
+  try {
+    const ap = Puntos.apostadores({ state: latestState, players: PLAYERS, teams: TEAMS, qldTeamPoints: latestState.qldTeamPoints || {}, teamIndexForPlayer: teamIndexForPlayer });
+    if (!ap.length) return '';
+    const rows = ap.slice(0, 5).map((x, i) => `<div class="gh-b-rk${x.name === myName ? ' me' : ''}"><i>${i === 0 ? '🔮' : i + 1}</i><span>${escapeHtml(String(x.name).split('/')[0])}</span>${x.racha >= 2 ? '<em>🔥' + x.racha + '</em>' : ''}<small>${x.hits}✓ ${x.misses}✕</small><b>${x.net > 0 ? '+' : ''}${x.net}</b></div>`).join('');
+    const yo = ap.findIndex(x => x.name === myName);
+    const mine = yo >= 5 ? `<div class="gh-b-rk me"><i>${yo + 1}</i><span>Vos</span><small>${ap[yo].hits}✓ ${ap[yo].misses}✕</small><b>${ap[yo].net > 0 ? '+' : ''}${ap[yo].net}</b></div>` : '';
+    return `<div class="gh-b-rank"><div class="gh-bet-sub" style="margin:.8rem 0 .4rem"><b>🔮 Mejores apostadores</b></div>${rows}${mine}</div>`;
+  } catch (e) { return ''; }
 }
 
 function wireBetCardF2(myName) {

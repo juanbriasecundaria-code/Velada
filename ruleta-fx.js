@@ -43,8 +43,9 @@
       const a0 = i * seg, a1 = (i + 1) * seg, mid = a0 + seg / 2, p1 = pt(r, a0), p2 = pt(r, a1);
       paths += '<path d="M ' + cx + ' ' + cy + ' L ' + p1.x.toFixed(2) + ' ' + p1.y.toFixed(2) + ' A ' + r + ' ' + r + ' 0 ' + ((a1 - a0) > 180 ? 1 : 0) + ' 1 ' + p2.x.toFixed(2) + ' ' + p2.y.toFixed(2) + ' Z" fill="url(#rfxg' + col(i) + ')" stroke="#f6e3a8" stroke-width="0.9"/>';
       const pg = pt(92.5, a0); pegs += '<circle cx="' + pg.x.toFixed(2) + '" cy="' + pg.y.toFixed(2) + '" r="1.8" fill="#fff3c4" stroke="#8a6a1f" stroke-width=".4"/>';
-      const tp = pt(textR, mid), label = String(names[i]).trim().split(/\s+/)[0], fs = Math.min(baseFont, 44 / Math.max(1, [...label].length * 0.62));
-      texts += '<text x="' + tp.x.toFixed(2) + '" y="' + tp.y.toFixed(2) + '" transform="rotate(' + (mid > 90 && mid < 270 ? mid + 180 : mid).toFixed(2) + ' ' + tp.x.toFixed(2) + ' ' + tp.y.toFixed(2) + ')" text-anchor="middle" dominant-baseline="middle" style="font-size:' + fs + 'px;font-weight:900;fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.65);stroke-width:1.1px;stroke-linejoin:round">' + esc(label) + '</text>';
+      const tp = pt(25, mid), label = String(names[i]).trim().split(/\s+/)[0], len = [...label].length;
+      const maxFs = Math.min(baseFont * 1.15, 2 * Math.PI * 60 / n * 0.5), fs = Math.max(5, Math.min(maxFs, 64 / Math.max(1, len * 0.6)));
+      texts += '<text x="' + tp.x.toFixed(2) + '" y="' + tp.y.toFixed(2) + '" transform="rotate(' + (mid - 90).toFixed(2) + ' ' + tp.x.toFixed(2) + ' ' + tp.y.toFixed(2) + ')" text-anchor="start" dominant-baseline="central" style="font-size:' + fs.toFixed(2) + 'px;font-weight:900;fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.7);stroke-width:1.2px;stroke-linejoin:round;letter-spacing:.2px">' + esc(label) + '</text>';
     }
     return defs + paths + pegs + texts + '<circle cx="100" cy="100" r="96" fill="none" stroke="#f6e3a8" stroke-width="1.6"/>';
   }

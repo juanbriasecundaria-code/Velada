@@ -8378,10 +8378,14 @@ function showRoundIntro(phase, round) {
   requestAnimationFrame(() => ov.classList.add('show'));
 
   broadcastRoundIntro({ type: 'show', phase: phase, round: roundNum, label: phaseLabel, cards: cardsData, resting: restingNames });
+  try {
+    if (localStorage.getItem('ndj_bet_auto') === '1' && (phase === 'f1' || phase === 'f2') && typeof openBetsForRound === 'function') openBetsForRound(phase, roundNum);
+  } catch (e) {}
 
   const close = () => {
     ov.classList.remove('show'); setTimeout(() => ov.remove(), 350);
     broadcastRoundIntro({ type: 'close' });
+    try { if (localStorage.getItem('ndj_bet_auto') === '1' && typeof closeAllBetWindows === 'function') closeAllBetWindows(true); } catch (e) {}
   };
   ov.querySelector('.ri-close').onclick = close;
   ov.onclick = (e) => { if (e.target === ov) close(); };

@@ -1863,7 +1863,17 @@ function clFinish(p, reason, silent) {
     if (cl.rnd >= clMax()) {
       cl.over = true;
       final = { a: cl.tot.a, b: cl.tot.b, ra: cl.per.filter(x => x.winner === 'a').length, rb: cl.per.filter(x => x.winner === 'b').length };
-    } else { cl.rnd++; cl.rem = cl.pool.map(c => c.k); cl.cur = { a: 0, b: 0 }; }
+    } else {
+      cl.rnd++; cl.cur = { a: 0, b: 0 };
+      // cada ronda trae 30 cartas nuevas (sin repetir las de rondas anteriores); si no alcanzan, se reutilizan
+      let fresh = availableCards().filter(c => !cl.pool.some(o => o.k === keyOf(c)));
+      for (let i = fresh.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [fresh[i], fresh[j]] = [fresh[j], fresh[i]]; }
+      fresh = fresh.slice(0, CLASSIC_CARDS);
+      if (fresh.length >= 6) {
+        fresh.forEach(c => used.add(keyOf(c))); saveUsed();
+        cl.pool = fresh.map(cardRef); cl.rem = fresh.map(keyOf);
+      } else cl.rem = cl.pool.map(c => c.k);
+    }
   }
   st.play = null; st.phase = 'summary';
   st.sum = { team, ok: p.ok, pass: p.pass, reason, result, classic: true, final };
