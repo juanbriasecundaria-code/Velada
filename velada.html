@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script src="aviso.js?v=20261213"></script>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -7705,8 +7706,7 @@ function nsRender() {
     </div>`;
   } catch (e) { if (bar) bar.style.display = 'none'; }
 }
-setInterval(nsRender, 3000);
-setTimeout(nsRender, 1500);
+if (typeof setInterval === 'function') { setInterval(nsRender, 3000); setTimeout(nsRender, 1500); }
 
 function openFixtureCfg() {
   const locked = Object.keys(state.f2 || {}).length || (typeof hasCommonRoundResults === 'function' && hasCommonRoundResults());
