@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Estadísticas — La Velada del Año</title>
+<title>La Velada del Año — Mi celu</title>
 <script src="puntos.js?v=20261129c"></script>
 <script src="fases-view.js?v=20261211r"></script>
 <meta name="theme-color" content="#c8f060">
@@ -706,6 +706,9 @@ a[href*="buzzer"],a[href*="index.html"][class*="buzz"]{box-shadow:0 10px 30px -1
 .yo-sec{display:contents}
 #app[data-yo="ind"] .yo-grp,#app[data-yo="grp"] .yo-ind{display:none!important}
 .yo-empty-t{font-size:13px;color:var(--muted);line-height:1.5;margin-top:.4rem}
+  .gt-go{display:inline-block;margin-top:1.6rem;padding:1rem 2.6rem;border-radius:99px;background:var(--accent,#c8f060);color:#0a0a0e;font-weight:900;font-size:1.15rem;text-decoration:none;box-shadow:0 8px 28px rgba(0,0,0,.4)}
+  .gt-go+.gt-ok{margin-top:1rem;background:transparent;color:inherit;border:1px solid rgba(255,255,255,.3)}
+  .gt-go.sm{margin-top:.7rem;padding:.6rem 1.4rem;font-size:.95rem}
 </style>
 <link rel="stylesheet" href="velada-ui.css">
 <script src="velada-sfx.js"></script>
@@ -729,7 +732,7 @@ a[href*="buzzer"],a[href*="index.html"][class*="buzz"]{box-shadow:0 10px 30px -1
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
-import { getFirestore, doc, onSnapshot, getDoc, setDoc, runTransaction } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, onSnapshot, getDoc, setDoc, runTransaction } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 import { getDatabase, ref as dbRef, onValue } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js';
 
 const firebaseConfig = {
@@ -741,7 +744,9 @@ const firebaseConfig = {
   appId: "1:92890914103:web:ab78f983eee410e6eb8eb2"
 };
 const app = initializeApp(firebaseConfig, 'guest');
-const db  = getFirestore(app);
+let db;
+try { db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); }
+catch (e) { db = getFirestore(app); }
 const fixtureApp = initializeApp({
   apiKey: 'AIzaSyB37WkRQqBWVYkZ84AE2u17pAOs_9ZCgCg',
   authDomain: 'guessmovie-905e2.firebaseapp.com',
@@ -1493,7 +1498,16 @@ function chequearTurno(myName, myIdx, teamIdx) {
   mostrarTurno(aviso);
 }
 
+function juegoLink(nombre) {
+  const n = String(nombre || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const mapa = [['blockbuster','blockbuster'],['reflejo','reflejos'],['deal','deal'],['rockola','rockola'],['bingo','bingo'],['ahorcado','ahorcado'],
+    ['palabras','palabras'],['time','timesup'],['erudito','erudito'],['carrera','carrera'],['guess','movies'],['movie','movies'],['pelicula','movies'],['argentinos','argentinos'],['100 ','argentinos'],['quien','quien']];
+  for (const [k, id] of mapa) if (n.includes(k)) return 'index.html?game=' + id;
+  return null;
+}
+
 function mostrarTurno(a) {
+  if (a.link === undefined) a.link = juegoLink(a.juego);
   let el = document.getElementById('gh-turno');
   if (!el) {
     el = document.createElement('div');
@@ -1507,6 +1521,7 @@ function mostrarTurno(a) {
     '<div class="gt-vs">vs</div>' +
     '<div class="gt-rival">' + escapeHtml(a.rival) + '</div>' +
     '<div class="gt-juego">' + escapeHtml(a.juego || '') + '</div>' +
+    (a.link ? '<a class="gt-go" href="' + a.link + '">▶ Ir al juego</a>' : '') +
     '<button class="gt-ok">Voy para allá</button>';
   el.classList.add('show');
   el.querySelector('.gt-ok').onclick = () => el.classList.remove('show');
@@ -1663,6 +1678,7 @@ function renderTurnAlert(myName, myIdx, teamIdx) {
       <div class="gt-lbl">👉 Te toca ahora</div>
       <div class="gt-vs">vs <b>${escapeHtml(n1.oppName)}</b></div>
       <div class="gt-game">${escapeHtml(n1.game)}</div>
+      ${juegoLink(n1.game) ? '<a class="gt-go sm" href="' + juegoLink(n1.game) + '">▶ Ir al juego</a>' : ''}
     </div>`;
   }
   if (teamIdx >= 0) {
@@ -1672,6 +1688,7 @@ function renderTurnAlert(myName, myIdx, teamIdx) {
         <div class="gt-lbl">👉 Le toca a tu equipo</div>
         <div class="gt-vs">vs <b>${escapeHtml(n2.oppName)}</b></div>
         <div class="gt-game">${escapeHtml(n2.game)}</div>
+        ${juegoLink(n2.game) ? '<a class="gt-go sm" href="' + juegoLink(n2.game) + '">▶ Ir al juego</a>' : ''}
       </div>`;
     }
   }
@@ -1683,6 +1700,7 @@ function renderTurnAlert(myName, myIdx, teamIdx) {
         <div class="gt-lbl">👉 ${nx.indiv ? 'Te toca ahora' : 'Le toca a tu equipo'} · ${escapeHtml(nx.phaseName)}</div>
         <div class="gt-vs">vs <b>${escapeHtml(nx.oppName)}</b></div>
         <div class="gt-game">${escapeHtml(nx.game)}</div>
+        ${juegoLink(nx.game) ? '<a class="gt-go sm" href="' + juegoLink(nx.game) + '">▶ Ir al juego</a>' : ''}
       </div>`;
     }
   }
@@ -1693,6 +1711,30 @@ function nocheAvanzada() {
   const jugados = F1_FIXTURE.filter(m => (latestState.f1||{})[m[0]+'-'+m[1]+'-'+m[2]]).length;
   return jugados >= Math.max(3, Math.floor(F1_FIXTURE.length * 0.4));
 }
+
+let _apAviso = null;
+function avisoApuestas() {
+  let ab = null;
+  [latestState.betWindow, latestState.betWindowF2].forEach(w => { if (betIsOpen(w)) ab = ab && ab.closesAt > (w.closesAt || 0) ? ab : w; });
+  let el = document.getElementById('gh-apbar');
+  if (!ab) { _apAviso = null; if (el) el.remove(); return; }
+  if (!el) {
+    el = document.createElement('div'); el.id = 'gh-apbar';
+    el.style.cssText = 'position:fixed;left:.6rem;right:.6rem;bottom:.8rem;z-index:9700;display:flex;align-items:center;gap:.7rem;padding:.8rem 1rem;border-radius:18px;background:#c8f060;color:#0a0a0e;font:800 1rem system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.45)';
+    el.innerHTML = '<span style="font-size:1.5rem">🃏</span><span style="flex:1">¡Apuestas abiertas!<br><small style="font-weight:700">Quedan <b id="gh-apsec" style="font-size:1.25rem">–</b> s</small></span><button id="gh-apgo" style="border:0;border-radius:99px;padding:.6rem 1.1rem;background:#0a0a0e;color:#c8f060;font-weight:900;font-size:.95rem">Apostar</button>';
+    document.body.appendChild(el);
+    el.querySelector('#gh-apgo').onclick = () => {
+      const d = document.querySelector('details[data-acc-key="bets-f2"], details[data-acc-key="bets-f1"]');
+      document.querySelectorAll('details[data-acc-key^="bets-"]').forEach(x => { x.open = true; });
+      if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+  }
+  const key = (ab.ts || 0) + '-' + (ab.round || 0) + (ab.common || '');
+  if (_apAviso !== key) { _apAviso = key; buzz([120, 80, 120]); try { sfxTurno(); } catch (e) {} }
+  const sec = ab.closesAt ? Math.max(0, Math.ceil((ab.closesAt - Date.now()) / 1000)) : null;
+  const s = el.querySelector('#gh-apsec'); if (s) { s.textContent = sec == null ? '—' : sec; s.style.color = sec != null && sec <= 10 ? '#c0182a' : ''; }
+}
+setInterval(() => { try { avisoApuestas(); } catch (e) {} }, 1000);
 
 function apuestasAbiertas() {
   const bw = latestState.betWindow || {};
@@ -2211,7 +2253,7 @@ function myBetTallyF2(myName) {
     if (key.indexOf('g:') === 0) {
       const w = Puntos.ganadoresRondaGrupal(latestState, key.slice(2), TEAMS);
       if (!w) { pending++; return; }
-      if (w.indexOf(b) >= 0) { hits++; points += Puntos.groupBetHitPts(TEAMS.length); rPts[key] = (rPts[key] || 0) + Puntos.groupBetHitPts(TEAMS.length); }
+      if (w.indexOf(b) >= 0) { const gp = Puntos.groupBetHitPts(TEAMS.length) + Puntos.riskBonus(bets[key], b); hits++; points += gp; rPts[key] = (rPts[key] || 0) + gp; }
       else { misses++; if (b === myTeamIdx) rBlown[key] = true; }
       return;
     }
@@ -2221,7 +2263,7 @@ function myBetTallyF2(myName) {
     const p = key.split('-').map(Number);
     const own = (p[1] === myTeamIdx || p[2] === myTeamIdx);
     const rk = 'r' + p[0];
-    if (res.winner === b) { hits++; points += 1; rPts[rk] = (rPts[rk] || 0) + 1; }
+    if (res.winner === b) { const dp = 1 + Puntos.riskBonus(bets[key], b); hits++; points += dp; rPts[rk] = (rPts[rk] || 0) + dp; }
     else { misses++; if (own) rBlown[rk] = true; }
   });
   let lost = 0;
@@ -2290,7 +2332,7 @@ function renderBetCardF2(myName, myTeamIdx) {
       let mk;
       if (w) {
         if (typeof mine !== 'number') mk = '<span class="gh-b-none">sin apuesta</span>';
-        else if (w.indexOf(mine) >= 0) mk = '<span class="gh-b-hit" aria-label="Acertaste">✓ +' + Puntos.groupBetHitPts(TEAMS.length) + '</span>';
+        else if (w.indexOf(mine) >= 0) mk = '<span class="gh-b-hit" aria-label="Acertaste">✓ +' + (Puntos.groupBetHitPts(TEAMS.length) + Puntos.riskBonus(bets[key], mine)) + (Puntos.riskBonus(bets[key], mine) ? ' 🎯' : '') + '</span>';
         else mk = mine === myTeamIdx ? '<span class="gh-b-blown">✕ perdiste el tuyo</span>' : '<span class="gh-b-miss">✕</span>';
       } else {
         mk = '<span class="gh-b-locked">🔒' + (typeof mine === 'number' ? ' ' + escapeHtml(shortT(TEAMS[mine])) : '') + '</span>';
@@ -3518,6 +3560,11 @@ onSnapshot(doc(db, 'ndj', 'photos'), (snap) => {
 if(!window.VeladaSFX) return;
 var V=window.VeladaSFX;
 window.sfxTurno=function(){V.ding()};})();
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
 </script>
 </body>
 </html>

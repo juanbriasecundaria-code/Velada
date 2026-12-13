@@ -11,6 +11,18 @@
   };
   var BET_GROUP_IDS = ['guess', 'argentinos', 'qld'];
   function groupBetHitPts(nTeams) { return nTeams >= 3 ? 2 : 1; }
+  // Premio por arriesgar: si acertás con una opción que eligió ≤25% de los apostadores (y apostaron 4+), +1 extra.
+  function riskBonus(betsOfKey, pick) {
+    if (!betsOfKey || typeof pick !== 'number') return 0;
+    const v = Object.keys(betsOfKey).map(k => betsOfKey[k]).filter(x => typeof x === 'number');
+    if (v.length < 4) return 0;
+    const share = v.filter(x => x === pick).length / v.length;
+    return share <= 0.25 ? 1 : 0;
+  }
+  function riskShare(betsOfKey, pick) {
+    const v = Object.keys(betsOfKey || {}).map(k => betsOfKey[k]).filter(x => typeof x === 'number');
+    return v.length ? Math.round(100 * v.filter(x => x === pick).length / v.length) : 0;
+  }
   function ganadoresRondaGrupal(state, id, teams, qldPoints) {
     state = state || {}; teams = teams || [];
     var ov = state.commonCellPts || {}, qld = qldPoints || state.qldTeamPoints || {}, qldOv = state.qldOverride || {};
@@ -105,7 +117,7 @@
 
   function betStatsF2(state, name, tIdx, TEAMS, QLD_POINTS) {
     const betsF2 = state.betsF2 || {}, f2 = state.f2 || {};
-    const rWon = {}, rBlown = {};
+    const rWon = {}, rBlown = {}, order = [];
     let hits = 0, misses = 0;
     Object.keys(betsF2).forEach(key => {
       const b = betsF2[key] && betsF2[key][name];
@@ -113,20 +125,25 @@
       if (key.indexOf('g:') === 0) {
         const w = ganadoresRondaGrupal(state, key.slice(2), TEAMS, QLD_POINTS);
         if (!w) return;
-        if (w.indexOf(b) >= 0) { hits++; rWon[key] = (rWon[key] || 0) + groupBetHitPts(TEAMS.length); }
-        else { misses++; if (b === tIdx) rBlown[key] = true; }
+        if (w.indexOf(b) >= 0) { hits++; rWon[key] = (rWon[key] || 0) + groupBetHitPts(TEAMS.length) + riskBonus(betsF2[key], b); order.push([key, true]); }
+        else { misses++; order.push([key, false]); if (b === tIdx) rBlown[key] = true; }
         return;
       }
       const res = f2[key];
       if (!res || res.winner === 'empate') return;
       const parts = key.split('-').map(Number);
       const rk = 'r' + parts[0];
-      if (b === res.winner) { hits++; rWon[rk] = (rWon[rk] || 0) + 1; }
-      else { misses++; if (parts[1] === tIdx || parts[2] === tIdx) rBlown[rk] = true; }
+      if (b === res.winner) { hits++; rWon[rk] = (rWon[rk] || 0) + 1 + riskBonus(betsF2[key], b); order.push([key, true]); }
+      else { misses++; order.push([key, false]); if (parts[1] === tIdx || parts[2] === tIdx) rBlown[rk] = true; }
     });
     let net = 0, lost = 0;
     Object.keys(rWon).forEach(rk => { if (rBlown[rk]) lost += rWon[rk]; else net += rWon[rk]; });
-    return { net: net, lost: lost, hits: hits, misses: misses };
+    // racha: aciertos seguidos (en el orden de rondas) y mejor racha
+    const rn = k => k.indexOf('g:') === 0 ? 1000 + (order.findIndex(o => o[0] === k)) : (Number(k.split('-')[0]) || 0) * 10;
+    order.sort((a, b) => rn(a[0]) - rn(b[0]));
+    let racha = 0, mejor = 0;
+    order.forEach(o => { if (o[1]) { racha++; if (racha > mejor) mejor = racha; } else racha = 0; });
+    return { net: net, lost: lost, hits: hits, misses: misses, racha: racha, mejor: mejor };
   }
 
   function apostadores(ctx) {
@@ -145,12 +162,12 @@
       root.FasesView.extras(st).forEach(p => {
         const m = root.FasesView.betStats(p, st, PLAYERS, TEAMS);
         Object.keys(m).forEach(who => {
-          const r = by[who] = by[who] || { net: 0, lost: 0, hits: 0, misses: 0 };
+          const r = by[who] = by[who] || { net: 0, lost: 0, hits: 0, misses: 0, racha: 0, mejor: 0 };
           r.net += m[who].net; r.lost += m[who].lost; r.hits += m[who].hits; r.misses += m[who].misses;
         });
       });
     }
-    return Object.keys(by).map(n => ({ name: n, net: by[n].net, lost: by[n].lost, hits: by[n].hits, misses: by[n].misses }))
+    return Object.keys(by).map(n => ({ name: n, net: by[n].net, lost: by[n].lost, hits: by[n].hits, misses: by[n].misses, racha: by[n].racha || 0, mejor: by[n].mejor || 0 }))
       .sort((a, b) => b.net - a.net || b.hits - a.hits || a.misses - b.misses || String(a.name).localeCompare(String(b.name)));
   }
 
@@ -280,5 +297,5 @@
   return pts;
   }
 
-  root.Puntos = { jugadores: jugadores, equipos: equipos, version: 3, ganadoresRondaGrupal: ganadoresRondaGrupal, groupBetHitPts: groupBetHitPts, apostadores: apostadores, BET_GROUP_IDS: BET_GROUP_IDS };
+  root.Puntos = { jugadores: jugadores, equipos: equipos, version: 3, ganadoresRondaGrupal: ganadoresRondaGrupal, groupBetHitPts: groupBetHitPts, riskBonus: riskBonus, riskShare: riskShare, apostadores: apostadores, BET_GROUP_IDS: BET_GROUP_IDS };
 })(typeof window !== 'undefined' ? window : globalThis);

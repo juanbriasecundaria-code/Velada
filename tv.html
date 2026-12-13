@@ -1128,6 +1128,7 @@ body #tv-audio-unlock{top:auto!important;left:50%!important;right:auto!important
 </style>
 <link rel="stylesheet" href="velada-ui.css">
 <script src="velada-sfx.js"></script>
+<script src="ruleta-fx.js?v=20261213a"></script>
 </head>
 <body>
 
@@ -1260,10 +1261,12 @@ body #tv-audio-unlock{top:auto!important;left:50%!important;right:auto!important
       <div class="tv-ruleta-pointer"></div>
       <div class="tv-ruleta-wheel-outer">
         <svg id="tv-ruleta-wheel-svg" class="tv-ruleta-wheel-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div id="tv-ruleta-lights" style="position:absolute;inset:0"></div>
       </div>
       <div class="tv-ruleta-hub">🎰</div>
     </div>
     <div class="tv-ruleta-result-name" id="tv-ruleta-result-name">&nbsp;</div>
+    <div id="tv-ruleta-reel" hidden></div>
     <div class="tv-ruleta-card" id="tv-ruleta-card"></div>
   </div>
 </div>
@@ -2825,38 +2828,7 @@ let _tvRuletaBusy = false;
 const TV_RULETA_SPIN_MS = 3700;
 
 function tvBuildRuletaWheelSVG(names) {
-  const n = names.length;
-  const cx = 100, cy = 100, r = 96;
-  const seg = 360 / n;
-  const palette = ['#263249', '#3b2e4a', '#273b50', '#382e48'];
-  const baseFontSize = n > 12 ? 9 : n > 9 ? 10.5 : n > 7 ? 11.5 : n > 5 ? 13 : 15;
-  const textR = 71;
-  const pt = function (radius, angleDeg) {
-    const rad = angleDeg * Math.PI / 180;
-    return { x: cx + radius * Math.sin(rad), y: cy - radius * Math.cos(rad) };
-  };
-  const esc = function (s) {
-    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  };
-  let paths = '', texts = '';
-  for (let i = 0; i < n; i++) {
-    const start = i * seg, end = (i + 1) * seg, mid = start + seg / 2;
-    const p1 = pt(r, start), p2 = pt(r, end);
-    const largeArc = (end - start) > 180 ? 1 : 0;
-    const fill = palette[i % palette.length];
-    paths += '<path d="M ' + cx + ' ' + cy + ' L ' + p1.x.toFixed(2) + ' ' + p1.y.toFixed(2)
-      + ' A ' + r + ' ' + r + ' 0 ' + largeArc + ' 1 ' + p2.x.toFixed(2) + ' ' + p2.y.toFixed(2)
-      + ' Z" fill="' + fill + '" stroke="rgba(231,206,150,0.55)" stroke-width="0.75"/>';
-    const tp = pt(textR, mid);
-    const label = String(names[i]).trim().split(/\s+/)[0];
-    const fontSize = Math.min(baseFontSize, 43 / Math.max(1, [...label].length * 0.62));
-    const short = esc(label);
-    texts += '<text x="' + tp.x.toFixed(2) + '" y="' + tp.y.toFixed(2) + '" transform="rotate(' + (mid > 90 && mid < 270 ? mid + 180 : mid).toFixed(2)
-      + ' ' + tp.x.toFixed(2) + ' ' + tp.y.toFixed(2) + ')" text-anchor="middle" dominant-baseline="middle" '
-      + 'style="font-size:' + fontSize + 'px;font-weight:850;fill:#fff8e8;paint-order:stroke;stroke:rgba(6,11,24,0.55);stroke-width:0.75px;stroke-linejoin:round;letter-spacing:0px">' + short + '</text>';
-  }
-  return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="rgba(246,218,152,0.7)" stroke-width="1"/>'
-    + paths + texts;
+  return RuletaFX.wheelInner(names);
 }
 
 function tvRuletaReset() {
@@ -2868,6 +2840,8 @@ function tvRuletaReset() {
   if (svg) { svg.style.transition = 'none'; svg.style.transform = 'rotate(0deg)'; }
   if (nameEl) { nameEl.classList.remove('show'); nameEl.innerHTML = '&nbsp;'; }
   if (cardEl) { cardEl.className = 'tv-ruleta-card'; cardEl.innerHTML = ''; }
+  const rl0 = document.getElementById('tv-ruleta-reel'); if (rl0) rl0.hidden = true;
+  const tvBox0 = document.querySelector('#tv-ruleta-overlay .tv-ruleta-box'); if (tvBox0) tvBox0.classList.remove('compact');
   _tvRuletaBusy = false;
 }
 
@@ -2889,6 +2863,12 @@ function tvShowRuleta(payload) {
     nameEl.classList.remove('show'); nameEl.innerHTML = '&nbsp;';
     cardEl.className = 'tv-ruleta-card'; cardEl.innerHTML = '';
     ov.classList.add('open');
+    const lightsEl = document.getElementById('tv-ruleta-lights'); if (lightsEl) lightsEl.innerHTML = RuletaFX.lights(24);
+    const reelEl0 = document.getElementById('tv-ruleta-reel'); if (reelEl0) reelEl0.hidden = true;
+    const wheelBox = svg.parentElement; wheelBox.classList.add('rfx-spinning');
+    const ptr = document.querySelector('#tv-ruleta-overlay .tv-ruleta-pointer');
+    let el = 0, td = 60;
+    (function tk(){ RuletaFX.tickPointer(ptr); el += td; td *= 1.09; if (el < TV_RULETA_SPIN_MS - 200) setTimeout(tk, td); })();
 
     const n = roster.length;
     const seg = 360 / n;
@@ -2905,10 +2885,16 @@ function tvShowRuleta(payload) {
     });
 
     setTimeout(function () {
+      wheelBox.classList.remove('rfx-spinning');
+      const tvBox = document.querySelector('#tv-ruleta-overlay .tv-ruleta-box'); if (tvBox) tvBox.classList.add('compact');
       nameEl.textContent = String(roster[idx]);
       nameEl.classList.add('show');
       if (payload.como) {
-        setTimeout(function () { tvShowRuletaCard(payload.como); }, 550);
+        setTimeout(function () {
+          RuletaFX.reel(document.getElementById('tv-ruleta-reel'), payload.reel || [], payload.como.emoji, 1500, function () {
+            setTimeout(function () { tvShowRuletaCard(payload.como); }, 450);
+          });
+        }, 550);
       }
     }, TV_RULETA_SPIN_MS);
   } catch (e) { console.warn('tvShowRuleta:', e); }
@@ -2919,7 +2905,9 @@ function tvShowRuletaCard(cm) {
   if (!cardEl) return;
   const kindLabel = cm.kind === 'bueno' ? 'Comodín a favor' : 'Comodín en contra';
   cardEl.className = 'tv-ruleta-card show ' + (cm.kind === 'bueno' ? 'good' : 'bad');
-  cardEl.innerHTML = '<div class="rc-emoji">' + (cm.emoji || '🎰') + '</div>'
+  const rl = document.getElementById('tv-ruleta-reel'); if (rl) rl.hidden = true;
+  try { RuletaFX.burst(cm.kind, document.querySelector('#tv-ruleta-overlay .tv-ruleta-box')); } catch (e) {}
+  cardEl.innerHTML = (cm.rare ? '<div class="rfx-rare">✨ Raro</div>' : '') + '<div class="rc-emoji">' + (cm.emoji || '🎰') + '</div>'
     + '<div class="rc-kind">' + kindLabel + '</div>'
     + '<div class="rc-name">' + (cm.name || '') + '</div>'
     + '<div class="rc-desc">' + (cm.desc || '') + '</div>';

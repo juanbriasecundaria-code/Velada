@@ -80,7 +80,9 @@
       +'<button class="fixture-edit-toggle" style="'+st+'" title="Mover a una posición" onclick="event.stopPropagation();movePhaseRoundTo('+ph+','+round+')">⇅</button>'
       +'</span>';
   };
-  window.BET_WINDOW_MS=60000;
+  try{Object.defineProperty(window,'BET_WINDOW_MS',{configurable:true,get:function(){var n=0;try{n=parseInt(localStorage.getItem('ndj_bet_secs'),10);}catch(e){}return (n>=15&&n<=300?n:60)*1000;}});}catch(e){window.BET_WINDOW_MS=60000;}
+  window.setBetSecs=function(v){try{localStorage.setItem('ndj_bet_secs',String(parseInt(v,10)||60));}catch(e){}if(typeof showToast==='function')showToast('⏱','Las apuestas durarán '+(parseInt(v,10)||60)+' s',true);};
+  window.betSecsSelect=function(){var cur=BET_WINDOW_MS/1000;return '<span style="display:inline-block;margin:.3rem 0">⏱ Duran <select onchange="setBetSecs(this.value)" style="background:var(--surface2,#222);color:inherit;border:1px solid var(--border,#444);border-radius:8px;padding:2px 6px">'+[30,45,60,90,120,180].map(function(n){return '<option value="'+n+'"'+(n===cur?' selected':'')+'>'+n+' s</option>';}).join('')+'</select></span><br>';};
   window.BET_GROUP_NAMES={guess:'Guess Movies/Songs',argentinos:'100 Argentinos Dicen',qld:'¿Quién lo dijo?'};
   window.betCountdownSpan=function(bw){
     return bw&&bw.open&&bw.closesAt?' <b data-bet-countdown="'+bw.closesAt+'" style="color:var(--gold)">⏱ '+Math.max(0,Math.ceil((bw.closesAt-Date.now())/1000))+' s</b>':'';

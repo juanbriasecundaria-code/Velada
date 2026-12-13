@@ -8,6 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>La Velada del Año</title>
 <script src="puntos.js?v=20261129c"></script>
+<script src="ruleta-fx.js?v=20261213a"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
@@ -6077,7 +6078,36 @@ const COMODINES_DEFAULT = [
     desc:'Tu próximo bonus no cuenta.', when:'bonus', delta:-1 },
   { key:'donacion',      kind:'malo',  emoji:'🤝', name:'Donación Forzada',
     desc:'Le regalás 1 punto al último de la tabla.', when:'donate', delta:1 },
+  { key:'jackpot',       kind:'bueno', emoji:'💎', name:'Jackpot', since:2, peso:0.5,
+    desc:'Tu próxima victoria vale 5 en vez de 3.', when:'win', delta:2 },
+  { key:'bonus_dorado',  kind:'bueno', emoji:'🏅', name:'Bonus Dorado', since:2, peso:0.6,
+    desc:'Tu próximo bonus vale 3 en vez de 1.', when:'bonus', delta:2 },
+  { key:'salvavidas',    kind:'bueno', emoji:'🛟', name:'Salvavidas', since:2, peso:0.6,
+    desc:'Tu próxima derrota te da 2 puntos igual.', when:'lose', delta:2 },
+  { key:'lluvia',        kind:'bueno', emoji:'🌧️', name:'Lluvia de Puntos', since:2, peso:0.35,
+    desc:'+2 puntos, ya mismo. ¡Qué suerte!', when:'now', delta:2 },
+  { key:'maldicion',     kind:'malo',  emoji:'🕷️', name:'Maldición', since:2, peso:0.5,
+    desc:'Tu próxima victoria vale solo 1 en vez de 3.', when:'win', delta:-2 },
+  { key:'multa',         kind:'malo',  emoji:'🚨', name:'Multa', since:2, peso:0.35,
+    desc:'−2 puntos, ya mismo. Pagá la multa.', when:'now', delta:-2 },
+  { key:'derrota_amarga',kind:'malo',  emoji:'🥀', name:'Derrota Amarga', since:2, peso:0.7,
+    desc:'Si perdés la próxima, además te descuentan 1 punto.', when:'lose', delta:-1 },
 ];
+const COMODINES_VER = 2;
+let _comoVer0 = 0; try { _comoVer0 = +localStorage.getItem('ndj_comodines_ver') || 0; } catch (e) {}
+function mergeNewComodines() {
+  if (_comoVer0 >= COMODINES_VER) return false;
+  let changed = false;
+  COMODINES_DEFAULT.forEach(d => { if ((d.since || 0) > _comoVer0 && !COMODINES.some(c => c.key === d.key)) { COMODINES.push(JSON.parse(JSON.stringify(d))); changed = true; } });
+  try { localStorage.setItem('ndj_comodines_ver', String(COMODINES_VER)); } catch (e) {}
+  return changed;
+}
+function pickComodin() {
+  const tot = COMODINES.reduce((a, c) => a + (c.peso > 0 ? c.peso : 1), 0);
+  let x = Math.random() * tot;
+  for (const c of COMODINES) { x -= (c.peso > 0 ? c.peso : 1); if (x <= 0) return c; }
+  return COMODINES[COMODINES.length - 1];
+}
 let COMODINES = JSON.parse(JSON.stringify(COMODINES_DEFAULT));
 function comodinByKey(k) { return COMODINES.find(c => c.key === k) || null; }
 
@@ -6094,6 +6124,7 @@ function loadComodinesConfig() {
       if (Array.isArray(parsed) && parsed.length) COMODINES = parsed;
     }
   } catch(e) {}
+  mergeNewComodines();
   function tryFbLoad() {
     if (window._fbReady && window._fbRead) {
       window._fbRead('comodines').then(data => {
@@ -6102,7 +6133,8 @@ function loadComodinesConfig() {
             const parsed = JSON.parse(data);
             if (Array.isArray(parsed) && parsed.length) {
               COMODINES = parsed;
-              localStorage.setItem('ndj_comodines', data);
+              if (mergeNewComodines()) saveComodinesConfig();
+              localStorage.setItem('ndj_comodines', JSON.stringify(COMODINES));
               renderReglas();
             }
           } catch(e) { console.warn('Error al parsear comodines de Firebase:', e); }
@@ -8440,7 +8472,7 @@ function renderBetControl() {
     body = `
       ${doneTxt}
       <div style="font-size:12px;color:var(--muted);margin:0.5rem 0 0.7rem;line-height:1.5">
-        Apuestas cerradas. Al abrirlas van a corresponder a la <b style="color:var(--gold)">Ronda ${nextR}</b>${
+        ${typeof betSecsSelect==='function'?betSecsSelect():''}Apuestas cerradas. Al abrirlas van a corresponder a la <b style="color:var(--gold)">Ronda ${nextR}</b>${
           bw.round === nextR && prog.total ? ` (${prog.done}/${prog.total} duelos jugados)` : ''}.
       </div>
       <button onclick="openBets()" style="width:100%;padding:0.8rem;border-radius:var(--radius);border:1.5px solid var(--success);background:rgba(78,203,126,0.12);color:var(--success);font-family:inherit;font-size:14px;font-weight:800;cursor:pointer">🔓 Abrir apuestas · Ronda ${nextR}</button>`;
@@ -8518,7 +8550,7 @@ function renderBetControlF2() {
     body = `
       ${doneTxt}
       <div style="font-size:12px;color:var(--muted);margin:0.5rem 0 0.7rem;line-height:1.5">
-        Apuestas cerradas. Al abrirlas van a corresponder a la <b style="color:var(--info)">Ronda ${nextR}</b>${
+        ${typeof betSecsSelect==='function'?betSecsSelect():''}Apuestas cerradas. Al abrirlas van a corresponder a la <b style="color:var(--info)">Ronda ${nextR}</b>${
           bw.round === nextR && prog.total ? ` (${prog.done}/${prog.total} duelos jugados)` : ''}.
       </div>
       <button onclick="openBetsF2()" style="width:100%;padding:0.8rem;border-radius:var(--radius);border:1.5px solid var(--success);background:rgba(78,203,126,0.12);color:var(--success);font-family:inherit;font-size:14px;font-weight:800;cursor:pointer">🔓 Abrir apuestas · Ronda ${nextR}</button>`;
@@ -8587,35 +8619,7 @@ let _wheelRot = 0;
 const RULETA_SPIN_MS = 3700;
 
 function buildWheelSVG(names) {
-  const n = names.length;
-  const cx = 100, cy = 100, r = 96;
-  const seg = 360 / n;
-  const palette = ['#263249', '#3b2e4a', '#273b50', '#382e48'];
-  const baseFontSize = n > 12 ? 9 : n > 9 ? 10.5 : n > 7 ? 11.5 : n > 5 ? 13 : 15;
-  const textR = 71;
-  const pt = (radius, angleDeg) => {
-    const rad = angleDeg * Math.PI / 180;
-    return { x: cx + radius * Math.sin(rad), y: cy - radius * Math.cos(rad) };
-  };
-  const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  let paths = '', texts = '';
-  for (let i = 0; i < n; i++) {
-    const start = i * seg, end = (i + 1) * seg, mid = start + seg / 2;
-    const p1 = pt(r, start), p2 = pt(r, end);
-    const largeArc = (end - start) > 180 ? 1 : 0;
-    const fill = palette[i % palette.length];
-    paths += `<path d="M ${cx} ${cy} L ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)} Z" fill="${fill}" stroke="rgba(231,206,150,0.55)" stroke-width="0.75"/>`;
-    const tp = pt(textR, mid);
-    const label = String(names[i]).trim().split(/\s+/)[0];
-    const maxTextLength = 43;
-    const fontSize = Math.min(baseFontSize, maxTextLength / Math.max(1, [...label].length * 0.62));
-    const short = esc(label);
-    texts += `<text x="${tp.x.toFixed(2)}" y="${tp.y.toFixed(2)}" transform="rotate(${(mid > 90 && mid < 270 ? mid + 180 : mid).toFixed(2)} ${tp.x.toFixed(2)} ${tp.y.toFixed(2)})" text-anchor="middle" dominant-baseline="middle" style="font-size:${fontSize}px;font-weight:850;fill:#fff8e8;paint-order:stroke;stroke:rgba(6,11,24,0.55);stroke-width:0.75px;stroke-linejoin:round;letter-spacing:0px">${short}</text>`;
-  }
-  return `<svg id="ruleta-wheel-svg" class="ruleta-wheel-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(246,218,152,0.7)" stroke-width="1"/>
-    ${paths}${texts}
-  </svg>`;
+  return `<svg id="ruleta-wheel-svg" class="ruleta-wheel-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">${RuletaFX.wheelInner(names)}</svg>`;
 }
 
 function openRuleta(phase) {
@@ -8639,10 +8643,12 @@ function openRuleta(phase) {
         <div class="ruleta-pointer"></div>
         <div class="ruleta-wheel-outer">
           ${buildWheelSVG(ROSTER)}
+          ${RuletaFX.lights(24)}
           <div class="ruleta-hub">🎰</div>
         </div>
       </div>
       <div class="ruleta-result-name" id="ruleta-result-name">&nbsp;</div>
+      <div id="ruleta-reel" hidden></div>
       <div class="ruleta-card" id="ruleta-card"></div>
       <button class="ruleta-go" id="ruleta-go" onclick="spinRuleta()">🎰 Girar</button>
     </div>`;
@@ -8683,7 +8689,7 @@ function spinRuleta() {
   const n = ROSTER.length;
   const idx = Math.floor(Math.random() * n);
   const chosen = ROSTER[idx];
-  const como   = COMODINES[Math.floor(Math.random() * COMODINES.length)];
+  const como   = pickComodin();
   const seg = 360 / n;
   const mid = idx * seg + seg / 2;
 
@@ -8692,7 +8698,8 @@ function spinRuleta() {
     phase: _ruletaPhase,
     roster: ROSTER,
     idx,
-    como: { emoji: como.emoji, kind: como.kind, name: como.name, desc: como.desc }
+    como: { emoji: como.emoji, kind: como.kind, name: como.name, desc: como.desc, rare: (como.peso > 0 && como.peso < 1) },
+    reel: COMODINES.map(c => c.emoji)
   });
 
   const targetMod  = ((360 - mid) % 360 + 360) % 360;
@@ -8702,10 +8709,12 @@ function spinRuleta() {
   const extraSpins = 4 + Math.floor(Math.random() * 2);
   _wheelRot += delta + 360 * extraSpins;
   svg.style.transform = `rotate(${_wheelRot}deg)`;
+  const wheelBox = svg.parentElement; wheelBox.classList.add('rfx-spinning');
+  const ptr = document.querySelector('#ruleta-overlay .ruleta-pointer');
 
   let elapsed = 0, tickDelay = 60;
   const doTick = () => {
-    try { ruletaTick(); } catch (e) {}
+    try { ruletaTick(); RuletaFX.tickPointer(ptr); } catch (e) {}
     elapsed += tickDelay;
     tickDelay *= 1.09;
     if (elapsed < RULETA_SPIN_MS - 200) setTimeout(doTick, tickDelay);
@@ -8714,9 +8723,13 @@ function spinRuleta() {
 
   setTimeout(() => {
     try { ruletaLand(); } catch (e) {}
+    wheelBox.classList.remove('rfx-spinning');
     nameEl.textContent = chosen;
     nameEl.classList.add('show');
-    setTimeout(() => revealComodin(chosen, como), 550);
+    setTimeout(() => {
+      const reelEl = document.getElementById('ruleta-reel');
+      RuletaFX.reel(reelEl, COMODINES.map(c => c.emoji), como.emoji, 1500, () => setTimeout(() => revealComodin(chosen, como), 450));
+    }, 550);
   }, RULETA_SPIN_MS);
 }
 function revealComodin(player, cm) {
@@ -8726,7 +8739,10 @@ function revealComodin(player, cm) {
   const goBtn  = document.getElementById('ruleta-go');
   if (!cardEl) return;
   cardEl.className = 'ruleta-card show ' + (cm.kind === 'bueno' ? 'good' : 'bad');
+  const reelEl = document.getElementById('ruleta-reel'); if (reelEl) reelEl.hidden = true;
+  try { RuletaFX.burst(cm.kind, document.querySelector('#ruleta-overlay .ruleta-box')); } catch (e) {}
   cardEl.innerHTML = `
+    ${cm.peso > 0 && cm.peso < 1 ? '<div class="rfx-rare">✨ Raro</div>' : ''}
     <div class="rc-emoji">${cm.emoji}</div>
     <div class="rc-kind">${cm.kind === 'bueno' ? 'Comodín a favor' : 'Comodín en contra'}</div>
     <div class="rc-name">${cm.name}</div>

@@ -11,6 +11,10 @@
   };
   var live = {};
   var sel = null;
+  var rotCur = null, rotAt = 0, rotIdx = -1, ROT_KEY = 'ndj_tv_rot_s';
+  var rotSecs = (function () { try { return +localStorage.getItem(ROT_KEY) || 20; } catch (e) { return 20; } })();
+  var rulesShown = {}, seenMatch = null, rulesTimer = null;
+  function effSel() { return sel === 'rotar' ? rotCur : sel; }
   var last = { sig: '', cur: '', liveSig: '' };
   var menuOpen = false;
 
@@ -65,8 +69,8 @@
 
   function compute(st) {
     var rules = rulesF2(), fx = fixture(st), tm = teams(st);
-    var gi = -1, auto = false;
-    if (sel === 'auto') {
+    var gi = -1, auto = false, S = effSel();
+    if (S === 'auto') {
       auto = true;
       var e = lastLiveEntry();
       if (e) gi = gameOfMatchId(fx, e.matchId);
@@ -75,7 +79,7 @@
           .sort(function (a, b) { return a[0] - b[0]; })[0];
         if (pend) gi = pend[3];
       }
-    } else if (sel) gi = findGame(rules, sel);
+    } else if (S) gi = findGame(rules, S);
     var r = rules[gi] || null;
     var entries = fx.filter(function (m) { return m[3] === gi; }).sort(function (a, b) { return a[0] - b[0]; });
     var res = function (m) { return (st.f2 || {})[m[0] + '-' + m[1] + '-' + m[2]]; };
@@ -100,6 +104,11 @@
       el = document.createElement('div'); el.id = 'tvj'; el.setAttribute('aria-live', 'polite');
       document.body.appendChild(el);
     }
+    if (!document.getElementById('tvj-back')) {
+      var bk = document.createElement('button'); bk.id = 'tvj-back'; bk.type = 'button'; bk.innerHTML = '⬅ Volver al marcador';
+      bk.onclick = function () { sel = null; ls(KEY, null); last.sig = ''; closeRules(); render(); };
+      document.body.appendChild(bk);
+    }
     return el;
   }
   function ensureBtn() {
@@ -117,22 +126,27 @@
     m.classList.toggle('on', menuOpen);
     if (!menuOpen) return;
     var rules = rulesF2();
-    var items = [{ k: null, t: '📊 Marcador general', s: 'La TV de siempre' }, { k: 'auto', t: '🔄 Automático', s: 'Sigue al juego que está sumando puntos' }];
+    var items = [{ k: null, t: '📊 Marcador general', s: 'La TV de siempre' }, { k: 'rotar', t: '🔁 Rotar pantallas', s: 'Marcador y juegos terminados, cada ' + rotSecs + ' s' }, { k: 'auto', t: '🔄 Automático', s: 'Sigue al juego que está sumando puntos' }, { k: 'apuestas', t: '🔮 Apuestas', s: 'Mejores apostadores y quién eligió a quién' }, { k: '__rules', t: '📜 Mostrar reglas ahora', s: 'Pantalla de reglas del juego en curso (10 s)' }];
     rules.forEach(function (r) { items.push({ k: r.name, t: (r.icon || '🎲') + ' ' + r.name, s: /rockola|bingo|ahorcado|deal or no deal|reflejos|blockbuster/i.test(r.name) ? 'Abre su pantalla propia' : '' }); });
+    var secs = [10, 20, 30, 60].map(function (n) { return '<button type="button" class="tvj-sec' + (rotSecs === n ? ' on' : '') + '" data-sec="' + n + '">' + n + ' s</button>'; }).join('');
     m.innerHTML = '<div class="tvj-mh">Qué proyecta esta pantalla</div>' + items.map(function (it, i) {
-      var on = (it.k == null && !sel) || (it.k != null && sel && norm(sel) === norm(it.k));
+      var on = (it.k == null && !sel) || (it.k != null && it.k !== '__rules' && sel && norm(sel) === norm(it.k));
       return '<button type="button" data-i="' + i + '" class="' + (on ? 'on' : '') + '">' + esc(it.t) + (it.s ? '<small>' + esc(it.s) + '</small>' : '') + '</button>';
-    }).join('');
-    Array.prototype.forEach.call(m.querySelectorAll('button'), function (btn) {
+    }).join('') + '<div class="tvj-mh" style="margin-top:.4rem">Cambiar cada…</div><div class="tvj-secs">' + secs + '</div>';
+    Array.prototype.forEach.call(m.querySelectorAll('button[data-sec]'), function (b) {
+      b.onclick = function (e) { e.stopPropagation(); rotSecs = +b.getAttribute('data-sec'); try { localStorage.setItem(ROT_KEY, String(rotSecs)); } catch (x) {} drawMenu(); };
+    });
+    Array.prototype.forEach.call(m.querySelectorAll('button[data-i]'), function (btn) {
       btn.onclick = function () {
         var it = items[+btn.getAttribute('data-i')];
+        if (it.k === '__rules') { menuOpen = false; drawMenu(); var cg = compute(readState()); if (cg.r) showRules(cg.r); else toast('Elegí un juego o esperá a que arranque uno'); return; }
         if (it.k && /rockola/i.test(it.k)) { location.href = 'rockola.html?tv'; return; }
         if (it.k && /bingo/i.test(it.k)) { location.href = 'bingo.html?tv'; return; }
         if (it.k && /ahorcado/i.test(it.k)) { location.href = 'ahorcado.html?tv'; return; }
         if (it.k && /deal or no deal/i.test(it.k)) { location.href = 'deal_or_no_deal.html?tv'; return; }
         if (it.k && /reflejos/i.test(it.k)) { location.href = 'reflejos_tv.html?tv'; return; }
         if (it.k && /blockbuster/i.test(it.k)) { location.href = 'blockbuster.html?tv'; return; }
-        sel = it.k; ls(KEY, it.k); menuOpen = false; drawMenu(); last.sig = ''; render();
+        sel = it.k; ls(KEY, it.k); menuOpen = false; drawMenu(); last.sig = ''; if (sel === 'rotar') { rotIdx = -1; rotAt = 0; rotTick(true); } else render();
         try { var u = new URL(location.href); u.searchParams.delete('juego'); history.replaceState(null, '', u); } catch (e) {}
       };
     });
@@ -176,19 +190,20 @@
     var st = readState();
     var btn = ensureBtn();
     var el = ensure();
-    if (!sel) {
+    if (!effSel()) {
       document.body.classList.remove('tvj-on'); el.innerHTML = ''; el.style.display = 'none'; last.sig = ''; return;
     }
+    if (effSel() === 'apuestas') { drawApuestas(st, el); return; }
     var D = compute(st);
     var lvl = D.live && D.live.marcador ? D.live.marcador : null;
     var sig = JSON.stringify([D.gi, D.cur, D.next, D.done.length, lvl, (st.f2 ? Object.keys(st.f2).length : 0), D.auto]);
     if (sig === last.sig) return;
-    var firstDraw = !last.sig; last.sig = sig;
+    var firstDraw = !last.sig; last.sig = sig; el.removeAttribute('data-sig');
 
     el.style.display = 'flex'; document.body.classList.add('tvj-on');
     if (D.gi < 0 || !D.r) {
       el.innerHTML = '<div class="tvj-empty"><div class="vu-kicker">Pantalla por juego</div><div class="tvj-big">' +
-        (D.auto ? 'Esperando que arranque un juego…' : 'No encuentro el juego “' + esc(sel) + '”') + '</div>' +
+        (D.auto ? 'Esperando que arranque un juego…' : 'No encuentro el juego “' + esc(effSel()) + '”') + '</div>' +
         '<div class="vu-sub">Usá el botón 🎯 para elegir otro, o volvé al marcador general.</div></div>';
       return;
     }
@@ -211,7 +226,7 @@
         }).join('') + '</div>';
     }
     var head = '<div class="tvj-top"><span class="vu-kicker">Fase grupal' + (c ? ' · Ronda ' + c[0] : '') + '</span>' +
-      (D.auto ? '<span class="vu-chip">🔄 automático</span>' : '') +
+      (D.auto ? '<span class="vu-chip">🔄 automático</span>' : (sel === 'rotar' ? '<span class="vu-chip">🔁 rotando</span>' : '')) +
       '<span class="vu-chip ' + (lvl ? 'acc live' : '') + '">' + (lvl ? '● en vivo' : c ? 'por empezar' : '🏁 terminado') + '</span></div>';
     var title = '<div class="tvj-game"><span class="tvj-ic">' + esc(r.icon || '🎲') + '</span><div class="tvj-gt"><h1 class="vu-title">' + esc(r.name) + '</h1>' +
       (r.format ? '<div class="vu-sub">' + esc(r.format) + '</div>' : '') + '</div>' + prog + '</div>';
@@ -288,7 +303,7 @@
       Promise.all([import(FB_V + 'firebase-app.js'), import(FB_V + 'firebase-database.js')]).then(function (m) {
         var app = m[0].initializeApp(FB_CFG, 'tvjuego');
         var d = m[1], db = d.getDatabase(app);
-        d.onValue(d.ref(db, 'velada/enVivo'), function (s) { live = s.val() || {}; render(); }, function () {});
+        d.onValue(d.ref(db, 'velada/enVivo'), function (s) { live = s.val() || {}; try { checkNewMatch(); } catch (e) {} render(); }, function () {});
       }).catch(function () {});
     } catch (e) {}
   }
@@ -393,12 +408,126 @@
     '.tvj-foot{margin-bottom:clamp(4.4rem,8vh,5.2rem)}' +
     '@media (prefers-reduced-motion:reduce){#tvj *,#tvj::before{animation:none!important}}';
   st.textContent += css2;
+  st.textContent += '' +
+    '#tvj-back{position:fixed;left:1rem;top:1rem;z-index:9250;display:none;padding:.55rem 1rem;border-radius:99px;border:1px solid rgba(255,255,255,.3);background:rgba(10,10,14,.8);color:#f0efe8;font:800 .9rem system-ui,sans-serif;cursor:pointer}' +
+    'body.tvj-on #tvj-back{display:inline-flex}#tvj-back:hover{border-color:#c8f060;color:#c8f060}' +
+    '.tva{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:clamp(1rem,3vw,3rem);padding:clamp(3.5rem,9vh,5.5rem) clamp(1rem,4vw,4rem) 2rem;color:#f0efe8;font-family:system-ui,sans-serif;align-content:start;overflow:auto}' +
+    '.tva h2{margin:0 0 1rem;font-size:clamp(1.3rem,3.6vh,2.4rem);color:#f5c842}.tva-col{display:flex;flex-direction:column;gap:.55rem}' +
+    '.tva-row{display:flex;align-items:center;gap:.8rem;padding:.6rem 1rem;border-radius:14px;background:rgba(255,255,255,.06);font-size:clamp(1rem,2.6vh,1.7rem)}.tva-row i{font-style:normal;width:1.6em;text-align:center;font-weight:900;color:#c8f060}.tva-n{flex:1;font-weight:800}.tva-row em{font-style:normal;opacity:.7;font-size:.8em}.tva-row b{color:#c8f060;min-width:2.2em;text-align:right}.tva-fire{color:#ff9a3c;font-weight:800;font-size:.8em}' +
+    '.tva-card{padding:.9rem 1.1rem;border-radius:16px;background:rgba(255,255,255,.06)}.tva-vs{display:flex;gap:.6rem;align-items:center;justify-content:center;font-size:clamp(1rem,2.6vh,1.7rem)}.tva-vs em{opacity:.5;font-style:normal;font-size:.7em}' +
+    '.tva-bar{height:.55rem;border-radius:99px;background:#c060e8;margin:.6rem 0;overflow:hidden}.tva-bar i{display:block;height:100%;background:#c8f060}.tva-who{display:flex;justify-content:space-between;gap:1rem;font-size:clamp(.8rem,2vh,1.2rem);opacity:.85}.tva-who span:last-child{text-align:right}' +
+    '.tva-empty,.tva-note{opacity:.6;font-size:clamp(.85rem,2vh,1.2rem)}' +
+    '@media (max-width:900px){.tva{grid-template-columns:1fr}}' +
+    '#tvj-rules{position:fixed;inset:0;z-index:9300;display:none;align-items:center;justify-content:center;padding:3vh 4vw;background:radial-gradient(120% 90% at 50% 0%,#1c1c28 0%,#0a0a0e 70%);color:#f0efe8;font-family:inherit;cursor:pointer}' +
+    '#tvj-rules.on{display:flex;animation:tvrIn .5s ease both}@keyframes tvrIn{from{opacity:0;transform:scale(1.03)}to{opacity:1;transform:none}}' +
+    '.tvr-box{width:min(1100px,100%);display:flex;flex-direction:column;align-items:center;text-align:center;gap:clamp(.5rem,1.8vh,1.4rem)}' +
+    '.tvr-k{font:900 clamp(.8rem,2vh,1.3rem)/1 system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#c8f060}' +
+    '.tvr-ic{font-size:clamp(3.5rem,12vh,8rem);line-height:1;filter:drop-shadow(0 8px 24px rgba(0,0,0,.5))}' +
+    '.tvr-t{margin:0;font-weight:900;font-size:clamp(2.2rem,8vh,5.6rem);letter-spacing:-.02em;color:#f5c842}' +
+    '.tvr-f{font-weight:700;font-size:clamp(1rem,2.6vh,1.7rem);opacity:.85}' +
+    '.tvr-d{margin:0;max-width:60ch;font-size:clamp(.95rem,2.4vh,1.6rem);line-height:1.4;opacity:.9}' +
+    '.tvr-p{display:flex;gap:.7rem;flex-wrap:wrap;justify-content:center}.tvr-p span{padding:.4rem 1rem;border-radius:99px;background:rgba(200,240,96,.12);border:1px solid rgba(200,240,96,.4);font-size:clamp(.9rem,2.3vh,1.5rem)}' +
+    '.tvr-l{margin:.2rem 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,30rem),1fr));gap:.5rem 1.2rem;text-align:left;width:100%}' +
+    '.tvr-l li{padding:.55rem .9rem;border-radius:14px;background:rgba(255,255,255,.06);font-size:clamp(.85rem,2.1vh,1.35rem);line-height:1.3}' +
+    '.tvr-bar{width:min(520px,70%);height:.5rem;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:clamp(.4rem,1.6vh,1.2rem)}.tvr-bar i{display:block;height:100%;width:100%;background:#c8f060}' +
+    '.tvj-secs{display:flex;gap:.3rem;padding:0 .4rem .3rem}.tvj-secs button{flex:1;text-align:center!important;padding:.4rem!important}.tvj-secs button.on{border-color:#c8f060!important;background:rgba(200,240,96,.1)!important}' +
+    '.tvj-toast{position:fixed;left:50%;bottom:6rem;transform:translateX(-50%);z-index:9400;padding:.6rem 1.2rem;border-radius:99px;background:rgba(0,0,0,.85);color:#fff;font:700 .95rem system-ui,sans-serif;border:1px solid rgba(255,255,255,.2)}';
 
+
+  function drawApuestas(st, el) {
+    var P = (window._tvLastPlayers && window._tvLastPlayers.length ? window._tvLastPlayers : (st.playersSnapshot || [])).slice();
+    var T = (window._tvLastTeams && window._tvLastTeams.length ? window._tvLastTeams : (st.teamsSnapshot || [])).slice();
+    var ap = [];
+    try { ap = Puntos.apostadores({ state: st, players: P, teams: T, qldTeamPoints: st.qldTeamPoints || {}, fullNames: (typeof FULL_NAMES_TV !== 'undefined' ? FULL_NAMES_TV : {}) }); } catch (e) {}
+    var bets = st.betsF2 || {}, f2 = st.f2 || {};
+    var pend = Object.keys(bets).filter(function (k) { return k.indexOf('g:') !== 0 && !f2[k] && Object.keys(bets[k] || {}).length; }).slice(-4);
+    var sigv = JSON.stringify([ap.map(function (x) { return [x.name, x.net, x.hits, x.racha]; }), pend.map(function (k) { return [k, bets[k]]; })]);
+    if (el.getAttribute('data-sig') === sigv && el.style.display === 'flex') return;
+    el.setAttribute('data-sig', sigv); last.sig = '';
+    el.style.display = 'flex'; document.body.classList.add('tvj-on');
+    var rows = ap.slice(0, 8).map(function (x, i) {
+      var fire = x.racha >= 2 ? '<span class="tva-fire">🔥 ' + x.racha + ' seguidas</span>' : '';
+      return '<div class="tva-row"><i>' + (i === 0 ? '🔮' : i + 1) + '</i><span class="tva-n">' + esc(String(x.name).split('/')[0]) + '</span>' + fire +
+        '<em>' + x.hits + '✓ ' + x.misses + '✕</em><b>' + (x.net > 0 ? '+' : '') + x.net + '</b></div>';
+    }).join('') || '<div class="tva-empty">Todavía no hay apuestas resueltas</div>';
+    var cards = pend.map(function (k) {
+      var parts = k.split('-').map(Number), a = T[parts[1]] || ('Eq. ' + parts[1]), b = T[parts[2]] || ('Eq. ' + parts[2]);
+      var A = [], B = [];
+      Object.keys(bets[k]).forEach(function (who) { (bets[k][who] === parts[1] ? A : B).push(String(who).split('/')[0].split(' ')[0]); });
+      var tot = Math.max(1, A.length + B.length), pa = Math.round(A.length / tot * 100);
+      return '<div class="tva-card"><div class="tva-vs"><b>' + esc(String(a).split('/')[0]) + '</b><em>vs</em><b>' + esc(String(b).split('/')[0]) + '</b></div>' +
+        '<div class="tva-bar"><i style="width:' + pa + '%"></i></div>' +
+        '<div class="tva-who"><span>' + A.map(esc).join(', ') + '</span><span>' + B.map(esc).join(', ') + '</span></div></div>';
+    }).join('') || '<div class="tva-empty">No hay apuestas abiertas en este momento</div>';
+    el.innerHTML = '<div class="tva"><div class="tva-col"><h2>🔮 Mejores apostadores</h2>' + rows + '<p class="tva-note">Acertar contra la mayoría (≤25% eligió ese lado) vale +1 extra 🎯</p></div>' +
+      '<div class="tva-col"><h2>🃏 Quién apostó a quién</h2>' + cards + '</div></div>';
+  }
+  function toast(t) { var d = document.createElement('div'); d.className = 'tvj-toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 3200); }
+  function doneGames() {
+    var st = readState(), rules = rulesF2(), fx = fixture(st), out = [];
+    rules.forEach(function (r, gi) {
+      var entries = fx.filter(function (m) { return m[3] === gi; });
+      if (!entries.length) return;
+      var pend = entries.filter(function (m) { return !(st.f2 && st.f2[m[0] + '-' + m[1] + '-' + m[2]]); });
+      if (!pend.length && !/rockola|bingo|ahorcado|deal or no deal|reflejos|blockbuster/i.test(r.name)) out.push(r.name);
+    });
+    return out;
+  }
+  function rotTick(force) {
+    if (sel !== 'rotar' || menuOpen) return;
+    var now = Date.now();
+    var e = lastLiveEntry();
+    if (e && now - (e.t || 0) < 90000) {
+      var g = gameOfMatchId(fixture(readState()), e.matchId), rl = rulesF2()[g];
+      if (rl && rotCur !== rl.name) { rotCur = rl.name; rotAt = now; last.sig = ''; render(); }
+      return;
+    }
+    if (!force && now - rotAt < rotSecs * 1000) return;
+    var list = [null].concat(doneGames());
+    rotIdx = (rotIdx + 1) % list.length;
+    rotCur = list[rotIdx]; rotAt = now; last.sig = '';
+    render();
+  }
+  function showRules(r) {
+    if (!r) return;
+    var el = document.getElementById('tvj-rules');
+    if (!el) { el = document.createElement('div'); el.id = 'tvj-rules'; document.body.appendChild(el); el.onclick = function () { closeRules(); }; }
+    var pts = [];
+    if (r.pts_win != null) pts.push('Gana: <b>' + r.pts_win + ' pts</b>');
+    if (r.pts_bonus) pts.push('Bonus: <b>+' + r.pts_bonus + '</b>');
+    if (r.allow_draw && r.pts_draw != null) pts.push('Empate: <b>' + r.pts_draw + '</b>');
+    if (r.pts_lose) pts.push('Pierde: <b>' + r.pts_lose + '</b>');
+    el.innerHTML = '<div class="tvr-box"><div class="tvr-k">Próximo juego</div><div class="tvr-ic">' + esc(r.icon || '🎲') + '</div><h1 class="tvr-t">' + esc(r.name) + '</h1>' +
+      (r.format ? '<div class="tvr-f">' + esc(r.format) + '</div>' : '') + (r.desc ? '<p class="tvr-d">' + esc(r.desc) + '</p>' : '') +
+      (pts.length ? '<div class="tvr-p">' + pts.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div>' : '') +
+      ((r.rules || []).length ? '<ul class="tvr-l">' + r.rules.slice(0, 6).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
+      '<div class="tvr-bar"><i></i></div></div>';
+    el.classList.add('on');
+    var bar = el.querySelector('.tvr-bar i'); if (bar) { bar.style.transition = 'none'; bar.style.width = '100%'; void bar.offsetWidth; bar.style.transition = 'width 10s linear'; bar.style.width = '0%'; }
+    clearTimeout(rulesTimer); rulesTimer = setTimeout(closeRules, 10000);
+    try { if (window.VeladaSFX) VeladaSFX.ding(); } catch (e) {}
+  }
+  function closeRules() { clearTimeout(rulesTimer); var el = document.getElementById('tvj-rules'); if (el) el.classList.remove('on'); }
+  function checkNewMatch() {
+    var st = readState(), fx = fixture(st), rules = rulesF2(), now = Date.now();
+    var ids = Object.keys(live).filter(function (k) { return live[k] && live[k].matchId; });
+    if (seenMatch === null) { seenMatch = {}; ids.forEach(function (k) { seenMatch[live[k].matchId] = 1; }); return; }
+    ids.forEach(function (k) {
+      var v = live[k]; if (seenMatch[v.matchId]) return; seenMatch[v.matchId] = 1;
+      if (now - (v.t || now) > 60000) return;
+      var g = gameOfMatchId(fx, v.matchId), r = rules[g];
+      if (!r) return;
+      if (rulesShown[r.name] && now - rulesShown[r.name] < 600000) return;
+      rulesShown[r.name] = now; showRules(r);
+    });
+  }
 
   function boot() {
     ensureBtn();
     render();
     setInterval(function () { try { render(); } catch (e) {} }, 1500);
+    setInterval(function () { try { rotTick(false); } catch (e) {} }, 1000);
+    if (sel === 'rotar') { rotAt = 0; }
     window.addEventListener('storage', function () { last.sig = ''; try { render(); } catch (e) {} });
     window.addEventListener('focus', function () { last.sig = ''; try { render(); } catch (e) {} });
     document.addEventListener('click', function (e) {
