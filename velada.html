@@ -9381,7 +9381,7 @@ function resetEverything() {
       ensurePhases();
       try {
         impGame.phase = 'setup';
-        impGame.usedWordIndices = []; impGame.usedWords = [];
+        impGame.usedWordIndices = []; impGame.usedWords = []; impGame.usedPairs = [];
         impGame.selectedWord = null; impGame.roundPlayers = [];
         impGame.impostorIdxs = []; impGame.caughtIdxs = []; impGame.eliminatedIdxs = [];
         impGame.currentCardStep = 0; impGame.accusedIdx = null; impGame.failedVotes = 0;
@@ -9769,6 +9769,150 @@ function detectWordCategory(word) {
 }
 
 
+const IMP_PAIRS = [
+  ['Lugares', 'Playa', 'Pileta'],
+  ['Lugares', 'Cine', 'Teatro'],
+  ['Lugares', 'Hospital', 'Clínica'],
+  ['Lugares', 'Escuela', 'Universidad'],
+  ['Lugares', 'Aeropuerto', 'Terminal de micros'],
+  ['Lugares', 'Supermercado', 'Kiosco'],
+  ['Lugares', 'Bar', 'Boliche'],
+  ['Lugares', 'Estadio', 'Cancha de barrio'],
+  ['Lugares', 'Museo', 'Galería de arte'],
+  ['Lugares', 'Montaña', 'Sierra'],
+  ['Lugares', 'Hotel', 'Hostel'],
+  ['Lugares', 'Plaza', 'Parque'],
+  ['Lugares', 'Biblioteca', 'Librería'],
+  ['Lugares', 'Cárcel', 'Comisaría'],
+  ['Lugares', 'Iglesia', 'Cementerio'],
+  ['Comida', 'Pizza', 'Fugazzeta'],
+  ['Comida', 'Asado', 'Parrilla'],
+  ['Comida', 'Empanada', 'Tarta'],
+  ['Comida', 'Helado', 'Frozen'],
+  ['Comida', 'Milanesa', 'Colita de cuadril'],
+  ['Comida', 'Mate', 'Café'],
+  ['Comida', 'Facturas', 'Medialunas'],
+  ['Comida', 'Fernet', 'Gancia'],
+  ['Comida', 'Alfajor', 'Chocolate'],
+  ['Comida', 'Hamburguesa', 'Pancho'],
+  ['Comida', 'Sushi', 'Ceviche'],
+  ['Comida', 'Ravioles', 'Ñoquis'],
+  ['Comida', 'Dulce de leche', 'Mermelada'],
+  ['Comida', 'Choripán', 'Vacío'],
+  ['Comida', 'Torta', 'Budín'],
+  ['Comida', 'Coca-Cola', 'Pepsi'],
+  ['Comida', 'Cerveza', 'Fernet con coca'],
+  ['Animales', 'Perro', 'Lobo'],
+  ['Animales', 'Gato', 'Tigre'],
+  ['Animales', 'Caballo', 'Burro'],
+  ['Animales', 'Vaca', 'Toro'],
+  ['Animales', 'Delfín', 'Tiburón'],
+  ['Animales', 'Águila', 'Halcón'],
+  ['Animales', 'Conejo', 'Liebre'],
+  ['Animales', 'Mono', 'Gorila'],
+  ['Animales', 'Cocodrilo', 'Yacaré'],
+  ['Animales', 'Pingüino', 'Pato'],
+  ['Animales', 'Abeja', 'Avispa'],
+  ['Animales', 'Mariposa', 'Polilla'],
+  ['Animales', 'Rana', 'Sapo'],
+  ['Animales', 'Oveja', 'Cabra'],
+  ['Animales', 'León', 'Puma'],
+  ['Objetos', 'Celular', 'Tablet'],
+  ['Objetos', 'Heladera', 'Freezer'],
+  ['Objetos', 'Lapicera', 'Lápiz'],
+  ['Objetos', 'Silla', 'Sillón'],
+  ['Objetos', 'Reloj', 'Pulsera'],
+  ['Objetos', 'Anteojos', 'Lentes de contacto'],
+  ['Objetos', 'Cuchillo', 'Tijera'],
+  ['Objetos', 'Mochila', 'Valija'],
+  ['Objetos', 'Almohada', 'Almohadón'],
+  ['Objetos', 'Auriculares', 'Parlante'],
+  ['Objetos', 'Espejo', 'Ventana'],
+  ['Objetos', 'Bicicleta', 'Moto'],
+  ['Objetos', 'Paraguas', 'Piloto'],
+  ['Objetos', 'Remera', 'Camisa'],
+  ['Objetos', 'Zapatillas', 'Zapatos'],
+  ['Objetos', 'Cama', 'Colchón'],
+  ['Objetos', 'Linterna', 'Vela'],
+  ['Profesiones', 'Médico', 'Enfermero'],
+  ['Profesiones', 'Profesor', 'Maestro'],
+  ['Profesiones', 'Policía', 'Bombero'],
+  ['Profesiones', 'Cantante', 'Músico'],
+  ['Profesiones', 'Actor', 'Presentador'],
+  ['Profesiones', 'Piloto', 'Azafata'],
+  ['Profesiones', 'Cocinero', 'Mozo'],
+  ['Profesiones', 'Abogado', 'Juez'],
+  ['Profesiones', 'Arquitecto', 'Ingeniero'],
+  ['Profesiones', 'Futbolista', 'Árbitro'],
+  ['Profesiones', 'Peluquero', 'Barbero'],
+  ['Profesiones', 'Youtuber', 'Streamer'],
+  ['Entretenimiento', 'Netflix', 'YouTube'],
+  ['Entretenimiento', 'Fútbol', 'Rugby'],
+  ['Entretenimiento', 'Tenis', 'Pádel'],
+  ['Entretenimiento', 'Playstation', 'Xbox'],
+  ['Entretenimiento', 'Truco', 'Chinchón'],
+  ['Entretenimiento', 'Mario Kart', 'Mario Party'],
+  ['Entretenimiento', 'Guitarra', 'Ukelele'],
+  ['Entretenimiento', 'Harry Potter', 'El Señor de los Anillos'],
+  ['Entretenimiento', 'Instagram', 'TikTok'],
+  ['Entretenimiento', 'WhatsApp', 'Telegram'],
+  ['Entretenimiento', 'Boliche', 'Fiesta en casa'],
+  ['Entretenimiento', 'Asado con amigos', 'Previa'],
+  ['Entretenimiento', 'Cumpleaños', 'Casamiento'],
+  ['Entretenimiento', 'Karaoke', 'Recital'],
+  ['Entretenimiento', 'Spotify', 'Radio'],
+  ['Entretenimiento', 'Básquet', 'Handball'],
+  ['Entretenimiento', 'Pelota', 'Pelotita de tenis'],
+  ['Naturaleza', 'Río', 'Arroyo'],
+  ['Naturaleza', 'Lluvia', 'Llovizna'],
+  ['Naturaleza', 'Volcán', 'Géiser'],
+  ['Naturaleza', 'Desierto', 'Playa'],
+  ['Naturaleza', 'Nieve', 'Granizo'],
+  ['Naturaleza', 'Sol', 'Luna'],
+  ['Naturaleza', 'Bosque', 'Selva'],
+  ['Naturaleza', 'Lago', 'Laguna'],
+  ['Naturaleza', 'Terremoto', 'Tsunami'],
+  ['Naturaleza', 'Rosa', 'Margarita'],
+  ['Naturaleza', 'Fuego', 'Humo'],
+  ['Naturaleza', 'Cielo', 'Nube'],
+  ['Transporte', 'Colectivo', 'Tren'],
+  ['Transporte', 'Avión', 'Helicóptero'],
+  ['Transporte', 'Barco', 'Lancha'],
+  ['Transporte', 'Taxi', 'Uber'],
+  ['Transporte', 'Subte', 'Tranvía'],
+  ['Transporte', 'Auto', 'Camioneta'],
+  ['Transporte', 'Moto', 'Cuatriciclo'],
+  ['Transporte', 'Monopatín', 'Skate'],
+  ['Transporte', 'Ruta', 'Autopista'],
+  ['Transporte', 'Semáforo', 'Rotonda'],
+  ['Cuerpo y ropa', 'Mano', 'Pie'],
+  ['Cuerpo y ropa', 'Ojo', 'Oreja'],
+  ['Cuerpo y ropa', 'Gorra', 'Sombrero'],
+  ['Cuerpo y ropa', 'Bufanda', 'Pañuelo'],
+  ['Cuerpo y ropa', 'Campera', 'Abrigo'],
+  ['Cuerpo y ropa', 'Medias', 'Guantes'],
+  ['Cuerpo y ropa', 'Pelo', 'Barba'],
+  ['Cuerpo y ropa', 'Corazón', 'Pulmón'],
+  ['Cuerpo y ropa', 'Anillo', 'Pulsera'],
+  ['Cuerpo y ropa', 'Pantalón', 'Short'],
+  ['Cuerpo y ropa', 'Pijama', 'Camisón'],
+  ['Cuerpo y ropa', 'Vestido', 'Pollera'],
+  ['Hogar', 'Cocina', 'Comedor'],
+  ['Hogar', 'Baño', 'Vestidor'],
+  ['Hogar', 'Techo', 'Terraza'],
+  ['Hogar', 'Puerta', 'Portón'],
+  ['Hogar', 'Escalera', 'Ascensor'],
+  ['Hogar', 'Sartén', 'Olla'],
+  ['Hogar', 'Plato', 'Fuente'],
+  ['Hogar', 'Taza', 'Vaso'],
+  ['Hogar', 'Toalla', 'Sábana'],
+  ['Hogar', 'Microondas', 'Horno'],
+  ['Hogar', 'Televisor', 'Monitor'],
+  ['Hogar', 'Jabón', 'Shampoo'],
+  ['Hogar', 'Cortina', 'Persiana'],
+  ['Hogar', 'Lavarropas', 'Secarropas'],
+];
+
 const IMP_WORDS = {
   'Países 🌍': [
     'Argentina','Brasil','Francia','Alemania','Italia','España','Portugal','México',
@@ -9931,6 +10075,10 @@ function defaultImpGame() {
     accusedIdx: null,
     failedVotes: 0,
     phoneMode: false,
+    wordMode: 'clasico',
+    impostorWord: null,
+    pairCat: null,
+    usedPairs: [],
   };
 }
 
@@ -9960,6 +10108,10 @@ function saveImpGame() {
     accusedIdx: impGame.accusedIdx,
     failedVotes: impGame.failedVotes || 0,
     phoneMode: !!impGame.phoneMode,
+    wordMode: impGame.wordMode || 'clasico',
+    impostorWord: impGame.impostorWord || null,
+    pairCat: impGame.pairCat || null,
+    usedPairs: impGame.usedPairs || [],
   };
   saveState();
   if (window._fbReady) {
@@ -9993,7 +10145,7 @@ function restoreImpGame() {
     if (!Array.isArray(impGame.caughtIdxs)) impGame.caughtIdxs = [];
     if (!Array.isArray(impGame.eliminatedIdxs)) impGame.eliminatedIdxs = [];
     if (!Array.isArray(impGame.usedWords)) {
-      impGame.usedWords = [];
+      impGame.usedWords = []; impGame.usedPairs = [];
       if (Array.isArray(impGame.usedWordIndices) && impGame.usedWordIndices.length) {
         const pool = allImpWords();
         impGame.usedWords = impGame.usedWordIndices
@@ -10221,7 +10373,9 @@ function renderImpSetup() {
   const usedCount = selectedPool.filter(w => (impGame.usedWords || []).includes(w)).length;
   const availableCount = wordCount - usedCount;
   const poolExhausted = wordCount > 0 && availableCount <= 0;
-  const canStart = (selectedCats.length > 0 || impGame.customWords.length > 0) && impGame.players.length >= 3 && availableCount > 0;
+  const parMode = impGame.wordMode === 'pares';
+  const pairsLeft = IMP_PAIRS.filter(p => !(impGame.usedPairs || []).includes(p[1] + '|' + p[2])).length;
+  const canStart = parMode ? (impGame.players.length >= 3 && pairsLeft > 0) : ((selectedCats.length > 0 || impGame.customWords.length > 0) && impGame.players.length >= 3 && availableCount > 0);
   const canDouble = impGame.players.length >= 6;
   const doubleToggleHtml = `
     <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;padding:0.85rem 1rem;background:var(--surface2);border-radius:var(--radius);margin-bottom:1.5rem;opacity:${canDouble?1:0.55}">
@@ -10234,6 +10388,15 @@ function renderImpSetup() {
       </button>
     </div>
   `;
+
+  const wordModeHtml = `
+    <div style="padding:0.85rem 1rem;background:var(--surface2);border-radius:var(--radius);margin-bottom:1rem">
+      <div style="font-size:13px;font-weight:600;margin-bottom:.5rem">🎭 Tipo de ronda</div>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+        <button class="btn ${impGame.wordMode !== 'pares' ? 'btn-primary' : ''}" onclick="setImpWordMode('clasico')" style="flex:1;min-width:150px">🕵️ Clásico<br><small style="opacity:.75">El impostor no recibe palabra</small></button>
+        <button class="btn ${impGame.wordMode === 'pares' ? 'btn-primary' : ''}" onclick="setImpWordMode('pares')" style="flex:1;min-width:150px">👯 Palabras parecidas<br><small style="opacity:.75">El impostor recibe una palabra similar y no sabe que lo es</small></button>
+      </div>
+    </div>`;
 
   const phonesToggleHtml = `
     <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;padding:0.85rem 1rem;background:var(--surface2);border-radius:var(--radius);margin-bottom:1.5rem">
@@ -10325,6 +10488,7 @@ function renderImpSetup() {
       <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.5rem">${playerHtml}</div>
       <div style="font-size:12px;color:var(--muted);margin-bottom:1.5rem">${impGame.players.length} jugadores (mínimo 3)</div>
 
+      ${wordModeHtml}
       ${doubleToggleHtml}
       ${phonesToggleHtml}
 
@@ -10353,7 +10517,7 @@ function renderImpSetup() {
 }
 
 function resetWordPool() {
-  impGame.usedWords = [];
+  impGame.usedWords = []; impGame.usedPairs = [];
   impGame.usedWordIndices = [];
   saveImpGame();
   showToast('🔄', 'Pool de palabras reiniciado', false);
@@ -10618,7 +10782,31 @@ function toggleDoubleMode() {
   renderImpSetup();
 }
 
+function impWordTxt(rd) {
+  return String(rd.word || '—') + (rd.impostorWord ? ` <small style="font-weight:600;opacity:.8">(el impostor tenía “${rd.impostorWord}”)</small>` : '');
+}
+function setImpWordMode(m) { impGame.wordMode = m; saveImpGame(); renderImpSetup(); }
+
 function beginWordCycle() {
+  if (impGame.wordMode === 'pares') {
+    if (!Array.isArray(impGame.usedPairs)) impGame.usedPairs = [];
+    const avail = IMP_PAIRS.filter(p => !impGame.usedPairs.includes(p[1] + '|' + p[2]));
+    if (!avail.length) return 'exhausted';
+    const pr = avail[Math.floor(Math.random() * avail.length)];
+    impGame.usedPairs.push(pr[1] + '|' + pr[2]);
+    const flip = Math.random() < 0.5;
+    impGame.selectedWord = flip ? pr[2] : pr[1];
+    impGame.impostorWord = flip ? pr[1] : pr[2];
+    impGame.pairCat = pr[0];
+    impGame.roundPlayers = [...impGame.players];
+    const n = impGame.roundPlayers.length;
+    const useDouble = !!impGame.doubleMode && n >= 6;
+    impGame.impostorIdxs = shuffleArr([...Array(n).keys()]).slice(0, useDouble ? 2 : 1);
+    impGame.caughtIdxs = []; impGame.eliminatedIdxs = []; impGame.failedVotes = 0;
+    impGame.currentCardStep = 0; impGame.accusedIdx = null; impGame.phase = 'cards';
+    return true;
+  }
+  impGame.impostorWord = null; impGame.pairCat = null;
   const pool = allImpWords();
   if (!pool.length) return false;
   if (!Array.isArray(impGame.usedWords)) impGame.usedWords = [];
@@ -10648,7 +10836,7 @@ function impPublishRound() {
   const roles = {};
   impGame.roundPlayers.forEach((n, i) => {
     roles[n] = impGame.impostorIdxs.includes(i)
-      ? { r: 'i', d: impGame.impostorIdxs.length > 1 }
+      ? (impGame.impostorWord ? { r: 'p', w: impGame.impostorWord } : { r: 'i', d: impGame.impostorIdxs.length > 1 })
       : { r: 'p', w: impGame.selectedWord };
   });
   _impRondaId = Date.now();
@@ -10899,12 +11087,13 @@ function flipCard() {
     ? 'Sos uno de los 2 impostores. No sabés la palabra ni quién es el otro. Escuchá, camuflate y que no los descubran a los dos.'
     : 'No sabés la palabra. Escuchá, camuflate y no te descubran.';
 
-  frontEl.className = `imp-card-face imp-card-front ${isImpostor ? 'imp-card-impostor' : 'imp-card-word'}`;
+  const shownImp = isImpostor && !impGame.impostorWord;
+  frontEl.className = `imp-card-face imp-card-front ${shownImp ? 'imp-card-impostor' : 'imp-card-word'}`;
   frontEl.innerHTML = `
-    <div class="imp-card-role-icon">${isImpostor ? '🕵️' : '🔎'}</div>
-    <div style="font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.75rem;opacity:0.7">${isImpostor ? 'Tu rol' : 'Palabra secreta'}</div>
-    <div style="font-size:${isImpostor ? '24px' : '30px'};font-weight:800;letter-spacing:-0.5px;margin-bottom:0.5rem;word-break:break-word">${isImpostor ? 'IMPOSTOR' : word}</div>
-    <div style="font-size:12px;opacity:0.7;line-height:1.5">${isImpostor ? impostorDesc : 'Esta es tu palabra. Dá pistas sin decirla directamente.'}</div>
+    <div class="imp-card-role-icon">${shownImp ? '🕵️' : '🔎'}</div>
+    <div style="font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.75rem;opacity:0.7">${shownImp ? 'Tu rol' : 'Palabra secreta'}</div>
+    <div style="font-size:${shownImp ? '24px' : '30px'};font-weight:800;letter-spacing:-0.5px;margin-bottom:0.5rem;word-break:break-word">${shownImp ? 'IMPOSTOR' : (isImpostor ? impGame.impostorWord : word)}</div>
+    <div style="font-size:12px;opacity:0.7;line-height:1.5">${shownImp ? impostorDesc : 'Esta es tu palabra. Dá pistas sin decirla directamente.'}</div>
   `;
 
   flipperEl.classList.add('flipped');
@@ -10918,6 +11107,7 @@ function nextCard() {
 }
 
 function getImpCategoryHint() {
+  if (impGame.wordMode === 'pares' && impGame.pairCat) return impGame.pairCat;
   const w = impGame.selectedWord;
   const TODAS = 'Todas juntas 🎲';
   const selected = (impGame.activeCategories || []).filter(c => c !== TODAS);
@@ -11143,7 +11333,7 @@ function revealImpResult() {
         <span class="score-pill draw" style="margin-bottom:0.75rem">Ronda ${roundNum}</span>
         <div class="cover-title">¡${totalImpostors>1 ? 'Impostores descubiertos' : 'Impostor descubierto'}!</div>
         <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem">${impAvatar(accName, 32)}<div class="cover-sub" style="margin:0"><b>${accName}</b> era ${totalImpostors>1?'uno de los impostores':'el impostor'}.</div></div>
-        <div style="font-size:14px;color:var(--muted);margin:0.5rem 0 2rem">La palabra era <b style="color:var(--accent);font-size:18px">${word}</b></div>
+        <div style="font-size:14px;color:var(--muted);margin:0.5rem 0 2rem">La palabra era <b style="color:var(--accent);font-size:18px">${word}</b>${impGame.impostorWord ? ` <small>(el impostor tenía “${impGame.impostorWord}”)</small>` : ''}</div>
         <button class="btn btn-primary" style="padding:0.875rem 1.75rem;font-size:14px" onclick="finalizeImpGame('descubierto')">
           Registrar → ${RULES_CONFIG.impostor.pts_descubierto} pts para cada jugador (excepto ${totalImpostors>1?'los impostores':'el impostor'})
         </button>
@@ -11179,7 +11369,7 @@ function revealImpResult() {
         <div class="cover-title">¡${realNames.length>1?'Los impostores ganaron':'El impostor ganó'}!</div>
         <div style="display:flex;align-items:center;gap:0.5rem">${impAvatar(accName, 32)}<div class="cover-sub" style="margin:0">Se acabaron las oportunidades. <b>${accName}</b> no era impostor.</div></div>
         <div style="font-size:13px;color:var(--muted);margin-top:0.5rem">${realNames.length>1?'Los impostores eran':'El impostor era'} <b style="color:var(--danger)">${realNames.join(' y ')}</b>.</div>
-        <div style="font-size:14px;color:var(--muted);margin:0.5rem 0 1.5rem">La palabra era <b style="color:var(--accent);font-size:18px">${word}</b></div>
+        <div style="font-size:14px;color:var(--muted);margin:0.5rem 0 1.5rem">La palabra era <b style="color:var(--accent);font-size:18px">${word}</b>${impGame.impostorWord ? ` <small>(el impostor tenía “${impGame.impostorWord}”)</small>` : ''}</div>
         <button class="btn btn-primary" style="padding:0.875rem 1.75rem;font-size:14px;background:var(--danger);border-color:var(--danger)" onclick="finalizeImpGame('noDescubierto')">
           Registrar → ${RULES_CONFIG.impostor.pts_noDescubierto} pts ${realNames.length>1?'a cada impostor':'al impostor'}
         </button>
@@ -11213,6 +11403,7 @@ function finalizeImpGame(legacyMode) {
     const accusedName = impGame.roundPlayers[impGame.accusedIdx];
     rd = {
       word: impGame.selectedWord,
+      impostorWord: impGame.impostorWord || undefined,
       impostorName,
       mode: legacyMode,
       accusedName,
@@ -11225,6 +11416,7 @@ function finalizeImpGame(legacyMode) {
     const escapedNames = impostorNames.filter(n => !caughtNames.includes(n));
     rd = {
       word: impGame.selectedWord,
+      impostorWord: impGame.impostorWord || undefined,
       mode: 'doble',
       impostorNames,
       caughtNames,
@@ -11257,7 +11449,7 @@ function revealImpostor(rd, done) {
   ov.innerHTML =
     '<div class="ir-eyebrow">El impostor ' + (names.length > 1 ? 'eran' : 'era') + '…</div>' +
     '<div class="ir-name" id="ir-name"></div>' +
-    '<div class="ir-word">La palabra era <b>' + _escC(rd.word || '—') + '</b></div>' +
+    '<div class="ir-word">La palabra era <b>' + _escC(rd.word || '—') + '</b>' + (rd.impostorWord ? ' <small>(impostor: ' + _escC(rd.impostorWord) + ')</small>' : '') + '</div>' +
     '<div class="ir-skip">Tocá para continuar</div>';
   document.body.appendChild(ov);
   requestAnimationFrame(() => ov.classList.add('show'));
@@ -11325,10 +11517,10 @@ function renderImpRoundDone(rd) {
         ? `Ronda ${roundNum} — impostores libres`
         : `Ronda ${roundNum} — ${caughtNames.length} de ${total} descubiertos`;
     sub = caughtNames.length === total
-      ? `<b style="color:var(--success)">${impostorNames.join(' y ')}</b> eran los impostores. La palabra era <b style="color:var(--accent)">${rd.word}</b>.`
+      ? `<b style="color:var(--success)">${impostorNames.join(' y ')}</b> eran los impostores. La palabra era <b style="color:var(--accent)">${impWordTxt(rd)}</b>.`
       : caughtNames.length === 0
-        ? `<b style="color:var(--danger)">${impostorNames.join(' y ')}</b> se salvaron. La palabra era <b style="color:var(--accent)">${rd.word}</b>.`
-        : `Atraparon a <b style="color:var(--success)">${caughtNames.join(' y ')}</b>, pero <b style="color:var(--danger)">${escapedNames.join(' y ')}</b> se salvó${escapedNames.length>1?'ron':''}. La palabra era <b style="color:var(--accent)">${rd.word}</b>.`;
+        ? `<b style="color:var(--danger)">${impostorNames.join(' y ')}</b> se salvaron. La palabra era <b style="color:var(--accent)">${impWordTxt(rd)}</b>.`
+        : `Atraparon a <b style="color:var(--success)">${caughtNames.join(' y ')}</b>, pero <b style="color:var(--danger)">${escapedNames.join(' y ')}</b> se salvó${escapedNames.length>1?'ron':''}. La palabra era <b style="color:var(--accent)">${impWordTxt(rd)}</b>.`;
   } else {
     ptsHtml = rd.players.map(name => {
       let pts = 0;
@@ -11345,8 +11537,8 @@ function renderImpRoundDone(rd) {
       ? `Ronda ${roundNum} — impostor libre`
       : `Ronda ${roundNum} — descubierto`;
     sub    = rd.mode === 'noDescubierto'
-      ? `<b style="color:var(--danger)">${rd.impostorName}</b> se salvó. La palabra era <b style="color:var(--accent)">${rd.word}</b>.`
-      : `<b style="color:var(--success)">${rd.impostorName}</b> era el impostor. La palabra era <b style="color:var(--accent)">${rd.word}</b>.`;
+      ? `<b style="color:var(--danger)">${rd.impostorName}</b> se salvó. La palabra era <b style="color:var(--accent)">${impWordTxt(rd)}</b>.`
+      : `<b style="color:var(--success)">${rd.impostorName}</b> era el impostor. La palabra era <b style="color:var(--accent)">${impWordTxt(rd)}</b>.`;
   }
 
   const cover = document.createElement('div');
