@@ -611,6 +611,15 @@ body.vb-clean .vb-peek { display: flex; }
 .tmdb-th img{display:block;height:110px;width:auto}
 .tmdb-th.on{border-color:var(--accent);opacity:1}
 .tmdb-th b{position:absolute;left:3px;bottom:3px;font-size:9px;background:rgba(0,0,0,.75);color:#9be28f;padding:1px 4px;border-radius:4px}
+.song-list{display:flex;flex-direction:column;gap:.35rem;max-height:52vh;overflow:auto}
+.song-row{display:flex;align-items:center;gap:.6rem;padding:.4rem;border:1.5px solid var(--border2);border-radius:10px;background:var(--surface)}
+.song-row.on{border-color:var(--accent);background:var(--accent-dim)}.song-row.off{opacity:.6}
+.song-cv{width:44px;height:44px;border-radius:6px;background:#000;flex:0 0 auto;object-fit:cover}
+.song-tx{flex:1;min-width:0;display:flex;flex-direction:column}.song-tx b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.song-tx span{font-size:11px;color:var(--muted)}
+.song-play{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--border2);background:var(--surface2);color:var(--text);cursor:pointer}
+.song-ck{font-size:11px;color:var(--muted);display:flex;gap:.2rem;align-items:center}.song-ck input{width:18px;height:18px}
+.song-pls{display:flex;flex-direction:column;gap:.35rem;max-height:52vh;overflow:auto}
+.song-pl{text-align:left;padding:.6rem .8rem;border-radius:10px;border:1.5px solid var(--border2);background:var(--surface);color:var(--text);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .tmdb-attr{font-size:10px;color:var(--muted);line-height:1.4}
 </style>
 <style>.hub-link{position:fixed;top:0;left:max(.6rem,env(safe-area-inset-left));height:44px;margin-top:env(safe-area-inset-top);display:inline-flex;align-items:center;z-index:9992;font-size:11px;font-weight:700;color:rgba(240,239,232,0.7);background:transparent;border:none;padding:0 .3rem;text-decoration:none;letter-spacing:0.04em;transition:color 0.15s;white-space:nowrap}.hub-link:hover{color:#f0efe8}
@@ -994,6 +1003,7 @@ body.guess-all-teams .part-gscore{font-size:clamp(28px,3.6vw,46px);line-height:1
     </div>
         <div class="deck-actions-row">
       <button class="deck-action-btn" style="border-color:var(--accent);color:var(--accent)" onclick="openTmdbImport()">🎞 Importar películas de TMDB</button>
+      <button class="deck-action-btn" style="border-color:#1db954;color:#1db954" onclick="openSongsImport()">🎵 Importar canciones (Spotify / iTunes)</button>
       <a class="deck-action-btn" style="border-color:#ffc107;color:#ffc107;text-decoration:none" href="blockbuster.html" target="_blank" rel="noopener">🎬 Jugar Blockbuster (usa estas películas)</a>
     </div>
     <div class="deck-actions-row">
@@ -1181,6 +1191,14 @@ body.guess-all-teams .part-gscore{font-size:clamp(28px,3.6vw,46px);line-height:1
     <div class="add-form-head"><div class="sheet-title">🎞 Importar películas de TMDB</div><button class="add-form-close" onclick="closeTmdbImport()" aria-label="Cerrar" title="Cerrar">✕</button></div>
     <div id="tmdb-body" style="display:flex;flex-direction:column;gap:.7rem"></div>
     <div class="tmdb-attr">This product uses the TMDB API but is not endorsed or certified by TMDB. Datos e imágenes: The Movie Database (TMDB). <a href="#" onclick="tmdbChangeKey();return false" style="color:var(--muted)">Cambiar clave</a></div>
+  </div>
+</div>
+<div class="sheet-ov" id="song-ov" style="z-index:661">
+  <div class="sheet-panel" style="max-width:760px">
+    <div class="add-form-head"><div class="sheet-title">🎵 Importar canciones</div><button class="add-form-close" onclick="closeSongsImport()" aria-label="Cerrar" title="Cerrar">✕</button></div>
+    <div id="song-body" style="display:flex;flex-direction:column;gap:.7rem"></div>
+    <div id="song-msg" class="sheet-sub"></div>
+    <div class="tmdb-attr">Audio: vista previa de 30 s del catálogo de Apple (iTunes). Los datos de las listas vienen de Spotify si conectás tu cuenta.</div>
   </div>
 </div>
 <div class="sheet-ov" id="bulk-ov" style="z-index:650">
@@ -1790,7 +1808,7 @@ async function loadDeckIDB(){
 function saveDeck(){
   idbSet('deck', deck);
   try{
-    const light=deck.map(c=>{const x={...c}; if(x.imgData)x.imgData=''; if(x.audioData)x.audioData=''; if(x.frames&&x.frames.length)x.frames=x.frames.map(f=>f.startsWith('data:')?'':f); return x;});
+    const light=deck.map(c=>{const x={...c}; if(x.imgData)x.imgData=''; if(x.audioData&&!/^https?:/.test(x.audioData))x.audioData=''; if(x.frames&&x.frames.length)x.frames=x.frames.map(f=>f.startsWith('data:')?'':f); return x;});
     localStorage.setItem(SK.DECK,JSON.stringify(light));
   }catch(e){}
   saveDeckToFirebase();
@@ -1800,13 +1818,13 @@ let _deckSaveTimer=null;
 function deckForFirebase(){
   return deck.map(c=>{
     const copy={...c};
-    if(copy.audioData) copy.audioData='';
+    if(copy.audioData&&!/^https?:/.test(copy.audioData)) copy.audioData='';
     if(copy.imgData)   copy.imgData='';
     if(copy.frames&&copy.frames.length) copy.frames=copy.frames.map(f=>f.startsWith('data:')?'':f);
     return copy;
   });
 }
-function hasLocalBlobs(){ return deck.some(c=>c.audioData||c.imgData||(c.frames&&c.frames.some(f=>f.startsWith('data:')))); }
+function hasLocalBlobs(){ return deck.some(c=>(c.audioData&&!/^https?:/.test(c.audioData))||c.imgData||(c.frames&&c.frames.some(f=>f.startsWith('data:')))); }
 function saveDeckToFirebase(){
   if(!fbDeckRef) return;
   clearTimeout(_deckSaveTimer);
@@ -2830,7 +2848,7 @@ function importDeckJson(input){
       nextId=Math.max(200,...deck.map(c=>c.id||0))+1;
       order=deck.map((_,i)=>i); cardIdx=0;
       idbSet('deck',deck); saveOrder(); saveDeckToFirebase();
-      try{const light=deck.map(c=>{const x={...c};if(x.imgData)x.imgData='';if(x.audioData)x.audioData='';return x;});localStorage.setItem(SK.DECK,JSON.stringify(light));}catch(e){}
+      try{const light=deck.map(c=>{const x={...c};if(x.imgData)x.imgData='';if(x.audioData&&!/^https?:/.test(x.audioData))x.audioData='';return x;});localStorage.setItem(SK.DECK,JSON.stringify(light));}catch(e){}
       renderDeckList(); renderCondCard(); updateCount(); sendState();
       const li=deck.filter(c=>c.imgData).length;
       showToast('📥 Mazo importado — '+deck.length+' cartas'+(li?' ('+li+' con imagen local)':''),3000);
@@ -3864,5 +3882,6 @@ window.sfxBuzz=function(){try{if(_sfxMutedGeneral)return}catch(e){}V.buzz()};win
 <script src="conductor-auto.js?v=20261212b"></script>
 <script src="guess-auto.js?v=20261212b"></script>
 <script src="tmdb-import.js?v=20261213a"></script>
+<script src="songs-import.js?v=20261213a"></script>
 </body>
 </html>
