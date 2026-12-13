@@ -19,6 +19,5 @@ window.connectGuessRound=function(ref){
   });
 };
 function hideRoundWinnerOverlays(){
-  // Names and fixture change without changing the deck or its order.
   const overlay=document.getElementById('win-overlay');if(overlay)overlay.classList.remove('open');
 }

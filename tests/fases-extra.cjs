@@ -1,8 +1,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
 const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 const html=read('velada.html');
-const core=html.slice(html.indexOf('// <fases-core>'),html.indexOf('// </fases-core>'));
-// DOM mínimo
+const core=html.slice(html.indexOf('const PHASES_DEFAULT = () => (['),html.indexOf('\nensurePhases();\n'));
 function el(tag){const e={tag,children:[],attrs:{},innerHTML:'',className:'',id:'',parentNode:null,
  setAttribute(k,v){this.attrs[k]=v;},remove(){if(this.parentNode)this.parentNode.children=this.parentNode.children.filter(c=>c!==this);},
  insertBefore(n,ref){n.parentNode=this;const i=ref?this.children.indexOf(ref):-1;if(i<0)this.children.push(n);else this.children.splice(i,0,n);},
@@ -17,14 +16,12 @@ vm.createContext(ctx);
 vm.runInContext('var state={f1:{x:1},f2:{y:2},lastTab:null};'+core+'ensurePhases();',ctx);
 vm.runInContext(read('fases-view.js'),ctx);vm.runInContext(read('fases-extra.js'),ctx);
 const FX=ctx.FasesExtra;
-// fixture: todos contra todos por rondas, juego rotando, sin repetir cruce ni jugar dos veces en la misma ronda
 const fx=FX.buildFixture(4,['a','b','c']);assert.equal(fx.length,6);
 const pairs=new Set(fx.map(m=>m[1]+'-'+m[2]));assert.equal(pairs.size,6);
 for(let r=1;r<=3;r++){const used=fx.filter(m=>m[0]===r).flatMap(m=>[m[1],m[2]]);assert.equal(new Set(used).size,used.length);}
 assert(fx.every(m=>m[3]>=0&&m[3]<3));
 assert.deepEqual(FX.buildFixture(1,['a']),[]);assert.deepEqual(FX.buildFixture(4,[]),[]);
-assert.equal(FX.buildFixture(3,['a','b','c']).length,3);   // impar: uno descansa por ronda
-// flujo UI: crear, copiar juegos, generar, cargar resultados, ranking
+assert.equal(FX.buildFixture(3,['a','b','c']).length,3);
 nav.children.forEach(()=>{});
 const mkInputs={'fx-new-name':{value:'Duelos'},'fx-new-tipo':{value:'individual'},'fx-new-copy':{value:'f2'}};
 const realGet=ctx.document.getElementById;ctx.document.getElementById=id=>mkInputs[id]||realGet(id);
@@ -38,10 +35,8 @@ const m0=p.fixture[0],k0=m0[0]+'-'+m0[1]+'-'+m0[2];
 FX.setResult('f3',k0,m0[1]);FX.setResult('f3',p.fixture[1][0]+'-'+p.fixture[1][1]+'-'+p.fixture[1][2],'empate');
 let rk=FX.ranking(p);assert.equal(rk[0].pts,3);assert.equal(rk[0].i,m0[1]);assert.equal(rk.reduce((s,r)=>s+r.pts,0),3+2);
 assert(!ctx.toasts.some(t=>/⚠/.test(t)));
-// aislamiento: f1/f2 intactas y fase grupal usa TEAMS
 assert.deepEqual(st.f1,{x:1});assert.deepEqual(st.f2,{y:2});
 FX.setResult('f3',k0,null);assert.equal(FX.ranking(p).reduce((s,r)=>s+r.pts,0),2);
-// clasificación configurable y borrado
 FX.setQual('f3','cantidad','2');assert.equal(p.clasifican.cantidad,2);
 const page=body.children.find(c=>c.id==='page-fx-f3');assert(page.innerHTML.includes('Duelos')&&page.innerHTML.includes('Clasifican a la Final'));
 FX.remove('f3');assert(!vm.runInContext("phaseById('f3')",ctx)&&vm.runInContext('state.f3',ctx)===undefined);

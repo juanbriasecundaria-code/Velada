@@ -1,13 +1,6 @@
-/* Conductor automático — pieza compartida por ¿Quién lo dijo?, Guess Movies & Songs y 100 Argentinos Dicen.
-   - El modo (humano / automático) se elige DENTRO del panel del conductor y se guarda en este navegador.
-   - Los celulares responden desde index.html (caja de respuesta); el panel del conductor corrige solo.
-   - Si hay dudas, el botón "⚖️ Debatir" deja que los dos equipos decidan entre ellos si vale o no.
-   Todo lo que se comparte entre dispositivos vive en velada/auto/<juego> (nodo aparte, para que los
-   reinicios del buzzer no lo borren). */
 (function (root) {
   'use strict';
 
-  // ── Comparador de respuestas ─────────────────────────────────────────────
   var STOP = { el: 1, la: 1, los: 1, las: 1, un: 1, una: 1, de: 1, del: 1, y: 1, a: 1, en: 1, lo: 1 };
   function norm(s) {
     return String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
@@ -26,15 +19,12 @@
     return prev[b.length];
   }
   function sim(a, b) { a = norm(a); b = norm(b); var m = Math.max(a.length, b.length); return m ? 1 - lev(a, b) / m : 0; }
-  // ¿Cada palabra de `small` aparece (casi igual) en `big`?
   function covered(small, big) {
     if (!small.length) return false;
     return small.every(function (t) {
       return big.some(function (u) { return t === u || (t.length >= 4 && u.length >= 4 && 1 - lev(t, u) / Math.max(t.length, u.length) >= 0.8); });
     });
   }
-  // judge(respuesta, [aceptadas]) → { ok, maybe, score, best }
-  //   ok: la acepto sola · maybe: se parece pero no alcanza (para "Debatir") · score 0..1
   function judge(input, accepted) {
     var ti = tokens(input), best = 0, bestAcc = '';
     if (!ti.length) return { ok: false, maybe: false, score: 0, best: '' };
@@ -43,8 +33,8 @@
         var ta = tokens(one), s = 0;
         if (!ta.length) return;
         if (norm(input) === norm(one)) s = 1;
-        else if (covered(ta, ti)) s = 0.95;                                              // "Lionel Messi" ← "messi"
-        else if (covered(ti, ta) && ti.join('').length >= 4) s = 0.9;                       // "messi" → "Lionel Messi"
+        else if (covered(ta, ti)) s = 0.95;
+        else if (covered(ti, ta) && ti.join('').length >= 4) s = 0.9;
         else s = Math.max(sim(input, one) * 0.97, 0);
         if (s > best) { best = s; bestAcc = one; }
       });
@@ -52,9 +42,6 @@
     return { ok: best >= 0.82, maybe: best >= 0.6 && best < 0.82, score: best, best: bestAcc };
   }
 
-  // ── Turno que responde (lo usan el celu y el conductor, así coinciden) ──
-  // Etiqueta de la carta/pregunta actual: va dentro de la clave del turno, así cada carta tiene claves nuevas
-  // (en rondas grupales la cola se repite igual de una carta a otra y la clave quedaba vieja).
   var tag = '';
   function setTag(t) { tag = String(t == null ? '' : t); }
   function turn(d) {
@@ -68,12 +55,10 @@
     return { key: (d.buzzId || d.countdownStart || '') + '|' + w.team + '|' + (w.ms == null ? '' : w.ms) + '#' + tag, name: w.name, team: String(w.team) };
   }
 
-  // ── Estado local del modo ────────────────────────────────────────────────
   function isOn(game) { try { return localStorage.getItem('velada_auto_' + game) === '1'; } catch (e) { return false; } }
   function setOn(game, v) { try { localStorage.setItem('velada_auto_' + game, v ? '1' : '0'); } catch (e) {} }
   function autoRef(db, game) { return db.ref('velada/auto/' + game); }
 
-  // ── UI ───────────────────────────────────────────────────────────────────
   var cssDone = false;
   function css() {
     if (cssDone) return; cssDone = true;
@@ -105,7 +90,6 @@
       '#ca-debate .cd-yes{background:var(--accent,#c8f060);color:#10140a}#ca-debate .cd-no{background:#ff5f5f;color:#2a0505}#ca-debate .cd-x{background:none!important;color:inherit;opacity:.6;margin-top:.4rem;width:100%;font:600 12px system-ui,sans-serif!important}';
     document.head.appendChild(s);
   }
-  // Interruptor para el panel del conductor. `host` = elemento donde se inserta.
   function mountSwitch(host, game, opts) {
     css(); opts = opts || {};
     if (!host) return null;
@@ -115,7 +99,6 @@
     el.onclick = function () { var v = !isOn(game); setOn(game, v); paint(); if (opts.onChange) opts.onChange(v); };
     paint(); host.appendChild(el); return el;
   }
-  // ── Elección al entrar al modo conductor: manual (vos) o automático ────────
   var pickedNow = {};
   function picked(game) { return !!pickedNow[game]; }
   function refresh(game) {
@@ -140,7 +123,6 @@
       };
     });
   }
-  // Pedido de debate desde un celular (botón ⚖️ del buzzer): abre el modal en el conductor.
   function onDebate(aref, fn) {
     var first = true;
     aref.child('debate').on('value', function (sn) {
@@ -151,8 +133,6 @@
     });
   }
   var hudEl = null, hudBtn = null;
-  // Modo "a ciegas": con el conductor automático la pantalla del conductor no muestra cartas, respuestas
-  // ni botones, así quien conduce también puede jugar sin ver nada. Solo estado, Debatir y "Pasar a manual".
   var blindEl = null, blindGame = null;
   function blind(game, v, onManual) {
     css();
@@ -183,7 +163,6 @@
     if (btn) { var x = document.createElement('button'); x.textContent = btn.label; x.onclick = btn.onClick; b.appendChild(x); }
     hudEl.classList.add('show');
   }
-  // Debate: los dos equipos discuten y cualquiera toca el veredicto en esta pantalla.
   function debate(o) {
     css();
     var m = document.getElementById('ca-debate');

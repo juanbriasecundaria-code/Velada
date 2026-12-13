@@ -1,4 +1,3 @@
-/* Fixture shared by the conductor, hub and game pages. No network writes on load. */
 (function(root){
   'use strict';
   const paths = { palabras:'velada/palabras', timesup:'velada/timesup', argentinos:'argentinos/buzzer', movies:'velada/buzzer', erudito:'velada/erudito', carrera:'velada/carrera', rockola:'velada/rockola', bingo:'velada/bingoCruce', ahorcado:'velada/ahorcadoCruce', deal:'velada/dealCruce', reflejos:'velada/reflejosCruce' };
@@ -33,8 +32,6 @@
     if(!players.length || new Set(players.map(p=>p.name)).size!==players.length) throw new Error('Hay nombres repetidos en el cruce. Corregí los equipos antes de activarlo.');
     return {id,phase,round,game,key:round+'-'+a+'-'+b,names,players,active:true};
   }
-  // Cruce manual armado a mano por el conductor con 2 a 4 equipos (no sale del fixture automático).
-  // teamLabels: array de nombres de equipo, en el orden en que se quieran mostrar (lado a, b, c, d…).
   function buildManual(game, teamLabels, ctx, id){
     teamLabels=(teamLabels||[]).filter(Boolean);
     if(!paths[game]) throw new Error('Juego inválido');
@@ -49,8 +46,6 @@
     if(!players.length || new Set(players.map(p=>p.name)).size!==players.length) throw new Error('Hay nombres repetidos en el cruce. Corregí los equipos antes de activarlo.');
     return {id,phase:'manual',round:'Manual',game,key:'manual-'+id,manual:true,teams:teamLabels.slice(),names,players,active:true};
   }
-  // Ronda grupal (Guess Movies & Songs): juegan todos los equipos juntos.
-  // En este modo `side` es el nombre del equipo (no 'a'/'b').
   function buildGroup(round, ctx, id, game){
     game=game||'movies';
     const labels=(ctx.teams||[]).filter(Boolean), players=[];
@@ -67,7 +62,6 @@
     if(current?.buzzId && current.buzzId!==buzzId)return;
     if(!current || !current.fixture || current.fixture.id!==matchId || !allowed(current.fixture,player,side)) return;
     if(current.fixture.group){
-      // Cola de buzzer: cada equipo entra una sola vez, en el orden en que apretó.
       if(current.state!=='open' || current.blocked===side) return;
       const queue=Array.isArray(current.queue)?current.queue.slice():[];
       if(queue.some(q=>q.team===side)) return;

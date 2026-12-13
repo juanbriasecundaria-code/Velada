@@ -85,7 +85,7 @@ button.gold{background:var(--gold);color:#14141c;border-color:var(--gold)}
 <script>
 const L=CarreraLogic, q=new URLSearchParams(location.search), $=id=>document.getElementById(id);
 let match=null, connected=false, db=null, S=L.fresh(3), dismissed=false;
-const CONDUCTOR_PASS='100'; // ← cambiá la contraseña del conductor acá
+const CONDUCTOR_PASS='100';
 let COND=false; try{COND=sessionStorage.getItem('carrera_mode')==='conductor';}catch(e){}
 let cfgRef=null, lastCfg='';
 let hojas={}, hojasRef=null, hojasId=null, hojasLoaded=false, lastPub='';
@@ -94,7 +94,6 @@ function load(){try{const r=JSON.parse(localStorage.getItem(KEY()));if(r&&r.cell
 function save(){try{localStorage.setItem(KEY(),JSON.stringify(S));}catch(e){}}
 const sides=()=>match?Object.keys(match.names||{}).sort():['a','b'];
 const mySide=()=>{const t=q.get('team');if(t&&match&&match.names&&match.names[t])return t;const p=match&&(match.players||[]).find(x=>x.name===q.get('player'));return p?p.side:sides()[0];};
-// Un celular por equipo elegido (sin nombre individual): id propio del dispositivo para no pisar la hoja del compañero.
 const devId=()=>{try{let d=localStorage.getItem('carrera_dev');if(!d){d=Math.random().toString(36).slice(2,8);localStorage.setItem('carrera_dev',d);}return d;}catch(e){return 'x';}};
 const meKey=()=>q.get('team')?('eq'+q.get('team')+'_'+devId()):q.get('player');
 const membersOf=side=>match?match.players.filter(p=>p.side===side).map(p=>p.name):[];
@@ -110,10 +109,8 @@ function teamHtml(side){
     '<b>'+esc(match.names[side])+'</b><small>'+esc(membersOf(side).join(' · '))+'</small></div>';
 }
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-// ── Coronas en vivo: cada celular publica SUS coronas; el rival las ve solas ──
 const safeKey=v=>String(v).replace(/[.$#\[\]\/]/g,'_');
 const rivalSides=()=>sides().filter(s=>s!==mySide());
-// Equipo = la hoja con más coronas entre sus integrantes (no se suman: no se duplica si ambos marcan lo mismo).
 const teamCrowns=side=>Object.values(hojas).filter(h=>h&&h.side===side).reduce((m,h)=>Math.max(m,+h.crowns||0),0);
 const liveOn=()=>!!(db&&connected&&match&&match.active&&(q.get('team')?membersOf(q.get('team')).length>0:(q.get('player')&&membersOf(mySide()).includes(q.get('player')))));
 const hojasPath=()=>BuzzerRounds.paths.carrera+'/hojas/'+safeKey(match.id);
@@ -157,7 +154,6 @@ function watchHojas(){
   hojasRef=db.ref(hojasPath());
   hojasRef.on('value',s=>{hojas=s.val()||{};hojasLoaded=true;render();},()=>{hojasLoaded=false;});
 }
-// Evita reconstruir el DOM si no cambió: así no parpadean las fotos ni los casilleros ya marcados
 const _html={};
 function setHtml(id,h){if(_html[id]===h)return;_html[id]=h;$(id).innerHTML=h;}
 let rowsCache=[];
@@ -217,7 +213,6 @@ $('tbtn').onclick=()=>act(()=>{S.endAt=Date.now()+S.mins*60000;});
 function restart(){if(S.hist.length&&!S.over&&!confirm('¿Reiniciar la hoja?'))return;act(()=>{S=L.restart(S);});}
 $('rst').onclick=restart;$('ov-r').onclick=()=>act(()=>{S=L.restart(S);});$('ov-c').onclick=()=>{dismissed=true;render();};
 
-// ── Firebase: cruce + coronas en vivo por equipo (velada/carrera/hojas/<cruce>/<jugador>) ──
 (function(){
   try{
     const app=firebase.apps.find(a=>a.name==='carrera-game')||firebase.initializeApp({
@@ -232,15 +227,11 @@ $('rst').onclick=restart;$('ov-r').onclick=()=>act(()=>{S=L.restart(S);});$('ov-
       if((next&&next.id)!==(match&&match.id)){match=next;S=load();dismissed=false;}else match=next;
       watchHojas();render();
     },()=>{$('gate').textContent='No se pudo leer la ronda. Revisá la conexión.';});
-    // Cada celular publica su hoja (propias coronas) y el rival cargado. El conductor congela el resultado.
     BuzzerAutoLive.start({db,game:'carrera',legacyPath:BuzzerRounds.paths.carrera,getMatch:()=>match,
-      // El espejo en vivo de otras pantallas solo conoce 2 lados (a/b); con 3-4 equipos
-      // muestra los dos primeros nomás. El resultado real se carga igual con todos los equipos.
       getScore:()=>{if(!liveOn()||!hojasLoaded||!match)return null;const s=sides();if(s.length<2)return null;return {a:teamCrowns(s[0]),b:teamCrowns(s[1])};}});
     BuzzerAutoLive.watchReset('carrera',()=>db,()=>{S=L.restart(S);dismissed=false;save();render();});
   }catch(e){console.warn('Sin Firebase: modo manual',e);}
 })();
-// ── Modo conductor (contraseña): solo él ve Coronas para ganar, Tiempo, Rival y herramientas ──
 function applyCond(on){
   COND=on; try{sessionStorage.setItem('carrera_mode',on?'conductor':'');}catch(e){}
   $('cond').hidden=!on; $('cpass').hidden=true; $('cpi').value='';

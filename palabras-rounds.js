@@ -1,10 +1,3 @@
-/* Palabras remains a physical game: only names/round are synchronized.
-   La asignación inicial se guarda en velada/palabras. Al capturar un resultado
-   se mantiene ese cruce y su marcador. El conductor activa la ronda siguiente
-   desde velada.html cuando decide empezar otra partida.
-   Si Firebase no responde o no hay ningún cruce disponible, un botón de
-   respaldo deja jugar en modo manual/offline (solo scoreboard local, sin
-   escribir a velada/resultados). */
 (function(){
   const query=new URLSearchParams(location.search);
   let match=null, connected=false, started=false, enabled=false, manualOffline=false;
@@ -13,8 +6,6 @@
   const banner=roundHostBanner(null,'#now-playing');
   const gate=document.createElement('div');gate.id='round-entry';gate.style.cssText='padding:16px;text-align:center';banner.after(gate);
 
-  // ── AUTO-DESCUBRIMIENTO ──────────────────────────────────────────
-  // Encuentra el primer cruce pendiente solo para asignar una estación vacía.
   function nextAutoMatch(){
     if(!fixtureRaw) return null;
     const resultados=resultadosRaw||{};
@@ -27,20 +18,18 @@
         const g=m[3], round=m[0], a=m[1], b=m[2];
         if(BuzzerRounds.gameId((ctx.games||[])[g])!=='palabras') return;
         const matchId=phase+'-'+round+'-'+a+'-'+b;
-        if(resultados[matchId]) return; // ya tiene resultado cargado
+        if(resultados[matchId]) return;
         candidates.push({phase,round,m,ctx,matchId});
       });
     });
     candidates.sort((x,y)=>x.round-y.round || (x.phase===y.phase?0:(x.phase==='f1'?-1:1)));
     for(const c of candidates){
       try{ return BuzzerRounds.buildMatch(c.phase,c.m,c.ctx,'auto-'+c.matchId); }
-      catch(e){ /* cruce con nombres inválidos (fixture a medio editar): se salta */ }
+      catch(e){  }
     }
     return null;
   }
 
-  // Aplica un cambio de cruce (manual o automático) reseteando el marcador
-  // solo cuando el id realmente cambió respecto de la última vez.
   function applyMatchIfNew(m){
     if(!m||!m.active)return;
     let last;try{last=localStorage.getItem('palabras_fixture_match');}catch(e){}
@@ -54,12 +43,9 @@
     teamNames={a:m.names.a,b:m.names.b};saveTeamNames();syncScoreUI();syncUI();
   }
 
-  // Recalcula el cruce "efectivo" combinando activación manual + auto-descubrimiento.
   function recompute(){
-    // The activated match remains on screen after its result is captured.
-    // Only a new explicit activation from the fixture changes it.
     match=manualRaw;
-    if(match&&match.active&&connected)manualOffline=false; // se sale del modo manual al recibir un cruce real conectado
+    if(match&&match.active&&connected)manualOffline=false;
     window._palabrasCurrentMatch=match;
     applyMatchIfNew(match);
     render();
@@ -86,7 +72,6 @@
       b.onclick=function(){manualOffline=true;render();};
       gate.append(b);
     }
-    // Old links cannot keep operating the next duel.
     enabled=!!((valid&&!stale&&connected)||(manualOffline&&!visitor));
     const namesButton=document.querySelector('#main-screen .sb-controls button');
     if(namesButton){
@@ -95,8 +80,6 @@
       namesButton.title=namesButton.disabled?'Los nombres vienen del cruce activado. Cambialos desde el fixture del conductor.':'';
     }
     document.querySelectorAll('#main-screen .footer-links button').forEach(b=>{b.disabled=!!stale;});
-    // Solo las acciones de partida necesitan un cruce. Los ajustes, el
-    // reinicio y el propio acceso al modo manual tienen que seguir activos.
     document.querySelectorAll('#scoreboard button,#reveal-btn').forEach(b=>{
       if(!enabled){if(!disabledByGate.has(b))disabledByGate.set(b,b.disabled);b.disabled=true;}
       else if(disabledByGate.has(b)){b.disabled=disabledByGate.get(b);disabledByGate.delete(b);}

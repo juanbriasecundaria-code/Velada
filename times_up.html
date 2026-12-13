@@ -7,7 +7,6 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Time's Up</title>
-<!-- ── PWA / Agregar a pantalla de inicio ── -->
 <meta name="theme-color" content="#ff9f43">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -49,7 +48,6 @@
   }
   body { background: transparent; }
 
-  /* ── MAIN SCREEN ── */
   .main-screen {
     min-height: 100dvh;
     position: relative; z-index: 1;
@@ -63,7 +61,6 @@
   }
   body.started .main-screen { display: flex; }
 
-  /* ── HEADER / IDENTIDAD ── */
   .pat-header { display: flex; flex-direction: column; align-items: center; gap: 0.45rem; margin-bottom: 0.5rem; }
   .pat-eyebrow {
     font-size: 11px; font-weight: 700; letter-spacing: 0.34em; text-transform: uppercase;
@@ -124,7 +121,6 @@
     to   { opacity: 1; transform: scale(1); }
   }
 
-  /* ── REVEAL BUTTON ── */
   .reveal-btn {
     width: 100%;
     max-width: 340px;
@@ -146,7 +142,6 @@
   .reveal-btn:active { opacity: 0.85; transform: scale(0.97); }
   .reveal-btn:disabled { opacity: 0.35; cursor: default; transform: none; }
 
-  /* ── SECONDARY BUTTONS ── */
   .btn-row {
     display: flex;
     gap: 0.6rem;
@@ -155,7 +150,6 @@
   }
 
 
-  /* ── RESET LINK ── */
   .reset-link {
     font-size: 11px;
     color: var(--text);
@@ -172,7 +166,6 @@
   .reset-link:active { opacity: 1; }
   .reset-link:disabled { opacity: .5; cursor: not-allowed; text-decoration: none; }
 
-  /* ── COVER OVERLAY (roulette) ── */
   .cover-overlay {
     position: fixed;
     inset: 0;
@@ -192,7 +185,6 @@
   .cover-title { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 0.5rem; }
   .cover-sub { font-size: 14px; color: var(--muted); margin-bottom: 1.25rem; }
 
-  /* ── ROULETTE ── */
   .roulette-strip-wrap {
     width: 100%;
     max-width: 340px;
@@ -284,7 +276,6 @@
     margin-bottom: 1.75rem;
     min-height: 20px;
   }
-  /* Flash radial al clavar la categoría */
   .reveal-flash {
     position: fixed; inset: 0; z-index: 290; pointer-events: none; opacity: 0;
     background: radial-gradient(circle at 50% 42%, rgba(200,240,96,0.30), transparent 55%);
@@ -307,7 +298,6 @@
   .btn-primary:active { opacity: 0.85; transform: scale(0.97); }
   .btn-primary:disabled { opacity: 0; cursor: default; }
 
-  /* ── COMODÍN SHEET ── */
   .sheet-overlay {
     position: fixed;
     inset: 0;
@@ -379,7 +369,6 @@
     text-align: center;
   }
 
-  /* ── TEAM COMODÍN BUTTONS ── */
   .comodin-section {
     display: none;
     flex-direction: column;
@@ -458,7 +447,6 @@
     color: var(--muted);
     background: transparent;
   }
-  /* Comodín compartido (1 uso, en el medio) */
   .team-comodin-btn.shared {
     border-color: var(--gold);
     background: rgba(245,200,66,0.18);
@@ -492,7 +480,6 @@
   @media (prefers-reduced-motion: reduce) {
   }
 
-  /* ── MARCADOR ── */
   .scoreboard {
     display: flex; align-items: stretch; justify-content: center; gap: 0.5rem;
     width: 100%; max-width: 360px;
@@ -543,20 +530,16 @@
     background: rgba(10,10,14,0.62); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
     border: 1px solid var(--border); border-radius: 99px; padding: 0.3rem 0.85rem; }
 
-  /* ── EDITOR DE NOMBRES ── */
   #names-overlay { z-index: 480; }
   .name-edit-row { display: flex; flex-direction: column; gap: 0.5rem; }
 
-  /* ── FOOTER LINKS ── */
   .footer-links { display: flex; align-items: center; gap: 0.5rem;
     background: rgba(10,10,14,0.62); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
     border: 1px solid var(--border); border-radius: 99px; padding: 0.35rem 0.95rem; }
   .footer-sep { color: var(--muted); opacity: 0.7; text-shadow: 0 1px 4px rgba(0,0,0,0.9); }
 
-  /* ── COVER ACTIONS (Listo) ── */
   .cover-actions { display: flex; gap: 0.6rem; align-items: center; justify-content: center; }
 
-  /* ── DECK EDITOR ── */
   .deck-add-row { display: flex; gap: 0.5rem; }
   .deck-add-input {
     flex: 1; padding: 0.7rem 0.85rem; border-radius: 10px;
@@ -595,10 +578,8 @@
   .deck-restore { flex: 1; }
   .deck-done { flex: 0 0 auto; padding: 0.8rem 1.6rem; }
 
-  /* ── CONFETI ── */
   #pat-confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 310; }
 
-  /* ── SPLASH ── */
   .pat-splash {
     position: fixed; inset: 0; z-index: 500; display: flex; align-items: center; justify-content: center;
     background: radial-gradient(120% 80% at 50% 0%, rgba(245,200,66,0.10), transparent 60%), transparent;
@@ -639,7 +620,6 @@
     .pat-splash *, .pat-splash-bloom { animation: none !important; opacity: 1 !important; transform: none !important; }
   }
 
-  /* ── WORD RAIN ── */
   .pat-word-rain {
     position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; opacity: .22;
   }
@@ -660,7 +640,6 @@
   }
   .wrain-word.vis { opacity: 1; }
 
-/* ── CUSTOM CONFIRM MODAL ── */
 #custom-confirm-overlay {
   display: none; position: fixed; inset: 0; z-index: 9999;
   background: rgba(0,0,0,0.7); align-items: center; justify-content: center;
@@ -682,7 +661,6 @@
 #custom-confirm-box .cc-cancel { background: rgba(255,255,255,0.1); color: #ccc; }
 #custom-confirm-box .cc-ok { background: #c0392b; color: #fff; }
 
-/* ── PIN OVERLAY ── */
 #pin-overlay {
   display: none; position: fixed; inset: 0; z-index: 8000;
   background: rgba(0,0,0,0.88);
@@ -746,7 +724,6 @@
   80%{ transform: translateX(4px); }
 }
 
-/* ── Categoría a pantalla completa ── */
 .cat-fs{position:fixed;inset:0;z-index:9600;display:flex;flex-direction:column;
   align-items:center;justify-content:center;text-align:center;cursor:pointer;
   padding:calc(2rem + env(safe-area-inset-top)) 1.4rem calc(2rem + env(safe-area-inset-bottom));
@@ -764,16 +741,10 @@
   font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);opacity:.5}
 @media (prefers-reduced-motion:reduce){.cfs-name{animation:none}}
 
-/* ── ENTRADA UNIFICADA ────────────────────────────────────────────────
-   Misma aparición en los seis juegos y en el HUB: al pasar de una pantalla
-   a otra se siente una sola app y no seis páginas sueltas.
-   Solo animamos la opacidad — un transform o un filter en <body> rompería
-   los elementos con position:fixed (overlays, barras, confetti). */
 @keyframes appEnter { from { opacity: 0 } to { opacity: 1 } }
 body { animation: appEnter .32s ease-out both; }
 @media (prefers-reduced-motion: reduce) { body { animation: none } }
 
-/* ── BARRA SUPERIOR UNIFICADA (La Velada del Año) ── */
 body { padding-top: 44px; padding-top: calc(44px + env(safe-area-inset-top)); }
 .velada-bar{position:fixed;top:0;left:0;right:0;height:44px;height:calc(44px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);background:rgba(10,10,14,.85);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.06);z-index:9990;box-sizing:border-box}
 .velada-bar-title{position:fixed;top:0;left:0;right:0;height:44px;margin-top:env(safe-area-inset-top);display:flex;align-items:center;justify-content:center;gap:.4rem;font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#f0efe8;z-index:9991;pointer-events:none;white-space:nowrap}
@@ -784,10 +755,6 @@ body { padding-top: 44px; padding-top: calc(44px + env(safe-area-inset-top)); }
 .velada-bar-dot span.err{background:var(--red,#ff5f5f);box-shadow:0 0 6px rgba(255,95,95,.5)}
 @media (prefers-reduced-motion: reduce){.velada-bar-dot span{transition:none}}
 
-/* ── BARRA: AUTO-OCULTADO Y MODO LIMPIO ────────────────────────────── */
-/* La barra vive en z-index 9990, por encima de casi todos los overlays.
-   En vez de subirle el z-index a treinta overlays uno por uno, la barra se
-   aparta sola cuando hay algo a pantalla completa abierto. */
 .velada-bar, .velada-bar-title, .velada-bar-dot, .hub-link {
   transition: opacity .25s ease, transform .25s ease;
 }
@@ -799,7 +766,6 @@ body.vb-hide .hub-link {
   transform: translateY(-8px);
   pointer-events: none;
 }
-/* Modo limpio: para proyectar sin la barra encima */
 body.vb-clean .velada-bar,
 body.vb-clean .velada-bar-title,
 body.vb-clean .velada-bar-dot,
@@ -807,7 +773,6 @@ body.vb-clean .hub-link {
   opacity: 0;
   pointer-events: none;
 }
-/* Pestañita para recuperar la barra en modo limpio */
 .vb-peek {
   position: fixed; top: 0; left: 50%;
   transform: translateX(-50%);
@@ -825,7 +790,6 @@ body.vb-clean .hub-link {
   background: rgba(240,239,232,.45);
 }
 body.vb-clean .vb-peek { display: flex; }
-/* El punto de conexión suma un estado intermedio: reconectando */
 .velada-bar-dot span.warn {
   background: var(--gold, #f5c842);
   box-shadow: 0 0 6px rgba(245,200,66,.6);
@@ -838,7 +802,6 @@ body.vb-clean .vb-peek { display: flex; }
 }
 
 
-/* ── Quién está jugando ── */
 .now-playing{display:flex;flex-direction:column;align-items:center;gap:.15rem;
   width:100%;max-width:360px;margin:0 auto .6rem;padding:.55rem .7rem;
   border-radius:14px;background:rgba(255,255,255,.035);
@@ -846,9 +809,6 @@ body.vb-clean .vb-peek { display: flex; }
 .np-lbl{font-size:9px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;
   color:var(--muted)}
 .np-names{display:block;text-align:center;line-height:1.25;max-width:100%}
-/* Tamaño en px primero: si el navegador no entiende clamp, igual se lee grande */
-/* Sin recorte: los nombres son cortos y es preferible que bajen de línea
-   antes que aparecer cortados, que es justo lo que no queremos acá. */
 .np-names b{display:inline-block;vertical-align:middle;font-size:19px;
   font-size:clamp(15px,4.4vw,21px);font-weight:900;color:var(--text);
   letter-spacing:-.01em}
@@ -857,8 +817,6 @@ body.vb-clean .vb-peek { display: flex; }
   text-transform:uppercase;margin:0 .5rem}
 </style>
 <style>
-  /* ── TIME'S UP ─────────────────────────────────────────────
-     Mismos estilos que Palabras a Tiempo; acá solo lo propio del juego. */
   :root {
     --orange: #ff9f43;
     --orange-dim: rgba(255,159,67,0.14);
@@ -881,7 +839,6 @@ body.vb-clean .vb-peek { display: flex; }
   }
   .tu-mini-btn:active { transform: scale(0.96); }
 
-  /* Pantallas a pantalla completa (listos / turno / resumen) */
   .tu-screen { gap: 1rem; }
   .reveal-flash { z-index: 305; }
   .tu-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; color: var(--orange); padding-left: 0.3em; }
@@ -895,7 +852,6 @@ body.vb-clean .vb-peek { display: flex; }
   .tu-big-btn:active { opacity: 0.85; transform: scale(0.97); }
   .tu-big-btn.alt { background: var(--accent); }
 
-  /* Turno en juego */
   #tu-play { justify-content: space-between; gap: 0.7rem;
     padding-top: max(1rem, env(safe-area-inset-top)); padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
   .tu-top { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; width: 100%; max-width: 420px; }
@@ -948,7 +904,6 @@ body.vb-clean .vb-peek { display: flex; }
   .tu-pass { background: var(--gold-dim); border: 2px solid var(--gold); color: var(--gold); }
   #tu-play.ended .tu-act { opacity: 0.35; pointer-events: none; }
 
-  /* Resumen del turno */
   #tu-summary { justify-content: flex-start; }
   .tu-sum-inner { margin: auto 0; width: 100%; max-width: 380px; display: flex; flex-direction: column; align-items: center; gap: 0.9rem; }
   .tu-sum-title { font-size: clamp(1.5rem, 8vw, 2.1rem); font-weight: 900; letter-spacing: -0.03em; line-height: 1.1; overflow-wrap: anywhere; }
@@ -975,7 +930,6 @@ body.vb-clean .vb-peek { display: flex; }
   .tu-list li i { font-style: normal; margin-right: 0.4rem; }
   .tu-list .tu-none { font-size: 12px; color: var(--muted); font-weight: 600; background: none; border: none; padding: 0.1rem 0; }
 
-  /* Editor de mazo */
   .tu-add-col { display: flex; flex-direction: column; gap: 0.45rem; }
   .tu-select { padding: 0.7rem 0.8rem; border-radius: 10px; border: 1.5px solid var(--border2); background: var(--surface2); color: var(--text); font-size: 13px; font-weight: 600; font-family: inherit; }
   .tu-deck-cat { font-size: 10px; font-weight: 700; color: var(--muted); white-space: nowrap; }
@@ -988,7 +942,6 @@ body.vb-clean .vb-peek { display: flex; }
 </style>
 
 <style>.hub-link{position:fixed;top:0;left:max(.6rem,env(safe-area-inset-left));height:44px;margin-top:env(safe-area-inset-top);display:inline-flex;align-items:center;z-index:9992;font-size:11px;font-weight:700;color:rgba(240,239,232,0.7);background:transparent;border:none;padding:0 .3rem;text-decoration:none;letter-spacing:0.04em;transition:color 0.15s;white-space:nowrap}.hub-link:hover{color:#f0efe8}
-/* ===== v2 · Placa amarilla y cartas ===== */
 .pat-word-rain{opacity:.07!important}
 .pat-title{background:#ffd23f;padding:.32em .9em .36em;border-radius:14px;box-shadow:6px 6px 0 #000,0 0 0 3px #000;transform:rotate(-2deg);margin:.5rem 0 .9rem}
 .pat-title .pt-1,.pat-title .pt-2{background:none;color:#111;-webkit-text-fill-color:#111;-webkit-text-stroke:0;text-shadow:none}
@@ -1000,7 +953,6 @@ body.vb-clean .vb-peek { display: flex; }
 @media (min-width:900px){.pat-title .pt-1,.pat-title .pt-2{font-size:clamp(3.6rem,6vw,5.4rem)}}
 .pat-splash-icon{opacity:1;animation:patRise .6s cubic-bezier(.2,.7,.2,1) .13s backwards}
 
-/* ===== Modo clásico ===== */
 .tu-modes{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin:.2rem 0 .4rem}
 .tu-mode{border:2px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);color:var(--muted,#aaa);border-radius:99px;padding:.45rem 1rem;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit}
 .tu-mode.on{background:#ffd23f;color:#111;border-color:#ffd23f}
@@ -1026,7 +978,6 @@ body.vb-clean .vb-peek { display: flex; }
 <div class="velada-bar-dot"><span id="velada-conn-dot"></span></div>
 <a class="hub-link" href="index.html?hub=1">← Volver</a>
 
-<!-- ── CUSTOM CONFIRM MODAL ── -->
 <div id="custom-confirm-overlay">
   <div id="custom-confirm-box">
     <div class="cc-msg" id="cc-msg-text"></div>
@@ -1038,10 +989,8 @@ body.vb-clean .vb-peek { display: flex; }
 </div>
 
 
-<!-- ── FONDO ANIMADO (persiste en splash y juego) ── -->
 <div class="pat-word-rain" id="pat-word-rain" style="position:fixed;z-index:0"></div>
 
-<!-- ── SPLASH ── -->
 <div id="pat-splash" class="pat-splash" onclick="dismissSplash()" role="button" tabindex="0" aria-label="Entrar">
   <div class="pat-splash-bloom"></div>
   <div class="pat-splash-inner">
@@ -1056,7 +1005,6 @@ body.vb-clean .vb-peek { display: flex; }
 <canvas id="pat-confetti"></canvas>
 <div class="reveal-flash" id="reveal-flash"></div>
 
-<!-- ── MAIN SCREEN ── -->
 <div class="main-screen" id="main-screen">
   <div class="pat-header">
     <div class="pat-eyebrow">🎭 La Velada del Año</div>
@@ -1067,7 +1015,6 @@ body.vb-clean .vb-peek { display: flex; }
     </div>
   </div>
 
-  <!-- Quién está jugando: se lee de lejos quién está en la mesa. -->
   <div class="now-playing" id="now-playing">
     <span class="np-lbl">Ahora juegan</span>
     <span class="np-names">
@@ -1097,7 +1044,6 @@ body.vb-clean .vb-peek { display: flex; }
     <button class="reset-link" onclick="openNameEditor()">✏️ nombres</button>
   </div>
 
-  <!-- Resultado de la última ronda / avance de la ronda en curso -->
   <div class="last-cat-display" id="tu-last">
     <div class="last-cat-label" id="tu-last-label">Ronda</div>
     <div class="last-cat-name" id="tu-last-name">—</div>
@@ -1113,7 +1059,6 @@ body.vb-clean .vb-peek { display: flex; }
   <div class="tu-rondas" id="tu-rondas" style="display:none"></div>
   <div class="tu-line" id="tu-turn-line">—</div>
 
-  <!-- Empezar turno / Otra ronda -->
   <button class="reveal-btn" id="tu-start-btn" onclick="tuMainAction()">
     🎭 Empezar turno
   </button>
@@ -1130,7 +1075,6 @@ body.vb-clean .vb-peek { display: flex; }
   </div>
 </div>
 
-<!-- ── ¿LISTOS? (antes de cada turno) ── -->
 <div class="cover-overlay tu-screen" id="tu-ready">
   <div class="tu-eyebrow" id="tu-ready-eyebrow">Ronda 1</div>
   <div class="cover-icon" style="margin-bottom:0">🎭</div>
@@ -1140,7 +1084,6 @@ body.vb-clean .vb-peek { display: flex; }
   <button class="reset-link" onclick="cancelReady()" style="margin-top:0.25rem">← volver</button>
 </div>
 
-<!-- ── TURNO EN JUEGO ── -->
 <div class="cover-overlay tu-screen" id="tu-play">
   <div class="tu-top">
     <span class="tu-team-pill" id="tu-play-team">Equipo</span>
@@ -1175,7 +1118,6 @@ body.vb-clean .vb-peek { display: flex; }
   </div>
 </div>
 
-<!-- ── RESUMEN DEL TURNO ── -->
 <div class="cover-overlay tu-screen" id="tu-summary">
   <div class="tu-sum-inner">
     <div class="tu-eyebrow">⏰ Resumen del turno</div>
@@ -1192,7 +1134,6 @@ body.vb-clean .vb-peek { display: flex; }
   </div>
 </div>
 
-<!-- ── MAZO AGOTADO ── -->
 <div class="sheet-overlay" id="tu-exhausted">
   <div class="comodin-sheet">
     <div class="sheet-title">🃏 Se acabó el mazo</div>
@@ -1205,7 +1146,6 @@ body.vb-clean .vb-peek { display: flex; }
   </div>
 </div>
 
-<!-- ── EDITOR DE MAZO ── -->
 <div class="sheet-overlay" id="deck-overlay">
   <div class="comodin-sheet">
     <div class="sheet-title">✏️ Editar mazo</div>
@@ -1228,7 +1168,6 @@ body.vb-clean .vb-peek { display: flex; }
   </div>
 </div>
 
-<!-- ── EDITOR DE NOMBRES ── -->
 <div class="sheet-overlay" id="names-overlay">
   <div class="comodin-sheet">
     <div class="sheet-title">✏️ Nombres de los equipos</div>
@@ -1248,21 +1187,10 @@ body.vb-clean .vb-peek { display: flex; }
 
 
 <script>
-// ═══════════════════════════════════════════════════════════════
-//  TIME'S UP — versión digital
-//  Dos equipos de 2. Uno da pistas sin decir el nombre y el otro adivina,
-//  TURN_SECONDS segundos por turno. Cada ronda = un turno por equipo; el que
-//  más adivina suma 1 punto (empate: nadie suma).
-// ═══════════════════════════════════════════════════════════════
 
-const TURN_SECONDS = 60;   // duración de cada turno
+const TURN_SECONDS = 60;
 
-// ── MAZO INICIAL ─────────────────────────────────────────────
-// Fácil de editar: t = nombre de la tarjeta, c = categoría.
-// Las categorías con color/emoji propios están en CAT_STYLE; si agregás una
-// categoría nueva, se muestra con el estilo genérico.
 const DEFAULT_DECK = [
-  // Famosos argentinos
   { t: 'Lionel Messi', c: 'Famoso argentino' },
   { t: 'Diego Maradona', c: 'Famoso argentino' },
   { t: 'Susana Giménez', c: 'Famoso argentino' },
@@ -1277,7 +1205,6 @@ const DEFAULT_DECK = [
   { t: 'Charly García', c: 'Famoso argentino' },
   { t: 'Guido Kaczka', c: 'Famoso argentino' },
   { t: 'Pampita', c: 'Famoso argentino' },
-  // Políticos y presidentes
   { t: 'Javier Milei', c: 'Político' },
   { t: 'Mauricio Macri', c: 'Político' },
   { t: 'Cristina Kirchner', c: 'Político' },
@@ -1286,7 +1213,6 @@ const DEFAULT_DECK = [
   { t: 'Donald Trump', c: 'Político' },
   { t: 'Barack Obama', c: 'Político' },
   { t: 'Vladimir Putin', c: 'Político' },
-  // Famosos del mundo
   { t: 'Cristiano Ronaldo', c: 'Famoso del mundo' },
   { t: 'Shakira', c: 'Famoso del mundo' },
   { t: 'Bad Bunny', c: 'Famoso del mundo' },
@@ -1299,13 +1225,11 @@ const DEFAULT_DECK = [
   { t: 'Madonna', c: 'Famoso del mundo' },
   { t: 'Beyoncé', c: 'Famoso del mundo' },
   { t: 'Kim Kardashian', c: 'Famoso del mundo' },
-  // Polémicos
   { t: 'Diddy Combs', c: 'Polémico' },
   { t: 'Kevin Spacey', c: 'Polémico' },
   { t: 'Jeffrey Epstein', c: 'Polémico' },
   { t: 'Harvey Weinstein', c: 'Polémico' },
   { t: 'Johnny Depp', c: 'Polémico' },
-  // Marcas
   { t: 'Coca-Cola', c: 'Marca' },
   { t: "McDonald's", c: 'Marca' },
   { t: 'Nike', c: 'Marca' },
@@ -1322,7 +1246,6 @@ const DEFAULT_DECK = [
   { t: 'Samsung', c: 'Marca' },
   { t: 'Pringles', c: 'Marca' },
   { t: 'Nutella', c: 'Marca' },
-  // Películas
   { t: 'Titanic', c: 'Película' },
   { t: 'Avatar', c: 'Película' },
   { t: 'Toy Story', c: 'Película' },
@@ -1335,7 +1258,6 @@ const DEFAULT_DECK = [
   { t: 'Matrix', c: 'Película' },
   { t: 'Star Wars', c: 'Película' },
   { t: 'Frozen', c: 'Película' },
-  // Personajes
   { t: 'Jack Sparrow', c: 'Personaje' },
   { t: 'Darth Vader', c: 'Personaje' },
   { t: 'Woody', c: 'Personaje' },
@@ -1351,7 +1273,6 @@ const DEFAULT_DECK = [
   { t: 'Gandalf', c: 'Personaje' },
 ];
 
-// Color y emoji de cada categoría (rgb = mismo color, para los brillos)
 const CAT_STYLE = {
   'Famoso argentino': { emoji: '🇦🇷', color: '#60b4f0', rgb: '96,180,240' },
   'Político':         { emoji: '🏛️', color: '#ff5f5f', rgb: '255,95,95' },
@@ -1364,26 +1285,21 @@ const CAT_STYLE = {
 const CAT_DEFAULT = { emoji: '🎭', color: '#f0efe8', rgb: '240,239,232' };
 function catStyle(c) { return CAT_STYLE[c] || CAT_DEFAULT; }
 
-// ── CLAVES DE localStorage ───────────────────────────────────
-const SK_DECK   = 'tu_deck';    // mazo editable: [{ t, c, on }]
-const SK_USED   = 'tu_used';    // tarjetas ya usadas (adivinadas o pasadas), en todo el juego
-const SK_SCORE  = 'tu_score';   // marcador: rondas ganadas por equipo
+const SK_DECK   = 'tu_deck';
+const SK_USED   = 'tu_used';
+const SK_SCORE  = 'tu_score';
 const SK_NAMES  = 'tu_names';
-const SK_STATE  = 'tu_state';   // fase, ronda y turno en curso (sobrevive a un refresh)
-const SK_TOTALS = 'tu_totals';  // tarjetas adivinadas por equipo en el cruce (para el bonus)
+const SK_STATE  = 'tu_state';
+const SK_TOTALS = 'tu_totals';
 
-let deck      = [];                          // [{ t, c, on }]
-let used      = new Set();                   // claves normalizadas de tarjetas usadas
+let deck      = [];
+let used      = new Set();
 let score     = { a: 0, b: 0 };
 let teamNames = { a: 'Equipo 1', b: 'Equipo 2' };
 let totals    = { a: 0, b: 0 };
 let st        = freshState();
-let _flash    = false;                       // "¡Tiempo!" visible antes del resumen
+let _flash    = false;
 
-// ═══ MODO CLÁSICO (las 3 rondas del juego de mesa) ═══
-// Se arma un mazo de CLASSIC_CARDS tarjetas y se juega 3 veces con el mismo mazo:
-// 1) describir, 2) una palabra, 3) mímica. Cada turno dura CLASSIC_SECONDS y los equipos
-// se alternan hasta adivinar todo el mazo. Gana la ronda quien más adivine (+1 punto).
 const SK_CL = 'tu_classic', SK_MODE = 'tu_mode';
 const CLASSIC_CARDS = 30, CLASSIC_SECONDS = 30;
 const CL_ROUNDS = [
@@ -1419,7 +1335,6 @@ function clNew() {
   saveCl();
   return true;
 }
-// Tarjeta siguiente: nunca la que está en pantalla y, si se puede, tampoco las pasadas en este turno
 function clPick(curK, skip) {
   let c = cl.rem.filter(k => k !== curK && !(skip || []).includes(k));
   if (!c.length) c = cl.rem.filter(k => k !== curK);
@@ -1477,12 +1392,9 @@ function clFinish(p, reason, silent) {
 }
 
 function freshState() {
-  // phase: idle | ready | playing | summary
-  // round: { n, first, turns:{a,b}, result, held }
   return { phase: 'idle', round: null, ready: null, play: null, sum: null, roundCount: 0 };
 }
 
-// ── HELPERS ──────────────────────────────────────────────────
 function norm(s) { return String(s == null ? '' : s).trim().toLowerCase(); }
 function keyOf(card) { return norm(card.t); }
 function cardRef(card) { return { k: keyOf(card), t: card.t, c: card.c }; }
@@ -1492,7 +1404,6 @@ function other(team) { return team === 'a' ? 'b' : 'a'; }
 function nameOf(team) { return (teamNames && teamNames[team]) || (team === 'a' ? 'Equipo 1' : 'Equipo 2'); }
 function vibrate(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
 
-// ── MAZO ─────────────────────────────────────────────────────
 function defaultDeck() { return DEFAULT_DECK.map(x => ({ t: x.t, c: x.c, on: true })); }
 function loadDeck() {
   try {
@@ -1512,9 +1423,6 @@ function saveUsed() { try { localStorage.setItem(SK_USED, JSON.stringify([...use
 function activeCards() { return deck.filter(c => c.on); }
 function availableCards() { return deck.filter(c => c.on && !used.has(keyOf(c))); }
 
-// Elige una tarjeta al azar entre las disponibles. La tarjeta que quedó sin
-// resolver al cortar el turno anterior (held) no se le da al otro equipo en
-// la misma ronda, salvo que sea la única que queda.
 function pickCard() {
   const pool = availableCards();
   const held = st.round && st.round.held;
@@ -1525,7 +1433,6 @@ function pickCard() {
   return p[Math.floor(Math.random() * p.length)];
 }
 
-// ── PERSISTENCIA ─────────────────────────────────────────────
 function saveScore()     { try { localStorage.setItem(SK_SCORE, JSON.stringify(score)); } catch (e) {} }
 function saveTeamNames() { try { localStorage.setItem(SK_NAMES, JSON.stringify(teamNames)); } catch (e) {} }
 function saveTotals()    { try { localStorage.setItem(SK_TOTALS, JSON.stringify(totals)); } catch (e) {} }
@@ -1559,7 +1466,6 @@ function loadState() {
   sanitizeState();
 }
 
-// ── MARCADOR / NOMBRES ───────────────────────────────────────
 function syncScoreUI() {
   _setText('sb-name-a', teamNames.a || 'Equipo 1');  _setText('sb-name-b', teamNames.b || 'Equipo 2');
   _setText('sb-score-a', score.a); _setText('sb-score-b', score.b);
@@ -1568,7 +1474,6 @@ function bumpScore(team) {
   const el = document.getElementById('sb-score-' + team);
   if (el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
 }
-// Ajuste manual (±) por si hay que corregir algo a mano
 function addPoint(team, delta) {
   if (team !== 'a' && team !== 'b') return;
   score[team] = Math.max(0, (score[team] || 0) + delta);
@@ -1596,14 +1501,12 @@ function saveNames() {
   vibrate(30);
 }
 
-// ── AUDIO (Web Audio API — todo sintetizado, sin archivos) ───
 let _audioCtx = null;
 function getAudioCtx() {
   if (!_audioCtx) _audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   try { if (_audioCtx.state === 'suspended') _audioCtx.resume(); } catch (e) {}
   return _audioCtx;
 }
-// Desbloqueo preventivo en el primer toque (iOS requiere touchstart, no solo pointerdown)
 function _unlockAudio() {
   try { getAudioCtx(); } catch (e) {}
   document.removeEventListener('touchstart', _unlockAudio);
@@ -1623,18 +1526,14 @@ function _tone(freq, start, dur, vol, type) {
   g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
   osc.start(start); osc.stop(start + dur + 0.03);
 }
-// Ding de arranque (quinta ascendente)
 function playDing() {
   try { const t = getAudioCtx().currentTime; _tone(988, t, 0.5, 0.5); _tone(1319, t + 0.09, 0.5, 0.5); } catch (e) {}
 }
-// Tic de los últimos segundos
 function playTickBeep() {
   try { _tone(1250, getAudioCtx().currentTime, 0.07, 0.22, 'square'); } catch (e) {}
 }
-// Acierto / paso: sonidos cortitos
 function playOk()   { try { const t = getAudioCtx().currentTime; _tone(880, t, 0.12, 0.3); _tone(1175, t + 0.07, 0.16, 0.3); } catch (e) {} }
 function playPass() { try { _tone(330, getAudioCtx().currentTime, 0.1, 0.22, 'sine'); } catch (e) {} }
-// Alarma de fin de turno: seis pitidos alternados
 function playAlarm() {
   try {
     const t = getAudioCtx().currentTime;
@@ -1642,7 +1541,6 @@ function playAlarm() {
   } catch (e) {}
 }
 
-// ── EFECTOS ──────────────────────────────────────────────────
 function fireRevealFlash() {
   const f = document.getElementById('reveal-flash');
   if (!f) return;
@@ -1689,7 +1587,6 @@ function launchConfetti() {
   draw();
 }
 
-// ── RONDAS Y TURNOS ──────────────────────────────────────────
 function roundIsOpen() { return !!(st.round && !st.round.result); }
 
 function nextTeam() {
@@ -1701,11 +1598,9 @@ function nextTeam() {
 function newRound() {
   st.roundCount = (st.roundCount || 0) + 1;
   const n = st.roundCount;
-  // El que arranca va alternando para que nadie juegue siempre primero
   st.round = { n, first: n % 2 ? 'a' : 'b', turns: { a: null, b: null }, result: null, held: null };
 }
 
-// Botón principal: "Empezar turno" / "Otra ronda"
 function tuMainAction() {
   if (st.phase !== 'idle') return;
   if (isClassic()) {
@@ -1747,12 +1642,11 @@ function startTurn() {
   vibrate(40);
 }
 
-// Adiviné / Paso: las dos pasan a la siguiente tarjeta y la actual queda como usada
 let _lastTap = 0;
 function resolveCard(kind) {
   if (st.phase !== 'playing' || !st.play) return;
   const now = Date.now();
-  if (now - _lastTap < 280) return;          // evita el doble toque sin querer
+  if (now - _lastTap < 280) return;
   _lastTap = now;
   const p = st.play;
   if (now >= p.endAt) { finishTurn('time'); return; }
@@ -1772,7 +1666,6 @@ function resolveCard(kind) {
 function tuGuess() { resolveCard('ok'); }
 function tuPass()  { resolveCard('pass'); }
 
-// ── CRONÓMETRO ───────────────────────────────────────────────
 let _timerId = null, _lastSec = null;
 function startTimer() { stopTimer(); _lastSec = null; tickTimer(); _timerId = setInterval(tickTimer, 200); }
 function stopTimer() { if (_timerId) { clearInterval(_timerId); _timerId = null; } }
@@ -1790,11 +1683,8 @@ function tickTimer() {
   if (pl) { pl.style.setProperty('--f', Math.max(0, Math.min(1, ms / (turnSecs() * 1000)))); pl.classList.add('corre'); pl.classList.toggle('baja', low); }
   if (sec !== _lastSec) { _lastSec = sec; if (sec <= 5) playTickBeep(); }
 }
-// Al volver a la pestaña, ajustar el reloj al instante
 document.addEventListener('visibilitychange', () => { if (!document.hidden && st.phase === 'playing') tickTimer(); });
 
-// Fin del turno (por tiempo o porque se agotó el mazo). Si era el segundo turno
-// de la ronda, compara aciertos y suma el punto automáticamente.
 function finishTurn(reason, silent) {
   const p = st.play;
   if (!p || (!st.round && !p.classic)) return;
@@ -1802,7 +1692,7 @@ function finishTurn(reason, silent) {
   if (p.classic) { clFinish(p, reason, silent); return; }
   const r = st.round, team = p.team;
   r.turns[team] = { ok: p.ok.slice(), pass: p.pass.slice() };
-  r.held = p.cur ? p.cur.k : null;            // la que quedó en pantalla vuelve al mazo
+  r.held = p.cur ? p.cur.k : null;
   totals[team] = (totals[team] || 0) + p.ok.length;
   let result = null;
   if (r.turns.a && r.turns.b) {
@@ -1820,7 +1710,6 @@ function finishTurn(reason, silent) {
   syncScoreUI();
   if (result && result.winner !== 'empate') bumpScore(result.winner);
   if (silent) { renderPhase(); return; }
-  // "¡Tiempo!" un instante en la pantalla de juego y recién después el resumen
   _flash = true;
   const t = document.getElementById('tu-timer');
   if (t) { t.textContent = reason === 'deck' ? '🃏 ¡Se acabó el mazo!' : '⏰ ¡Tiempo!'; t.classList.remove('low'); t.classList.add('done'); }
@@ -1841,8 +1730,6 @@ function closeSummary() {
   renderPhase();
 }
 
-// Si cambia el cruce activo o llega un reinicio de puntajes: marcador y partida en 0.
-// Las tarjetas ya usadas se conservan (el mazo es de toda la velada).
 window.timesUpMatchReset = function () {
   stopTimer();
   _flash = false;
@@ -1855,7 +1742,6 @@ window.timesUpMatchReset = function () {
   renderPhase();
 };
 
-// ── RENDER ───────────────────────────────────────────────────
 function _open(id, on) { const el = document.getElementById(id); if (el) el.classList.toggle('open', !!on); }
 
 function renderPhase() {
@@ -1915,7 +1801,6 @@ function renderCard(animate) {
   fitCard();
 }
 
-// Achica la letra hasta que el nombre entre entero en la tarjeta
 function fitCard() {
   const box = document.getElementById('tu-card'), el = document.getElementById('tu-card-text');
   if (!box || !el || !box.clientWidth) return;
@@ -1970,7 +1855,6 @@ function renderSummary() {
 }
 
 function syncUI() {
-  // Progreso del mazo (solo tarjetas activas)
   const active = activeCards(), total = active.length;
   const remaining = availableCards().length;
   const fill = document.getElementById('pat-progress-fill');
@@ -1984,7 +1868,6 @@ function syncUI() {
 
   syncClassicUI();
   if (isClassic()) return;
-  // Qué sigue: texto del turno y del botón principal
   const r = st.round, btn = document.getElementById('tu-start-btn');
   let line, label;
   if (!r || r.result) {
@@ -1998,7 +1881,6 @@ function syncUI() {
   _setText('tu-turn-line', line);
   if (btn) btn.textContent = label;
 
-  // Tarjeta de resultado / avance de la ronda
   const last = document.getElementById('tu-last');
   if (r && r.result) {
     const x = r.result;
@@ -2063,11 +1945,8 @@ function syncClassicUI() {
   }
 }
 
-// ── MAZO AGOTADO ─────────────────────────────────────────────
 function showExhausted() { _open('tu-exhausted', true); }
 function closeExhausted() { _open('tu-exhausted', false); }
-// Reinicia el mazo. Las tarjetas que ya jugó el primer equipo de la ronda en
-// curso se respetan para que el segundo no reciba las mismas.
 function resetDeck() {
   const keep = new Set();
   const r = st.round;
@@ -2083,7 +1962,6 @@ function resetDeck() {
   vibrate(30);
 }
 
-// ── EDITOR DE MAZO ───────────────────────────────────────────
 function allCategories() {
   const cats = Object.keys(CAT_STYLE);
   deck.forEach(c => { if (!cats.includes(c.c)) cats.push(c.c); });
@@ -2141,16 +2019,14 @@ function restoreDeck() {
   });
 }
 
-// ── SPLASH ───────────────────────────────────────────────────
 function dismissSplash() {
   const s = document.getElementById('pat-splash');
   if (!s || s.classList.contains('out')) return;
   s.classList.add('out');
   setTimeout(() => { if (s) s.style.display = 'none'; }, 650);
-  setTimeout(() => document.body.classList.add('started'), 600); // mostrar juego al terminar el fade
+  setTimeout(() => document.body.classList.add('started'), 600);
 }
 
-// ── RESET ────────────────────────────────────────────────────
 function resetAll() {
   customConfirm('¿Reiniciar todo? Vuelve todo el mazo, se cancela la ronda en curso y el puntaje queda en 0 – 0.', () => {
     used = new Set();
@@ -2162,8 +2038,6 @@ function resetAll() {
   });
 }
 
-// El organizador captura el marcador desde velada.html; cada cambio se publica en vivo.
-// El bonus de Time's Up: duplicar las tarjetas adivinadas del rival (total del cruce).
 function computeBonusInfo() {
   const a = totals.a || 0, b = totals.b || 0;
   return { aciertos: { a, b }, duplico: { a: a > 0 && a >= 2 * b, b: b > 0 && b >= 2 * a } };
@@ -2180,7 +2054,6 @@ function startTimesUpLive() {
 window.addEventListener('timesup-db-ready', startTimesUpLive);
 startTimesUpLive();
 
-// ── CUSTOM CONFIRM (reemplaza window.confirm para iOS) ───────
 let _ccCallback = null;
 function customConfirm(msg, onOk) {
   _ccCallback = onOk;
@@ -2193,11 +2066,8 @@ function customConfirmAnswer(ok) {
   _ccCallback = null;
 }
 
-// ── INIT ─────────────────────────────────────────────────────
 loadState();
 syncScoreUI();
-// Refresh a mitad de turno: el reloj siguió corriendo, así que se retoma o, si ya
-// venció, se pasa directo al resumen (sin alarma).
 if (st.phase === 'playing' && st.play && Date.now() >= st.play.endAt) finishTurn('time', true);
 else renderPhase();
 (function initSplash() {
@@ -2207,11 +2077,9 @@ else renderPhase();
     if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); dismissSplash(); }
   });
   try { s.focus({ preventScroll: true }); } catch (e) {}
-  // Si hay un turno, un resumen o una pantalla de "¿listos?" en curso (refresh), no hace falta el splash
   if (st.phase !== 'idle') { s.style.display = 'none'; document.body.classList.add('started'); }
 })();
 
-// ── WORD RAIN (fondo del splash) ─────────────────────────────
 (function initWordRain() {
   const container = document.getElementById('pat-word-rain');
   if (!container) return;
@@ -2223,10 +2091,10 @@ else renderPhase();
     'TRUMP','OBAMA','PERÓN','MILEI','PUTIN','ELON MUSK','BRAD PITT','TAYLOR SWIFT','BAD BUNNY',
   ];
   const COLORS = [
-    'rgba(255,159,67,IDX)',   // naranja — Time's Up
-    'rgba(245,200,66,IDX)',   // gold
-    'rgba(96,180,240,IDX)',   // blue
-    'rgba(240,239,232,IDX)',  // white-ish
+    'rgba(255,159,67,IDX)',
+    'rgba(245,200,66,IDX)',
+    'rgba(96,180,240,IDX)',
+    'rgba(240,239,232,IDX)',
   ];
   function randColor(opacity) {
     const c = COLORS[Math.floor(Math.random() * COLORS.length)];
@@ -2296,8 +2164,6 @@ else renderPhase();
 
 </script>
 <script>
-// Conexión a Firebase (proyecto guessmovie-905e2, Realtime Database): mismo
-// SDK compat 10.12 que el resto de los juegos, cargado sin bloquear la página.
 (async function conectarFirebase() {
   const V = 'https://www.gstatic.com/firebasejs/10.12.0/';
   const esperar = ms => new Promise(r => setTimeout(r, ms));
@@ -2330,7 +2196,6 @@ else renderPhase();
 })();
 </script>
 <script>
-// Mantiene sincronizado el cartel de "ahora juegan" con los nombres del marcador
 function syncNowPlaying(){
   var np = document.getElementById('now-playing');
   if(!np) return;
@@ -2341,7 +2206,6 @@ function syncNowPlaying(){
   if(a && na) na.textContent = a.textContent || '—';
   if(b && nb) nb.textContent = b.textContent || '—';
 }
-// Se actualiza solo cuando cambian los nombres del marcador
 (function(){
   function arrancar(){
     syncNowPlaying();
@@ -2356,16 +2220,10 @@ function syncNowPlaying(){
 })();
 
 
-// ── BARRA: SE APARTA SOLA CUANDO HAY UN OVERLAY ──────────────────────
-// La barra está en z-index 9990 y quedaba por encima de las pantallas de
-// ganador, los reveals y los emojis flotantes, cortando el momento.
-// En vez de retocar el z-index de cada overlay, la barra se esconde mientras
-// haya algo a pantalla completa visible y vuelve cuando se cierra.
 (function(){
   var body = document.body;
   if(!body) return;
 
-  // Un overlay = elemento fijo que cubre (casi) toda la pantalla y está visible
   function hayOverlay(){
     var els = document.querySelectorAll('div,section,canvas');
     for(var i=0;i<els.length;i++){
@@ -2374,14 +2232,13 @@ function syncNowPlaying(){
          el.classList.contains('velada-bar-title') ||
          el.classList.contains('velada-bar-dot') ||
          el.classList.contains('vb-peek') ||
-         el.classList.contains('react-layer')) continue;   // capa transparente
+         el.classList.contains('react-layer')) continue;
       var cs = getComputedStyle(el);
       if(cs.position !== 'fixed') continue;
       if(cs.display === 'none' || cs.visibility === 'hidden') continue;
       if(parseFloat(cs.opacity) < 0.15) continue;
       var z = parseInt(cs.zIndex, 10);
-      if(isNaN(z) || z < 40) continue;            // fondos animados: no cuentan
-      // Una capa sin fondo propio (confetti, emojis) no tapa nada: no cuenta
+      if(isNaN(z) || z < 40) continue;
       var bg = cs.backgroundColor || '';
       var transparente = bg === 'transparent' || bg === 'rgba(0, 0, 0, 0)';
       if(transparente && !cs.backdropFilter && cs.backdropFilter !== undefined) {
@@ -2396,7 +2253,7 @@ function syncNowPlaying(){
 
   var ultimo = null;
   function revisar(){
-    if(body.classList.contains('vb-clean')) return;   // el modo limpio manda
+    if(body.classList.contains('vb-clean')) return;
     var v = hayOverlay();
     if(v !== ultimo){
       ultimo = v;
@@ -2404,7 +2261,6 @@ function syncNowPlaying(){
     }
   }
 
-  // Revisamos ante cualquier cambio del DOM y también por si algo cambia solo
   try{
     new MutationObserver(revisar).observe(document.documentElement, {
       attributes:true, childList:true, subtree:true,
@@ -2414,9 +2270,6 @@ function syncNowPlaying(){
   setInterval(revisar, 700);
   setTimeout(revisar, 300);
 
-  // ── MODO LIMPIO ──────────────────────────────────────────────────
-  // Para cuando se proyecta: un toque en la barra la esconde del todo.
-  // Queda una pestañita arriba al centro para traerla de vuelta.
   var peek = document.createElement('div');
   peek.className = 'vb-peek';
   peek.title = 'Mostrar la barra';
@@ -2434,7 +2287,6 @@ function syncNowPlaying(){
     barra.style.cursor = 'pointer';
     barra.title = 'Tocá para ocultar la barra (modo proyección)';
     barra.addEventListener('click', function(e){
-      // Que no se dispare al tocar el botón de volver
       if(e.target.closest('.hub-link')) return;
       limpio(true);
     });
@@ -2442,9 +2294,6 @@ function syncNowPlaying(){
   try{ if(localStorage.getItem('ndj_vb_clean') === '1') limpio(true); }catch(e){}
 })();
 
-// ── ESTADO DE CONEXIÓN CON TRES NIVELES ──────────────────────────────
-// Antes era verde o rojo: un parpadeo de red pintaba todo de rojo y asustaba.
-// Ahora hay un ámbar intermedio mientras intenta reconectar.
 window.veladaConn = function(estado){
   var d = document.getElementById('velada-conn-dot');
   if(!d) return;
@@ -2456,9 +2305,6 @@ window.veladaConn = function(estado){
 
 </script>
 <script>
-// ── Pantalla siempre encendida ─────────────────────────────────────────
-// Evita que el celular (o la notebook del TV) apague la pantalla mientras
-// la página está abierta. Si el navegador no lo soporta, no pasa nada.
 (function mantenerPantallaEncendida() {
   if (!('wakeLock' in navigator)) return;
   let lock = null;
@@ -2471,7 +2317,6 @@ window.veladaConn = function(estado){
   }
   pedir();
   document.addEventListener('visibilitychange', pedir);
-  // Algunos navegadores (Safari) solo lo dan después de un toque
   ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, pedir, { passive: true }));
 })();
 </script>
@@ -2482,7 +2327,6 @@ BuzzerAutoLive.watchReset('timesup',()=>window._timesupDb,()=>{
 });
 </script>
 <script>
-/* Sonidos unificados: delegan en velada-sfx.js (respetan el silencio propio de cada juego) */
 (function(){
 if(!window.VeladaSFX) return;
 var V=window.VeladaSFX;

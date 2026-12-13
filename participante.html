@@ -70,7 +70,6 @@
     overflow: hidden;
   }
 
-  /* ── layout raíz: paneles (Yo / En vivo) + barra de pestañas ── */
   #panels { flex: 1; min-height: 0; position: relative; }
   .panel { position: absolute; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
   .panel.hidden { display: none; }
@@ -92,13 +91,11 @@
   .tab-btn.active { color: var(--accent); }
   .tab-btn.active .tab-ic { filter: drop-shadow(0 0 8px var(--accent-glow)); }
 
-  /* ── selector de fase (En vivo) ── */
   .gh-seg { display: flex; background: var(--surface2); border: 1px solid var(--border2); border-radius: 12px; padding: 3px; margin-bottom: 1rem; }
   .gh-seg-btn { flex: 1; background: none; border: none; color: var(--muted); font-family: var(--font-head); font-size: 12.5px; font-weight: 700; padding: 0.55rem 0.4rem; border-radius: 9px; cursor: pointer; transition: background .15s, color .15s; }
   .gh-seg-btn.active { background: var(--accent-dim); color: var(--accent); }
   .gh-seg-btn.active.f2 { background: var(--info-dim); color: var(--info); }
 
-  /* ── relator: cartel fijo con novedades automáticas ── */
   .gh-relator {
     display: flex; align-items: center; gap: 0.55rem;
     background: linear-gradient(180deg, var(--surface), var(--bg-2));
@@ -114,7 +111,6 @@
   .gh-relator-txt b { color: var(--gold); }
   .gh-relator-empty { color: var(--muted); font-style: italic; }
 
-  /* ── podio vertical (En vivo) ── */
   .gh-podium { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 0.9rem; }
   .gh-pod-row { display: flex; align-items: center; gap: 0.7rem; padding: 0.65rem 0.8rem; border-radius: 12px; background: var(--surface2); border: 1px solid var(--border); }
   .gh-pod-row.p1 { border-color: rgba(245,200,66,0.45); background: var(--gold-dim); }
@@ -125,14 +121,12 @@
   .gh-pod-pts { font-family: var(--font-display); font-weight: 800; font-size: 16px; color: var(--accent); font-variant-numeric: tabular-nums; }
   .card.f2 .gh-pod-pts { color: var(--info); }
 
-  /* ── barra de progreso de duelos jugados ── */
   .gh-progress-label { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin-bottom: 0.4rem; }
   .gh-progress-label b { color: var(--text); }
   .gh-progress-bar { height: 8px; border-radius: 99px; background: var(--surface2); border: 1px solid var(--border); overflow: hidden; }
   .gh-progress-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), #9fe066); transition: width .4s var(--ease); }
   .card.f2 .gh-progress-fill { background: linear-gradient(90deg, var(--info), #7fc4f5); }
 
-  /* ── logros (En vivo) ── */
   .gh-logro-row { display: flex; align-items: flex-start; gap: 0.65rem; padding: 0.6rem 0.7rem; border-radius: 10px; background: var(--surface2); border: 1px solid var(--border); margin-bottom: 0.5rem; }
   .gh-logro-row:last-child { margin-bottom: 0; }
   .gh-logro-emoji { font-size: 20px; flex-shrink: 0; line-height: 1.3; }
@@ -145,12 +139,10 @@
 
   button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-  /* header */
   .gh-header { text-align: center; padding: 1.1rem 0 1.6rem; }
   .gh-avatar-wrap { display: flex; justify-content: center; margin-bottom: 0.7rem; }
   .gh-avatar-wrap .pa-img, .gh-avatar-wrap .pa-fallback { box-shadow: 0 0 0 3px var(--bg-2), 0 0 0 5px var(--accent-glow); }
 
-  /* ── AVATARES (fotos de perfil publicadas desde velada.html) ── */
   .pa-img { border-radius: 50%; object-fit: cover; flex-shrink: 0; display: block; }
   .pa-fallback { border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--text); opacity: 0.92; }
   .pa-duo { display: inline-flex; align-items: center; flex-shrink: 0; }
@@ -164,14 +156,10 @@
   .gh-eyebrow { font-family: var(--font-head); font-size: 11.5px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.4rem; }
   .gh-title { font-family: var(--font-head); font-size: 26px; font-weight: 700; color: var(--accent); letter-spacing: -0.01em; text-shadow: 0 0 24px var(--accent-glow); }
 
-  /* selection grid */
-  /* La selección respira: en celular quedan 2 columnas, y en pantalla ancha
-     se reparte en más para no dejar una tira angosta con todo vacío al lado. */
   .gh-sel-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: .65rem; margin-top: .5rem; }
   @media (min-width: 620px)  { .gh-sel-grid { grid-template-columns: repeat(3, 1fr); gap: .8rem; } }
   @media (min-width: 900px)  { .gh-sel-grid { grid-template-columns: repeat(4, 1fr); gap: .9rem; } }
   @media (min-width: 1200px) { .gh-sel-grid { grid-template-columns: repeat(5, 1fr); gap: 1rem; } }
-  /* Solo esta pantalla se ensancha: el resto del panel sigue en 560px */
   body.sel-mode #app { max-width: 1100px; }
   .gh-sel-btn {
     background: linear-gradient(180deg, var(--surface), var(--surface2));
@@ -197,7 +185,6 @@
   .gh-sel-btn:hover { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); transform: translateY(-2px); box-shadow: 0 8px 20px -8px rgba(200,240,96,0.35); }
   .gh-sel-btn:active { transform: translateY(0) scale(0.98); }
 
-  /* cards */
   .card {
     position: relative;
     background: linear-gradient(180deg, var(--surface), var(--bg-2));
@@ -245,7 +232,6 @@
 
   .gh-empty { font-size: 12px; color: var(--muted); font-style: italic; padding: 0.5rem 0; }
 
-  /* ranking table */
   .gh-toggle { display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none; padding: 0.35rem 0; margin-top: 0.4rem; border-top: 1px dashed var(--border); padding-top: 0.75rem; list-style: none; }
   .gh-toggle::-webkit-details-marker { display: none; }
   .gh-toggle-arrow { transition: transform 0.18s var(--ease); color: var(--muted); font-size: 11px; }
@@ -265,7 +251,6 @@
   .ranking .pts { text-align: right; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
   .card.f2 .ranking .pts { color: var(--info); }
 
-  /* footer */
   .gh-footer { text-align: center; font-size: 11.5px; color: var(--muted); padding: 1.2rem 0 1.6rem; }
   .gh-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--danger); margin-right: 0.4rem; box-shadow: 0 0 8px rgba(255,95,95,0.7); animation: gh-pulse 1.4s infinite; }
   @keyframes gh-pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
@@ -283,7 +268,6 @@
   .gh-wall-status { font-size: 11.5px; color: var(--muted); margin-top: 0.6rem; min-height: 14px; font-weight: 600; }
   .gh-wall-status.ok { color: #4cdb7a; }
 
-  /* ── Certificado individual ── */
   .gh-cert-card { background: linear-gradient(135deg, var(--gold-dim), var(--surface) 60%); border: 1px solid rgba(245,200,66,0.3); border-radius: var(--radius-lg); padding: 1.05rem 1.15rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.9rem; position: relative; overflow: hidden; }
   .gh-cert-card.team { background: linear-gradient(135deg, var(--info-dim), var(--surface) 60%); border-color: rgba(96,180,240,0.32); }
   .gh-cert-card.team::before { background: linear-gradient(90deg, transparent, var(--info), transparent) !important; }
@@ -332,7 +316,6 @@
   .gh-bet-title, .gh-mii-title { font-family: var(--font-head); font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 0.35rem; }
   .gh-bet-sub, .gh-mii-sub { font-size: 11.5px; color: var(--muted); line-height: 1.55; margin-bottom: 0.9rem; }
 
-  /* ── acordeones (secciones plegables, se acuerdan si las abriste) ── */
   .gh-acc { background: linear-gradient(180deg, var(--surface), var(--bg-2)); border: 1px solid var(--border2); border-radius: var(--radius-lg); margin-bottom: 1rem; position: relative; overflow: hidden; }
   .gh-acc::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background: linear-gradient(90deg, transparent, var(--gold), transparent); opacity:.8; }
   .gh-acc.info::before { background: linear-gradient(90deg, transparent, var(--info), transparent); }
@@ -354,7 +337,6 @@
   .gh-acc-body { padding: 0 1.15rem 1.15rem; animation: gh-acc-in .18s var(--ease); }
   @keyframes gh-acc-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 
-  /* ── EVOLUCIÓN (gráfico de líneas embebido) ── */
   .gh-evo-titlebar { font-size: 10px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase;
     color: var(--muted); margin-bottom: 0.7rem; }
   .gh-evo-toggle { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 0.6rem; }
@@ -434,7 +416,6 @@
   .gh-back-link{position:fixed;top:max(0.75rem,env(safe-area-inset-top));left:max(0.75rem,env(safe-area-inset-left));z-index:99999;font-size:11px;font-weight:700;color:rgba(240,239,232,0.7);background:rgba(10,10,14,0.6);border:1px solid rgba(255,255,255,0.1);border-radius:99px;padding:0.38rem 0.85rem;text-decoration:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);letter-spacing:0.04em;transition:color 0.15s,border-color 0.15s;white-space:nowrap}
   .gh-back-link:hover{color:#f0efe8;border-color:rgba(255,255,255,0.25)}
 
-  /* Aviso flotante que acompaña a la vibración */
   .gh-news{position:fixed;left:50%;transform:translateX(-50%) translateY(-18px);
     top:calc(env(safe-area-inset-top) + .6rem);z-index:9999;
     background:var(--surface);border:1.5px solid var(--accent);border-radius:99px;
@@ -444,14 +425,12 @@
     overflow:hidden;text-overflow:ellipsis}
   .gh-news.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
-  /* Cuántas rondas faltan para tu duelo */
   .gh-away{display:inline-block;margin-left:.35rem;font-size:9.5px;font-weight:800;
     letter-spacing:.04em;padding:1px 7px;border-radius:99px;
     background:rgba(255,255,255,.07);color:var(--muted)}
   .gh-away.soon{background:rgba(245,200,66,.18);color:#f5c842}
   .gh-away.now{background:rgba(200,240,96,.2);color:var(--accent)}
 
-  /* Cara a cara */
   .gh-h2h{display:flex;flex-direction:column;gap:.3rem;margin-top:.6rem}
   .gh-h2h-row{display:flex;align-items:center;gap:.6rem;padding:.45rem .6rem;
     background:var(--surface2);border-radius:9px}
@@ -460,16 +439,10 @@
   .gh-h2h-rec{font-size:13px;font-weight:900;flex-shrink:0}
   .gh-h2h-tot{font-size:10px;color:var(--muted);flex-shrink:0;min-width:56px;text-align:right}
 
-/* ── ENTRADA UNIFICADA ────────────────────────────────────────────────
-   Misma aparición en los seis juegos y en el HUB: al pasar de una pantalla
-   a otra se siente una sola app y no seis páginas sueltas.
-   Solo animamos la opacidad — un transform o un filter en <body> rompería
-   los elementos con position:fixed (overlays, barras, confetti). */
 @keyframes appEnter { from { opacity: 0 } to { opacity: 1 } }
 body { animation: appEnter .32s ease-out both; }
 @media (prefers-reduced-motion: reduce) { body { animation: none } }
 
-  /* ── Resumen de un vistazo ── */
   .gh-resumen{display:flex;align-items:stretch;gap:0;margin-bottom:.7rem;
     background:var(--surface);border:1px solid var(--border2);border-radius:14px;
     padding:.7rem .4rem;transition:border-color .3s}
@@ -484,7 +457,6 @@ body { animation: appEnter .32s ease-out both; }
   .gr-sub{font-size:10px;font-weight:700;color:var(--muted);margin-left:1px}
   .gr-sep{width:1px;background:var(--border);margin:.15rem 0}
 
-  /* ── Tu momento ── */
   .gh-momento{display:flex;align-items:center;gap:.65rem;margin-bottom:.7rem;
     padding:.65rem .8rem;border-radius:13px;
     background:linear-gradient(100deg,rgba(245,200,66,.13),rgba(245,200,66,.03));
@@ -494,7 +466,6 @@ body { animation: appEnter .32s ease-out both; }
   .gm-txt b{font-size:13.5px;font-weight:800;color:#f5c842;line-height:1.2}
   .gm-txt span{font-size:10.5px;color:var(--muted);margin-top:1px}
 
-  /* ── Acceso al buzzer ── */
   .gh-buzz-link{display:flex;align-items:center;gap:.7rem;margin-bottom:.9rem;
     padding:.75rem .85rem;border-radius:14px;text-decoration:none;
     background:var(--surface2);border:1.5px solid var(--border2);
@@ -506,18 +477,15 @@ body { animation: appEnter .32s ease-out both; }
   .gbl-txt span{font-size:10.5px;color:var(--muted);margin-top:1px}
   .gbl-arrow{font-size:20px;color:var(--muted);flex-shrink:0;line-height:1}
 
-  /* ── Comparación con el grupo ── */
   .gh-vs-prom{font-size:11.5px;padding:.5rem .65rem;border-radius:10px;
     background:var(--surface2);margin:.6rem 0 .2rem;line-height:1.45}
   .gh-vs-prom b{font-weight:800}
   .gh-vs-prom.arriba{color:#4cdb7a}
   .gh-vs-prom.abajo{color:var(--muted)}
 
-  /* ── Estados vacíos ── */
   .gh-empty{font-size:12px;color:var(--muted);font-style:italic;line-height:1.6;
     text-align:center;padding:1rem .5rem}
 
-  /* ── Es tu turno ── */
   .gh-turno{position:fixed;inset:0;z-index:9800;display:flex;flex-direction:column;
     align-items:center;justify-content:center;text-align:center;
     padding:calc(2rem + env(safe-area-inset-top)) 1.5rem calc(2rem + env(safe-area-inset-bottom));
@@ -538,21 +506,18 @@ body { animation: appEnter .32s ease-out both; }
     font-size:15px;font-weight:900;cursor:pointer}
   @media (prefers-reduced-motion:reduce){.gt-lbl{animation:none}}
 
-  /* Foto más grande: es lo que uno busca al elegirse en la lista */
   .gh-sel-btn .pa-img, .gh-sel-btn .pa-fallback {
     width: 62px !important; height: 62px !important; font-size: 22px !important;
     transition: transform .18s cubic-bezier(.2,1.2,.35,1), box-shadow .18s;
   }
   .gh-sel-btn:hover .pa-img, .gh-sel-btn:hover .pa-fallback { transform: scale(1.06); }
   .gh-sel-btn span { margin-top: .55rem; font-size: 14.5px; letter-spacing: .01em; }
-  /* Brillo que cruza al pasar el mouse */
   .gh-sel-btn::after{
     content:''; position:absolute; inset:0; pointer-events:none;
     background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.07) 50%,transparent 60%);
     transform:translateX(-120%); transition:transform .55s ease;
   }
   .gh-sel-btn:hover::after{ transform:translateX(120%); }
-  /* Entrada escalonada */
   .gh-sel-btn{ animation: selIn .38s cubic-bezier(.2,1.1,.35,1) both; }
   body.sel-painted .gh-sel-btn{ animation: none; }
   @keyframes selIn{ from{opacity:0; transform:translateY(12px) scale(.96)} to{opacity:1; transform:none} }
@@ -563,7 +528,6 @@ body { animation: appEnter .32s ease-out both; }
     .gh-sel-btn::after{display:none}
   }
 
-  /* ── La noche en vivo (bajo la selección) ── */
   .gh-noche{margin-top:1.6rem;padding:1.1rem 1.15rem 1.2rem;border-radius:var(--radius-lg);
     background:linear-gradient(170deg,var(--surface),var(--surface2));
     border:1px solid var(--border2)}
@@ -601,35 +565,29 @@ body { animation: appEnter .32s ease-out both; }
   .gn-u-t{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .gn-u-t b{color:var(--text);font-weight:800}
 
-  /* Antes de que arranque no mostramos tablas vacías */
   .gh-noche.esperando{text-align:center;padding:1.6rem 1rem}
   .gn-espera-emoji{font-size:34px;line-height:1}
   .gn-espera-t{font-size:15px;font-weight:800;color:var(--text);margin-top:.5rem}
   .gn-espera-s{font-size:12px;color:var(--muted);margin-top:.2rem}
   @media (prefers-reduced-motion:reduce){.gn-dot{animation:none}}
 
-  /* ── Entrada escalonada de las tarjetas ── */
   .gh-in{ animation: ghIn .42s cubic-bezier(.2,1.05,.35,1) both; animation-delay: var(--d, 0ms); }
   @keyframes ghIn{ from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:none} }
 
-  /* ── Transición entre pestañas ── */
   .slide-der{ animation: slDer .34s cubic-bezier(.2,1,.35,1) both; }
   .slide-izq{ animation: slIzq .34s cubic-bezier(.2,1,.35,1) both; }
   @keyframes slDer{ from{opacity:0; transform:translateX(22px)} to{opacity:1; transform:none} }
   @keyframes slIzq{ from{opacity:0; transform:translateX(-22px)} to{opacity:1; transform:none} }
 
-  /* ── Números que se mueven ── */
   .num-pop{ animation: numPop .45s cubic-bezier(.2,1.5,.4,1); }
   @keyframes numPop{ 0%{transform:scale(1)} 45%{transform:scale(1.18)} 100%{transform:scale(1)} }
 
-  /* ── Flecha de movimiento en el puesto ── */
   .gr-mov{ font-size:11px; font-weight:900; margin-left:4px; vertical-align:middle;
     animation: movIn .5s cubic-bezier(.2,1.4,.4,1) both; }
   .gr-mov.sube{ color:#4cdb7a }
   .gr-mov.baja{ color:var(--danger) }
   @keyframes movIn{ from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none} }
 
-  /* ── Cuánto falta para el de arriba ── */
   .gh-dist{ margin:-.35rem 0 .7rem; padding:.55rem .7rem; border-radius:11px;
     background:var(--surface2); font-size:11.5px; color:var(--muted); line-height:1.45 }
   .gh-dist b{ color:var(--text); font-weight:900 }
@@ -642,7 +600,6 @@ body { animation: appEnter .32s ease-out both; }
   .gd-fill{ height:100%; border-radius:99px; background:var(--accent);
     transition:width .7s cubic-bezier(.2,.9,.3,1) }
 
-  /* ── Aviso breve (te pasaron / subiste) ── */
   .gh-aviso{ position:fixed; left:50%; transform:translateX(-50%) translateY(-16px);
     top:calc(env(safe-area-inset-top) + .6rem); z-index:9700;
     display:flex; align-items:center; gap:.55rem; max-width:92vw;
@@ -656,13 +613,11 @@ body { animation: appEnter .32s ease-out both; }
   .ga-t b{ font-size:13px; font-weight:800; color:var(--text); line-height:1.2 }
   .ga-t span{ font-size:10.5px; color:var(--muted) }
 
-  /* ── Feedback al tocar ── */
   .gh-acc summary, .gh-card, .gh-buzz-link, .gh-cert-btn, .gh-switch{
     transition: transform .12s cubic-bezier(.2,1,.3,1), border-color .2s }
   .gh-acc summary:active, .gh-cert-btn:active, .gh-switch:active{ transform:scale(.985) }
   .gh-b-opt:active, .gh-b-opt-f2:active, .gh-mii-color:active{ transform:scale(.92) }
 
-  /* ── El podio de "en vivo" reacciona ── */
   .gn-p.movio{ animation: pMovio 1.5s ease }
   @keyframes pMovio{
     0%{ background:rgba(200,240,96,.22) }
@@ -673,7 +628,6 @@ body { animation: appEnter .32s ease-out both; }
     .gh-acc summary:active, .gh-cert-btn:active{ transform:none }
   }
 
-  /* ── Sonido de victoria ── */
   .gh-ws-sep{ height:1px; background:var(--border); margin:.9rem 0 .8rem }
   .gh-ws-list{ display:flex; flex-direction:column; gap:.35rem; margin-top:.6rem }
   .gh-ws{ display:flex; align-items:center; gap:.6rem; width:100%;
@@ -707,7 +661,6 @@ body { animation: appEnter .32s ease-out both; }
   .gh-bet-feedback { color: var(--success); font-size: 12px; padding: .4rem 0; }
   .gh-bet-feedback.error { color: var(--danger); }
 
-/* ===== v2: identidad de los juegos (escenario + fichas) ===== */
 body{background-image:radial-gradient(70% 28% at 50% 0%,rgba(150,80,230,.22),transparent 70%),radial-gradient(50% 22% at 100% 0%,rgba(63,217,255,.10),transparent 70%)!important;background-attachment:fixed}
 body::before{content:'';position:fixed;top:0;left:0;right:0;height:4px;z-index:60;background:linear-gradient(90deg,transparent,#3fd9ff 20%,#c8f060 50%,#f5c842 80%,transparent);box-shadow:0 0 14px rgba(63,217,255,.7);pointer-events:none}
 .gh-sel-btn{position:relative;border-radius:20px!important;border:2px solid rgba(255,255,255,.14)!important;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(0,0,0,.35))!important;box-shadow:0 12px 26px -14px rgba(0,0,0,.85);transition:transform .18s,box-shadow .18s,border-color .18s!important}
@@ -722,14 +675,12 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;height:4px;z-index:6
 .gh-card,.gh-acc,.gh-buzz-link{border-radius:18px!important;box-shadow:0 14px 28px -18px rgba(0,0,0,.85)}
 .gh-buzz-link{background:linear-gradient(135deg,rgba(245,200,66,.14),rgba(150,80,230,.12))!important;border:2px solid rgba(245,200,66,.4)!important}
 
-/* ===== v3: pulido del celular del jugador ===== */
 .tabbar{justify-content:center}
 .tabbar>*{max-width:260px}
 @media (min-width:700px){.tabbar{gap:1rem}.tabbar>*{flex:0 1 200px}}
 .gr-lbl{white-space:nowrap}
 a[href*="buzzer"],a[href*="index.html"][class*="buzz"]{box-shadow:0 10px 30px -12px rgba(245,200,66,.55)}
 
-/* ===== v4: color de equipo y subida de puesto ===== */
 .gh-avatar-wrap{position:relative;flex-direction:column;align-items:center;gap:.5rem}
 .gh-avatar-wrap .pa-img,.gh-avatar-wrap .pa-fallback{box-shadow:0 0 0 3px var(--bg-2),0 0 0 6px var(--tc,var(--accent-glow)),0 0 28px -2px var(--tc,transparent)!important}
 .gh-team-chip{font-size:11px;font-weight:800;letter-spacing:.04em;padding:.22rem .7rem;border-radius:99px;color:#0c0c12;background:var(--tc,#c8f060);margin-top:.35rem}
@@ -749,7 +700,6 @@ a[href*="buzzer"],a[href*="index.html"][class*="buzz"]{box-shadow:0 10px 30px -1
 .gr-mov.sube{animation:sfUp .9s ease-in-out 4}
 @media (prefers-reduced-motion:reduce){#subida-fx *,.gr-mov.sube{animation:none!important}}
 
-/* ===== v5: vista Individual / Grupal ===== */
 .yo-seg{display:flex;gap:.35rem;padding:.3rem;margin:.2rem auto 1rem;max-width:340px;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid var(--border2)}
 .yo-seg-btn{flex:1;padding:.55rem .6rem;border-radius:99px;border:0;background:transparent;color:var(--muted);font:800 13px inherit;font-family:inherit;cursor:pointer;transition:background .2s,color .2s}
 .yo-seg-btn.on{background:var(--tc,#c8f060);color:#0c0c12;box-shadow:0 4px 14px -4px var(--tc,rgba(200,240,96,.6))}
@@ -800,10 +750,6 @@ const fixtureApp = initializeApp({
   appId: '1:313601369235:web:f8b28a2ec187a934fa1966'
 }, 'guest-fixture');
 
-// Lee → modifica → escribe de forma ATÓMICA. Antes era getDoc + setDoc: si dos
-// invitados guardaban a la vez (típico cuando se abren las apuestas), el
-// segundo pisaba al primero y esa apuesta/foto se perdía sin aviso.
-// mutate(obj) recibe el valor actual ya parseado y devuelve el nuevo.
 async function mergeNdjDoc(key, fallback, mutate) {
   return runTransaction(db, async (tx) => {
     const ref = doc(db, 'ndj', key);
@@ -818,9 +764,6 @@ async function mergeNdjDoc(key, fallback, mutate) {
   });
 }
 
-// ── Ventana de apuestas de 1 minuto ──
-// El conductor abre la ventana al activar la ronda y la cierra sola al minuto (closesAt).
-// En pantalla se oculta apenas vence; al guardar se tolera unos segundos de diferencia de relojes.
 const BET_GRACE_MS = 8000;
 const BET_GROUP_NAMES = { guess: 'Guess Movies/Songs', argentinos: '100 Argentinos Dicen', qld: '¿Quién lo dijo?' };
 function betIsOpen(bw) { return !!(bw && bw['open'] && !(bw.closesAt && Date.now() >= bw.closesAt)); }
@@ -843,8 +786,6 @@ setInterval(function () {
   } catch (e) {}
 }, 1000);
 
-// Confirma la apuesta contra el estado actual del conductor en una sola
-// transacción: si cerró la ronda, no guarda una elección tardía.
 async function saveBetAtomically(type, key, myName, pick) {
   const bucket = type === 'f1' ? 'bets' : 'betsF2';
   return runTransaction(db, async tx => {
@@ -855,7 +796,6 @@ async function saveBetAtomically(type, key, myName, pick) {
     const current = JSON.parse(stateSnap.data().data);
     const bw = current[type === 'f1' ? 'betWindow' : 'betWindowF2'] || {};
     const isG = String(key).indexOf('g:') === 0;
-    // Rondas de todos juntos: se apuesta al equipo ganador; ya no se puede si hay resultado cargado.
     const gClosed = isG && (!(window.Puntos && Puntos.ganadoresRondaGrupal) || Puntos.ganadoresRondaGrupal(current, key.slice(2), TEAMS) !== null);
     if (!betTxOpen(bw) || (isG ? (bw.common !== key.slice(2) || gClosed) : (Number(key.split('-')[0]) !== bw.round || (current[type] || {})[key])))
       throw new Error('La apuesta ya está cerrada para este duelo');
@@ -867,15 +807,12 @@ async function saveBetAtomically(type, key, myName, pick) {
   });
 }
 
-// ── Roster / fixture: llegan del conductor, nunca de una lista local fija. ──
 let FULL_NAMES = {};
 const GAMES_F1_DEFAULT = ['Curling','100 Argentinos Dicen','UNO','Palabras a Tiempo','Carrera de Mentes','Spot It'];
 const GAMES_F2_DEFAULT = ['Mario Party',"Time's Up",'Beer Pong','Guess Movie/Song','El Erudito','Jenga','Curling','100 Argentinos Dicen','Palabras a Tiempo','Carrera de Mentes','Rockola','Bingo','Ahorcado'];
 
-// Fixture: [ronda, idxA, idxB, idxJuego], siempre publicado por el conductor.
 let PLAYERS = [];
 let TEAMS = [];
-// No inventar cruces antes de recibir el fixture real del conductor.
 let F1_FIXTURE = [];
 let F2_FIXTURE = [];
 let fixtureRosterPublished = false;
@@ -887,8 +824,6 @@ let liveFromCache = true;
 let latestFinal = { final: {}, tercero: {} };
 let ready = false;
 
-// ── ESTADO DE LOS ACORDEONES (se acuerda si abriste algo, aunque la
-// pantalla se vuelva a dibujar por una actualización en vivo de Firestore) ──
 let _uiOpen = {};
 function accOpen(key, defaultOpen) {
   return Object.prototype.hasOwnProperty.call(_uiOpen, key) ? _uiOpen[key] : !!defaultOpen;
@@ -902,7 +837,6 @@ function wireAccordions() {
 function gameNameF1(idx) { return (latestRules && latestRules.f1 && latestRules.f1[idx]) ? latestRules.f1[idx].name : (GAMES_F1_DEFAULT[idx] || '?'); }
 function gameNameF2(idx) { return (latestRules && latestRules.f2 && latestRules.f2[idx]) ? latestRules.f2[idx].name : (GAMES_F2_DEFAULT[idx] || '?'); }
 
-// Totales oficiales publicados por velada.html (misma cuenta que su tabla)
 function liveTotal(type, name) {
   const lt = latestState && latestState.liveTotals && latestState.liveTotals[type];
   if (!lt || !Object.prototype.hasOwnProperty.call(lt, name)) return null;
@@ -916,14 +850,12 @@ function getPoints(type) {
   return pts;
 }
 function _getPointsLocal(type) {
-  // Misma cuenta que la tabla de velada.html (puntos.js)
   const ctx = {
     state: latestState, players: PLAYERS, teams: TEAMS,
     f1Fixture: F1_FIXTURE, f2Fixture: F2_FIXTURE,
     rules: latestRules, fullNames: FULL_NAMES, teamIndexForPlayer: teamIndexForPlayer
   };
   const pts = type === 'f1' ? Puntos.jugadores(ctx) : Puntos.equipos(ctx);
-  // Solo exponemos lo que usa esta página (antes devolvía {total, wins, losses})
   return pts.map(p => ({ total: p.total, wins: p.wins || 0, losses: p.losses || 0 }));
 }
 
@@ -960,7 +892,6 @@ function guestRoundDone(id){
   return !!Object.keys(latestState[id+'Round']?.byTeam||{}).length;
 }
 
-// Datos de una fase (Impostor 'f1' o Fase grupal 'f2'): fixture, resultados, plantel y nombre del juego.
 function phaseDataG(type) {
   const f1 = type === 'f1';
   return { fixture: f1 ? F1_FIXTURE : F2_FIXTURE, store: (f1 ? latestState.f1 : latestState.f2) || {}, entities: f1 ? PLAYERS : TEAMS, gameName: f1 ? gameNameF1 : gameNameF2 };
@@ -993,8 +924,6 @@ function findLastMatch(type, idx) {
   return { result: won ? 'gano' : 'perdio', oppName, game, bonus: !!res.bonus };
 }
 
-// Próximo cruce pendiente de una fase creada por el organizador (f3, f4…).
-// Fase individual → cruzan jugadores (myIdx); fase por equipos → cruzan equipos (teamIdx).
 function findNextMatchX(p, myIdx, teamIdx) {
   const indiv = p.tipo === 'individual';
   const idx = indiv ? myIdx : teamIdx;
@@ -1012,13 +941,8 @@ function findNextMatchX(p, myIdx, teamIdx) {
 
 function ordinal(n) { return n + '°'; }
 
-// ── CERTIFICADO INDIVIDUAL ───────────────────────────────────────────
-// A diferencia del Wrapped grupal, esto arma UNA tarjeta con los datos de
-// UN jugador puntual: su mejor racha, contra quién le costó más ganarle
-// (su "némesis") y en qué juego brilló. Recorre F1_FIXTURE en orden de
-// ronda (mismo criterio que detectLogros/computePhaseStats).
 function computeCertStats(myName, myIdx) {
-  const seq = []; // partidos de este jugador, en orden de ronda
+  const seq = [];
   F1_FIXTURE.forEach(([r, a, b, g]) => {
     if (a !== myIdx && b !== myIdx) return;
     const key = r + '-' + a + '-' + b;
@@ -1029,16 +953,13 @@ function computeCertStats(myName, myIdx) {
   });
   seq.sort((x, y) => x.r - y.r);
 
-  // Mejor racha de victorias seguidas
   let curStreak = 0, bestStreak = 0;
   seq.forEach(m => {
     if (m.res.winner === myIdx) { curStreak++; if (curStreak > bestStreak) bestStreak = curStreak; }
     else curStreak = 0;
   });
 
-  // Némesis: rival contra el que más perdió (si hay empate en cantidad de
-  // derrotas, el que además tiene el mejor balance a su favor)
-  const vsRival = {}; // oppIdx -> { wins, losses, draws }
+  const vsRival = {};
   seq.forEach(m => {
     const v = vsRival[m.oppIdx] || (vsRival[m.oppIdx] = { wins: 0, losses: 0, draws: 0 });
     if (m.res.winner === 'empate') v.draws++;
@@ -1052,9 +973,7 @@ function computeCertStats(myName, myIdx) {
     if (!nemesisRec || v.losses > nemesisRec.losses) { nemesisIdx = idx; nemesisRec = v; }
   });
 
-  // Mejor juego: aquel donde tiene el mejor balance (victorias - derrotas),
-  // priorizando más victorias en caso de empate
-  const byGame = {}; // g -> { wins, losses, draws }
+  const byGame = {};
   seq.forEach(m => {
     const v = byGame[m.g] || (byGame[m.g] = { wins: 0, losses: 0, draws: 0 });
     if (m.res.winner === 'empate') v.draws++;
@@ -1090,10 +1009,8 @@ function computeCertStats(myName, myIdx) {
   };
 }
 
-// Igual que computeCertStats, pero para la dupla en la Fase Grupal (F2).
-// Mismo criterio de racha/némesis/mejor juego, solo que a nivel equipo.
 function computeCertStatsF2(teamIdx) {
-  const seq = []; // duelos de este equipo, en orden de ronda
+  const seq = [];
   F2_FIXTURE.forEach(([r, a, b, g]) => {
     if (a !== teamIdx && b !== teamIdx) return;
     const key = r + '-' + a + '-' + b;
@@ -1110,7 +1027,7 @@ function computeCertStatsF2(teamIdx) {
     else curStreak = 0;
   });
 
-  const vsRival = {}; // oppIdx -> { wins, losses, draws }
+  const vsRival = {};
   seq.forEach(m => {
     const v = vsRival[m.oppIdx] || (vsRival[m.oppIdx] = { wins: 0, losses: 0, draws: 0 });
     if (m.res.winner === 'empate') v.draws++;
@@ -1124,7 +1041,7 @@ function computeCertStatsF2(teamIdx) {
     if (!nemesisRec || v.losses > nemesisRec.losses) { nemesisIdx = idx; nemesisRec = v; }
   });
 
-  const byGame = {}; // g -> { wins, losses, draws }
+  const byGame = {};
   seq.forEach(m => {
     const v = byGame[m.g] || (byGame[m.g] = { wins: 0, losses: 0, draws: 0 });
     if (m.res.winner === 'empate') v.draws++;
@@ -1162,7 +1079,6 @@ function computeCertStatsF2(teamIdx) {
 
 function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
-// ── MODAL DEL CERTIFICADO ────────────────────────────────────────────
 function certStatRow(icon, value, label) {
   return `<div class="cert-stat"><span class="cert-stat-icon">${icon}</span>` +
     `<span class="cert-stat-body"><span class="cert-stat-value">${escapeHtml(value)}</span>` +
@@ -1194,8 +1110,6 @@ function certCardHtml(myName, myIdx, s) {
   </div>`;
 }
 
-// Igual que certCardHtml, pero para la dupla de la Fase Grupal: mismo layout,
-// con textos en plural y el nombre del rival del equipo (no de una persona).
 function certCardHtmlF2(teamName, s) {
   const color = avatarColor(teamName);
   const displayName = teamName.split('/').map(p => p.trim().split(' ')[0]).join(' & ');
@@ -1249,8 +1163,6 @@ function openCertificateModal(myName, myIdx) {
   document.getElementById('cert-dl-btn').addEventListener('click', () => downloadCertificatePdf(myName));
 }
 
-// Certificado de equipo (Fase Grupal) — mismo modal, mismo flujo de PDF,
-// solo cambia qué se calcula y cómo se arma la tarjeta.
 function openTeamCertificateModal(teamName, teamIdx) {
   const s = computeCertStatsF2(teamIdx);
   let overlay = document.getElementById('cert-overlay');
@@ -1278,8 +1190,6 @@ function openTeamCertificateModal(teamName, teamIdx) {
   document.getElementById('cert-dl-btn').addEventListener('click', () => downloadCertificatePdf(teamName));
 }
 
-// Carga html2canvas + jsPDF bajo demanda (recién cuando alguien quiere
-// descargar), para no pesar el dashboard con librerías que casi nadie usa.
 let _certLibsPromise = null;
 function ensureCertLibs() {
   if (window.html2canvas && window.jspdf) return Promise.resolve();
@@ -1310,8 +1220,6 @@ function downloadCertificatePdf(myName) {
   }).then(canvas => {
     const { jsPDF } = window.jspdf;
     const imgData = canvas.toDataURL('image/png');
-    // PDF vertical tipo tarjeta, centrado, con margen — no una hoja A4 en blanco
-    // alrededor de un cuadradito perdido.
     const marginMm = 12;
     const cardWmm = 100;
     const cardHmm = cardWmm * (canvas.height / canvas.width);
@@ -1332,12 +1240,6 @@ function downloadCertificatePdf(myName) {
   });
 }
 
-// ── FOTOS DE PERFIL (las publica el organizador desde velada.html) ──
-// Mismo documento Firestore ('ndj/photos') que arma velada.html: un mapa
-// { nombre: dataURL }. Para jugadores solo (Impostor) la clave es el apodo
-// (ej. "Risu"); para integrantes de equipo (Fase grupal) la clave es el nombre
-// completo tal como aparece en TEAMS (ej. "Martín H."). Replicamos acá el
-// mismo criterio de resolución que usa velada.html para que coincidan.
 let PLAYER_PHOTOS = {};
 function getPlayerPhoto(name) { return PLAYER_PHOTOS[String(name || '').trim()] || PLAYER_PHOTOS[name] || null; }
 function entityMembers(name) { return String(name || '').split('/').map(s => s.trim()).filter(Boolean); }
@@ -1361,8 +1263,6 @@ function avatarFallbackHtml(name, size) {
   const initial = (String(name).trim()[0] || '?').toUpperCase();
   return `<div class="pa-fallback" style="width:${size}px;height:${size}px;font-size:${Math.round(size * 0.42)}px;background:${avatarColor(name)}">${escapeHtml(initial)}</div>`;
 }
-// Avatar (foto real si hay, si no un círculo de color con la inicial). Para
-// equipos de dos (nombre con "/") arma un dúo de avatares solapados.
 function avatarHtml(name, size) {
   size = size || 28;
   const parts = entityMembers(name);
@@ -1377,12 +1277,8 @@ function avatarHtml(name, size) {
   return avatarFallbackHtml(name.split('/')[0], size);
 }
 
-// ── Rendering ──────────────────────────────────────────────
 
 
-// ── LA NOCHE EN VIVO (pantalla de selección) ─────────────────
-// Debajo de la grilla, para que quien agarra el celular vea cómo viene todo
-// antes de identificarse. En escritorio además llena el espacio que sobraba.
 function estadoNoche() {
   const f1Tot = (F1_FIXTURE || []).length;
   const f1Hay = (F1_FIXTURE || []).filter(m => (latestState.f1 || {})[m[0]+'-'+m[1]+'-'+m[2]]).length;
@@ -1414,7 +1310,6 @@ function ultimosResultados(n) {
 
 let _podioPrev = null;
 
-// Marca las filas del podio cuyo ocupante cambió respecto de la última vez
 function marcarCambiosPodio() {
   const top = ranked('f1').slice(0, 3).map(x => x.n);
   if (_podioPrev) {
@@ -1431,7 +1326,6 @@ function marcarCambiosPodio() {
 function renderNocheEnVivo() {
   const e = estadoNoche();
 
-  // Todavía no arrancó: no tiene sentido mostrar tablas vacías
   if (!e.arrancó) {
     return `<div class="gh-noche esperando">
       <div class="gn-espera-emoji">🎲</div>
@@ -1493,7 +1387,6 @@ let _rosterAviso = '';
 function renderSelection() {
   setTimeout(() => document.body.classList.add('sel-painted'), 600);
   const app = document.getElementById('app');
-  // Esta pantalla usa todo el ancho disponible; el resto del panel no
   document.body.classList.add('sel-mode');
   app.innerHTML = `
     <div class="gh-header">
@@ -1522,13 +1415,10 @@ function renderSelection() {
 }
 
 
-// Cuántas rondas faltan para tu próximo duelo. Sirve para saber si podés ir a
-// comer tranquilo o si tenés que estar yendo a la mesa.
 function roundsAway(type, nextRound) {
   const { fixture: fx, store } = phaseDataG(type);
   const pend = new Set();
   fx.forEach(m => { if (!store[m[0] + '-' + m[1] + '-' + m[2]]) pend.add(m[0]); });
-  // Rondas pendientes anteriores a la tuya
   return [...pend].filter(r => (type==='f2'?guestRoundNumber(r):r) < nextRound).length;
 }
 
@@ -1570,11 +1460,8 @@ function renderNextHero(myIdx, teamIdx) {
 }
 
 
-// ── ES TU TURNO ──────────────────────────────────────────────
-// Cuando no quedan rondas por delante, la pantalla entera lo avisa: en una
-// fiesta nadie está mirando el celular fijo, y un cartelito chico se pierde.
 let _turnoAvisado = null;
-let _turnoListo = false;   // no avisamos apenas se abre la app
+let _turnoListo = false;
 
 function chequearTurno(myName, myIdx, teamIdx) {
   let aviso = null;
@@ -1590,7 +1477,6 @@ function chequearTurno(myName, myIdx, teamIdx) {
     }
   }
   if (!aviso && typeof FasesView !== 'undefined') {
-    // Fases creadas por el organizador (f3, f4…)
     for (const p of FasesView.extras(latestState)) {
       const nx = findNextMatchX(p, myIdx, teamIdx);
       if (matchIsActive(nx)) {
@@ -1601,9 +1487,8 @@ function chequearTurno(myName, myIdx, teamIdx) {
     }
   }
   if (!aviso) { _turnoAvisado = null; return; }
-  if (_turnoAvisado === aviso.key) return;   // ya avisamos este duelo
+  if (_turnoAvisado === aviso.key) return;
   _turnoAvisado = aviso.key;
-  // La primera lectura evita una interrupción a pantalla completa al abrir.
   if (!_turnoListo) { _turnoListo = true; return; }
   mostrarTurno(aviso);
 }
@@ -1701,10 +1586,6 @@ function renderPhaseCard(type, myIdx, myName) {
 }
 
 
-// ── TIRA DE RESUMEN ──────────────────────────────────────────
-// Los tres datos que uno mira cada vez que saca el celular: dónde estoy,
-// cuántos puntos tengo y cómo vengo. Antes había que scrollear y sumarlos
-// mentalmente entre varias tarjetas.
 function renderQuickStats(myName, myIdx, teamIdx) {
   const rk = ranked('f1');
   const pos = rk.findIndex(x => x.n === myName) + 1;
@@ -1715,7 +1596,6 @@ function renderQuickStats(myName, myIdx, teamIdx) {
   const medalla = pos === 1 ? '🥇' : pos === 2 ? '🥈' : pos === 3 ? '🥉' : '';
   const wl = (mio.wins || 0) + '–' + (mio.losses || 0);
 
-  // Cómo viene en Fase grupal, si juega en equipo
   let equipoChip = '';
   if (teamIdx >= 0) {
     const rk2 = ranked('f2');
@@ -1745,8 +1625,6 @@ function renderQuickStats(myName, myIdx, teamIdx) {
   </div>`;
 }
 
-// ── TU MOMENTO ───────────────────────────────────────────────
-// Rescata lo mejor que te pasó hasta ahora. Cambia solo con la noche.
 function renderMyMoment(myName, myIdx) {
   const f1 = latestState.f1 || {};
   let mejorRacha = 0, racha = 0, conBonus = 0, victorias = 0;
@@ -1778,8 +1656,6 @@ function renderMyMoment(myName, myIdx) {
   </div>`;
 }
 
-// ── ¿TE TOCA AHORA? ──────────────────────────────────────────
-// Cuando no faltan rondas, la pantalla entera avisa: es imposible perdérselo.
 function renderTurnAlert(myName, myIdx, teamIdx) {
   const n1 = findNextMatch('f1', myIdx);
   if (matchIsActive(n1)) {
@@ -1799,7 +1675,6 @@ function renderTurnAlert(myName, myIdx, teamIdx) {
       </div>`;
     }
   }
-  // Fases creadas por el organizador (f3, f4…)
   const fasesX = typeof FasesView !== 'undefined' ? FasesView.extras(latestState) : [];
   for (const p of fasesX) {
     const nx = findNextMatchX(p, myIdx, teamIdx);
@@ -1814,13 +1689,11 @@ function renderTurnAlert(myName, myIdx, teamIdx) {
   return '';
 }
 
-// ¿La noche avanzó lo suficiente como para que el certificado tenga sentido?
 function nocheAvanzada() {
   const jugados = F1_FIXTURE.filter(m => (latestState.f1||{})[m[0]+'-'+m[1]+'-'+m[2]]).length;
   return jugados >= Math.max(3, Math.floor(F1_FIXTURE.length * 0.4));
 }
 
-// ¿Hay apuestas abiertas ahora? Sirve para resaltar esa sección.
 function apuestasAbiertas() {
   const bw = latestState.betWindow || {};
   const bw2 = latestState.betWindowF2 || {};
@@ -1829,8 +1702,6 @@ function apuestasAbiertas() {
 
 
 
-// ── NÚMEROS QUE SE MUEVEN ────────────────────────────────────
-// Antes los puntajes saltaban de golpe y el cambio pasaba desapercibido.
 function contarHasta(el, desde, hasta, dur) {
   if (!el || desde === hasta) { if (el) el.textContent = hasta; return; }
   dur = dur || 650;
@@ -1848,8 +1719,6 @@ function contarHasta(el, desde, hasta, dur) {
   requestAnimationFrame(paso);
 }
 
-// ── POSICIÓN CON FLECHA DE MOVIMIENTO ────────────────────────
-// Guarda dónde estabas la última vez para poder decirte si subiste o bajaste.
 function leerPosPrevia(who) {
   try { const v = localStorage.getItem('ndj_pos_' + who); return v ? JSON.parse(v) : null; }
   catch (e) { return null; }
@@ -1859,24 +1728,22 @@ function guardarPos(who, pos, pts) {
   catch (e) {}
 }
 
-// A cuántos puntos estás del que tenés arriba
 function distanciaArriba(myName) {
   const r = ranked('f1');
   const i = r.findIndex(x => x.n === myName);
-  if (i <= 0) return null;                     // sos primero o no estás
+  if (i <= 0) return null;
   const arriba = r[i - 1];
   return { puesto: i, faltan: Math.max(0, (arriba.total || 0) - (r[i].total || 0)),
            quien: arriba.n };
 }
 
-// ── AVISO DE QUE TE PASARON ──────────────────────────────────
 let _ultimaPos = null;
 function chequearAdelantamiento(myName) {
   const r = ranked('f1');
   const pos = r.findIndex(x => x.n === myName) + 1;
   if (!pos) return;
   if (_ultimaPos !== null && pos > _ultimaPos) {
-    const quien = r[pos - 2];                  // el que quedó justo arriba
+    const quien = r[pos - 2];
     avisoBreve('📉', 'Te pasaron', quien ? 'Ahora ' + shortName(quien.n, true) + ' está arriba tuyo' : '');
   } else if (_ultimaPos !== null && pos < _ultimaPos) {
     avisoBreve('📈', '¡Subiste!', 'Ahora vas ' + pos + '°');
@@ -1900,7 +1767,6 @@ function avisoBreve(emoji, titulo, sub) {
   avisoBreve._t = setTimeout(() => el.classList.remove('show'), 3200);
 }
 
-// ── CELEBRACIÓN AL SUBIR DE PUESTO ───────────────────────────
 function celebrarSubida(d, pos) {
   try {
     if (document.getElementById('subida-fx')) return;
@@ -1919,10 +1785,6 @@ function celebrarSubida(d, pos) {
   } catch (e) {}
 }
 
-// ── RESUMEN DE UN VISTAZO ────────────────────────────────────
-// Los tres datos que uno mira cada vez que saca el celular: en qué puesto va,
-// cuántos puntos tiene y cómo viene su récord. Antes había que scrollear y
-// armarlos de memoria.
 function miResumen(myName, myIdx, teamIdx) {
   const ranking=ranked('f2'),name=TEAMS[teamIdx];
   const yo=ranking.find(x=>x.n===name)||{total:0,wins:0,losses:0};
@@ -1935,11 +1797,10 @@ function renderResumen(myName, myIdx, teamIdx) {
   const medalla = r.pos1 === 1 ? '🥇' : r.pos1 === 2 ? '🥈' : r.pos1 === 3 ? '🥉' : '';
   const cls = r.pos1 === 1 ? ' lider' : '';
 
-  // Comparación con la última vez que miró: el dato que más engancha
   const prev = leerPosPrevia(myName);
   let flecha = '';
   if (prev && prev.pos && r.pos1 && prev.pos !== r.pos1) {
-    const d = prev.pos - r.pos1;   // positivo = subió
+    const d = prev.pos - r.pos1;
     flecha = d > 0
       ? `<span class="gr-mov sube">▲${d}</span>`
       : `<span class="gr-mov baja">▼${Math.abs(d)}</span>`;
@@ -1971,7 +1832,6 @@ function renderResumen(myName, myIdx, teamIdx) {
 `;
 }
 
-// Cuánto te falta para pasar al de arriba: da un objetivo concreto
 function renderDistancia(myName) {
   const d = distanciaArriba(myName);
   if (!d) {
@@ -1994,8 +1854,6 @@ function renderDistancia(myName) {
   </div>`;
 }
 
-// ── TU MOMENTO ───────────────────────────────────────────────
-// Rescata lo mejor que te pasó hasta ahora y lo pone en primer plano.
 function miMomento(myName, myIdx) {
   const store = latestState.f1 || {};
   let mejorRacha = 0, rachaActual = 0, conBonus = 0, ultimaVict = null;
@@ -2029,7 +1887,6 @@ function renderMomento(myName, myIdx) {
   </div>`;
 }
 
-// ── COMPARACIÓN CON EL GRUPO ─────────────────────────────────
 function promedioGrupo() {
   const r = ranked('f1');
   if (!r.length) return { pts: 0, wins: 0 };
@@ -2083,7 +1940,6 @@ function renderDashboard(myName) {
   const teamIdx = teamIndexForPlayer(myName);
 
 
-  // ¿Ya avanzó la noche? Los certificados no tienen nada que mostrar al principio
   const jugadosF1 = (F1_FIXTURE || []).filter(m => (latestState.f1 || {})[m[0]+'-'+m[1]+'-'+m[2]]).length;
   const nocheAvanzada = F2_FIXTURE.filter(m=>(latestState.f2||{})[m[0]+'-'+m[1]+'-'+m[2]]).length >= 3;
 
@@ -2158,13 +2014,10 @@ function renderDashboard(myName) {
       <button class="gh-switch" id="gh-switch-btn">Cambiar de jugador</button>
     </div>
   `;
-  // Entrada escalonada: cada bloque entra 45 ms después del anterior, así la
-  // pantalla se arma sola en vez de aparecer entera de golpe.
-  // Solo en el primer pintado: antes se repetía en cada actualización en vivo y la pantalla parpadeaba.
   const _primerPintado = globalThis._dashAnimWho !== myName;
   globalThis._dashAnimWho = myName;
   if (_primerPintado) Array.from(app.children).forEach((el, i) => {
-    if (i > 11) return;                       // más allá ya no se percibe
+    if (i > 11) return;
     el.style.setProperty('--d', (i * 45) + 'ms');
     el.classList.add('gh-in');
   });
@@ -2191,14 +2044,9 @@ function renderDashboard(myName) {
   wireAccordions();
 }
 
-// Si una tarjeta opcional falla, no debe tumbar todo el dashboard
 function safeBlock(fn) { try { return fn() || ''; } catch (e) { console.warn('bloque omitido:', e); return ''; } }
 
-// ── APUESTAS ─────────────────────────────────────────────────
-// Se puede apostar en TODOS los duelos, incluido el propio.
 const betFeedback = { f1: '', f2: '' };
-// Cada acierto = 1 pt. Pero si apostás a tu propio duelo y lo perdés,
-// se te borran todos los puntos que hayas ganado apostando.
 function myBetTally(myName) {
   const bets = latestState.bets || {};
   const myIdx = PLAYERS.indexOf(myName);
@@ -2230,7 +2078,6 @@ function renderBetCard(myName, myIdx) {
     const nA = String(PLAYERS[m[1]] || '?').split(' ')[0];
     const nB = String(PLAYERS[m[2]] || '?').split(' ')[0];
     const game = gameNameF1(m[3]);
-    // Solo se puede apostar la ronda que el conductor tenga abierta
     const bettable = betIsOpen(bw) && m[0] === bw.round && !res;
 
     if (res) {
@@ -2267,10 +2114,6 @@ function renderBetCard(myName, myIdx) {
     </div>`;
   };
 
-  // Los duelos de la ronda abierta van siempre visibles y primero: son los
-  // únicos en los que realmente se puede apostar ahora. El resto (jugados
-  // o todavía bloqueados) queda colapsado debajo, para no obligar a
-  // scrollear entre 30 duelos para encontrar dónde apostar.
   const fixture = F1_FIXTURE || [];
   const openMatches = betIsOpen(bw) ? fixture.filter(m => m[0] === bw.round) : [];
   const restMatches = betIsOpen(bw) ? fixture.filter(m => m[0] !== bw.round) : fixture;
@@ -2330,7 +2173,6 @@ function wireBetCard(myName, myIdx) {
       const pick = Number(b.getAttribute('data-bet'));
       const row  = b.closest('.gh-b-row');
       const status = document.getElementById('gh-bet-status');
-      // Revalidar por si el conductor cerró las apuestas mientras tanto
       const bw = latestState.betWindow || { open: false, round: 0 };
       const kr = Number(String(key).split('-')[0]);
       if (!betIsOpen(bw) || kr !== bw.round) {
@@ -2358,19 +2200,15 @@ function wireBetCard(myName, myIdx) {
   });
 }
 
-// ── APUESTAS · Fase grupal (equipos) ─────────────────────────────────
-// Mismo mecanismo que en Impostor, pero apostando a los duelos de equipos.
-// Cada acierto suma 1 punto al EQUIPO del apostador (Fase grupal puntúa por equipo).
 function myBetTallyF2(myName) {
   const bets = latestState.betsF2 || {};
   const myTeamIdx = teamIndexForPlayer(myName);
   let hits = 0, misses = 0, pending = 0, points = 0;
-  const rPts = {}, rBlown = {};   // puntos y "quemadas" por ronda: perder lo tuyo solo anula esa ronda
+  const rPts = {}, rBlown = {};
   Object.keys(bets).forEach(key => {
     const b = bets[key][myName];
     if (typeof b !== 'number') return;
     if (key.indexOf('g:') === 0) {
-      // Ronda de todos juntos: gana quien apostó a un equipo que terminó primero (+2, o +1 con 2 equipos).
       const w = Puntos.ganadoresRondaGrupal(latestState, key.slice(2), TEAMS);
       if (!w) { pending++; return; }
       if (w.indexOf(b) >= 0) { hits++; points += Puntos.groupBetHitPts(TEAMS.length); rPts[key] = (rPts[key] || 0) + Puntos.groupBetHitPts(TEAMS.length); }
@@ -2404,7 +2242,6 @@ function renderBetCardF2(myName, myTeamIdx) {
     const nA = String(TEAMS[m[1]] || '?').split('/')[0].trim();
     const nB = String(TEAMS[m[2]] || '?').split('/')[0].trim();
     const game = gameNameF2(m[3]);
-    // Solo se puede apostar la ronda que el conductor tenga abierta
     const bettable = betIsOpen(bw) && m[0] === bw.round && !res;
 
     if (res) {
@@ -2441,7 +2278,6 @@ function renderBetCardF2(myName, myTeamIdx) {
     </div>`;
   };
 
-  // Rondas de todos juntos (Guess, 100 Argentinos, ¿Quién lo dijo?): se apuesta al equipo ganador.
   const shortT = t => String(t || '?').split('/')[0].trim();
   const buildGroupRow = id => {
     const key = 'g:' + id, mine = (bets[key] || {})[myName];
@@ -2469,8 +2305,6 @@ function renderBetCardF2(myName, myTeamIdx) {
     .filter(id => !(betIsOpen(bw) && bw.common === id) && (typeof (bets['g:' + id] || {})[myName] === 'number' || Puntos.ganadoresRondaGrupal(latestState, id, TEAMS)))
     .map(buildGroupRow).join('');
 
-  // Mismo criterio que en Impostor: la ronda abierta primero y siempre
-  // visible, el resto colapsado debajo.
   const fixture = F2_FIXTURE || [];
   const openMatches = betIsOpen(bw) ? fixture.filter(m => m[0] === bw.round) : [];
   const restMatches = betIsOpen(bw) ? fixture.filter(m => m[0] !== bw.round) : fixture;
@@ -2531,7 +2365,6 @@ function wireBetCardF2(myName) {
       const pick = Number(b.getAttribute('data-bet'));
       const row  = b.closest('.gh-b-row');
       const status = document.getElementById('gh-bet-status-f2');
-      // Revalidar por si el conductor cerró las apuestas mientras tanto
       const bw = latestState.betWindowF2 || { open: false, round: 0 };
       const kr = Number(String(key).split('-')[0]);
       const isG = String(key).indexOf('g:') === 0;
@@ -2561,9 +2394,6 @@ function wireBetCardF2(myName) {
 }
 
 
-// ── APUESTAS · fases nuevas (f3, f4…) ────────────────────────────────
-// Mismo mecanismo que la Fase grupal: cada acierto suma 1 punto al equipo del apostador
-// (o a él mismo si la fase es individual). Si apuesta a su propio duelo y lo pierde, se anulan sus puntos de apuestas de esa ronda.
 async function saveBetX(pid, key, myName, pick) {
   return runTransaction(db, async tx => {
     const stateSnap = await tx.get(doc(db, 'ndj', 'state'));
@@ -2589,7 +2419,7 @@ function myIdxX(ph, myName) {
 function myBetTallyX(ph, myName) {
   const bets = (latestState.betsX || {})[ph.id] || {}, res = latestState[ph.id] || {}, me = myIdxX(ph, myName);
   let hits = 0, misses = 0, pending = 0;
-  const rPts = {}, rBlown = {};   // por ronda: perder lo tuyo solo anula esa ronda
+  const rPts = {}, rBlown = {};
   (ph.fixture || []).forEach(m => {
     const key = m[0] + '-' + m[1] + '-' + m[2], b = (bets[key] || {})[myName];
     if (typeof b !== 'number') return;
@@ -2663,7 +2493,6 @@ function wireBetCardsX(myName) {
   });
 }
 
-// ── PERSONALIZAR MI FIGURA (y el color de mi equipo) ─────────
 const MII_COLORS = ['#c8f060','#f5c842','#60b4f0','#ff5f5f','#4cdb7a','#c060e8','#ff9f40','#a0b4c8','#ff6ec7','#40e0d0'];
 let _myMii = {};
 let _myTeamMii = {};
@@ -2680,8 +2509,6 @@ function colorSwatchesHtml(groupId, picked) {
     `<button class="gh-mii-color${picked === c ? ' picked' : ''}" data-color="${c}" data-group="${groupId}" style="background:${c}"></button>`).join('');
 }
 
-// ── SONIDO DE VICTORIA PROPIO ────────────────────────────────
-// Cada uno elige el suyo y suena en la pantalla grande cuando gana un duelo.
 const WIN_SOUNDS = [
   { id: 'fanfarria', nom: 'Fanfarria',  emoji: '🎺', desc: 'Clásico de podio' },
   { id: 'arcade',    nom: 'Arcade',     emoji: '🕹️', desc: 'Subida ochentosa' },
@@ -2690,8 +2517,6 @@ const WIN_SOUNDS = [
   { id: 'chiflido',  nom: 'Chiflido',   emoji: '😎', desc: 'Burlón, para picantear' },
 ];
 
-// Reproduce el sonido elegido. Vive acá para poder probarlo desde el celular;
-// la pantalla grande usa su propia copia con la misma receta.
 function tocarWinSound(id) {
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return;
@@ -2721,7 +2546,6 @@ function tocarWinSound(id) {
     nota(165, 0.06, 0.45, 'triangle', 0.20);
     nota(220, 0.12, 0.6, 'sine', 0.16);
   } else if (id === 'chiflido') {
-    // Silbido que sube y baja, tipo "uuuh"
     const o = ctx.createOscillator(), g = ctx.createGain();
     o.type = 'sine';
     o.frequency.setValueAtTime(700, t);
@@ -2733,7 +2557,6 @@ function tocarWinSound(id) {
     o.connect(g); g.connect(ctx.destination);
     o.start(t); o.stop(t + 0.6);
   } else {
-    // fanfarria (por defecto)
     [392,523,659].forEach((f, i) => nota(f, i * 0.07, 0.3, 'triangle', 0.18));
     nota(784, 0.21, 0.8, 'triangle', 0.24);
   }
@@ -2798,7 +2621,6 @@ function wireMiiCard(myName, teamName) {
   wireGroup('solo', _myMii);
   if (teamName) wireGroup('team', _myTeamMii);
 
-  // Sonido de victoria: al tocar se escucha y queda elegido
   document.querySelectorAll('.gh-ws').forEach(b => {
     b.addEventListener('click', () => {
       document.querySelectorAll('.gh-ws').forEach(x => x.removeAttribute('data-picked'));
@@ -2829,12 +2651,9 @@ function wireMiiCard(myName, teamName) {
   });
 }
 
-// ── MURO DE FOTOS: subida desde el celular ───────────────────
 const WALL_MAX_GUEST = 40;
-const WALL_FB_BUDGET_GUEST = 700000; // ~700 KB, con margen bajo el límite de 1 MB
+const WALL_FB_BUDGET_GUEST = 700000;
 
-// Deja el muro dentro del presupuesto descartando las fotos más viejas.
-// Devuelve el JSON listo para subir y cuántas se tuvieron que sacar.
 function wallWithinBudget(list) {
   let arr = list.slice();
   let json = JSON.stringify(arr);
@@ -2888,7 +2707,6 @@ function pickAndUploadPhotos(myName) {
       }
       if (!shots.length) { setStatus('No se pudo leer las fotos', false); return; }
       setStatus('Subiendo…', false);
-      // Merge con lo que ya haya para no pisar las fotos de los demás
       const fit = await mergeNdjDoc('wall', [], (wall) => {
         if (!Array.isArray(wall)) wall = [];
         wall = wall.concat(shots).sort((a, b) => (a.ts || 0) - (b.ts || 0));
@@ -2909,21 +2727,16 @@ function pickAndUploadPhotos(myName) {
 }
 
 
-// ── HÁPTICA: el celular avisa cuando pasa algo TUYO ──────────
-// Antes el teléfono del invitado no vibraba nunca; ahora reacciona a sus
-// propios resultados y apuestas, que es lo que mira toda la noche.
 let _seenF1 = null, _seenF2 = null, _hapticArmed = false;
 
 function buzz(pattern) {
   try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {}
 }
 
-// Devuelve las claves de duelos ya cargados, para comparar entre actualizaciones
 function resultKeys(store) { return new Set(Object.keys(store || {})); }
 
 function checkMyNews(myName) {
   const f1 = resultKeys(latestState.f1), f2 = resultKeys(latestState.f2);
-  // La primera vez solo tomamos la foto: no queremos vibrar por lo ya jugado
   if (!_hapticArmed) { _seenF1 = f1; _seenF2 = f2; _hapticArmed = true; return; }
 
   const myIdx = PLAYERS.indexOf(myName);
@@ -2952,7 +2765,6 @@ function checkMyNews(myName) {
   if (toast.length) showNews(toast[toast.length - 1]);
 }
 
-// Cartelito flotante que acompaña a la vibración
 function showNews(txt) {
   let el = document.getElementById('gh-news');
   if (!el) {
@@ -2967,7 +2779,6 @@ function showNews(txt) {
   showNews._t = setTimeout(() => el.classList.remove('show'), 3600);
 }
 
-// ── CARA A CARA: tu récord contra cada rival ─────────────────
 function headToHead(myName) {
   const myIdx = PLAYERS.indexOf(myName);
   if (myIdx < 0) return [];
@@ -2990,7 +2801,6 @@ function headToHead(myName) {
 
 function renderH2H(myName) {
   const h = headToHead(myName);
-  // Antes esta sección simplemente no aparecía y daba sensación de que faltaba algo
   if (!h.length) return `<div class="gh-card">
     <div class="gh-card-title">⚔️ Cara a cara</div>
     <div class="gh-empty">Todavía no jugaste ningún duelo.<br>
@@ -3005,7 +2815,6 @@ function renderH2H(myName) {
       <span class="gh-h2h-tot">${tot} duelo${tot === 1 ? '' : 's'}</span>
     </div>`;
   }).join('');
-  // Contexto: tus números solos no dicen si vas bien o mal
   const prom = promedioGrupo();
   const mio = ranked('f1').find(x => x.n === myName) || { total: 0, wins: 0 };
   const dif = mio.total - prom.pts;
@@ -3022,7 +2831,6 @@ function renderH2H(myName) {
   </div>`;
 }
 
-// ── Pestañas (Yo / En vivo) ──────────────────────────────────
 function switchTab(tab) {
   document.getElementById('panel-yo').classList.toggle('hidden', tab !== 'yo');
   document.getElementById('panel-vivo').classList.toggle('hidden', tab !== 'vivo');
@@ -3034,8 +2842,6 @@ document.getElementById('tab-vivo').addEventListener('click', () => switchTab('v
 
 function shortName(n, isF1) { return isF1 ? String(n).split(' ')[0] : String(n).split('/')[0].trim().split(' ')[0]; }
 
-// ── EN VIVO: relator, resultados y logros (misma lógica del modo TV,
-// reutilizando el mismo estado y las mismas funciones que la pestaña "Yo") ──
 let evPhase = 'f2';
 
 function detectLogros() {
@@ -3178,9 +2984,6 @@ function tickRelator() {
   }, 350);
 }
 
-// Resultados: junta los duelos jugados de ambas fases. Si un duelo no
-// aparece en la fixture (porque cambió el roster), no se inventa un
-// nombre de juego con "?": directamente se omite ese dato.
 function buildResultsFeed() {
   const items = [];
   const state = latestState;
@@ -3197,18 +3000,11 @@ function buildResultsFeed() {
   return items.reverse();
 }
 
-// ── EVOLUCIÓN (gráfico de líneas de la noche, para el participante) ──────
-// Mismo gráfico que el Modo TV pero embebido acá, para que cada jugador lo
-// pueda ver desde su teléfono si quiere. Reusa los datos que ya llegan por
-// Firebase (latestState / latestRules) y las mismas reglas de puntaje que
-// getPoints, así el gráfico cuenta la misma historia que la tabla.
-let _evoMode = 'f2';  // 'f1' | 'f2' | 'total'
-let _evoView = 'pts'; // 'pts' | 'pos'
+let _evoMode = 'f2';
+let _evoView = 'pts';
 try { _evoMode = localStorage.getItem('ndj_guest_evo_mode') || 'f2'; } catch (e) {}
 try { _evoView = localStorage.getItem('ndj_guest_evo_view') || 'pts'; } catch (e) {}
 
-// Orden cronológico real: por timestamp (res.t) cuando existe, con fallback al
-// orden del fixture. Mismo criterio que el TV y los créditos.
 function evoChrono(fixture, store) {
   const entries = [];
   fixture.forEach(([r, a, b, g], fixtureIdx) => {
@@ -3224,8 +3020,6 @@ function evoChrono(fixture, store) {
   });
 }
 
-// Construye las series [{name, color, points:[...], total, wins, played}] para
-// el modo pedido. Devuelve también cuántos pasos (partidos) hubo.
 function buildEvoSeriesGuest(mode) {
   const RC = latestRules;
   const st = latestState;
@@ -3241,9 +3035,6 @@ function buildEvoSeriesGuest(mode) {
     return d;
   }
 
-  // Extras finales (bonus, impostor, comodines, apuestas, QLD, ajustes) — se
-  // suman como un último "paso" para que el total del gráfico coincida con la
-  // tabla. Reproduce la misma lógica que getPoints, pero por nombre.
   function f1Extras() {
     const ex = {}; PLAYERS.forEach(n => ex[n] = 0);
     try {
@@ -3303,7 +3094,6 @@ function buildEvoSeriesGuest(mode) {
     names = PLAYERS.slice();
     const f1e = evoChrono(F1_FIXTURE, st.f1 || {}).map(e => Object.assign({ type: 'f1' }, e));
     const f2e = evoChrono(F2_FIXTURE, st.f2 || {}).map(e => Object.assign({ type: 'f2' }, e));
-    // Intercalar por timestamp real; los sin t van al final por fixture.
     const all = f1e.concat(f2e).sort((x, y) => {
       if (x.t != null && y.t != null) return x.t - y.t;
       if (x.t != null && y.t == null) return -1;
@@ -3420,7 +3210,6 @@ function evoHighlightGuest(si) {
   });
 }
 
-// Arma el contenido interno del bloque de evolución (toggles + gráfico + lista).
 function evoInnerHtml() {
   const mode = _evoMode, view = _evoView;
   const data = buildEvoSeriesGuest(mode);
@@ -3450,8 +3239,6 @@ function evoInnerHtml() {
   return '<div class="gh-evo-titlebar">📈 Evolución — ' + evoModeLabelGuest(mode) + '</div>' + toggleHtml + viewToggleHtml + body;
 }
 
-// Re-render solo del interior del bloque (sin tocar el <details>) para que
-// tocar un toggle no cierre el acordeón ni haga saltar el scroll.
 function refreshEvoInner() {
   const box = document.getElementById('gh-evo');
   if (!box) return;
@@ -3505,8 +3292,6 @@ function renderVivo() {
     <td><span class="ranking-name">${avatarHtml(e.n, 22)}<span>${escapeHtml(e.n)}</span></span></td>
     <td class="pts">${e.total}</td></tr>`).join('');
 
-  // Cada fila de resultado usa las mismas clases que "Próximo/Último resultado"
-  // en la pestaña Yo, para que el texto nunca quede pegado ni descuadrado.
   const resultsFeed = buildResultsFeed();
   const resultsHtml = resultsFeed.length ? resultsFeed.map(it => {
     const ents = it.f2 ? TEAMS : PLAYERS;
@@ -3597,7 +3382,6 @@ function renderVivo() {
   });
   wireAccordions();
   try { if (typeof FasesView !== 'undefined') { const fx = FasesView.cards(latestState, PLAYERS, TEAMS, { me: localStorage.getItem('ndj_guest_who') || '' }); if (fx) root.insertAdjacentHTML('beforeend', fx); } } catch (e) { console.warn('fases extra:', e); }
-  // Pintar el gráfico de evolución dentro de su acordeón.
   try { refreshEvoInner(); } catch (e) { console.warn('evo render:', e); }
 }
 
@@ -3625,8 +3409,6 @@ function render() {
     renderVivo();
     startRelator();
   } else {
-    // Si el organizador sacó a esta persona del roster, su panel desaparecía
-    // sin explicación. Le avisamos antes de mandarla de vuelta a elegir.
     if (who) {
       try { localStorage.removeItem('ndj_guest_who'); } catch (e) {}
       _rosterAviso = 'Tu nombre ya no está en la lista. Elegí de nuevo quién sos.';
@@ -3636,9 +3418,6 @@ function render() {
   }
 }
 
-// ── Firebase: solo lectura, en vivo ──────────────────────────
-// El conductor publica el roster que usa cada fase junto a su fixture. Ese
-// canal prevalece sobre un snapshot viejo del estado de Firestore.
 onValue(dbRef(getDatabase(fixtureApp), 'velada/fixture'), snap => {
   const data = snap.val();
   if (!data || !Array.isArray(data.f1?.players) || !Array.isArray(data.f2?.teams) ||
@@ -3687,8 +3466,6 @@ onSnapshot(doc(db, 'ndj', 'state'), { includeMetadataChanges: true }, (snap) => 
   else document.getElementById('app').innerHTML = '<div class="gh-loading">No se pudo conectar. Revisá tu conexión a internet.</div>';
 });
 
-// Apuestas en vivo: las escriben los propios invitados, no vienen en `state`
-// Apuestas de Fase grupal en vivo (equipos)
 onSnapshot(doc(db, 'ndj', 'betsF2'), (snap) => {
   if (!snap.exists()) return;
   try {
@@ -3697,7 +3474,6 @@ onSnapshot(doc(db, 'ndj', 'betsF2'), (snap) => {
   } catch (e) {}
 }, () => {});
 
-// Apuestas de las fases nuevas en vivo
 onSnapshot(doc(db, 'ndj', 'betsX'), (snap) => {
   if (!snap.exists()) return;
   try {
@@ -3713,7 +3489,6 @@ onSnapshot(doc(db, 'ndj', 'rules'), (snap) => {
   }
 }, (err) => console.warn('Firebase onSnapshot error (rules):', err));
 
-// Fotos de perfil publicadas desde velada.html
 onSnapshot(doc(db, 'ndj', 'photos'), (snap) => {
   if (!snap.exists()) return;
   try {
@@ -3723,9 +3498,6 @@ onSnapshot(doc(db, 'ndj', 'photos'), (snap) => {
 }, (err) => console.warn('Firebase onSnapshot error (photos):', err));
 </script>
 <script>
-// ── Pantalla siempre encendida ─────────────────────────────────────────
-// Evita que el celular (o la notebook del TV) apague la pantalla mientras
-// la página está abierta. Si el navegador no lo soporta, no pasa nada.
 (function mantenerPantallaEncendida() {
   if (!('wakeLock' in navigator)) return;
   let lock = null;
@@ -3738,12 +3510,10 @@ onSnapshot(doc(db, 'ndj', 'photos'), (snap) => {
   }
   pedir();
   document.addEventListener('visibilitychange', pedir);
-  // Algunos navegadores (Safari) solo lo dan después de un toque
   ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, pedir, { passive: true }));
 })();
 </script>
 <script>
-/* Sonidos unificados: delegan en velada-sfx.js (respetan el silencio propio de cada juego) */
 (function(){
 if(!window.VeladaSFX) return;
 var V=window.VeladaSFX;

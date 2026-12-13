@@ -73,7 +73,6 @@ button.chico{background:transparent;color:var(--marfil);border:1px solid rgba(23
 .ficha{width:1.2em;height:1.2em;border-radius:50%;border:.15em solid #b78a2c}
 .ficha.on{background:radial-gradient(circle at 35% 30%,#ffe9a0,#d9a21f 60%,#9a6a0f);box-shadow:0 .05em .15em rgba(0,0,0,.5)}
 
-/* ===== TV ===== */
 #juego{--u:min(.94vw,.555vh)}
 .sala{display:grid;grid-template-columns:1fr;justify-items:center;gap:2rem}
 .sala.con-lineas{grid-template-columns:auto minmax(0,1fr);align-items:start;justify-items:stretch;gap:3vw}
@@ -112,7 +111,6 @@ button.chico{background:transparent;color:var(--marfil);border:1px solid rgba(23
 .sonando .b2{animation-delay:1s}.sonando .b3{animation-delay:2s}
 @keyframes burbuja{0%{transform:translateY(0);opacity:.9}100%{transform:translateY(-24px);opacity:0}}
 
-/* paneles de equipo (botones rojos de la rocola) */
 .pan{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.5);padding:calc(var(--u)*1.2) calc(var(--u)*1);color:#3a1d0c;border-radius:calc(var(--u)*1.2);text-align:center}
 .pan.activo{box-shadow:0 0 0 calc(var(--u)*.5) var(--ambar),0 0 calc(var(--u)*3) rgba(255,181,61,.9)}
 .pan .nom{width:100%;font:700 calc(var(--u)*1.9)/1.1 var(--texto);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;height:calc(var(--u)*4.4);flex:none}
@@ -123,7 +121,6 @@ button.chico{background:transparent;color:var(--marfil);border:1px solid rgba(23
 .pan .cnt{font:400 calc(var(--u)*2.5)/1 var(--display);color:var(--rojo)}
 .pan .fichas{font-size:calc(var(--u)*1.35);gap:.25em;flex-wrap:nowrap}
 
-/* pantalla LCD */
 .lcd{display:flex;flex-direction:column;padding:calc(var(--u)*.4) calc(var(--u)*1.1);color:#0c3a21;border-radius:calc(var(--u)*.6);overflow:hidden;position:relative}
 .lcd::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,40,20,.07) 0 calc(var(--u)*.2),transparent calc(var(--u)*.2) calc(var(--u)*.4))}
 .lcd .cab{display:flex;justify-content:space-between;font:700 calc(var(--u)*1.55)/1.3 var(--texto);letter-spacing:.08em;opacity:.8;border-bottom:1px solid rgba(12,58,33,.3)}
@@ -132,14 +129,12 @@ button.chico{background:transparent;color:var(--marfil);border:1px solid rgba(23
 .lcd #aviso:empty + #lcd-hint{display:block}
 .lcd #aviso{margin:0;min-height:0;max-height:100%;overflow:hidden;text-align:left;color:#0c3a21;font:700 calc(var(--u)*var(--fa,2.4))/1.15 var(--texto)}
 
-/* dial */
 .dial{display:flex;flex-direction:column;justify-content:center;text-align:center;color:#2b1208;padding:0 calc(var(--u)*.8)}
 #carta{margin:0;height:100%;padding-top:calc(var(--u)*.4);overflow:hidden;display:flex;flex-direction:column;justify-content:center;overflow-wrap:anywhere}
 #carta b{display:block;font:400 calc(var(--u)*var(--ft,4))/1.1 var(--display)}
 #carta span{display:block;font:700 calc(var(--u)*var(--ft,4)*.55)/1.2 var(--texto);opacity:.85}
 #carta.ok{color:#0a5a2a}#carta.mal{color:#8a1410}
 
-/* consola de teclas */
 .consola{width:calc(var(--u)*100);padding:calc(var(--u)*2) calc(var(--u)*2.4);display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:calc(var(--u)*1.4);
  background:var(--grano),var(--nogal);border-radius:calc(var(--u)*2.4);
  box-shadow:0 0 0 calc(var(--u)*.5) #b9c0c7,0 0 0 calc(var(--u)*.8) #6d747b,inset 0 calc(var(--u)*.4) 0 rgba(255,255,255,.12),0 calc(var(--u)*1.2) calc(var(--u)*2.5) rgba(0,0,0,.55)}
@@ -148,7 +143,6 @@ button.chico{background:transparent;color:var(--marfil);border:1px solid rgba(23
 .tecla.principal{flex:2 1 calc(var(--u)*36);font:400 max(18px,calc(var(--u)*3.6))/1.1 var(--display);border-color:#8a9097;box-shadow:0 calc(var(--u)*.5) 0 #4c0a10,0 calc(var(--u)*1) calc(var(--u)*1.5) rgba(0,0,0,.4)}
 .auxiliares{display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center;margin-top:calc(var(--u)*1.2)}
 
-/* ===== Celular ===== */
 .celu main{max-width:32rem;padding:0 0 4rem}
 .celu #aviso-cfg{padding:0 1rem}
 .celu .panel{margin:1rem}
@@ -169,7 +163,6 @@ button.chico{background:transparent;color:var(--marfil);border:1px solid rgba(23
 .vert .hueco{width:100%;height:3.4rem;border-radius:1rem;font-size:1.3rem;margin:0}
 .vert .hueco:disabled{display:none}
 @media (prefers-reduced-motion:reduce){.sonando .disco,.sonando .aguja,.sonando .burb,.sonando .dialglow,.sonando .rejaglow,.fin .halo,#lbl.rev{animation:none}button,.brazo{transition:none}}
-/* ===== v3: modos, intro, resumen, perilla ===== */
 .opc{display:flex;gap:.6rem;align-items:flex-start;font-weight:600;margin:.35rem 0;line-height:1.3}
 .opc input{width:auto;margin:.25rem 0 0;flex:none}
 .opc button{margin:0 0 0 .5rem}
@@ -215,7 +208,6 @@ button.chico{background:transparent;color:var(--marfil);border:1px solid rgba(23
 .live-st{position:fixed!important;left:0;right:0;bottom:0;pointer-events:none;z-index:5;color:#ffe2a8;background:rgba(0,0,0,.5);padding:3px 8px!important;font:600 12px var(--texto)!important}
 #celu-esp a{color:var(--ambar)}
 @media (prefers-reduced-motion:reduce){.nota.nueva,#carta.flip b,#carta.flip span,#moneda.cae,#joya.flash{animation:none}}
-/* ===== v4: pantallas de entrada y configuración ===== */
 body{background:repeating-conic-gradient(from 0deg at 50% 24%,rgba(255,170,60,.055) 0 5deg,transparent 5deg 10deg) fixed,radial-gradient(ellipse at 50% 30%,#4d1c15 0,var(--sala) 55%,#190907 100%) fixed}
 .marquesina{position:relative;text-align:center;margin:0 0 1.6rem;padding:.2rem 0}
 .marquesina h1{margin:.5rem 0 .1rem}
@@ -280,7 +272,6 @@ button.grande{display:block;width:100%;margin:1.2rem 0 .6rem;padding:.7em 1em;fo
 #puerta-err{color:#ffb0a4;min-height:1.4em;margin:.2rem 0!important}
 #puerta .grande{max-width:20rem;margin-left:auto;margin-right:auto}
 
-/* ===== v6: luces, púa con teatro, cartel de turno, acciones del celular ===== */
 .brazo{transition:transform 2s cubic-bezier(.3,1.6,.4,1)}
 .sonando .disco{animation:arranque 1.5s cubic-bezier(.15,.7,.3,1) 1,giro 2.2s linear 1.5s infinite}
 @keyframes arranque{from{transform:rotate(1080deg) scale(1.22)}to{transform:rotate(0) scale(1)}}
@@ -320,7 +311,6 @@ button.grande{display:block;width:100%;margin:1.2rem 0 .6rem;padding:.7em 1em;fo
 #cuenta span{margin-top:.2em;font:800 clamp(1rem,3.4vw,1.8rem) var(--texto);color:#fff;letter-spacing:.2em;text-transform:uppercase}
 @keyframes cuentaPop{0%{transform:scale(1.9);opacity:0}25%{opacity:1}100%{transform:scale(.9);opacity:.95}}
 
-/* ===== v9: vista TV ===== */
 .pant-fila{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
 .pant-fila code{flex:1 1 220px;overflow-wrap:anywhere}
 body.tvmode #consola,body.tvmode .auxiliares,body.tvmode #intro-skip{display:none!important}
@@ -332,7 +322,6 @@ body.tvmode .sala.con-lineas{grid-template-columns:minmax(300px,38vw) minmax(0,1
 body.tvmode .equipo h2{font-size:clamp(1.3rem,2.4vw,2.6rem)}
 @media (max-width:900px){body.tvmode .sala.con-lineas{grid-template-columns:1fr}}
 
-/* ===== v10: panel Ahora suena ===== */
 body.tvmode #ahora,body.celu #ahora{display:none!important}
 .ahora{--u:1vw;position:relative;width:min(100%,calc(var(--u)*100));max-width:620px;margin:1rem 0 0;display:grid;grid-template-columns:auto 1fr;gap:1.1rem;align-items:center;padding:1rem 1.2rem;border-radius:22px;
   background:linear-gradient(160deg,rgba(255,181,61,.14),rgba(163,32,42,.18) 60%,rgba(0,0,0,.35)),#241009;border:1.5px solid rgba(255,181,61,.45);box-shadow:0 14px 34px -14px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.12),0 0 40px -18px var(--ambar);overflow:hidden}
@@ -367,7 +356,6 @@ body.tvmode #ahora,body.celu #ahora{display:none!important}
 .derecha .ahora{max-width:none;width:100%;margin:0}
 #equipos{max-width:none}
 
-/* ===== v11: celular compacto, botones abajo ===== */
 html{background:#190907}
 .celu .celu-cab{padding:.45rem .6rem .7rem}
 .celu .visor{padding:.5rem .8rem .55rem}
@@ -382,7 +370,6 @@ html{background:#190907}
 .celu .celu-acc .acc.confirmar{flex:1 1 100%;min-height:3.2rem;font-size:1.05rem}
 .celu .linea.vert{padding-bottom:10rem}
 
-/* ===== v12 · 2 a 6 equipos ===== */
 .eqs{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:0 1rem}
 .nota-eq{font-size:.9rem;opacity:.8;margin:.2rem 0 .6rem}
 .eq.e2::before{background:radial-gradient(circle at 35% 30%,#bfe0ff,#4aa8ff 55%,#1b5a99);box-shadow:0 0 .5em rgba(74,168,255,.9)}
@@ -1004,7 +991,6 @@ const lsSet = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catc
 const vistos = new Set(lsGet('rk_vistos', []));
 const marcarVisto = x => { vistos.add(clave(x)); lsSet('rk_vistos', [...vistos].slice(-4000)); };
 Object.assign(DECKS, lsGet('rk_mazos', {}));
-// Años corregidos con "Revisar años" (valen para todos los mazos, incluso los de fábrica)
 const FIXY = lsGet('rk_fixy', {});
 const aplicarFixy = () => Object.values(DECKS).forEach(d => d.forEach(x => { const v = FIXY[clave(x)]; if(v) x.y = v; }));
 aplicarFixy();
@@ -1329,7 +1315,6 @@ function vista(){
   if(eq.length <= 2){
     eq.forEach((q, i) => panel($('pan' + i), q, i === turno && jug));
   }else{
-    // 3 a 6 equipos: a la izquierda el equipo en turno; a la derecha la tabla de todos
     panel($('pan0'), eq[turno], jug);
     const p1 = $('pan1'); p1.className = 'abs pan lista';
     const tit = document.createElement('div'); tit.className = 'tit'; tit.textContent = 'EQUIPOS';
@@ -1393,7 +1378,6 @@ const hacerComprar = () => {
 };
 $('comprar').onclick = hacerComprar;
 
-// Efectos de la tele: luces, golpe y cartel de turno
 function luces(t){
   const l = $('luces'); l.className = ''; void l.offsetWidth; l.className = t;
   clearTimeout(luces.h); luces.h = setTimeout(() => { l.className = ''; }, 2300);
@@ -1406,7 +1390,6 @@ function cartel(a, b){
   sfx('moneda');
 }
 
-// Acciones que piden los celulares (¡Robo!, pista, repetir, comprar)
 let ultAccion = 0;
 function onAccion(v){
   if(!v || v.t === ultAccion || ganador !== null || eq.length < 2 || $('juego').hidden || v.ronda !== ronda) return;
@@ -1423,13 +1406,11 @@ function onAccion(v){
   else if(v.tipo === 'robo-no' && e !== turno && (robEq === e || roboIni === e) && (rob !== null || cuentaPausa)){ rob = null; robEq = null; roboIni = null; pintar(); if(cuentaPausa){ clearTimeout(cuentaPausa); cuentaPausa = null; cuentaIr(3); } }
   else if(v.tipo === 'robo-ini' && e !== turno && rob === null && roboIni === null && fase === 'eligiendo' && dif !== 'coop' && !pendPro && sel !== null && q.f >= 1 && cuentaN !== null){
     roboIni = e;
-    // el rival está eligiendo dónde robar: se frena la cuenta (máx. 15 s) y se retoma al decidir
     cuentaStop(); aviso('🥷 ' + q.n + ' está pensando el robo…'); cuentaN = 0; publicar(); cuentaN = null;
     cuentaPausa = setTimeout(() => { roboIni = null; aviso(''); cuentaIr(3); }, 15000);
   }
 }
 
-// ===== Revisar años (MusicBrainz) =====
 (function(){
   const ir = $('rev-ir'), stop = $('rev-stop'), est = $('rev-est'), lista = $('rev-lista'), ap = $('rev-aplicar');
   let parar = false, hallazgos = [];
@@ -1514,10 +1495,9 @@ function onAccion(v){
         }
         const cand = [r.m, r.i].filter(v => v != null);
         if(!cand.length) sin++;
-        else if(cand.includes(x.y)) ok++;                       // alguna fuente confirma el año actual
+        else if(cand.includes(x.y)) ok++;
         else{
           const nuevo = Math.min(...cand), dos = r.m != null && r.i != null && Math.abs(r.m - r.i) <= 1;
-          // Solo se tilda sola si las dos fuentes coinciden; con una sola fuente queda para que decidas vos.
           hallazgos.push({x, nuevo, sel:dos, fuentes: dos ? 'MusicBrainz e iTunes coinciden' : (r.m != null ? 'solo MusicBrainz' : 'solo iTunes') + (cand.length > 1 ? ', no coinciden entre sí' : '')});
           pintar();
         }
@@ -1534,7 +1514,6 @@ function onAccion(v){
     est.textContent = '✅ ' + sel.length + ' años corregidos. Se guardan en este navegador.';
   };
 
-  // Corrección manual: buscar en los mazos y cambiar el año
   const mq = $('man-q'), mr = $('man-res');
   mq.oninput = () => {
     const q = norm(mq.value); if(q.length < 2){ mr.replaceChildren(); return; }
@@ -1559,7 +1538,6 @@ function onAccion(v){
   };
 })();
 
-// ===== Conductor automático =====
 (function(){
   const pill = document.createElement('div');
   pill.id = 'auto-st'; pill.hidden = true;
@@ -1611,7 +1589,6 @@ function onAccion(v){
     }else if(fase === 'eligiendo'){
       autoSt(sel === null ? 'Esperando que ' + eq[turno].n + ' elija dónde va' : 'Revelando…');
     }else if(fase === 'revelado'){
-      // Ficha por decir artista y título (modo clásico / cooperativo): se juzga una vez por canción, al revelar
       if(dif !== 'pro' && fichaRonda !== ronda){
         fichaRonda = ronda;
         eq.forEach((q, i) => {
@@ -1646,7 +1623,6 @@ $('lineas').onclick = () => { verLin = !hayLinea(); vista(); };
 $('salir').onclick = () => { localStorage.removeItem('rk_token'); location.reload(); };
 
 
-// ===== Spotify: versión correcta de cada canción =====
 function puntaje(it, x){
   let s = 0;
   const t = norm(x.t), a = norm(x.a), nt = norm(it.name), na = it.artists.map(z => norm(z.name));
@@ -1690,7 +1666,6 @@ async function sonar(t, pos){
   let pedida = null;
   if(pos !== undefined) pedida = pos;
   else if($('c-azar').checked){
-    // Las canciones guardadas en versiones viejas no traen la duración: se la pedimos a Spotify.
     if(!(t.dur > 0)){
       try{
         const id = String(t.uri).split(':').pop();
@@ -1707,8 +1682,6 @@ async function sonar(t, pos){
   }
   if(pedida != null && pedida > 0) body.position_ms = pedida;
   await api('/me/player/play?device_id=' + dev, {method:'PUT', body:JSON.stringify(body)});
-  // Sin tocar el volumen ni el dispositivo (se probó y dejaba todo mudo / cambiaba de dispositivo).
-  // Si Spotify ignora el punto de inicio, lo detectamos enseguida y saltamos para que se oiga lo mínimo.
   if(pedida > 0){
     setTimeout(async () => {
       for(let i = 0; i < 4; i++){
@@ -1725,7 +1698,6 @@ async function sonar(t, pos){
   }
 }
 
-// ===== Sonidos (WebAudio) =====
 let AC = null, mudo = lsGet('rk_mute', false);
 function ac(){
   if(!AC){ try{ AC = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){} }
@@ -1764,7 +1736,6 @@ $('copiar-uri').onclick = () => {
 $('mute').onclick = () => { mudo = !mudo; lsSet('rk_mute', mudo); $('mute').textContent = mudo ? '🔇 Sin sonidos' : '🔊 Sonidos'; };
 document.addEventListener('click', e => { if(e.target.closest && e.target.closest('.tecla')) sfx('tecla'); }, true);
 
-// ===== Confeti =====
 let confActivo = false;
 function confeti(seg){
   if(confActivo || (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches)) return;
@@ -1782,7 +1753,6 @@ function confeti(seg){
   })(performance.now());
 }
 
-// ===== Volumen (perilla) =====
 function pintarPerilla(){
   $('kn0').setAttribute('transform', 'rotate(' + (-130 + vol * 2.6) + ' 35.5 104.4)');
   $('perilla').setAttribute('aria-valuenow', vol);
@@ -1818,7 +1788,6 @@ function ponerVol(v){
   pintarPerilla();
 })();
 
-// ===== Pistas, otra versión, modo pro =====
 const hacerPista = () => { if(pistaUsada || eq[turno].f < 1) return; eq[turno].f--; pistaUsada = true; pintar(); };
 $('pista').onclick = hacerPista;
 const hacerRepetir = async () => { if(eq[turno].f < 1 || !tema) return; eq[turno].f--; await sonar(tema); pintar(); };
@@ -1831,12 +1800,10 @@ $('otra').onclick = seguro(async () => {
 $('proSi').onclick = seguro(() => revelar(true));
 $('proNo').onclick = seguro(() => revelar(false));
 
-// ===== Historial =====
 function cuentaVistos(){ $('n-vistos').textContent = vistos.size ? '(' + vistos.size + ' canciones ya sonaron)' : ''; }
 $('olvidar').onclick = () => { vistos.clear(); lsSet('rk_vistos', []); cuentaVistos(); aviso('Historial borrado.'); };
 cuentaVistos();
 
-// ===== Final de partida =====
 function textoFin(){
   if(ganador === null) return '';
   return coopFin ? (coopFin === 'gano' ? '🏆 ¡Lo lograron! ' + meta + ' cartas en la línea' : '💥 Tres errores: se terminó') : '🏆 ¡Ganó ' + eq[ganador].n + '!';
@@ -1879,7 +1846,6 @@ $('res-nueva').onclick = () => { $('resumen').hidden = true; $('nueva').click();
 $('ver-res').onclick = () => { armarResumen(); $('resumen').hidden = false; $('res-ver').focus(); };
 addEventListener('keydown', e => { if(e.key === 'Escape') $('resumen').hidden = true; });
 
-// ===== Intro: se prende la rockola y alguien elige un tema de arranque =====
 const INTRO = [
   {t:'Rock Around the Clock', a:'Bill Haley & His Comets'}, {t:'Great Balls of Fire', a:'Jerry Lee Lewis'},
   {t:'Jailhouse Rock', a:'Elvis Presley'}, {t:'Hound Dog', a:'Elvis Presley'}, {t:'Blue Suede Shoes', a:'Carl Perkins'},
@@ -1929,7 +1895,6 @@ async function introRockola(){
   }
 }
 
-// ===== Importar playlists =====
 let impLista = [];
 const limpiarTitulo = s => s.replace(/\s[-–]\s.*$/, '').replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s*\[.*?\]\s*/g, ' ').trim() || s;
 async function traerLista(){
@@ -1980,7 +1945,6 @@ $('pl-borrar').onclick = () => {
   delete mz[n]; lsSet('rk_mazos', mz); delete DECKS[n]; pintarMazos(); aviso('Mazo "' + n + '" borrado.');
 };
 
-// ===== Velada: cruce del fixture =====
 function aplicarCruce(){
   const nt = $('cruce-nota');
   nt.hidden = !cruce;
@@ -2020,7 +1984,6 @@ function escucharVelada(){
   }
 }
 
-// ===== Celulares (opcional): Realtime Database del proyecto guessmovie-905e2, rama rockola/<sala> =====
 const qs = new URLSearchParams(location.search);
 const MODO_TV = qs.has('tv');
 const MODO_CELU = !MODO_TV && (qs.has('sala') || qs.has('celu') || qs.has('match'));
@@ -2039,12 +2002,10 @@ async function fb(){
   rt = {...d, db:d.getDatabase(initializeApp(FB_CFG, 'rockola'))};
   return rt;
 }
-// fin fb
 const rf = p => rt.ref(rt.db, p);
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 const nuevaSala = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), x => LETRAS[x % LETRAS.length]).join('');
 
-// --- Anfitrión (la compu/tele) ---
 function cargarQR(){
   return new Promise((ok, no) => {
     if(window.QRCode) return ok();
@@ -2176,13 +2137,11 @@ $('nEq').addEventListener('change', () => {
 ajustarEquipos();
 addEventListener('pagehide', () => { if(sala && rt){ rt.remove(rf('rockola/' + sala)); rt.remove(rf('rockola/_activa')); } });
 
-// --- Celular de cada equipo (rockola.html?sala=ABCD&eq=0) ---
 $('celu-ir').onclick = () => { location.search = '?sala=' + $('celu-c').value.trim().toUpperCase(); };
 
 let roboModo = false;
 let pend = null, pendRonda = null;
 
-// ===== Hoja para adivinar artista y título (celu) =====
 let dj = {ronda:null, a:'', t:'', sent:false, auto:null}, djCtx = null, djEl = null;
 function djCrear(){
   if(djEl) return djEl;
@@ -2286,14 +2245,13 @@ function pintarCelu(s, e, cod){
       else bt(s.sel == null ? '🥷 ¡Robo! (esperá que elijan)' : '🥷 ¡Robo! · 1 ficha', () => { roboModo = true; enviar('robo-ini'); pintarCelu(s, e, cod); }, q.f < 1 || s.sel == null, 'robo');
     }
   }
-  // Conductor automático: adivinar artista y título (hoja flotante, sin ocupar lugar en la pantalla)
   const quiere = !!(s.auto && s.fase === 'eligiendo' && s.ganador == null && (s.pro ? (mio && s.sel != null) : true));
   djCtx = quiere ? {cod, e, ronda:s.ronda, pro:!!s.pro} : null;
   if(!quiere) djCerrar();
   if(quiere){
     const enviado = dj.ronda === s.ronda && dj.sent;
     bt(enviado ? '✓ Enviado · tocá para cambiar' : (s.pro ? '🎤 Decir artista y título' : '🎤 Adivinar canción · +1 ficha'), () => djAbrir(), false, enviado ? 'ok' : 'adivinar');
-    if(s.pro && !enviado && dj.auto !== s.ronda){ dj.auto = s.ronda; setTimeout(djAbrir, 250); }   // en Pro se abre sola al confirmar la posición
+    if(s.pro && !enviado && dj.auto !== s.ronda){ dj.auto = s.ronda; setTimeout(djAbrir, 250); }
   }
   $('celu-acc').replaceChildren(...btns); $('celu-acc').hidden = !btns.length;
 
@@ -2411,8 +2369,6 @@ async function iniciarHost(){
   }
 }
 
-// Modo conductor: pide la contraseña del evento (la misma del HUB). Es una traba del lado del navegador,
-// igual que la del resto de la Velada. Se recuerda mientras la pestaña esté abierta (también al volver de Spotify).
 const CLAVE_CONDUCTOR = '100';
 function probarClave(){
   const pw = $('puerta-pw');
@@ -2429,7 +2385,6 @@ $('tv-copiar').onclick = async () => { try{ await navigator.clipboard.writeText(
 $('puerta-ok').onclick = probarClave;
 $('puerta-pw').addEventListener('keydown', e => { if(e.key === 'Enter') probarClave(); });
 
-// ===== Panel "Ahora suena" (solo conductor) =====
 let ahOculto = lsGet('rk_ah_oculto', false);
 const mmss = ms => { const s = Math.round((ms || 0) / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 function ahoraVista(){
@@ -2466,8 +2421,6 @@ function ahoraVista(){
 }
 $('ah-ojo').onclick = () => { ahOculto = !ahOculto; lsSet('rk_ah_oculto', ahOculto); ahoraVista(); };
 
-// ===== Modo TV: la rockola y las dos líneas del tiempo, sin controles =====
-// Lee el estado que publica el conductor (rockola/<sala>/estado) y reusa vista() para dibujarlo.
 let tvPrev = null;
 function tvEstado(s){
   const ok = s && s.eq && s.fase !== 'espera';

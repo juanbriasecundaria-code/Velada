@@ -1,19 +1,3 @@
-/* ===== Velada · sonidos compartidos =====
- * Un solo "idioma sonoro" para todos los juegos:
- *   ok       acierto / punto            (dos notas ascendentes, brillante)
- *   ding     arranque / "listo"         (quinta ascendente, más larga)
- *   pass     paso / descarte            (nota grave corta)
- *   fail     error / strike             (buzzer grave descendente)
- *   tick     tic de cuenta regresiva    (clic corto; admite progress 0..1)
- *   count    3-2-1 (n = 3,2,1 ; 0 = ¡ya!)
- *   alarm    fin de tiempo              (seis pitidos alternados)
- *   buzz     alguien tocó el buzzer     (dos notas triangulares)
- *   reveal   revelación                 (redoble + ding)
- *   win      victoria / podio           (fanfarria corta)
- *   level    cambio de puntero / logro  (arpegio)
- * Silencio global: localStorage 'velada_sfx_muted' = '1'  (VeladaSFX.mute(true)).
- * Todo con try/catch: si el audio no está disponible, no pasa nada.
- */
 (function (root) {
   'use strict';
   var ctx = null, muted = false, vol = 1;
@@ -30,7 +14,6 @@
       return ctx;
     } catch (e) { return null; }
   }
-  // Desbloqueo en el primer toque (iOS lo exige)
   function unlock() { ac(); }
   try {
     document.addEventListener('touchstart', unlock, { once: true, passive: true });
@@ -38,7 +21,6 @@
     document.addEventListener('keydown', unlock, { once: true });
   } catch (e) {}
 
-  // Una nota: frecuencia, inicio (s desde ahora), duración, volumen, tipo, frecuencia final opcional
   function tone(f, t0, d, v, type, f2) {
     var c = ac(); if (!c || muted) return;
     try {

@@ -1,5 +1,3 @@
-/* Fases adicionales (Etapa B). Cada fase nueva tiene su pestaña, juegos, fixture, ranking y config de clasificación.
-   Datos: state.phases[i] (id, nombre, tipo, emoji, games, fixture, clasifican) y state[id] = { "r-a-b": {winner: idx|'empate'} }. */
 (function (root) {
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var key = function (m) { return m[0] + '-' + m[1] + '-' + m[2]; };
@@ -10,7 +8,6 @@
   function hasResults(p) { return Object.keys(phaseResults(p.id)).length > 0; }
   function nextId() { var n = 3; while (phaseById('f' + n)) n++; return 'f' + n; }
 
-  // Fixture: método del círculo (todos contra todos por rondas); el juego de cada cruce rota entre los elegidos.
   function buildFixture(n, games) {
     var G = games.length, out = [];
     if (n < 2 || !G) return out;
@@ -31,7 +28,6 @@
 
   function gameBonusLabel(g) { return (typeof BONUS_F2 !== 'undefined' && BONUS_F2[g]) || ''; }
   function ranking(p) { return FasesView.rank(p, state, PLAYERS, TEAMS); }
-  // Primera ronda con algún cruce sin resultado (la que se puede apostar).
   function pendingRound(p) {
     var res = phaseResults(p.id), rs = [];
     (p.fixture || []).forEach(function (m) { if (rs.indexOf(m[0]) < 0) rs.push(m[0]); });
@@ -66,7 +62,6 @@
   }
 
 
-  // Estilos acotados a las fases nuevas (no tocan la Fase grupal ni otras pantallas): botones, inputs y checks con el look de la Fase grupal.
   (function injectStyle() {
     try {
       if (typeof document === 'undefined' || !document.head || document.getElementById('fx-style')) return;
@@ -86,16 +81,12 @@
   var cfgOpen = {};
   var jsq = function (v) { return esc(String(v == null ? '' : v).replace(/\\/g, '\\\\').replace(/'/g, "\\'")); };
   var first = function (v) { return esc(String(v || '?').split('/')[0].trim()); };
-  // Puntos de un participante en una ronda: null = sin cargar, 'bye' = descansa (mismo criterio visual que la Fase grupal).
   var roundPts = function (p, i, r, res, P) { return FasesView.roundPts(p, i, r, res, P); };
   function gameColors(g) {
     var gi = (typeof GAMES_F2 !== 'undefined') ? GAMES_F2.indexOf(g) : -1;
     return (gi >= 0 && typeof GAME_COLORS_F2 !== 'undefined' && GAME_COLORS_F2[gi]) || ['var(--surface2)', 'var(--muted)'];
   }
 
-  // Juegos con puntaje agregados al catálogo después de crear la fase (RULES_DEFAULT.f2 con `since` > fase.seenSeq):
-  // se suman a la lista de juegos de la fase mientras no tenga resultados cargados, para que "Generar fixture" los incluya.
-  // Una fase con resultados queda como está (sus juegos están bloqueados) y se pone al día cuando se reinicia.
   function syncNuevos(p) {
     try {
       if (typeof RULES_SEQ === 'undefined' || typeof RULES_DEFAULT === 'undefined' || typeof RULES_CONFIG === 'undefined' || !RULES_CONFIG) return;
@@ -112,7 +103,6 @@
     } catch (e) { console.warn('syncNuevos', e); }
   }
 
-  // ── Participantes de la fase (salen de la lista de jugadores del Panel de control) ──
   function memberNames(label) { return String(label).split('/').map(function (s) { return s.trim(); }).filter(Boolean); }
   function resetFixture(p) { p.fixture = []; p.byes = {}; }
   function rosterCardHtml(p, locked) {
@@ -164,7 +154,6 @@
       h += '<div class="card" style="padding:0.7rem 0.9rem;margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;gap:0.6rem;flex-wrap:wrap"><span style="font-size:13px">🕵️ Esta fase incluye el <b>Impostor</b> · ' + (ic ? '<span style="color:var(--success)">✓ Cargado</span>' : ip + ' ronda' + (ip === 1 ? '' : 's') + ' jugada' + (ip === 1 ? '' : 's') + ' · pendiente') + '</span><button class="btn btn-ghost" style="font-size:12px" onclick="goTab(\'impostor\')">Ir al Impostor →</button></div>';
     }
     var B_imp = h; h = '';
-    // ── Configuración (mismo panel colapsable que la Fase grupal) ──
     h += '<details class="control-panel" id="fx-config-' + p.id + '" style="margin-bottom:1.25rem"' + (cfgOpen[p.id] ? ' open' : '') + ' ontoggle="FasesExtra.cfgOpen(\'' + p.id + '\',this.open)"><summary><span class="control-panel-title">🎛️ Configuración de ' + esc(p.nombre) +
       '<span class="control-panel-sub" style="display:block;font-weight:500">' + (p.tipo === 'individual' ? 'Individual' : 'Grupal') + ' · juegos, clasificación y puntos</span></span><span class="rule-chevron">▾</span></summary><div class="control-panel-body">';
     h += rosterCardHtml(p, locked);
@@ -188,7 +177,6 @@
 
     h += '<div id="podium-fx-' + p.id + '"></div>';
 
-    // ── Clasificación (misma tabla que la Fase grupal) ──
     h += '<div class="section-header"><span class="section-title"><span class="dot-indicator fase2"></span>Clasificación ' + (p.tipo === 'individual' ? 'individual' : 'grupal') + '</span>' + (q ? '<span class="especial-badge">★ Clasifican ' + q + ' a la Final</span>' : '') + '</div>';
     h += '<div class="card" style="padding:0"><div class="table-wrap"><table class="ranking"><thead><tr><th style="width:36px">#</th><th>' + (p.tipo === 'individual' ? 'Jugador' : 'Equipo') + '</th>' +
       rounds.map(function (r, n) { return '<th>R' + (n + 1) + '</th>'; }).join('') + '<th title="Apuestas acertadas">🃏</th><th title="Comodines">🎰</th><th style="text-align:right">Total</th></tr></thead><tbody>' +
@@ -209,7 +197,6 @@
       }).join('') + '</tbody></table></div></div>';
     var B_rank = h; h = '';
 
-    // ── Fixture (mismas filas y chips que la Fase grupal) ──
     var digital = function (m) { return typeof BuzzerRounds !== 'undefined' && !!BuzzerRounds.gameId(games[m[3]]); };
     h += '<div class="section-header" style="margin-top:1.5rem"><span class="section-title"><span class="dot-indicator fase2"></span>Fixture ' + esc(p.nombre) + '</span></div><div class="card" style="padding:0.75rem">';
     h += '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;gap:0.5rem;flex-wrap:wrap"><span style="font-size:11px;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;color:var(--muted)">Fixture</span><div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap">' +
@@ -242,7 +229,6 @@
     var B_fix = h; h = '';
 
     var B_bets = betsHtml(p);
-    // Ajustes manuales de puntos
     var adj = phaseAdjust(p.id);
     h += '<div class="section-header" style="margin-top:1.25rem"><span class="section-title">Ajustes manuales de puntos</span></div><div class="card" style="padding:0.75rem"><div style="display:flex;gap:0.4rem;flex-wrap:wrap"><select id="fx-adj-n-' + p.id + '" class="rule-edit-input">' + names.map(function (n, i) { return '<option value="' + i + '">' + esc(n) + '</option>'; }).join('') + '</select><input id="fx-adj-p-' + p.id + '" type="number" value="1" style="width:4rem"><input id="fx-adj-l-' + p.id + '" class="rule-edit-input" placeholder="Motivo (opcional)"><button class="btn" onclick="FasesExtra.addAdjust(\'' + p.id + '\')">Agregar</button></div>' +
       adj.map(function (a) { return '<div style="display:flex;gap:0.5rem;align-items:center;font-size:13px;padding:0.25rem 0"><span style="flex:1">' + esc(a.name) + ' · <b>' + (a.pts > 0 ? '+' : '') + a.pts + '</b>' + (a.label ? ' · ' + esc(a.label) : '') + '</span><button class="btn" onclick="FasesExtra.removeAdjust(\'' + p.id + '\',' + a.id + ')">✕</button></div>'; }).join('') + '</div>';
@@ -252,7 +238,6 @@
     return topBtns + nextHtml(p) + '<div id="my-next-' + p.id + '" style="margin-bottom:0.75rem"></div>' + B_imp + B_bets + B_rank + B_fix + manual + h + wrapStats + B_como + B_cfg;
   }
 
-  // Barra "Próximo" (igual que la de la Fase grupal)
   function nextHtml(p) {
     var res = phaseResults(p.id), names = roster(p), games = p.games || [], next = (p.fixture || []).filter(function (m) { return !res[key(m)]; })[0];
     if (!next) return '';
@@ -297,13 +282,11 @@
       var el = document.getElementById('page-fx-' + p.id); if (!el) return;
       el.innerHTML = pageHtml(p);
       if (typeof renderMyNext === 'function') { try { renderMyNext(p.id); } catch (e) { console.warn('[mi-proximo]', e); } }
-      // Podio animado en vivo, el mismo que la Fase grupal.
       if (typeof renderPodium === 'function') { try { renderPodium('podium-fx-' + p.id, ranking(p).map(function (r) { return { n: r.n, i: r.i, pts: { total: r.pts } }; }), p.id); } catch (e) { console.warn('[podio]', e); } }
     });
     var host = document.getElementById('fx-new-host'); if (host) host.innerHTML = newHtml();
   }
 
-  // ── Final: clasificados de todas las fases, intercalados por puesto (1° de cada una, 2° de cada una…) ──
   function finalSeeds(rankF2) {
     var activas = extras().filter(function (p) { return (+p.clasifican.cantidad || 0) > 0 && (p.fixture || []).length; });
     if (!activas.length) return null;
@@ -322,7 +305,6 @@
     for (var k = 0; k < max; k++) listas.forEach(function (l) { if (l[k] && !visto[l[k]]) { visto[l[k]] = 1; out.push(l[k]); } });
     return out;
   }
-  // Datos de origen de un clasificado (fase y puesto), para mostrarlo en la Final como a los de la Fase grupal.
   function seedInfo(name) {
     var activas = extras().filter(function (p) { return (+p.clasifican.cantidad || 0) > 0 && (p.fixture || []).length; });
     for (var a = 0; a < activas.length; a++) {
@@ -344,7 +326,6 @@
   function seedsHtml() {
     var ctx = bracketCtx(), b = ctx.b, frozen = Object.keys(b.winners || {}).length > 0, n = ctx.seeds.length;
     if (!finalSeeds(ctx.ranking) && !b.seeds) return '';
-    // Con la llave ya en juego el orden no se puede tocar: el panel solo confundía (botones apagados), así que se oculta.
     if (frozen) return '';
     var h = '<div class="card" style="padding:0.9rem;margin-bottom:1rem"><div style="font-weight:700;margin-bottom:0.5rem">Cabezas de serie de la Final' + (b.seeds ? ' <span style="font-size:11px;color:var(--muted)">(orden fijado a mano)</span>' : '') + '</div>';
     h += ctx.seeds.map(function (nm, i) {
@@ -419,7 +400,6 @@
       phaseAdjust(id).push({ id: Date.now(), name: roster(p)[i], pts: pts, label: (document.getElementById('fx-adj-l-' + id).value || '').trim(), ts: Date.now() }); commit();
     },
     removeAdjust: function (id, aid) { state.adjust[id] = phaseAdjust(id).filter(function (a) { return a.id !== aid; }); commit(); },
-    // Simulacro: resultados aleatorios en todas las fases nuevas
     simulate: function () {
       extras().forEach(function (p) { var res = state[p.id] = {}; (p.fixture || []).forEach(function (m) { var x = Math.random(); res[key(m)] = { winner: x < 0.12 ? 'empate' : (x < 0.56 ? m[1] : m[2]) }; }); });
     },
@@ -439,13 +419,11 @@
       saveState(); ensureDom(); render(); goTab('reglas');
     }
   };
-  // Reglas: después de pintar la pestaña, se agrega el resumen de fases adicionales
   if (typeof renderReglas === 'function' && !renderReglas._fx) {
     var _rr = renderReglas;
     renderReglas = function () { var out = _rr.apply(this, arguments); try { var el = document.getElementById('reglas-root'); if (el && root.FasesExtra) el.insertAdjacentHTML('beforeend', root.FasesExtra.reglasHtml()); } catch (e) {} return out; };
     renderReglas._fx = true;
   }
-  // Arranque: el script carga después del principal, así que acá se arman las pestañas y se retoma la última abierta.
   if (typeof document !== 'undefined' && typeof state !== 'undefined' && document.querySelector('.nav-tabs')) {
     try {
       init();

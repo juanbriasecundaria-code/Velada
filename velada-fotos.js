@@ -1,8 +1,3 @@
-/* Fotos de perfil de la Velada: mismas que usan Palabras a tiempo y Quién lo dijo
-   (Firestore cumple-598e7 › ndj/photos, JSON nombre→imagen). Independiente del SDK de cada juego.
-   VeladaFotos.avatar(nombre, px)  → círculo con la foto (o la inicial)
-   VeladaFotos.team(etiqueta, px)  → "Ana / Beto" => fotos superpuestas de cada integrante
-   VeladaFotos.onChange(fn)        → se llama cuando llegan/cambian las fotos */
 (function (root) {
   'use strict';
   const fotos = {}, subs = [];
@@ -26,7 +21,6 @@
     const hay = m.some(n => fotos[clave(n)]);
     return m.length && (hay || m.length > 1) ? '<span class="vf-team">' + m.map(n => avatar(n, px)).join('') + '</span>' : '';
   }
-  /* fotos + nombre en una línea */
   const row = (etiqueta, px) => '<span class="vf-row">' + team(etiqueta, px) + '<span>' + esc(etiqueta) + '</span></span>';
   const onChange = fn => { subs.push(fn); };
   function set(o) { Object.keys(o || {}).forEach(k => { fotos[k] = o[k]; }); subs.forEach(f => { try { f(); } catch (e) {} }); }
@@ -42,6 +36,6 @@
         if (!s.exists()) return;
         try { const o = JSON.parse(s.data().data); if (o && typeof o === 'object') set(o); } catch (e) {}
       }, () => {});
-    } catch (e) { /* sin conexión: quedan las iniciales */ }
+    } catch (e) {  }
   })();
 })(window);

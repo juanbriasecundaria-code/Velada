@@ -1,7 +1,3 @@
-/* ¿Quién lo dijo? · conductor automático.
-   Va DESPUÉS de qld-timer.js. Usa el buzzer con cola de turnos que ya existe: abre el buzzer solo,
-   el equipo con el turno responde desde el celu, se corrige solo (ok → punto, mal → pasa al siguiente
-   equipo), revela la respuesta y pasa a la próxima carta. El conductor humano sigue funcionando igual. */
 (function () {
   'use strict';
   if (typeof ConductorAuto === 'undefined') return;
@@ -11,7 +7,6 @@
   function ready() { return ConductorAuto.picked(G) && typeof MODE !== 'undefined' && MODE === 'conductor' && typeof fbBuzzerRef !== 'undefined' && fbBuzzerRef && typeof fbDb !== 'undefined' && fbDb; }
   function later(fn, ms) { var t = setTimeout(fn, ms); timers.push(t); return t; }
   function clearTimers() { timers.forEach(clearTimeout); timers = []; }
-  // Se acepta tanto el autor (quién lo dijo) como lo que dice (cómo termina la cita).
   function acceptedFor(c) {
     if (!c) return [];
     var a = [];
@@ -19,7 +14,6 @@
     return a;
   }
   function expected(c) { return acceptedFor(c).join(' / '); }
-  // Reproduce el clip/audio de la carta sola (el conductor automático no toca nada).
   function playCardMedia() {
     try {
       if (typeof condYtPlayer !== 'undefined' && condYtPlayer && condYtPlayer.playVideo) { condYtPlayer.playVideo(); return; }
@@ -32,7 +26,6 @@
       if (typeof condVideoEl !== 'undefined' && condVideoEl && condVideoEl.pause) condVideoEl.pause();
     } catch (e) {}
   }
-  // Cuánto esperar antes de pasar a la próxima carta: si hay clip de revelación (sale a los 5 s), se deja terminar.
   function nextDelay(cb) {
     var c = currentCard(), full = c && Array.isArray(deck) ? deck.find(function (x) { return x && x.id === c.id; }) : null;
     var raw = full && full.revealType && full.revealType !== 'none' ? (full.revealUrl || full.revealData) : '';
@@ -89,13 +82,12 @@
   function openBuzzer() {
     if (!on || !ph || ph.done || ph.opened) return;
     ph.opened = true; fbOpenBuzzer(); status('Buzzer abierto · esperando');
-    // Si nadie toca en un rato, se revela y se sigue.
     later(function () { if (on && ph && !ph.done && !(ConductorAuto.turn(buzz))) finishCard('Nadie respondió'); }, 45000);
   }
   function finishCard(msg, keepVerdict) {
     if (!ph || ph.done) return;
     ph.done = true; clearTimers();
-    if (!keepVerdict) fbLockBuzzer();            // si ya hay veredicto en el buzzer, no se pisa (el celu lo está mostrando)
+    if (!keepVerdict) fbLockBuzzer();
     reveal();
     stopCardMedia();
     status(msg + ' · siguiente carta en unos segundos', true);
@@ -112,16 +104,15 @@
     var team = teamOf(a.team), nm = team ? team.label : a.name;
     if (r.ok) {
       assignAmount = 1; _winnerName = a.name; _winnerTeamIdx = Number(a.team);
-      doAssign(Number(a.team));              // suma, avisa al celu (veredicto ✓) y cierra el turno
+      doAssign(Number(a.team));
       judged.awarded = true;
       finishCard('✓ ' + nm + ' acertó', true);
     } else {
-      qldMarkFail();                         // pasa al siguiente equipo de la cola, o cierra la pregunta
+      qldMarkFail();
       status('✗ ' + nm + ': «' + a.text + '»' + (r.maybe ? ' (casi)' : ''), true);
     }
   }
 
-  // Cualquier cambio en el buzzer: ¿se agotó la cola? ¿se abrió a mano?
   function onBuzz(d) {
     buzz = d || {};
     if (!on || !ready()) return;
@@ -134,7 +125,6 @@
     if (buzz.exhausted && ph && !ph.done) finishCard('Ningún equipo acertó', true);
   }
 
-  // ── Debate ─────────────────────────────────────────────────────────────
   function openDebate() {
     if (!judged) return;
     var j = judged;
@@ -152,7 +142,6 @@
       }
     });
   }
-  // Da el punto por debate aunque el turno ya haya pasado al otro equipo.
   function awardDirect(j) {
     var i = Number(j.team), t = teamOf(i); if (!t) return;
     clearTimers();
@@ -168,7 +157,6 @@
     nextDelay(function (ms) { if (on) later(goNext, ms); });
   }
 
-  // ── Encendido / apagado ────────────────────────────────────────────────
   function bind() {
     if (bound || !ready()) return;
     bound = true;

@@ -1,4 +1,3 @@
-/* Preserve fixture metadata when existing game code replaces buzzer state. */
 (function(){
   window.attachRoundHost=function(ref,apply){
     let loaded=false, match=null;

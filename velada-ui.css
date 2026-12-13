@@ -1,24 +1,16 @@
-/* ===== Velada · sistema común de interfaz =====
- * Lo mínimo que comparten TODAS las pantallas, sin tocar la identidad de cada juego
- * (neón, rockola, Scrabble, diario…). Cada juego sigue con su paleta; esto pone el
- * mismo "esqueleto": chip de volver, botones, tarjetas, chips, foco, espacios.
- *
- * Tokens (se pueden pisar por juego con  :root{--vu-acc:#...}):
- */
 :root{
-  --vu-acc:#c8f060;            /* acento por defecto de la fiesta */
-  --vu-ink:#f0efe8;            /* texto principal */
+  --vu-acc:#c8f060;
+  --vu-ink:#f0efe8;
   --vu-mute:rgba(240,239,232,.62);
   --vu-card:rgba(255,255,255,.055);
   --vu-line:rgba(255,255,255,.12);
-  --vu-r:16px;                 /* radio de tarjeta */
-  --vu-r-s:10px;               /* radio de botón / chip */
+  --vu-r:16px;
+  --vu-r-s:10px;
   --vu-s1:.35rem; --vu-s2:.6rem; --vu-s3:1rem; --vu-s4:1.5rem; --vu-s5:2.25rem;
   --vu-shadow:0 10px 30px rgba(0,0,0,.35);
   --vu-ease:cubic-bezier(.2,.8,.2,1);
 }
 
-/* 1 · Chip "← Volver": igual de tamaño, peso y posición en todos los juegos */
 .hub-link{
   font-family:inherit; letter-spacing:.02em; font-weight:700 !important; font-size:12px !important;
   transition:color .18s var(--vu-ease), transform .18s var(--vu-ease);
@@ -26,12 +18,10 @@
 .hub-link:hover{ color:var(--vu-ink) !important; }
 .hub-link:active{ transform:scale(.96); }
 
-/* 2 · Foco visible y consistente (teclado / control remoto de la TV) */
 :where(a,button,[role="button"],input,select,textarea,summary):focus-visible{
   outline:2px solid var(--vu-acc); outline-offset:2px; border-radius:inherit;
 }
 
-/* 4 · Componentes opcionales (.vu-*) para pantallas nuevas */
 .vu-card{
   background:var(--vu-card); border:1px solid var(--vu-line); border-radius:var(--vu-r);
   padding:var(--vu-s3) var(--vu-s3); box-shadow:var(--vu-shadow);
@@ -63,7 +53,6 @@
 .vu-row{ display:flex; flex-wrap:wrap; gap:var(--vu-s2); align-items:center; }
 .vu-sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 
-/* 5 · Menos movimiento para quien lo pide */
 @media (prefers-reduced-motion:reduce){
   .vu-btn,.hub-link{ transition:none !important; }
 }

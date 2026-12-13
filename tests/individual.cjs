@@ -1,9 +1,7 @@
-// Modo individual (todos contra todos) para Guess y 100 Argentinos, con ranking individual aparte.
 const fs = require('fs'), vm = require('vm'), assert = require('assert'), path = require('path');
 const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 const mk = (extra = {}) => { const c = Object.assign({ console, Date, Math, JSON, setTimeout, clearTimeout, structuredClone }, extra); c.window = c; c.globalThis = c; return vm.createContext(c); };
 
-// 1) buildGroup: 5 personas, cada una es su propio "equipo" (también con 2 parejas + 1 sola)
 {
   const c = mk(); vm.runInContext(read('buzzer-rounds.js'), c); const BR = c.BuzzerRounds;
   const P = ['Ana', 'Beto', 'Cami', 'Dani', 'Eze'];
@@ -16,7 +14,6 @@ const mk = (extra = {}) => { const c = Object.assign({ console, Date, Math, JSON
   assert(!teams.individual); assert.equal(teams.players.length, 5);
 }
 
-// 2) Resultados individuales: ranking aparte, sin tocar el ranking de equipos
 {
   const state = { f1: {}, f2: {}, impostor: { rounds: [] }, commonMode: 'individual' };
   const c = mk({ state, TEAMS: ['Ana / Beto', 'Cami / Dani', 'Eze'], PLAYERS: ['Ana', 'Beto', 'Cami', 'Dani', 'Eze'], RULES_CONFIG: {}, F2_FIXTURE: [[1, 0, 1, 0]], GAMES_F2: ['Guess Movie/Song', '100 Argentinos Dicen'], saveState() { }, renderFase2() { }, showToast() { }, document: { getElementById: () => null, body: { append() { } } } });
@@ -31,9 +28,7 @@ const mk = (extra = {}) => { const c = Object.assign({ console, Date, Math, JSON
   const rows = c.individualRankingRows();
   assert.deepEqual(rows.map(r => [r.name, r.total]), [['Ana', 3], ['Beto', 4], ['Cami', 1], ['Dani', 0], ['Eze', 0]].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0])));
   assert.equal(rows[0].name, 'Beto'); assert(c.individualRankingHtml().includes('Ranking individual'));
-  // un resultado por equipos NO entra como individual, y uno individual incompleto se rechaza
   assert.equal(c.applyCommonAutoRow({ common: 'guess', status: 'auto', matchId: 'x', resultado: { individual: true, byTeam: { Ana: 3 } } }), false);
-  // en modo equipos todo sigue como antes
   state.commonMode = 'teams';
   assert(!c.isIndividualRound('guess'));
   assert.equal(c.applyCommonAutoRow({ common: 'guess', status: 'auto', matchId: 'y', resultado: { byTeam: { 'Ana / Beto': 3, 'Cami / Dani': 1, Eze: 0 } } }), true);
@@ -41,7 +36,6 @@ const mk = (extra = {}) => { const c = Object.assign({ console, Date, Math, JSON
 }
 
 
-// 2b) Carga manual en modo individual (modal): lista personas y guarda en el ranking individual
 {
   const els = {}, el = () => ({ classList: { add() { }, remove() { } }, setAttribute() { }, innerHTML: '', value: '' });
   const state = { f1: {}, f2: {}, impostor: { rounds: [] }, commonMode: 'individual' };
@@ -56,7 +50,6 @@ const mk = (extra = {}) => { const c = Object.assign({ console, Date, Math, JSON
   assert.deepEqual(JSON.parse(JSON.stringify(state.individualRounds.guess.byPlayer)), { Ana: 3, Beto: 1, Cami: 0 });
 }
 
-// 3) 100 Argentinos: individual NO junta personas en grupos de juego; por equipos sigue igual
 {
   const html = read('100_Argentinos_Dicen.html');
   const logic = html.slice(html.indexOf('function gmAssign'), html.indexOf('function gmParseOrigs'));
@@ -70,7 +63,6 @@ const mk = (extra = {}) => { const c = Object.assign({ console, Date, Math, JSON
   const gt = run(mkM(false)); assert.equal(gt.teams.length, 3, 'por equipos conserva la unión en 3 grupos');
 }
 
-// 4) Guess: el marcador de participantes usa las personas (no las parejas) cuando es individual
 {
   const c = mk(); vm.runInContext(read('guess-teams.js'), c);
   c.GuessTeams.setRoster({ f2: { teams: ['Ana / Beto', 'Cami / Dani', 'Eze'] } });

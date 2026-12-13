@@ -59,7 +59,6 @@ input,select{width:100%;font:inherit;padding:.7rem .8rem;border-radius:10px;bord
 .ent-chip{padding:.4rem .8rem;border-radius:12px;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.2);font-weight:800}
 .ent-chip small{display:block;opacity:.7;font-weight:600}
 
-/* ===== Escena ===== */
 .cab{display:flex;justify-content:space-between;align-items:center;gap:1rem;max-width:1200px;margin:0 auto .8rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
 .cab .meta{color:var(--neon3);text-shadow:0 0 10px rgba(182,255,59,.6)}
 .cab .ron{color:var(--neon2);text-shadow:0 0 10px rgba(255,43,214,.6)}
@@ -84,7 +83,6 @@ input,select{width:100%;font:inherit;padding:.7rem .8rem;border-radius:10px;bord
 .sec2{font-weight:800;font-size:clamp(1rem,2.2vw,1.6rem);opacity:.9}
 .lista-r{display:flex;flex-direction:column;gap:.3rem;font-weight:800;font-size:clamp(.95rem,1.8vw,1.3rem)}
 .lista-r .g{color:var(--neon3)}
-/* Marcador */
 .marc{display:flex;flex-wrap:wrap;gap:.7rem;justify-content:center;max-width:1200px;margin:1rem auto 0}
 .card{flex:1 1 12rem;max-width:20rem;padding:.7rem .9rem;border-radius:16px;background:rgba(10,6,34,.78);border:2px solid rgba(255,255,255,.18);position:relative;transition:transform .3s,border-color .3s,box-shadow .3s}
 .card .n{font:900 clamp(1rem,1.8vw,1.4rem)/1.1 var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -95,7 +93,6 @@ input,select{width:100%;font:inherit;padding:.7rem .8rem;border-radius:10px;bord
 .card.gana{border-color:var(--oro);box-shadow:0 0 30px rgba(255,210,59,.7);transform:scale(1.05)}
 .card.bloq{opacity:.45;filter:grayscale(.6)}
 .card.bloq::after{content:"⛔";position:absolute;right:.6rem;top:.5rem}
-/* Fin */
 .podio{display:flex;flex-direction:column;gap:.5rem;width:min(100%,30rem)}
 .podio div{display:flex;gap:.7rem;align-items:center;padding:.5rem .9rem;border-radius:12px;background:rgba(255,255,255,.1);font-weight:900;font-size:clamp(1.1rem,2.2vw,1.7rem)}
 .podio div:first-child{background:linear-gradient(90deg,rgba(255,210,59,.35),rgba(255,210,59,.08));border:2px solid var(--oro)}
@@ -106,7 +103,6 @@ input,select{width:100%;font:inherit;padding:.7rem .8rem;border-radius:10px;bord
 .sala-tv{position:fixed;left:1rem;bottom:1rem;z-index:5;display:flex;gap:.6rem;align-items:center;background:rgba(0,0,0,.6);padding:.5rem .8rem;border-radius:14px;font-weight:800}
 #sonido-tv{position:fixed;right:1rem;bottom:1rem;z-index:80}
 body.tvmode main{padding-top:1rem}
-/* ===== Celu ===== */
 body.celu main{padding:3.2rem .8rem 2rem;max-width:30rem}
 .cl-cab{display:flex;justify-content:space-between;align-items:center;font-weight:900;margin:.2rem 0 .6rem;gap:.5rem}
 .cl-ent{padding:.3rem .7rem;border-radius:99px;background:rgba(255,255,255,.12);font-weight:800;font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}
@@ -226,7 +222,6 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const barajar = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 
-// ===== Catálogo de minijuegos =====
 const COLORES = [
   {id:0, n:'ROJO', c:'#ff3b4e'}, {id:1, n:'AZUL', c:'#3b82ff'}, {id:2, n:'VERDE', c:'#2ee27a'},
   {id:3, n:'AMARILLO', c:'#ffd23b'}, {id:4, n:'VIOLETA', c:'#b45cff'}, {id:5, n:'ROSA', c:'#ff4fd8'}
@@ -300,7 +295,6 @@ function generarJuego(tipo){
   }
 }
 
-// ===== Firebase =====
 const FB_CFG = {
   apiKey:'AIzaSyB37WkRQqBWVYkZ84AE2u17pAOs_9ZCgCg', authDomain:'guessmovie-905e2.firebaseapp.com',
   databaseURL:'https://guessmovie-905e2-default-rtdb.firebaseio.com', projectId:'guessmovie-905e2', appId:'1:313601369235:web:f8b28a2ec187a934fa1966'
@@ -340,7 +334,6 @@ function confeti(n){
   }
 }
 
-// ===== Sonidos =====
 let AC = null;
 function ac(){ try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if(AC.state === 'suspended') AC.resume(); }catch(e){} return AC; }
 function tono(f, t0, dur, vol, tipo){
@@ -359,12 +352,10 @@ const SND = {
   intro(){ tono(392, 0, .15, .25, 'square'); tono(523, .12, .25, .25, 'square'); }
 };
 
-// ===== Estado =====
 let S = null, prev = null, llegada = 0;
 const vacio = () => ({fase:'espera', paso:0, meta:8, ronda:0, ents:[], juego:null, bloq:[], ganador:null, msg:'', lista:[], ctx:null, juegosOn:Object.keys(JUEGOS), conectados:0});
 const entPorNombre = n => { if(!S || !n) return null; const k = norm(n); return (S.ents || []).find(e => (e.miembros || []).some(m => norm(m) === k)) || null; };
 
-// ===== Pantalla (host/TV) =====
 const cuentaTxt = {3:'3', 2:'2', 1:'1'};
 function nombreCol(i){ return COLORES[i].n; }
 function pintarMarcador(){
@@ -456,7 +447,6 @@ function repartoPuntos(){
   return out;
 }
 
-// ===== Efectos =====
 function aplicar(s, antes){
   prev = antes !== undefined ? antes : S; S = s || vacio();
   ['ents', 'bloq', 'lista', 'detalle'].forEach(k => { if(!S[k]) S[k] = []; });
@@ -475,7 +465,6 @@ function efectos(a, b){
   if(b.fase === 'fin' && a.fase !== 'fin'){ sfx('win'); confeti(150); }
 }
 
-// ===================== HOST =====================
 let jug = {}, procesados = new Set(), timers = [], resp = {}, ventana = null, faseV = null, cruce = null, cruceRaw = null, cruceVisto = null, ultimoTipo = null;
 const later = (fn, ms) => { const h = setTimeout(fn, ms); timers.push(h); return h; };
 const limpiarTimers = () => { timers.forEach(clearTimeout); timers = []; ventana = null; };
@@ -549,7 +538,7 @@ function siguienteRonda(){
   later(() => cuentaAtras(juego), 3000);
 }
 function cuentaAtras(juego){
-  if(juego.tipo === 'senal'){ // sin cuenta: pasa directo y la señal llega en un momento al azar
+  if(juego.tipo === 'senal'){
     publicar({fase:'juego'});
     const espera = ri(2200, 6500);
     later(() => { publicar({juego:Object.assign({}, S.juego, {go:true})}); later(() => finalizar(), 4500); }, espera);
@@ -629,13 +618,13 @@ function terminar(){
   limpiarTimers();
   publicar({fase:'fin', juego:null});
 }
-function pasarRonda(){ // saltar minijuego
+function pasarRonda(){
   if(!S) return;
   limpiarTimers();
   if(S.fase === 'fin') return;
   siguienteRonda();
 }
-function cerrarCruce(){ /* el resultado lo publica BuzzerAutoLive (getScore) cuando la partida termina */ }
+function cerrarCruce(){  }
 function cruceScore(){
   if(!cruce || !S || S.fase !== 'fin' || !S.ctx || S.ctx.tipo !== 'cruce' || S.ctx.id !== cruce.id) return null;
   const val = n => ((S.ents || []).find(e => norm(e.nombre) === norm(n)) || {}).pts || 0;
@@ -679,7 +668,6 @@ $('cond-enviar').onclick = enviarPuntos;
 $('cond-nueva').onclick = () => { limpiarTimers(); procesados = new Set(); $('lobby').hidden = false; $('cond-msg').textContent = ''; publicar(Object.assign(vacio(), {fase:'espera'})); pintarLobby(); };
 $('cond-anular').onclick = () => { if(!confirm('¿Anular el juego? Se pierde lo jugado.')) return; limpiarTimers(); $('lobby').hidden = false; $('cond-msg').textContent = ''; publicar(Object.assign(vacio(), {fase:'espera'})); pintarLobby(); };
 
-// ===================== TV =====================
 async function iniciarTV(){
   document.body.classList.add('tvmode'); $('volver').hidden = true;
   $('sonido-tv').hidden = false; $('sonido-tv').onclick = () => { ac(); sfx('ding'); $('sonido-tv').hidden = true; };
@@ -697,7 +685,6 @@ async function iniciarTV(){
   rt.onValue(rf(RAIZ + '/_activa'), x => { const v = x.val(); if(v && /^[A-Z]{4}$/.test(v.sala || '')) seguir(v.sala); });
 }
 
-// ===================== CELU =====================
 let yo = lsGet('rf_yo', null), visto = {paso:-1, t:0, go:false}, enviado = null;
 function pintarCelu(){
   if(!S || !yo || $('celu-juego').hidden) return;
@@ -798,7 +785,6 @@ async function iniciarCelu(){
   rt.onValue(rf(RAIZ + '/_activa'), x => { const v = x.val(); if(v && /^[A-Z]{4}$/.test(v.sala || '')) seguir(v.sala); else if(!actual) $('celu-sub').textContent = 'Todavía no hay un juego abierto. Esperá al conductor.'; });
 }
 
-// ===================== Arranque =====================
 function probarClave(){
   const pw = $('puerta-pw');
   if(pw.value.trim() === CLAVE_CONDUCTOR){

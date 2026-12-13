@@ -7,7 +7,6 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Guess Movie · Song</title>
-<!-- ── PWA / Agregar a pantalla de inicio ── -->
 <meta name="theme-color" content="#c8f060">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,7 +17,6 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22180%22%20height%3D%22180%22%20viewBox%3D%220%200%20180%20180%22%3E%3Crect%20width%3D%22180%22%20height%3D%22180%22%20rx%3D%2240%22%20fill%3D%22%230a0a0e%22/%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2250%25%22%20font-size%3D%22110%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%3E%F0%9F%8E%AC%3C/text%3E%3C/svg%3E">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎬</text></svg>">
 <script>
-// Carga Firebase de forma deferida para no bloquear el juego si falla la red
 window._fbScriptsLoaded = 0;
 window._fbScriptsDone = false;
 function _onFbScriptLoad(){
@@ -45,7 +43,6 @@ function _onFbScriptError(){ window._fbScriptsDone = true; console.warn('[Fireba
 }
 html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;overscroll-behavior:none}
 
-/* SPLASH */
 #splash{position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;
   background:
     radial-gradient(ellipse 70% 60% at 20% 40%,rgba(245,200,66,.15),transparent 60%),
@@ -59,9 +56,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 .sp-bloom-a{width:65vw;height:65vw;left:-12vw;top:-18vw;background:radial-gradient(circle,rgba(245,200,66,.35),transparent 65%)}
 .sp-bloom-b{width:55vw;height:55vw;right:-10vw;bottom:-15vw;background:radial-gradient(circle,rgba(192,96,232,.35),transparent 65%);animation-delay:.15s,1.35s}
 .sp-inner{position:relative;z-index:2;text-align:center;padding:2rem;display:flex;flex-direction:column;align-items:center;gap:.35rem}
-/* AB-style eye label */
 .sp-eye{font-size:10px;font-weight:900;letter-spacing:.28em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;opacity:0;animation:spRise .55s ease .05s forwards}
-/* AB horizontal stack */
 .sp-ab-stack{display:flex;align-items:center;gap:clamp(10px,4vw,20px);opacity:0;transform:translateY(18px);animation:spRise .65s cubic-bezier(.2,.7,.2,1) .21s forwards}
 .sp-ab-left{display:flex;flex-direction:column;align-items:flex-end;gap:2px;overflow:visible}
 .sp-ab-right{display:flex;flex-direction:column;align-items:flex-start;gap:2px;overflow:visible}
@@ -74,13 +69,11 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 .sp-song{font-size:clamp(3rem,16vw,6.5rem);font-weight:900;letter-spacing:-.04em;text-transform:uppercase;line-height:1.1;display:inline-block;
   background:linear-gradient(120deg,var(--purple) 0%,#a080ff 55%,var(--blue) 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
-/* AB separator */
 .sp-ab-sep{display:flex;flex-direction:column;align-items:center;flex-shrink:0;height:clamp(55px,14vw,80px);justify-content:center;gap:0}
 .sp-ab-guess{font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.5);flex-shrink:0;padding-bottom:4px}
 .sp-ab-line-top{width:1px;flex:1;background:linear-gradient(to bottom,rgba(255,255,255,.0),rgba(255,255,255,.22))}
 .sp-ab-amp{font-size:12px;font-weight:400;color:rgba(255,255,255,.28);line-height:1;padding:5px 0;flex-shrink:0}
 .sp-ab-line-bottom{width:1px;flex:1;background:linear-gradient(to top,rgba(255,255,255,.0),rgba(255,255,255,.22))}
-/* badge & start button */
 .sp-badge{margin-top:.9rem;font-size:12px;font-weight:700;letter-spacing:.2em;color:var(--accent);padding:.4rem 1.1rem .4rem calc(1.1rem + .2em);border:1px solid rgba(200,240,96,.35);border-radius:99px;background:rgba(200,240,96,.07);opacity:0;animation:spPop .55s cubic-bezier(.2,.9,.3,1.2) .29s forwards}
 .sp-start{margin-top:1.4rem;display:inline-flex;align-items:center;gap:.6rem;font-size:clamp(14px,4vw,17px);font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#0a0a0e;background:linear-gradient(150deg,var(--accent),#b0e040);border:none;border-radius:99px;padding:.85rem 2.4rem;cursor:pointer;box-shadow:0 0 0 1px rgba(200,240,96,.5),0 8px 28px rgba(200,240,96,.25);opacity:0;transform:translateY(14px);animation:spRise .55s cubic-bezier(.2,.9,.3,1.2) .37s forwards,spGlow 2.2s ease-in-out 1.2s infinite;transition:transform .14s ease;-webkit-tap-highlight-color:transparent;min-height:52px;font-family:inherit}
 .sp-start:active{transform:scale(.96)}
@@ -91,7 +84,6 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 @keyframes spGlow{0%,100%{box-shadow:0 0 0 1px rgba(200,240,96,.5),0 8px 28px rgba(200,240,96,.25)}50%{box-shadow:0 0 0 1px rgba(200,240,96,.9),0 8px 44px rgba(200,240,96,.55)}}
 @media(prefers-reduced-motion:reduce){#splash,#splash *{animation:none!important;opacity:1!important;transform:none!important}}
 
-/* Celulares: el título se apila para que no se corte por los costados */
 @media (max-width:640px){
   .sp-ab-stack{flex-direction:column;gap:.15rem}
   .sp-ab-left,.sp-ab-right{align-items:center}
@@ -103,10 +95,8 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
   .sp-ab-line-bottom{background:linear-gradient(to left,rgba(255,255,255,0),rgba(255,255,255,.28))}
   .sp-ab-guess,.sp-ab-amp{padding:0}
 }
-/* MODE GATE */
 #mode-gate{position:fixed;inset:0;z-index:800;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:2rem;padding:calc(2rem + env(safe-area-inset-top)) max(2rem,env(safe-area-inset-right)) calc(2rem + env(safe-area-inset-bottom)) max(2rem,env(safe-area-inset-left))}
 #mode-gate.open{display:flex}
-/* Carousel background */
 .gate-carousel-bg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
 .gate-carousel-bg::after{
   content:'';position:absolute;inset:0;z-index:2;
@@ -117,13 +107,10 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 }
 .carousel-col{position:absolute;top:0;display:flex;flex-direction:column;gap:8px;will-change:transform}
 .carousel-poster{width:100%;border-radius:7px;object-fit:cover;flex-shrink:0;opacity:0;filter:saturate(.75) brightness(.9);transition:opacity .5s;
-  /* La baldosa ya trae fondo propio: mientras carga (o si fallara) se ve un
-     bloque tenue en vez de un hueco vacío en el mosaico. */
   background:linear-gradient(150deg,rgba(255,255,255,.055),rgba(255,255,255,.018) 55%,rgba(255,255,255,.045));
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.03)}
 .carousel-poster.loaded{opacity:.6}
 .carousel-poster.is-blank{opacity:.32}
-/* mini title inside mode-gate */
 .gate-title-mini{display:flex;flex-direction:column;align-items:center;gap:.5rem;margin-bottom:.25rem}
 .gtm-stack{display:flex;align-items:center;gap:clamp(10px,3vw,16px)}
 .gtm-left{display:flex;flex-direction:column;align-items:flex-end;gap:1px;overflow:visible}
@@ -158,7 +145,6 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 .gate-pass input:focus{border-color:var(--gold)}
 .gate-pass-btn{padding:.65rem 1rem;border-radius:var(--radius);border:1.5px solid var(--gold);background:var(--gold-dim);color:var(--gold);font-size:14px;font-weight:800;cursor:pointer;font-family:inherit}
 
-/* SCORE BAR */
 .score-bar{display:flex;align-items:stretch;gap:.5rem;padding:.65rem 1rem;background:var(--surface);border-bottom:1px solid var(--border2);flex-shrink:0}
 .sbt{flex:1;display:flex;flex-direction:column;align-items:center;gap:.05rem;padding:.4rem .3rem;border-radius:10px;min-width:0}
 .sbt-a{background:var(--blue-dim);border:1.5px solid rgba(96,180,240,.35)}
@@ -176,7 +162,6 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 .bonus-pill{display:none;font-size:9px;font-weight:800;color:var(--accent);background:var(--accent-dim);border:1px solid var(--accent);border-radius:6px;padding:2px 6px;text-align:center;white-space:nowrap}
 .bonus-pill.show{display:block}
 
-/* FIREBASE BUZZER PANEL */
 .fb-panel{width:100%;max-width:480px;background:var(--surface2);border:1.5px solid var(--border2);border-radius:var(--radius);padding:.65rem .9rem;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
 .fb-status{flex:1;font-size:13px;font-weight:800;display:flex;align-items:center;gap:.4rem;min-width:0}
 .fb-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
@@ -198,7 +183,6 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 .fb-btn-reset{color:var(--muted)}
 .fb-btn-share{border-color:rgba(192,96,232,.4);color:var(--purple)}
 
-/* CONDUCTOR */
 #conductor{display:none;min-height:100dvh;flex-direction:column}
 #conductor.active{display:flex}
 .cond-body{flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:.65rem;padding:.75rem max(1rem,env(safe-area-inset-right)) calc(1rem + env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left))}
@@ -283,7 +267,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 .act-wrong{background:var(--red-dim);border-color:var(--red);color:var(--red)}
 .act-pass{background:var(--surface);border-color:var(--border2);color:var(--muted)}
 .act-next{background:var(--accent-dim);border-color:var(--accent);color:var(--accent)}
-.cond-toolbar{display:none} /* eliminada */
+.cond-toolbar{display:none}
 .cond-top-actions{display:flex;gap:.4rem;padding:.5rem 1rem;background:var(--surface);border-bottom:1px solid var(--border2);flex-shrink:0;align-items:center}
 .cta-btn{padding:.45rem .75rem;border-radius:9px;border:1.5px solid var(--border2);background:var(--surface2);color:var(--muted);font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:.3rem;white-space:nowrap;transition:opacity .15s,transform .1s}
 .cta-btn:active{opacity:.7;transform:scale(.96)}
@@ -301,7 +285,6 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 .sm-btn-danger{color:var(--red)}
 .sm-btn-muted{color:var(--muted)}
 
-/* PARTICIPANT */
 #participant{display:none;position:fixed;inset:0;flex-direction:column;overflow:hidden}
 #participant.active{display:flex}
 .theater-bg{position:absolute;inset:0;z-index:0;background:radial-gradient(ellipse 80% 55% at 50% 35%,rgba(192,96,232,.07) 0%,transparent 65%);pointer-events:none}
@@ -333,20 +316,14 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 .part-emojis-tag{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .part-emojis-reveal{font-size:clamp(22px,4.5vw,44px);font-weight:900;color:var(--accent);text-align:center;padding:.5rem 1rem;animation:revealIn .45s ease}
 .part-poster-ph{width:min(40vw,340px);height:min(58vh,480px);border-radius:14px;background:var(--surface2);border:2px dashed var(--border2);display:flex;align-items:center;justify-content:center;font-size:80px}
-/* Frame (landscape) sizing — más grande que el póster */
 .part-poster.is-frame{height:auto;width:min(92vw,1000px);max-width:92vw;aspect-ratio:16/9;object-fit:cover;max-height:100%}
-/* Crop reveal mode: zoomed random crop hasta revelar */
 .part-poster-inner.crop-window{overflow:hidden;box-shadow:0 16px 100px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.08)}
 .part-poster.crop-mode{object-fit:contain;height:100%;max-height:100%;width:auto;box-shadow:none;transition:transform .75s linear}
-/* Blur reveal mode: arranca borrosa y se va enfocando sola */
 .part-poster.blur-mode{filter:blur(22px);transition:filter .55s linear}
-/* Para frames (ya son 16:9): si la ventana de recorte también fuera 16:9 no recortaría nada,
-   por eso usamos una ventana más angosta y SIN aspect-ratio fijo para que sí corte la escena */
 .part-poster.crop-mode.is-frame{height:auto;width:min(92vw,1000px);max-height:100%;aspect-ratio:16/9;object-fit:contain}
 .part-poster.crop-mode.crop-revealed{object-fit:contain;transform:scale(1);width:auto;height:100%;max-height:100%}
 .part-poster.crop-mode.is-frame.crop-revealed{height:auto;width:min(92vw,1000px);max-height:100%;aspect-ratio:16/9;transform:scale(1)}
 .part-poster.crop-mode.crop-revealed{box-shadow:0 16px 100px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.08);transition:none}
-/* Grid reveal mode: 3x3 cuadros que se destapan de a uno */
 .grid-overlay{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);border-radius:14px;overflow:hidden;z-index:4}
 .grid-tile{background:linear-gradient(150deg,var(--surface2),var(--surface));border:1px solid rgba(0,0,0,.45);opacity:1;transition:opacity .55s cubic-bezier(.22,1,.36,1)}
 .grid-tile.open{opacity:0;pointer-events:none}
@@ -375,7 +352,6 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 .song-reveal-wrap{display:flex;flex-direction:column;align-items:center;gap:.75rem;animation:revealIn .4s cubic-bezier(.22,1,.36,1)}
 .song-reveal-icon{font-size:clamp(60px,10vw,140px);line-height:1}
 .song-reveal-title{font-size:clamp(1.6rem,5vw,3.5rem);font-weight:900;color:var(--gold);text-align:center;letter-spacing:-.02em;padding:0 1rem}
-/* ── Modos de letra (Guess Song visual) ── */
 .part-lyrics-wrap{display:flex;flex-direction:column;align-items:center;gap:1.1rem;width:100%;flex:1 1 auto;min-height:0;justify-content:center;position:relative}
 .part-lyrics{display:flex;flex-direction:column;gap:.65rem;width:min(88vw,880px);max-height:64vh;overflow-y:auto;overflow-x:hidden;padding:1rem .35rem;text-align:center;scrollbar-width:none;-ms-overflow-style:none;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 10%,#000 90%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 10%,#000 90%,transparent 100%)}
 .part-lyrics::-webkit-scrollbar{width:0;height:0;background:transparent}
@@ -430,7 +406,6 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 .au-text{font-size:18px;font-weight:800;color:var(--text)}
 .au-sub{font-size:13px;color:var(--muted)}
 
-/* BUZZER VIEW */
 #buzzer-view{display:none;min-height:100dvh;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;padding:1.5rem;background:var(--bg);position:relative}
 #buzzer-view.active{display:flex}
 .bz-header{position:absolute;top:0;left:0;right:0;padding:.75rem 1rem;background:var(--surface);border-bottom:1px solid var(--border2);display:none;align-items:center;gap:.5rem}
@@ -458,7 +433,6 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 .bz-won .bz-result-title{color:var(--accent)}
 .bz-lost .bz-result-title{color:var(--muted)}
 
-/* SHEETS */
 .sheet-ov{position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
 .sheet-ov.open{display:flex}
 .sheet-panel{width:100%;max-width:560px;background:var(--surface);border-radius:20px 20px 0 0;border:1px solid var(--border2);padding:1.25rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));max-height:88vh;overflow-y:auto;display:flex;flex-direction:column;gap:.75rem;animation:sheetUp .25s cubic-bezier(.22,1,.36,1)}
@@ -516,7 +490,6 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 .name-row{display:flex;align-items:center;gap:.5rem}
 .name-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
 .name-dot-a{background:var(--blue)}.name-dot-b{background:var(--gold)}
-/* Share sheet */
 .qr-row{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
 .qr-card{display:flex;flex-direction:column;align-items:center;gap:.5rem;padding:.75rem;background:var(--surface2);border:1.5px solid var(--border2);border-radius:12px;flex:1;min-width:120px;max-width:160px}
 .qr-card img{width:120px;height:120px;border-radius:8px;background:#fff}
@@ -540,7 +513,6 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
   text-shadow:0 3px 14px rgba(0,0,0,.8)}
 @media (prefers-reduced-motion:reduce){.gms-score-pop{transition:opacity .2s}}
 
-/* ── Reacciones flotantes de los invitados ── */
 .react-layer{position:fixed;inset:0;pointer-events:none;z-index:9995;overflow:hidden}
 .react-float{position:absolute;bottom:-60px;line-height:1;
   filter:drop-shadow(0 3px 10px rgba(0,0,0,.55));
@@ -555,16 +527,10 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
   text-shadow:0 2px 6px rgba(0,0,0,.9)}
 @media (prefers-reduced-motion:reduce){.react-layer{display:none}}
 
-/* ── ENTRADA UNIFICADA ────────────────────────────────────────────────
-   Misma aparición en los seis juegos y en el HUB: al pasar de una pantalla
-   a otra se siente una sola app y no seis páginas sueltas.
-   Solo animamos la opacidad — un transform o un filter en <body> rompería
-   los elementos con position:fixed (overlays, barras, confetti). */
 @keyframes appEnter { from { opacity: 0 } to { opacity: 1 } }
 body { animation: appEnter .32s ease-out both; }
 @media (prefers-reduced-motion: reduce) { body { animation: none } }
 
-/* ── BARRA SUPERIOR UNIFICADA (La Velada del Año) ── */
 body { padding-top: 44px; padding-top: calc(44px + env(safe-area-inset-top)); }
 .velada-bar{position:fixed;top:0;left:0;right:0;height:44px;height:calc(44px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);background:rgba(10,10,14,.85);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.06);z-index:9990;box-sizing:border-box}
 .velada-bar-title{position:fixed;top:0;left:0;right:0;height:44px;margin-top:env(safe-area-inset-top);display:flex;align-items:center;justify-content:center;gap:.4rem;font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#f0efe8;z-index:9991;pointer-events:none;white-space:nowrap}
@@ -575,10 +541,6 @@ body { padding-top: 44px; padding-top: calc(44px + env(safe-area-inset-top)); }
 .velada-bar-dot span.err{background:var(--red,#ff5f5f);box-shadow:0 0 6px rgba(255,95,95,.5)}
 @media (prefers-reduced-motion: reduce){.velada-bar-dot span{transition:none}}
 
-/* ── BARRA: AUTO-OCULTADO Y MODO LIMPIO ────────────────────────────── */
-/* La barra vive en z-index 9990, por encima de casi todos los overlays.
-   En vez de subirle el z-index a treinta overlays uno por uno, la barra se
-   aparta sola cuando hay algo a pantalla completa abierto. */
 .velada-bar, .velada-bar-title, .velada-bar-dot, .hub-link {
   transition: opacity .25s ease, transform .25s ease;
 }
@@ -590,7 +552,6 @@ body.vb-hide .hub-link {
   transform: translateY(-8px);
   pointer-events: none;
 }
-/* Modo limpio: para proyectar sin la barra encima */
 body.vb-clean .velada-bar,
 body.vb-clean .velada-bar-title,
 body.vb-clean .velada-bar-dot,
@@ -598,7 +559,6 @@ body.vb-clean .hub-link {
   opacity: 0;
   pointer-events: none;
 }
-/* Pestañita para recuperar la barra en modo limpio */
 .vb-peek {
   position: fixed; top: 0; left: 50%;
   transform: translateX(-50%);
@@ -616,7 +576,6 @@ body.vb-clean .hub-link {
   background: rgba(240,239,232,.45);
 }
 body.vb-clean .vb-peek { display: flex; }
-/* El punto de conexión suma un estado intermedio: reconectando */
 .velada-bar-dot span.warn {
   background: var(--gold, #f5c842);
   box-shadow: 0 0 6px rgba(245,200,66,.6);
@@ -629,7 +588,6 @@ body.vb-clean .vb-peek { display: flex; }
 }
 
 
-/* ── Carga masiva de audios ── */
 .bk-row{display:flex;flex-direction:column;gap:.35rem;padding:.55rem .7rem;border-radius:12px;background:var(--surface2);border:1.5px solid var(--border2)}
 .bk-row.bk-ok{border-color:rgba(60,200,120,.6)}
 .bk-row.bk-maybe{border-color:rgba(255,190,50,.8);background:rgba(255,190,50,.07)}
@@ -641,8 +599,6 @@ body.vb-clean .vb-peek { display: flex; }
 .bk-confirm{display:flex;align-items:center;gap:.4rem;font-size:12px;font-weight:700;color:var(--text)}
 </style>
 <style>.hub-link{position:fixed;top:0;left:max(.6rem,env(safe-area-inset-left));height:44px;margin-top:env(safe-area-inset-top);display:inline-flex;align-items:center;z-index:9992;font-size:11px;font-weight:700;color:rgba(240,239,232,0.7);background:transparent;border:none;padding:0 .3rem;text-decoration:none;letter-spacing:0.04em;transition:color 0.15s;white-space:nowrap}.hub-link:hover{color:#f0efe8}
-/* En modo Participantes sobre pantalla ancha (TV) se oculta la barra superior
-   del HUB para ganar ese alto: la pantalla es sólo para mirar. */
 @media (min-width:900px){
   body.gms-tv{padding-top:0}
   body.gms-tv .velada-bar,
@@ -651,7 +607,6 @@ body.vb-clean .vb-peek { display: flex; }
   body.gms-tv .hub-link{display:none}
 }
 
-/* ── MODO GRUPAL (ronda exclusiva: todos los equipos, un buzzer con cola) ── */
 .g-board,.part-gboard,.g-queue{display:none}
 body.guess-group .g-board{display:flex;flex-wrap:wrap;gap:.45rem;padding:.65rem 1rem;background:var(--surface);border-bottom:1px solid var(--border2);flex-shrink:0}
 body.guess-group .g-queue{display:flex;flex-wrap:wrap;gap:.35rem;padding:.35rem 1rem 0;min-height:0}
@@ -677,7 +632,6 @@ body.guess-group .part-gboard{display:flex;flex-wrap:wrap;justify-content:center
 .pa-g{background:rgba(192,96,232,.14);border:1.5px solid rgba(192,96,232,.45);color:#c060e8}
 .pb-g{background:rgba(192,96,232,.14);border:1.5px solid rgba(192,96,232,.4);color:#c060e8}
 
-/* Todos los equipos, con las fotos de sus integrantes. */
 body.guess-all-teams #participant .part-sb{display:none}
 body.guess-all-teams{--rail-w:clamp(220px,16vw,420px)}
 body.guess-all-teams #participant .part-gboard{display:grid;position:absolute;right:12px;top:12px;bottom:12px;width:var(--rail-w);padding:0;gap:8px;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(0,1fr);justify-content:stretch;align-content:stretch;overflow:hidden;background:none;border:none}
@@ -689,10 +643,6 @@ body.guess-all-teams #participant .part-main{width:calc(100% - var(--rail-w) - 2
 .guess-team-initial{display:flex;align-items:center;justify-content:center;background:#493768;font-size:22px;font-weight:800}
 body.guess-all-teams .part-gname{font-size:clamp(13px,1.6vw,21px);font-weight:900;line-height:1.15;text-align:center;overflow-wrap:anywhere}
 body.guess-all-teams .part-gscore{font-size:clamp(28px,3.6vw,46px);line-height:1;font-weight:900}
-/* Pantalla ancha: cada tarjeta es un "contenedor" y todo su contenido se mide en cqh (alto de la
-   propia tarjeta). Las filas se reparten el alto disponible en partes iguales, así entran siempre
-   todos (sean 4 u 12) sin scroll ni recortes. Con 7 o más equipos pasa a fila: foto · nombre · puntos.
-   OJO: padding/gap del propio contenedor NO van en cqh (se resolverían contra el viewport). */
 @media(min-width:701px){
  body.guess-all-teams #participant .part-gteam{container-type:size;min-height:0;overflow:hidden;gap:0;padding:4px 6%}
  body.guess-all-teams #participant .guess-team-photos{flex-wrap:nowrap;max-width:100%}
@@ -716,7 +666,6 @@ body.guess-all-teams .part-gscore{font-size:clamp(28px,3.6vw,46px);line-height:1
  .guess-team-photo{width:32px;height:32px}
 }
 
-/* ===== v2 · Cine y vinilo ===== */
 #splash:before,#splash:after,#mode-gate:before,#mode-gate:after{content:"";position:absolute;left:0;right:0;height:46px;z-index:5;pointer-events:none;
   background:#0c0a10;border-block:2px solid rgba(245,200,66,.5)}
 #splash:before,#mode-gate:before{top:0}#splash:after,#mode-gate:after{bottom:0}
@@ -733,14 +682,12 @@ body.guess-all-teams .part-gscore{font-size:clamp(28px,3.6vw,46px);line-height:1
   align-items:flex-start;text-align:left;border:0;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.55);transition:transform .18s}
 #mode-gate .gate-btn:hover{transform:translateY(-6px) rotate(-.6deg)}
 #mode-gate .gate-btn-sub{font-size:11px;opacity:.75;letter-spacing:.1em}
-/* Entrada de cine (conductor) */
 #mode-gate .gate-cond{background:linear-gradient(135deg,#ffe08a,#f0b429 60%,#d99a12);color:#2a1d00;border-radius:12px;padding-right:30%;
   -webkit-mask:radial-gradient(circle 16px at 0 50%,transparent 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 16px at 100% 50%,transparent 97%,#000) right/51% 100% no-repeat;
   mask:radial-gradient(circle 16px at 0 50%,transparent 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 16px at 100% 50%,transparent 97%,#000) right/51% 100% no-repeat}
 #mode-gate .gate-cond:before{content:"ENTRADA · ADMIT ONE";position:absolute;top:14px;left:1.8rem;font-size:10px;font-weight:900;letter-spacing:.22em;opacity:.6}
 #mode-gate .gate-cond:after{content:"🎬";position:absolute;right:0;top:0;bottom:0;width:27%;display:flex;align-items:center;justify-content:center;font-size:52px;
   border-left:3px dashed rgba(42,29,0,.45);background:rgba(255,255,255,.18)}
-/* Funda de disco (participantes) */
 #mode-gate .gate-part{background:linear-gradient(150deg,#2a1752,#4b2a8f);color:#f1e8ff;border-radius:6px;padding-right:38%}
 #mode-gate .gate-part:before{content:"";position:absolute;right:-48px;top:50%;width:210px;height:210px;margin-top:-105px;border-radius:50%;
   background:radial-gradient(circle,#e9d5ff 0 4%,#7c3aed 4% 19%,#111 19% 21%,#1c1c1c 21% 40%,#0b0b0b 40% 42%,#1d1d1d 42% 62%,#0b0b0b 62% 64%,#161616 64%);
@@ -748,10 +695,7 @@ body.guess-all-teams .part-gscore{font-size:clamp(28px,3.6vw,46px);line-height:1
 @keyframes giroDisco{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#splash:before,#splash:after,#mode-gate:before,#mode-gate:after,#mode-gate .gate-part:before{animation:none}}
 
-/* ===== v3 · Sala de cine (conductor y pantalla del TV) ===== */
-/* Atajos: por defecto abajo a la derecha, para no tapar el marcador */
 .kb-dock{top:auto;bottom:14px;max-height:min(62dvh,560px)}
-/* Marcador tipo cartelera */
 .score-bar{background:linear-gradient(180deg,#16131c,#0f0d14);border-bottom:3px solid #f5c842;position:relative}
 .score-bar:after,.part-sb:after{content:"";position:absolute;left:0;right:0;bottom:-11px;height:8px;pointer-events:none;
   background:repeating-linear-gradient(90deg,#f1e4b8 0 14px,transparent 14px 26px) 0 50%/auto 6px repeat-x}
@@ -764,7 +708,6 @@ body.guess-all-teams .part-gscore{font-size:clamp(28px,3.6vw,46px);line-height:1
   .cond-body{padding-top:1.4rem}
   .cond-card,.timer-wrap,.nav-row,.action-row,.fb-panel{max-width:640px}
 }
-/* Carta como fotograma de película: perforaciones a los lados */
 .cond-card{border:0;border-radius:6px;background:#0b0a0f;padding:0 26px;box-shadow:0 14px 50px rgba(0,0,0,.6),0 0 0 2px #2a2630}
 .cond-card:before,.cond-card:after{content:"";position:absolute;top:0;bottom:0;width:26px;z-index:3;pointer-events:none;
   background:repeating-linear-gradient(180deg,#f1e4b8 0 12px,transparent 12px 24px) 50% 0/12px auto repeat-y,#0b0a0f}
@@ -773,10 +716,8 @@ body.guess-all-teams .part-gscore{font-size:clamp(28px,3.6vw,46px);line-height:1
 .cond-card.phase-a{box-shadow:0 14px 50px rgba(0,0,0,.6),0 0 0 3px rgba(96,180,240,.7)}
 .cond-card.phase-b{box-shadow:0 14px 50px rgba(0,0,0,.6),0 0 0 3px rgba(245,200,66,.8)}
 .cond-card.phase-reveal{box-shadow:0 14px 50px rgba(0,0,0,.6),0 0 0 3px rgba(76,219,122,.8)}
-/* Cronómetro grande */
 .timer-display{border-radius:14px;background:radial-gradient(circle at 50% 0%,#1d1a26,#111018)}
 .timer-num{font-size:3rem;text-shadow:0 0 20px rgba(200,240,96,.45)}
-/* Pantalla del TV */
 .theater-bg:before,.theater-bg:after{content:"";position:absolute;top:-10%;width:60%;height:130%;pointer-events:none;mix-blend-mode:screen;opacity:.55;transform-origin:50% 0;
   background:conic-gradient(from 165deg at 50% 0,transparent 0 150deg,rgba(255,236,160,.16) 165deg,transparent 180deg)}
 .theater-bg:before{left:-8%;animation:hazTv 9s ease-in-out infinite alternate}
@@ -905,7 +846,6 @@ body.guess-all-teams .part-gscore{font-size:clamp(28px,3.6vw,46px);line-height:1
   <div class="cond-body">
     <div class="cond-card" id="cond-card"><div class="cond-empty">Tocá 🔀 Barajar para empezar</div></div>
 
-    <!-- ESTADO DEL BUZZER (se habilita al revelar la carta) -->
     <div class="fb-panel">
       <div class="fb-status">
         <div class="fb-dot fb-dot-connecting" id="fb-dot"></div>
@@ -1003,7 +943,6 @@ body.guess-all-teams .part-gscore{font-size:clamp(28px,3.6vw,46px);line-height:1
 
 <div id="buzzer-view" style="display:none"></div>
 
-<!-- Split deck panel -->
 <div class="sheet-ov" id="split-ov">
   <div class="sheet-panel" id="split-panel">
     <div class="sheet-title">🃏 Dividir en 3 Mazos</div>
@@ -1021,7 +960,6 @@ body.guess-all-teams .part-gscore{font-size:clamp(28px,3.6vw,46px);line-height:1
   </div>
 </div>
 
-<!-- Deck editor -->
 <div class="sheet-ov" id="deck-ov">
   <div class="sheet-panel" id="deck-panel">
     <div class="add-form-head"><div class="sheet-title">✏️ Mazo de cartas</div><button class="add-form-close" onclick="closeDeckEditor()" aria-label="Cerrar mazo" title="Cerrar">✕</button></div>
@@ -1155,7 +1093,6 @@ body.guess-all-teams .part-gscore{font-size:clamp(28px,3.6vw,46px);line-height:1
   </div>
 </div>
 
-<!-- Sincronizar tocando (tap sync): genera tiempos exactos por línea sin escribir nada a mano -->
 <div class="sheet-ov" id="tapsync-ov">
   <div class="sheet-panel" id="tapsync-panel" style="max-width:480px">
     <div class="sheet-title">🎯 Sincronizar letra</div>
@@ -1175,7 +1112,6 @@ body.guess-all-teams .part-gscore{font-size:clamp(28px,3.6vw,46px);line-height:1
   </div>
 </div>
 
-<!-- Name editor -->
 <div class="sheet-ov" id="name-ov">
   <div class="sheet-panel">
     <div class="sheet-title">👥 Nombres de equipos</div>
@@ -1185,7 +1121,6 @@ body.guess-all-teams .part-gscore{font-size:clamp(28px,3.6vw,46px);line-height:1
   </div>
 </div>
 
-<!-- Keyboard shortcuts dock: panel flotante, arrastrable, siempre visible en modo Conductor -->
 <div class="kb-dock" id="kb-dock">
   <div class="kb-dock-head" id="kb-dock-head" onpointerdown="kbDockPointerDown(event)">
     <span>⠿ ⌨️ Atajos</span>
@@ -1244,7 +1179,6 @@ body.guess-all-teams .part-gscore{font-size:clamp(28px,3.6vw,46px);line-height:1
 <div class="toast" id="toast"></div>
 
 <script>
-// ─── FIREBASE ────────────────────────────────────────────────────
 const FB_CFG = {
   apiKey:"AIzaSyB37WkRQqBWVYkZ84AE2u17pAOs_9ZCgCg",
   authDomain:"guessmovie-905e2.firebaseapp.com",
@@ -1256,7 +1190,6 @@ const FB_CFG = {
 };
 let fbDb=null, fbRef=null, fbDeckRef=null, fbStateRef=null, fbInited=false, _lastFbStateJson=null;
 
-// ── REACCIONES RÁPIDAS DE LOS JUGADORES ─────────────────────────────
 let _lastReactionTs = 0;
 function listenReactions(){
   if(!fbRef) return;
@@ -1269,7 +1202,7 @@ function listenReactions(){
   });
 }
 function showFloatingReaction(emoji){
-  const count = 3 + Math.floor(Math.random()*3); // ráfaga de 3 a 5
+  const count = 3 + Math.floor(Math.random()*3);
   for(let i=0;i<count;i++){
     setTimeout(()=>{
       const el = document.createElement('div');
@@ -1285,12 +1218,10 @@ function showFloatingReaction(emoji){
 
 function initFirebase(){
   if(fbInited) return;
-  // Si los scripts aún no terminaron de cargar, esperamos
   if(!window._fbScriptsDone){
     window._fbReadyCb = initFirebase;
     return;
   }
-  // Si firebase no está disponible (script bloqueado / sin red), modo offline
   if(typeof firebase === 'undefined'){
     console.warn('[Firebase] not available — offline mode');
     setFbStatus('error', '⚠️ Firebase no disponible (sin red o bloqueado)');
@@ -1308,11 +1239,10 @@ function initFirebase(){
       getScore:()=>GROUP?null:({a:scoreA||0,b:scoreB||0})});
     fbDeckRef = fbDb.ref('velada/deck');
     fbStateRef = fbDb.ref('velada/live');
-    if(window.initReactions) initReactions();   // emojis de los invitados
+    if(window.initReactions) initReactions();
     if(MODE==='participant') startPartStateListener();
     fbInited = true;
     listenReactions();
-    // Connection status
     fbDb.ref('.info/connected').on('value', snap => {
       const ok = snap.val();
       setFbStatus(ok ? 'ready' : 'connecting', ok ? '🔒 Bloqueado — mostrá la carta para habilitar' : 'Reconectando…');
@@ -1336,22 +1266,11 @@ function setFbStatus(state, msg){
   txt.textContent = msg;
 }
 
-// CONDUCTOR: un solo botón que HABILITA o BLOQUEA el buzzer.
-// El buzzer se HABILITA al revelar la carta y se BLOQUEA al ocultarla o al
-// cambiar de carta. El index.html (GitHub) obedece este estado por Firebase.
 
-// Habilitar el buzzer (limpia ganador) — se llama al revelar la carta
-// `blocked` = equipo que ya erró esta carta y no puede volver a buzzear ('a'|'b'|null)
-// Antes de habilitarlo de verdad, pasa 3 segundos en 'countdown' (3,2,1) para
-// que el index.html universal muestre la cuenta regresiva en los celus.
 let _buzzBlocked = null;
 const BUZZ_COUNTDOWN_MS = 3000;
 let _buzzCountdownTimer = null;
-// Último estado del buzzer recibido por Firebase (lo usa el modo grid).
 let _fbLastData = null;
-// GRID: al destapar un cuadro nuevo, el buzzer se reinicia solo (sin volver al
-// primer cuadro). Solo actúa si nadie está respondiendo y el buzzer NO está ya
-// limpio y abierto, así no se repite el 3-2-1 sin necesidad.
 function reopenBuzzerForNewTile(){
   if(!revealed || phase!=='idle') return;
   const d=_fbLastData||{};
@@ -1366,9 +1285,6 @@ async function fbOpenBuzzer(blocked){
   _buzzBlocked = blocked || null;
   if(!fbRef){initFirebase();if(!fbRef){showToast('No hay conexión con el buzzer. Revisá el estado de conexión.');return;}}
   clearTimeout(_buzzCountdownTimer);
-  // countdownStart va como ServerValue.TIMESTAMP (lo resuelve el servidor
-  // de Firebase, no el reloj de este celu) para que el 3-2-1 quede
-  // sincronizado en todos los dispositivos.
   const buzzId=BuzzerRounds.newBuzzId();
   try {
     const result=await fbRef.set({ buzzId,state:'countdown', queue:[],turn:0,winner:null, blocked:_buzzBlocked, countdownStart:firebase.database.ServerValue.TIMESTAMP, countdownMs:BUZZ_COUNTDOWN_MS, names:{ a:nameA, b:nameB } });
@@ -1380,7 +1296,6 @@ async function fbOpenBuzzer(blocked){
   }, BUZZ_COUNTDOWN_MS);
 }
 
-// Bloquear el buzzer — al ocultar la carta, cambiar de carta o iniciar
 function fbLock(){
   if(typeof GROUP!=='undefined' && GROUP) gResetQueue();
   _buzzBlocked = null;
@@ -1391,12 +1306,11 @@ function fbLock(){
 
 function startCondListener(){
   if(!fbRef) return;
-  let _lastReset = null; // el primer snapshot solo se registra, no se aplica
+  let _lastReset = null;
   fbRef.on('value', snap=>{
     const d = snap.val() || {};
     _fbLastData = d;
     if(d.fixture && d.fixture.active)d.names=d.fixture.names;
-    // ── Orden de reset mandada desde velada.html ──
     const rTs = d.reset || 0;
     if(_lastReset === null){ _lastReset = rTs; }
     else if(rTs > _lastReset){
@@ -1425,11 +1339,6 @@ function startCondListener(){
     } else {
       setFbStatus('ready','🔒 Bloqueado — mostrá la carta para habilitar');
     }
-    // Sync names from Firebase if available
-    // FIX: antes escribía en 'bz-na'/'bz-nb', IDs que ya no existen (quedaron de
-    // cuando el buzzer vivía acá adentro). Los nombres editados desde el celu se
-    // perdían y el siguiente fbLock()/fbOpenBuzzer() los pisaba con los viejos.
-    // Ahora actualizamos las variables reales y refrescamos la UI.
     if(d.names){
       let changed=false;
       if(d.names.a && d.names.a!==nameA){ nameA=d.names.a; changed=true; }
@@ -1439,11 +1348,8 @@ function startCondListener(){
   }, e=>{ setFbStatus('error','Error: '+e.message); });
 }
 
-// (El buzzer del celular ahora vive en el index.html universal — acá solo
-//  queda el panel del conductor que abre el buzzer y escucha los buzz.)
 
 
-// ─── YOUTUBE ─────────────────────────────────────────────────────
 let ytReady=false,ytCond=null,ytPart=null,pendingCondLoad=null,pendingPartPlay=null,audioUnlocked=false;
 (function(){const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);})();
 window.onYouTubeIframeAPIReady=function(){ytReady=true;if(pendingCondLoad){createCondPlayer(pendingCondLoad);pendingCondLoad=null;}};
@@ -1456,10 +1362,10 @@ function createCondPlayer(c){
   if(c.endAt>0&&c.endAt>(c.startAt||0))pv.end=c.endAt;
   ytCond=new YT.Player('yt-ci',{videoId:c.youtubeId,height:'110',width:'100%',playerVars:pv});
 }
-function condPlay(c){try{ytCond&&ytCond.playVideo();}catch(e){}}            // reanuda desde donde estaba
-function condPause(){try{ytCond&&ytCond.pauseVideo();}catch(e){}}           // pausa sin perder la posición
-function condRestart(c){try{ytCond&&(ytCond.seekTo(c.startAt||0,true),ytCond.playVideo());}catch(e){}} // vuelve al inicio (startAt)
-function condStop(){condPause();}                                          // \"stop\" ahora pausa (compat)
+function condPlay(c){try{ytCond&&ytCond.playVideo();}catch(e){}}
+function condPause(){try{ytCond&&ytCond.pauseVideo();}catch(e){}}
+function condRestart(c){try{ytCond&&(ytCond.seekTo(c.startAt||0,true),ytCond.playVideo());}catch(e){}}
+function condStop(){condPause();}
 function createPartPlayer(c,auto){
   if(!ytReady)return;
   if(ytPart){try{ytPart.destroy();}catch(e){}ytPart=null;}
@@ -1481,7 +1387,6 @@ function partPlayLocalAudio(audioData,startAt){
   if(!audioUnlocked){pendingPartPlay={_local:true,audioData,startAt};return;}
   let au=document.getElementById('local-audio-part');
   if(!au){
-    // Element may not exist yet in DOM; create a persistent one
     au=document.createElement('audio');
     au.id='local-audio-part';
     au.style.display='none';
@@ -1508,9 +1413,8 @@ function unlockAudio(){
 }
 
 
-// ─── SPLIT DECK EN 3 ─────────────────────────────────────────────
-let splitDecks = [];   // array de 3 arrays de índices del deck
-let activeSplit = -1;  // -1 = sin split activo
+let splitDecks = [];
+let activeSplit = -1;
 
 function openSplitPanel(){
   document.getElementById('split-ov').classList.add('open');
@@ -1533,7 +1437,6 @@ function renderSplitPanel(){
   }
   sel.style.display = '';
 
-  // Botones de enfrentamiento
   btns.innerHTML = splitDecks.map((sd, i) => {
     const movies = sd.filter(idx => deck[idx].type === 'movie').length;
     const songs  = sd.filter(idx => deck[idx].type === 'song').length;
@@ -1547,7 +1450,6 @@ function renderSplitPanel(){
     ">⚔️ ${i+1}<div style="font-size:10px;opacity:.7;margin-top:2px">${sd.length} cartas</div></button>`;
   }).join('');
 
-  // Stats del split activo
   if(activeSplit >= 0){
     const sd = splitDecks[activeSplit];
     const movies = sd.filter(idx => deck[idx].type === 'movie').length;
@@ -1561,22 +1463,18 @@ function renderSplitPanel(){
     }).join(' &nbsp;|&nbsp; ');
   }
 
-  // Detalle de cartas (solo del activo, colapsado)
   detail.innerHTML = '';
 }
 
 function doSplitDeck(){
   if(!deck.length){ showToast('⚠️ No hay cartas en el mazo'); return; }
 
-  // Separar y barajar por tipo
   const movies = deck.map((c,i) => i).filter(i => deck[i].type === 'movie');
   const songs  = deck.map((c,i) => i).filter(i => deck[i].type === 'song');
   for(let i=movies.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[movies[i],movies[j]]=[movies[j],movies[i]];}
   for(let i=songs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[songs[i],songs[j]]=[songs[j],songs[i]];}
 
-  // Dividir películas en 3 partes (62÷3 → 21,21,20)
   const mChunk = splitInto3(movies);
-  // Dividir canciones en 3 partes (40÷3 → 14,13,13)
   const sChunk = splitInto3(songs);
 
   splitDecks = [
@@ -1585,7 +1483,6 @@ function doSplitDeck(){
     [...mChunk[2], ...sChunk[2]],
   ];
 
-  // Barajar cada mazo internamente para mezclar tipos
   splitDecks.forEach(sd => {for(let i=sd.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[sd[i],sd[j]]=[sd[j],sd[i]];}});
 
   activeSplit = -1;
@@ -1598,7 +1495,7 @@ function doSplitDeck(){
 
 function splitInto3(arr){
   const base = Math.floor(arr.length / 3);
-  const extra = arr.length % 3; // 0, 1, o 2 extras → van al primer/segundo mazo
+  const extra = arr.length % 3;
   const chunks = [];
   let i = 0;
   for(let p = 0; p < 3; p++){
@@ -1613,7 +1510,6 @@ function activateSplit(idx){
   if(!splitDecks[idx]) return;
   activeSplit = idx;
 
-  // Cargar ese mazo como la secuencia activa
   stopTimer(); phase='idle'; activeBuzzer=null;
   order = [...splitDecks[idx]];
   cardIdx = 0;
@@ -1704,10 +1600,6 @@ const DEFAULT_DECK=[
   {id:201,type:'song',title:'Scream - HSM',youtubeId:'6D5-hHpOs0o',startAt:1},
 ];
 
-// ─── STATE ───────────────────────────────────────────────────────
-// ─── IndexedDB (para el deck pesado con imágenes locales) ─────────
-// localStorage tiene ~5MB de límite; las imágenes base64 lo superan.
-// IndexedDB aguanta cientos de MB sin problema.
 let _idb=null;
 function openIDB(){
   return new Promise((resolve)=>{
@@ -1739,26 +1631,18 @@ const SK={DECK:'gms_deck',ORDER:'gms_order',IDX:'gms_idx',SCORE:'gms_score',NAME
 let deck=[],order=[],cardIdx=0,scoreA=0,scoreB=0,nameA='Equipo 1',nameB='Equipo 2',bonusShown=false,_bonusCardId=null,bonusRevealed=false,bonusAwardTeam=null,_bonusAdvanceTimer=null;
 let timerLeft=15,timerActive=false,timerInterval=null;
 let phase='idle',activeBuzzer=null,revealed=false;
-// Modo grupal (ronda exclusiva): todos los equipos juntos, un buzzer con cola.
 let GROUP=false,gTeams=[],gScores={},gQueue=[],gTurn=-1,gLastCorrect=null,gFixtureId=null,gIndividual=false;
 let MODE=null,nextId=200,_imgSrc='url',_fileData=null,_audioSrc='yt',_audioData=null;
 let _imgKind='poster',_revealMode='full',_frameFiles=[];
 let gridRevealed=[],_lastGridCardId=null,_cropSeeds={};
-// RECORTE: arranca mostrando 1/CROP_START_ZOOM del ancho y del alto de la imagen, cerca de un
-// punto al azar, y se va alejando (zoom exponencial = velocidad de destape pareja) hasta verla entera.
 const CROP_START_ZOOM=4;
 function cropZoom(p){return Math.pow(CROP_START_ZOOM,1-Math.max(0,Math.min(1,+p||0)));}
 function cropSeedFor(src){const k=src||'';if(!_cropSeeds[k])_cropSeeds[k]={x:Math.round(15+Math.random()*70),y:Math.round(15+Math.random()*70)};return _cropSeeds[k];}
 let _songMode='audio',lyricLine=0,_lastLyricCardId=null;
 let _karaokeTimer=null;
 let frameIdx=0,revealProgress=0,_movieAutoTimer=null,_autoStep=0,_blurStep=0,_lastFrameCardId=null;
-// Se pone en true cuando TODOS los equipos (o, en grupal, toda la cola) erraron la carta
-// actual y el conductor cerró el buzzer a propósito. Mientras esté en true, blur/recorte/grid
-// dejan de auto-revelar solos (si no, la imagen seguía destapándose sin que nadie pudiera
-// buzzear). Se limpia al mostrar una carta nueva o al reabrir el buzzer a mano (frame/emoji/cuadro).
 let autoRevealFrozen=false;
 let emojiStep=1,_lastEmojiCardId=null,_emojiProg=false;
-// Separa una cadena en emojis reales (respeta banderas, tonos de piel y combinaciones ZWJ)
 function splitEmojis(str){
   const t=(str||'').trim();
   if(!t)return[];
@@ -1770,7 +1654,6 @@ function splitEmojis(str){
 function cardIsEmoji(c){return !!(c&&c.type==='movie'&&c.imgKind==='emoji'&&(c.emojis||'').trim());}
 let gridAutoReveal=(()=>{try{return localStorage.getItem('gms_gridAuto')==='1';}catch(e){return false;}})();
 
-// ─── SYNC ────────────────────────────────────────────────────────
 let _bc=null,_hb=null;
 function initSync(){
   try{_bc=new BroadcastChannel('gms_sync');_bc.onmessage=e=>{if(MODE==='participant')onLive(e.data);};}catch(e){}
@@ -1792,7 +1675,6 @@ function sendState(){
   const imgInfo=cardImageInfo(cur);
   const st={type:'state',cardIdx,scoreA,scoreB,nameA,nameB,timerLeft,timerActive,phase,activeBuzzer,revealed,
     cardType:cur?.type||null,youtubeId:cur?.youtubeId||null,startAt:cur?.startAt||0,
-    // audioData intencionalmente omitido: el audio local queda solo en la compu del conductor
     hasLocalAudio:cur?.type==='song'?!!(cur.audioData):false,
     imgUrl:imgInfo.src,isFrame:imgInfo.isFrame,
     emojis:cardIsEmoji(cur)?cur.emojis:'',
@@ -1813,25 +1695,21 @@ function sendState(){
     bonusQ:(bonusShown&&(cur?.type==='movie'||cur?.type==='song'))?(cur.bonusQ||null):null,
     bonusOptions:(bonusShown&&(cur?.type==='movie'||cur?.type==='song'))?(cur.bonusOptions||null):null,
     bonusRevealed:!!bonusRevealed,
-    // El índice correcto SOLO viaja una vez revelado: antes, ni Firebase ni el estado local lo exponen.
     bonusCorrect:(bonusShown&&bonusRevealed&&(cur?.type==='movie'||cur?.type==='song'))?(cur.bonusCorrect??null):null,
     bonusAwardTeam:bonusRevealed?bonusAwardTeam:null,
     group:GROUP?{individual:gIndividual,teams:gTeams,scores:gScores,queue:gQueue.map(q=>({team:q.team,name:q.name})),turn:gTurn,correct:gLastCorrect}:null,
     cardKey:cur?.id??null,
     cardTitle:cur?.title||null,cardNum:order.length?cardIdx+1:0,totalCards:order.length};
-  broadcast({...st,t:Date.now()});  // mismo dispositivo (rápido): incluye imágenes locales
-  fbPushState(st);                  // otros dispositivos vía Firebase: sin data-URLs, deduplicado
+  broadcast({...st,t:Date.now()});
+  fbPushState(st);
 }
-// Publica el estado en vivo por Firebase para que los participantes en OTROS dispositivos
-// (celulares) reciban carta, revelado, blur/zoom, frames, grid, letra y timer, no solo el buzzer.
 function fbPushState(st){
   if(!fbStateRef)return;
   const safe=FirebaseTeamMaps.toWire(st);
-  // Las imágenes locales (data URLs) no se mandan por Firebase: son pesadas y ya son solo del conductor.
   if(typeof safe.imgUrl==='string'&&safe.imgUrl.startsWith('data:')){safe.imgUrl='';safe.imgLocal=true;}
-  if(safe.gridRevealed&&!safe.gridRevealed.length)safe.gridRevealed=null; // RTDB no guarda arrays vacíos
+  if(safe.gridRevealed&&!safe.gridRevealed.length)safe.gridRevealed=null;
   const j=JSON.stringify(safe);
-  if(j===_lastFbStateJson)return;  // solo escribe cuando algo cambió
+  if(j===_lastFbStateJson)return;
   _lastFbStateJson=j;
   try{fbStateRef.set(safe);}catch(e){}
 }
@@ -1841,21 +1719,9 @@ function startPartStateListener(){
   fbStateRef.on('value',snap=>{if(Date.now()-_pLocalAt<2500)return;const d=snap.val();if(d&&d.type==='state')renderParticipant(FirebaseTeamMaps.fromWire(d));});
 }
 function startHeartbeat(){if(_hb)clearInterval(_hb);_hb=setInterval(sendState,200);sendState();}
-function onLive(raw){try{const d=typeof raw==='string'?JSON.parse(raw):raw;if(d.type==='state'){_pLocalAt=Date.now();renderParticipant(d);}else if(d.type==='yt_play')partResumeSong({youtubeId:d.youtubeId,startAt:d.startAt||0});else if(d.type==='yt_restart')partPlaySong({youtubeId:d.youtubeId,startAt:d.startAt||0});else if(d.type==='yt_pause')partPauseSong();else if(d.type==='yt_stop')partStopSong();else if(d.type==='local_play'||d.type==='local_stop'){/* audio local: suena solo en la compu del conductor */};}catch(e){}}
+function onLive(raw){try{const d=typeof raw==='string'?JSON.parse(raw):raw;if(d.type==='state'){_pLocalAt=Date.now();renderParticipant(d);}else if(d.type==='yt_play')partResumeSong({youtubeId:d.youtubeId,startAt:d.startAt||0});else if(d.type==='yt_restart')partPlaySong({youtubeId:d.youtubeId,startAt:d.startAt||0});else if(d.type==='yt_pause')partPauseSong();else if(d.type==='yt_stop')partStopSong();else if(d.type==='local_play'||d.type==='local_stop'){};}catch(e){}}
 
-// ─── STORAGE ─────────────────────────────────────────────────────
 function ensureRevealModes(forceShuffle){
-  // forceShuffle=true: barajado único y autoritativo — aleatoriza el
-  // revealMode de TODAS las cartas de película (sin importar si ya tenían
-  // uno), una sola vez en la vida del mazo. Se marca con _rmShuffled en
-  // localStorage Y esa marca viaja también por Firebase (revealModesShuffled),
-  // así si abrís el juego en otra PC, esa PC ve que ya se barajeó y NO
-  // vuelve a tirar el dado con un resultado distinto — usa el que ya quedó
-  // guardado en Firebase.
-  // forceShuffle=false (o sin argumento): solo completa el modo de cartas
-  // que no tengan ninguno asignado (comportamiento "de relleno", usado en
-  // la carga inicial sincrónica antes de fusionar con IDB/Firebase, para no
-  // pisar datos buenos con un barajado prematuro basado en info incompleta).
   let changed=false;
   if(forceShuffle && !localStorage.getItem(SK.DECK+'_rmShuffled')){
     deck.forEach(c=>{
@@ -1882,13 +1748,10 @@ function ensureRevealModes(forceShuffle){
   return changed;
 }
 function loadDeck(){
-  // Sincrónico de arranque: intenta localStorage (decks chicos sin imágenes).
-  // El deck pesado con imágenes se carga después con loadDeckIDB() (async).
   try{const d=localStorage.getItem(SK.DECK);if(d){deck=JSON.parse(d);if(!deck.length)throw 0;}else throw 0;}
   catch(e){deck=DEFAULT_DECK.map(c=>({...c}));}
   nextId=Math.max(200,...deck.map(c=>c.id||0))+1;
 }
-// Carga async desde IndexedDB (donde viven las imágenes locales pesadas)
 async function loadDeckIDB(){
   const d=await idbGet('deck');
   if(d && Array.isArray(d) && d.length){
@@ -1899,27 +1762,20 @@ async function loadDeckIDB(){
   return false;
 }
 function saveDeck(){
-  // 1. IndexedDB (sin límite de tamaño) — fuente principal local
   idbSet('deck', deck);
-  // 2. localStorage como respaldo SOLO si entra (deck liviano sin imágenes)
   try{
     const light=deck.map(c=>{const x={...c}; if(x.imgData)x.imgData=''; if(x.audioData)x.audioData=''; if(x.frames&&x.frames.length)x.frames=x.frames.map(f=>f.startsWith('data:')?'':f); return x;});
     localStorage.setItem(SK.DECK,JSON.stringify(light));
-  }catch(e){/* demasiado grande, no pasa nada: ya está en IndexedDB */}
-  // 3. Firebase (sin blobs) — sincronización entre dispositivos
+  }catch(e){}
   saveDeckToFirebase();
 }
 
-// ─── DECK EN FIREBASE (guardado automático) ──────────────────────
 let _deckSaveTimer=null;
-// Firebase Realtime DB no aguanta archivos pesados (base64 de audio/imágenes
-// locales). Para sincronizar guardamos todo MENOS esos blobs, que quedan solo
-// en el localStorage de la compu del conductor.
 function deckForFirebase(){
   return deck.map(c=>{
     const copy={...c};
-    if(copy.audioData) copy.audioData='';   // audio local no se sube
-    if(copy.imgData)   copy.imgData='';      // imagen local no se sube
+    if(copy.audioData) copy.audioData='';
+    if(copy.imgData)   copy.imgData='';
     if(copy.frames&&copy.frames.length) copy.frames=copy.frames.map(f=>f.startsWith('data:')?'':f);
     return copy;
   });
@@ -1939,7 +1795,6 @@ function toggleSettingsMenu(){
   const m=document.getElementById('settings-menu');
   m.classList.toggle('open');
   if(m.classList.contains('open')){
-    // Cerrar al tocar afuera
     setTimeout(()=>document.addEventListener('click',_closeOnOutside,{once:true,capture:true}),0);
   }
 }
@@ -1958,20 +1813,14 @@ function flashSaved(){
   clearTimeout(b._t);
   b._t=setTimeout(()=>{ b.innerHTML=orig; b.style.color=''; },1800);
 }
-// Carga el deck desde Firebase. Devuelve true si encontró uno guardado.
-// Conserva los blobs locales (audioData/imgData) que ya estén en este dispositivo.
 function loadDeckFromFirebase(cb){
   if(!fbDeckRef){ cb(false); return; }
   fbDeckRef.once('value', snap=>{
     const d=snap.val();
     if(d && Array.isArray(d.cards) && d.cards.length){
-      // Si otro dispositivo ya barajeó los modos de revelado, marcamos la
-      // bandera local para que ensureRevealModes() NO vuelva a tirar el
-      // dado con un resultado distinto: usamos el que ya viene en Firebase.
       if(d.revealModesShuffled){
         try{localStorage.setItem(SK.DECK+'_rmShuffled','1');}catch(e){}
       }
-      // Mapa de blobs locales por id (para no perderlos al traer de Firebase)
       const localBlobs={};
       deck.forEach(c=>{ if(c.audioData||c.imgData||(c.frames&&c.frames.some(f=>f.startsWith('data:')))) localBlobs[c.id]={audioData:c.audioData,imgData:c.imgData,frames:c.frames}; });
       deck=d.cards.map(c=>{
@@ -2000,17 +1849,11 @@ function _saveNames(){try{localStorage.setItem(SK.NAMES,JSON.stringify({a:nameA,
 function loadOrder(){try{const o=localStorage.getItem(SK.ORDER);if(o){order=JSON.parse(o);cardIdx=parseInt(localStorage.getItem(SK.IDX))||0;return;}}catch(e){}order=deck.map((_,i)=>i);}
 function saveOrder(){try{localStorage.setItem(SK.ORDER,JSON.stringify(order));localStorage.setItem(SK.IDX,String(cardIdx));}catch(e){}}
 
-// ─── HELPERS ─────────────────────────────────────────────────────
 function currentCard(){return order.length&&cardIdx>=0&&cardIdx<order.length?deck[order[cardIdx]]:null;}
 function ytIdFromUrl(url){if(!url)return'';url=url.trim();const m=url.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);return m?m[1]:(url.length===11?url:'');}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function showToast(msg,ms=2200){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),ms);}
 
-// ─── AUDIO / SFX (sintetizado, sin archivos) ─────────────────────
-// Dos controles de sonido independientes:
-//  · _sfxMutedGeneral → el "tin" del buzzer y el pitido de fin de tiempo
-//  · _sfxMutedTick    → el tic-tac de los últimos 5 segundos del contador
-// (Se migra la preferencia del mute único anterior 'gms_muted' si existía.)
 const _oldMuted = localStorage.getItem('gms_muted')==='1';
 function _readMute(key, fallback){ const v=localStorage.getItem(key); return v!==null ? v==='1' : fallback; }
 let _sfxMutedGeneral = _readMute('gms_muted_general', _oldMuted);
@@ -2018,12 +1861,10 @@ let _sfxMutedTick    = _readMute('gms_muted_tick',    _oldMuted);
 let _audioCtx = null;
 function _ac(){ try{ if(!_audioCtx) _audioCtx = new (window.AudioContext||window.webkitAudioContext)(); if(_audioCtx.state==='suspended') _audioCtx.resume(); return _audioCtx; }catch(e){ return null; } }
 document.addEventListener('pointerdown', ()=>{ _ac(); }, { once:true });
-// "tin" corto y brillante al buzzear
 function sfxBuzz(){ if(_sfxMutedGeneral) return; const ctx=_ac(); if(!ctx) return; try{
   const now=ctx.currentTime;
   [[988,0],[1319,0.07]].forEach(([f,t])=>{ const o=ctx.createOscillator(),g=ctx.createGain(); o.type='triangle'; o.frequency.value=f; o.connect(g); g.connect(ctx.destination); const s=now+t; g.gain.setValueAtTime(0.0001,s); g.gain.exponentialRampToValueAtTime(0.5,s+0.01); g.gain.exponentialRampToValueAtTime(0.0001,s+0.45); o.start(s); o.stop(s+0.5); });
 }catch(e){} }
-// tic-tac de los últimos segundos (alterna agudo/grave)
 let _tickHigh=false;
 function sfxTick(){ if(_sfxMutedTick) return; const ctx=_ac(); if(!ctx) return; try{
   const now=ctx.currentTime; const o=ctx.createOscillator(),g=ctx.createGain();
@@ -2037,14 +1878,14 @@ function toggleMuteGeneral(){
   localStorage.setItem('gms_muted_general', _sfxMutedGeneral?'1':'0');
   syncMuteBtns();
   showToast(_sfxMutedGeneral?'🔇 Sonido general apagado':'🔊 Sonido general activado');
-  if(!_sfxMutedGeneral) sfxBuzz(); // feedback al reactivar
+  if(!_sfxMutedGeneral) sfxBuzz();
 }
 function toggleMuteTick(){
   _sfxMutedTick=!_sfxMutedTick;
   localStorage.setItem('gms_muted_tick', _sfxMutedTick?'1':'0');
   syncMuteBtns();
   showToast(_sfxMutedTick?'🔇 Tic-tac apagado':'🔊 Tic-tac activado');
-  if(!_sfxMutedTick) sfxTick(); // feedback al reactivar
+  if(!_sfxMutedTick) sfxTick();
 }
 function syncMuteBtns(){
   const g=document.getElementById('sm-mute-general');
@@ -2054,9 +1895,8 @@ function syncMuteBtns(){
 }
 function bump(id){const el=document.getElementById(id);if(!el)return;el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');}
 
-// ─── SPLASH & GATE ───────────────────────────────────────────────
 function dismissSplash(){const s=document.getElementById('splash');s.classList.add('fade');setTimeout(()=>{s.style.display='none';document.getElementById('mode-gate').classList.add('open');},400);}
-const CONDUCTOR_PASS = '100';  // ← cambiá la contraseña acá
+const CONDUCTOR_PASS = '100';
 
 function gateConductor(){
   const box = document.getElementById('gate-pass');
@@ -2085,20 +1925,18 @@ function applyMode(m){
     initShortcutsDock();
     if(fbRef) fbLock();
     setFbStatus('ready','🔒 Bloqueado — mostrá la carta para habilitar');
-    // 1. Cargar desde IndexedDB (tiene las imágenes locales pesadas)
     loadDeckIDB().then(foundIDB=>{
       if(foundIDB){
         if(ensureRevealModes(true))saveDeck();
         if(order.length!==deck.length){ order=deck.map((_,i)=>i); cardIdx=0; saveOrder(); }
         renderCondCard(); updateCount(); sendState();
       }
-      // 2. Traer de Firebase (metadata sin blobs) y fusionar con lo local
       loadDeckFromFirebase(found=>{
         if(found){
           if(ensureRevealModes(true))saveDeck();
           if(order.length!==deck.length){ order=deck.map((_,i)=>i); cardIdx=0; saveOrder(); }
           renderCondCard(); updateCount(); sendState();
-          idbSet('deck', deck); // re-guardar el merge en IndexedDB
+          idbSet('deck', deck);
         } else if(!foundIDB){
           saveDeckToFirebase();
         }
@@ -2112,8 +1950,7 @@ function applyMode(m){
   }
 }
 
-// ─── CONDUCTOR: NAVIGATION ───────────────────────────────────────
-let deckFilter='all'; // 'all' | 'movie' | 'song' — qué tipo de carta se juega esta sesión
+let deckFilter='all';
 function setDeckFilter(type){
   if(type!=='movie'&&type!=='song')type='all';
   const idxs=deck.map((_,i)=>i).filter(i=>type==='all'||deck[i].type===type);
@@ -2124,10 +1961,8 @@ function setDeckFilter(type){
 }
 function shuffleDeck(){stopTimer();phase='idle';activeBuzzer=null;revealed=false;const idxs=deck.map((_,i)=>i).filter(i=>deckFilter==='all'||deck[i].type===deckFilter);order=idxs.length?idxs:deck.map((_,i)=>i);for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}cardIdx=0;saveOrder();renderCondCard();updateCount();syncPhaseUI();syncRevealUI();fbLock();const label=deckFilter==='movie'?'🎬 Solo películas':deckFilter==='song'?'🎵 Solo canciones':'🔀';showToast(`${label} — ${order.length} cartas barajadas`);}
 function discardCurrent(){
-  // Remove the current card from the play order so it never comes back
   if(!order.length)return;
   order.splice(cardIdx,1);
-  // Keep cardIdx in bounds
   if(cardIdx>=order.length)cardIdx=Math.max(0,order.length-1);
   saveOrder();
 }
@@ -2136,7 +1971,6 @@ function randomCard(){if(!order.length)return;const nx=Math.floor(Math.random()*
 function jumpTo(){const v=parseInt(document.getElementById('jump-in').value);if(isNaN(v)||v<1||v>order.length){showToast('Número fuera de rango');return;}stopTimer();phase='idle';activeBuzzer=null;revealed=false;cardIdx=v-1;saveOrder();renderCondCard();updateCount();syncPhaseUI();syncRevealUI();sendState();fbLock();document.getElementById('jump-in').value='';}
 function updateCount(){document.getElementById('card-count').textContent=order.length?`${cardIdx+1} / ${order.length}`:'— / —';document.getElementById('nav-prev').disabled=cardIdx<=0;document.getElementById('nav-next').disabled=cardIdx>=order.length-1;}
 
-// ─── CONDUCTOR: CARD RENDER ──────────────────────────────────────
 let _lastCondId=null,_emojiBadge='';
 function renderCondCard(){
   const c=currentCard();const wrap=document.getElementById('cond-card');
@@ -2158,7 +1992,6 @@ function renderCondCard(){
       } else {
         const prog=!!c.emojiProgressive;
         const shown=prog?Math.min(emojiStep,list.length):list.length;
-        // Los todavía no destapados se ven en gris tenue: solo el conductor los ve así
         const html=list.map((e,i)=>`<span class="${(prog&&i>=shown)?'em-hidden':''}">${esc(e)}</span>`).join(' ');
         inner=`<div class="cond-emojis">${html}</div>`;
         _emojiBadge=prog?`<span class="num-badge" style="margin-left:.4rem">1️⃣ De a uno · ${shown}/${list.length}</span>`:'<span class="num-badge" style="margin-left:.4rem">😀 Emojis</span>';
@@ -2214,16 +2047,11 @@ function doCondRestart(){const c=currentCard();if(!c||!c.youtubeId)return;condRe
 function doCondPlayLocal(){const au=document.getElementById('local-audio-cond');if(au){au.play();broadcast({type:'local_play',startAt:currentCard()?.startAt||0});}maybeStartKaraokeSync();}
 function doCondStopLocal(){const au=document.getElementById('local-audio-cond');if(au){au.pause();}broadcast({type:'local_stop'});stopKaraokeSync();}
 function doCondRestartLocal(){const c=currentCard();const au=document.getElementById('local-audio-cond');if(au){au.currentTime=c?.startAt||0;au.play();}broadcast({type:'local_play',startAt:c?.startAt||0});lyricLine=(c&&(c.songMode||'audio')==='karaoke')?-1:0;maybeStartKaraokeSync();}
-// "Cortar en": si la carta tiene endAt, el audio local se para solo ahí (antes solo se guardaba, no hacía nada).
 function _bindLocalAudioEndAt(au,c){
   if(!au||au._endAtBound)return;au._endAtBound=true;
   au.addEventListener('timeupdate',()=>{const cc=currentCard();if(cc&&cc.audioData&&cc.endAt>cc.startAt&&au.currentTime>=cc.endAt){au.pause();}});
 }
 
-// ─── CONDUCTOR: ATAJOS DE TECLADO ────────────────────────────────
-// Pensados para no tener que tocar el mouse durante la partida.
-// Funcionan solo en modo Conductor, con ningún panel/overlay abierto
-// y sin estar escribiendo en un input.
 function kbAudioKind(){const c=currentCard();if(!c||c.type!=='song')return null;if(c.youtubeId)return'yt';if(c.audioData)return'local';return null;}
 function kbPlaySong(){const k=kbAudioKind();if(k==='yt')doCondPlay();else if(k==='local')doCondPlayLocal();}
 function kbStopSong(){const k=kbAudioKind();if(k==='yt')doCondStop();else if(k==='local')doCondStopLocal();}
@@ -2253,7 +2081,6 @@ function initShortcutsDock(){
   let pref='1';try{pref=localStorage.getItem(SK.KBDOCK)??'1';}catch(e){}
   if(pref==='1')showShortcutsDock();
 }
-// ── arrastrar el panel de atajos por toda la pantalla ──
 let _kbDrag=null;
 function kbDockPointerDown(e){
   if(e.target.closest('.kb-dock-close'))return;
@@ -2287,12 +2114,10 @@ document.addEventListener('keydown',function(e){
   const k=e.key;
   if(k==='h'||k==='H'){e.preventDefault();toggleShortcutsHelp();return;}
   if(kbOverlayOpen())return;
-  // Teclas multimedia del teclado (▶ / ⏯ / ⏹ / ⏸ / ⏭)
   if(k==='MediaPlay'){e.preventDefault();kbPlaySong();return;}
   if(k==='MediaPlayPause'){e.preventDefault();kbPlaySong();return;}
   if(k==='MediaStop'||k==='MediaPause'){e.preventDefault();kbStopSong();return;}
   if(k==='MediaTrackNext'){e.preventDefault();kbRestartSong();return;}
-  // Atajos de letras/flechas (para teclados sin teclas multimedia)
   switch(k){
     case' ':e.preventDefault();kbPlaySong();break;
     case's':case'S':kbStopSong();break;
@@ -2312,10 +2137,6 @@ document.addEventListener('keydown',function(e){
   }
 });
 
-// ─── MODO GRUPAL: cola de buzzer con todos los equipos ──────────────
-// En la ronda exclusiva juegan todos los equipos a la vez. Quien apreta primero
-// responde (15 s); si no acierta, pasa solo al 2°, luego al 3°, etc. Si nadie
-// acierta, el conductor cambia de carta/frame y vuelve a habilitar el buzzer.
 const GSK='guess_group_scores';
 function gSave(){try{localStorage.setItem(GSK,JSON.stringify({id:gFixtureId,scores:gScores}));}catch(e){}}
 function gResetQueue(){gQueue=[];gTurn=-1;gLastCorrect=null;}
@@ -2367,7 +2188,6 @@ async function gFinishRound(){
 function gBonusBtns(){
   return gTeams.map((t,i)=>`<button class="cta-btn bonus-team-btn" style="border-color:rgba(192,96,232,.4);color:#c060e8" onclick="bonusAnswerG(${i})">✓ Acertó ${esc(t)}</button>`).join('');
 }
-// Cambios parciales sobre el nodo del buzzer sin pisar la cola ni el fixture.
 function gPatch(fields){
   if(!fbRef)return;
   fbRef.transaction(cur=>{
@@ -2385,7 +2205,6 @@ function gOnSnapshot(d){
   const same=q.length===gQueue.length&&q.every((x,i)=>gQueue[i]&&gQueue[i].team===x.team);
   if(same)return;
   if(q.length<gQueue.length){
-    // La cola se reinició (nueva apertura del buzzer o bloqueo).
     stopTimer();
     if(phase==='playing_g'){phase='idle';activeBuzzer=null;}
     gQueue=q;gTurn=-1;
@@ -2395,7 +2214,6 @@ function gOnSnapshot(d){
   gMaybeStartTurn();
   syncPhaseUI();gRenderBoard();sendState();
 }
-// Si nadie está respondiendo y hay alguien esperando en la cola, le toca.
 function gMaybeStartTurn(){
   if(phase!=='idle'||!revealed)return;
   if(gTurn+1>=gQueue.length)return;
@@ -2408,7 +2226,6 @@ function gMaybeStartTurn(){
   showToast('🏆 '+cur.name+' ('+cur.team+') buzzó '+(gTurn+1)+'°',3000);
   sfxBuzz();
 }
-// Incorrecto o se acabaron los 15 s: pasa al siguiente de la cola.
 function gAdvance(timeout){
   if(phase!=='playing_g')return;
   const failed=gQueue[gTurn];
@@ -2419,10 +2236,6 @@ function gAdvance(timeout){
     gMaybeStartTurn();
   }else{
     const faltan=gTeams.length-gQueue.length;
-    // Ya pasaron todos los equipos y ninguno acertó: igual que cuando erran los
-    // dos equipos en modo 2 equipos, se congela el auto-revelado (blur/recorte/
-    // grid) para que la imagen no se siga destapando sola sin que nadie pueda
-    // buzzear. Se reabre al mostrar otro frame/emoji/cuadro o al pasar de carta.
     if(faltan<=0)autoRevealFrozen=true;
     syncPhaseUI();gRenderBoard();sendState();
     showToast(faltan>0
@@ -2444,10 +2257,8 @@ function renderPartGroup(d){
   GuessTeams.render(d);
 }
 
-// ─── CONDUCTOR: PHASE ────────────────────────────────────────────
 function setBuzzer(team){phase='playing_'+team;activeBuzzer=team;syncPhaseUI();sendState();fbLock();sfxBuzz();}
 
-// ── FESTEJO AL ACERTAR (pantalla grande) ─────────────────────────────
 let _gmsCv=null,_gmsP=[],_gmsRaf=null;
 function gmsConfetti(n){
   if(!_gmsCv){
@@ -2520,12 +2331,10 @@ function markCorrect(){
   const equipo = who==='a' ? nameA : nameB;
   if(who==='a'){scoreA++;bump('c-sa');}else{scoreB++;bump('c-sb');}
   saveScore();syncScoreUI();phase='reveal';activeBuzzer=null;stopTimer();syncPhaseUI();sendState();
-  gmsSendVerdict(who, true, 1);     // el celular del que respondió se entera
-  gmsCelebrate(equipo, 1);          // y la pantalla grande lo festeja
+  gmsSendVerdict(who, true, 1);
+  gmsCelebrate(equipo, 1);
 }
 
-// Le confirma al celular si su respuesta valió. Antes su teléfono solo sabía
-// que había ganado el buzz, nunca si había acertado.
 function gmsSendVerdict(team, ok, pts){
   if(!fbRef || !team) return;
   try{
@@ -2542,11 +2351,9 @@ function markWrong(){
   stopTimer();phase='idle';activeBuzzer=null;syncPhaseUI();sendState();
   if(failed) gmsSendVerdict(failed, false, 0);
   if(failed && _buzzBlocked && _buzzBlocked!==failed){
-    // Erraron los dos equipos: se cierra el buzzer y el conductor revela o pasa.
     fbLock();
     showToast('✗ Erraron los dos — buzzer cerrado, revelá la respuesta o pasá de carta',3600);
   } else if(failed){
-    // Le toca al otro equipo: queda bloqueado el que erró.
     fbOpenBuzzer(failed);
     showToast('✗ Incorrecto — ahora solo puede buzzear '+(failed==='a'?nameB:nameA),3000);
   } else {
@@ -2572,28 +2379,24 @@ function syncPhaseUI(){
   syncEmojiHintUI();
 }
 
-// ─── CONDUCTOR: TIMER ────────────────────────────────────────────
-let timerDefault=15; // segundos configurables
+let timerDefault=15;
 function startTimer(){if(timerActive)return;timerActive=true;document.getElementById('tbtn-start').style.display='none';document.getElementById('tbtn-stop').style.display='';document.getElementById('timer-display').classList.add('running');timerInterval=setInterval(()=>{timerLeft=Math.max(0,timerLeft-1);syncTimerUI();if(timerLeft<=5&&timerLeft>0)sfxTick();if(timerLeft<=0){stopTimer();sfxBuzz();if(navigator.vibrate)navigator.vibrate([80,40,80]);if(GROUP&&phase==='playing_g'){gAdvance(true);return;}if(!GROUP&&/^playing_[ab]$/.test(phase)){const failed=activeBuzzer;phase='idle';activeBuzzer=null;timerLeft=timerDefault;syncTimerUI();syncPhaseUI();fbOpenBuzzer(failed);sendState();return;}}sendState();},1000);sendState();}
 function stopTimer(){if(!timerActive&&!timerInterval)return;timerActive=false;if(timerInterval){clearInterval(timerInterval);timerInterval=null;}document.getElementById('tbtn-start').style.display='';document.getElementById('tbtn-stop').style.display='none';document.getElementById('timer-display').classList.remove('running','low');sendState();}
 function resetTimer(){stopTimer();timerLeft=timerDefault;syncTimerUI();sendState();}
 function adjTimer(d){timerDefault=Math.max(5,Math.min(120,timerDefault+d));stopTimer();timerLeft=timerDefault;syncTimerUI();sendState();showToast('⏱ Timer: '+timerDefault+'s');}
 function syncTimerUI(){const el=document.getElementById('timer-num');if(!el)return;el.textContent=timerLeft;el.classList.toggle('low',timerLeft<=5);const td=document.getElementById('timer-display');td.classList.toggle('low',timerLeft<=5&&timerActive);td.classList.toggle('running',timerActive&&timerLeft>5);}
 
-// ─── CONDUCTOR: SCORE ────────────────────────────────────────────
 function adjScore(t,d){if(GROUP){gScores[t]=Math.max(0,(gScores[t]||0)+d);gSave();gRenderBoard();sendState();return;}if(t==='a')scoreA=Math.max(0,scoreA+d);else scoreB=Math.max(0,scoreB+d);saveScore();syncScoreUI();sendState();}
 function toggleBonusShown(){
   bonusShown=!bonusShown;
   bonusRevealed=false;bonusAwardTeam=null;
   if(_bonusAdvanceTimer){clearTimeout(_bonusAdvanceTimer);_bonusAdvanceTimer=null;}
   renderCondCard();
-  sendState();   // faltaba: por esto no le aparecía a los participantes
+  sendState();
 }
-// Se llama al elegir qué equipo acertó (o "Nadie") en la pregunta bonus.
-// Revela la correcta unos segundos y después pasa solo a la próxima carta, estilo Kahoot.
 function bonusAnswerG(i){bonusAnswer(gTeams[i]);}
 function bonusAnswer(team){
-  if(bonusRevealed)return; // evita doble click durante la cuenta regresiva
+  if(bonusRevealed)return;
   const c=currentCard();
   if(!c||(c.type!=='movie'&&c.type!=='song')||!c.bonusOptions||!c.bonusOptions.length)return;
   if(team)adjScore(team,1);
@@ -2637,8 +2440,6 @@ function syncLyricHintUI(){
   if(!row)return;
   const m=c&&c.type==='song'?(c.songMode||'audio'):null;
   const hasLines=!!(c&&c.type==='song'&&lyricLinesOf(c).length>0);
-  // Botón manual: en Progresiva siempre; en Karaoke solo si NO hay audio
-  // (con audio, la línea se mueve sola y no hace falta avanzar a mano).
   const manualStep=hasLines&&(m==='progresiva'||(m==='karaoke'&&!karaokeHasAudio(c)));
   row.style.display=(manualStep&&revealed&&phase!=='reveal')?'':'none';
   if(manualStep){
@@ -2650,7 +2451,6 @@ function syncLyricHintUI(){
 function revealNextLine(){
   const c=currentCard();
   if(!c||c.type!=='song')return;
-  // En karaoke con audio, la línea avanza sola: ignoramos el avance manual.
   if((c.songMode||'audio')==='karaoke'&&karaokeHasAudio(c)&&_karaokeTimer)return;
   const total=lyricLinesOf(c).length;
   if(!total)return;
@@ -2660,10 +2460,8 @@ function revealNextLine(){
   sendState();
   showToast('📝 Línea '+(lyricLine+1)+'/'+total);
 }
-// ── Karaoke: sincronización automática de la línea con el audio ──
 function karaokeHasAudio(c){return !!(c&&(c.youtubeId||c.audioData));}
 function condAudioClock(){
-  // Devuelve {t,dur} (segundos) leídos del reproductor del CONDUCTOR, o null.
   const c=currentCard();
   if(!c||c.type!=='song')return null;
   if(c.youtubeId&&ytCond){
@@ -2677,10 +2475,6 @@ function condAudioClock(){
   }
   return null;
 }
-// Reparte la duración total del audio entre las líneas de la letra.
-// Si hay tiempos LRC exactos, se usan tal cual (fin de línea = inicio de la próxima).
-// Si no, se reparte proporcionalmente según la cantidad de caracteres de cada línea
-// (una línea más larga "dura" más), usando solo la letra pegada y la duración del audio.
 function karaokeLineTimings(c,dur){
   const lines=lyricLinesOf(c);
   const n=lines.length;
@@ -2689,7 +2483,7 @@ function karaokeLineTimings(c,dur){
   if(Array.isArray(c.lyricTimes)&&c.lyricTimes.length===n){
     return c.lyricTimes.map((t,i)=>({start:t,end:i<n-1?c.lyricTimes[i+1]:((dur&&dur>t)?dur:t+4)}));
   }
-  const effDur=(c.endAt>start)?c.endAt:dur; // si hay "Cortar en", el reparto usa ESE tramo, no la canción entera
+  const effDur=(c.endAt>start)?c.endAt:dur;
   const weights=lines.map(l=>Math.max(3,l.replace(/\s+/g,'').length));
   const totalW=weights.reduce((a,b)=>a+b,0)||1;
   const span=Math.max(0,(effDur||0)-start);
@@ -2697,7 +2491,7 @@ function karaokeLineTimings(c,dur){
   for(const w of weights){const d=span*(w/totalW);out.push({start:acc,end:acc+d});acc+=d;}
   return out;
 }
-let lyricFrac=0,lyricRemain=0; // avance (0-1) y segundos restantes dentro de la línea activa de karaoke
+let lyricFrac=0,lyricRemain=0;
 function karaokeActiveLine(){
   const c=currentCard();
   if(!c||c.type!=='song'||(c.songMode||'audio')!=='karaoke')return null;
@@ -2708,8 +2502,6 @@ function karaokeActiveLine(){
   const timings=karaokeLineTimings(c,clk.dur);
   if(!timings.length)return null;
   if(clk.t<timings[0].start){
-    // Todavía no arrancó la letra (hay melodía/intro antes): no marcamos ninguna
-    // línea activa para que el resaltado verde no aparezca ni titile de más.
     lyricFrac=0;lyricRemain=Math.max(0,timings[0].start-clk.t);
     return -1;
   }
@@ -2732,16 +2524,12 @@ function startKaraokeSync(){
     const changed=line!==lyricLine;
     lyricLine=line;
     if(changed)syncLyricHintUI();
-    sendState(); // reenvía siempre: además de la línea, viajan lyricFrac/lyricRemain para el relleno progresivo
+    sendState();
   },350);
 }
 function stopKaraokeSync(){if(_karaokeTimer){clearInterval(_karaokeTimer);_karaokeTimer=null;}}
 function maybeStartKaraokeSync(){const c=currentCard();if(c&&c.type==='song'&&(c.songMode||'audio')==='karaoke'&&karaokeHasAudio(c))startKaraokeSync();}
 
-// ── Sincronizar tocando: genera tiempos [mm:ss.xx] exactos tocando en vivo ──
-// Reproduce el audio ya cargado en el formulario y, cada vez que el conductor toca
-// (o apreta espacio) al empezar una línea, guarda ese instante. Al terminar, arma
-// el mismo formato .lrc que ya soporta el parseo de letra — no agrega otro sistema.
 let _tapLines=[],_tapIdx=0,_tapTimes=[],_tapMode=null,_tapYtId='',_tapYt=null,_tapAudioEl=null;
 function openTapSync(){
   const raw=(document.getElementById('ns-lyrics').value||'');
@@ -2833,10 +2621,8 @@ function tapSyncFinish(){
   showToast(`🎯 ${_tapTimes.length} tiempos guardados — guardá la canción para aplicarlos`);
 }
 
-// ── Películas: auto-revelado progresivo (blur/recorte/grid) + rotación de frames ──
 function movieIsMultiFrame(c){return !!(c&&c.type==='movie'&&c.imgKind==='frame'&&(c.frames||[]).length>1);}
 function updateCondPoster(){const img=document.querySelector('#cond-card .cond-poster');if(!img)return;const info=cardImageInfo(currentCard());if(info.src&&img.getAttribute('src')!==info.src)img.src=info.src;}
-// Refleja en el poster del conductor el mismo blur/zoom progresivo que ven los jugadores.
 function updateCondProgress(){
   const img=document.querySelector('#cond-card .cond-poster');if(!img)return;
   const c=currentCard();const m=c&&c.type==='movie'?(c.revealMode||'full'):'full';
@@ -2848,7 +2634,6 @@ function movieAutoActive(){
   const c=currentCard();
   if(!c||c.type!=='movie'||!revealed||phase!=='idle'||autoRevealFrozen)return false;
   const m=c.revealMode||'full';
-  // blur/crop siempre auto (es la naturaleza del modo); grid solo si está activado; frames NUNCA (manual).
   return m==='blur'||m==='crop'||(m==='grid'&&gridAutoReveal);
 }
 function autoRevealTileSilent(){
@@ -2868,27 +2653,23 @@ function advanceFrameSilent(){
   syncFrameHintUI();
 }
 function movieAutoTick(){
-  if(!movieAutoActive())return; // congelado mientras alguien buzzea o si se ocultó
+  if(!movieAutoActive())return;
   const c=currentCard();
   const m=c.revealMode||'full';
   _autoStep++;
   let changed=false;
   if(m==='blur'||m==='crop'){
-    revealProgress=Math.min(1,revealProgress+1/20);changed=true; // ~14s a 700ms
-    // Sin cuadros ni frames, la 'nueva pista' es cada 25 % de imagen destapada:
-    // si el buzzer quedó cerrado o con un equipo bloqueado, se reinicia solo.
+    revealProgress=Math.min(1,revealProgress+1/20);changed=true;
     const st=Math.floor(revealProgress*4);
     if(st>_blurStep){_blurStep=st;reopenBuzzerForNewTile();}
   }
   if(m==='grid'&&gridAutoReveal&&_autoStep%3===0){autoRevealTileSilent();changed=true;reopenBuzzerForNewTile();}
-  // Frames: se pasan manualmente (tecla F / botón), no automáticamente.
   updateCondProgress();
   if(changed)sendState();
 }
 function startMovieAuto(){stopMovieAuto();_autoStep=0;_blurStep=0;if(movieAutoActive())_movieAutoTimer=setInterval(movieAutoTick,700);}
 function stopMovieAuto(){if(_movieAutoTimer){clearInterval(_movieAutoTimer);_movieAutoTimer=null;}}
 function maybeStartMovieAuto(){if(movieAutoActive())startMovieAuto();}
-// Avance manual de frame (tecla F / botón)
 function nextFrame(){
   const c=currentCard();
   if(!movieIsMultiFrame(c))return;
@@ -2897,24 +2678,16 @@ function nextFrame(){
   syncFrameHintUI();
   sendState();
   showToast('🎞 Frame '+(frameIdx+1)+'/'+c.frames.length);
-  // Un frame nuevo es una pista nueva: siempre reabre el buzzer para todos
-  // (3-2-1, cola/bloqueo reiniciados), sea grupal o 2 equipos. Antes, en 2
-  // equipos, esto solo pasaba si el buzzer ya estaba "sucio" (bloqueado/con
-  // cola) — si ya estaba abierto y limpio no hacía nada, a diferencia de
-  // grupal, que SIEMPRE lo reabría.
   if(revealed&&phase==='idle'){autoRevealFrozen=false;fbOpenBuzzer();}
 }
-// Destapa el próximo emoji (botón 😀 o tecla F en cartas de emojis)
 function nextEmoji(){
   const c=currentCard();
   if(!cardIsEmoji(c)||!c.emojiProgressive)return;
   const total=splitEmojis(c.emojis).length;
   if(emojiStep>=total){showToast('😀 Ya están todos');return;}
   emojiStep++;
-  renderCondCard();          // vuelve a dibujar la tira del conductor (y hace sendState)
+  renderCondCard();
   showToast('😀 Emoji '+emojiStep+'/'+total);
-  // Nuevo emoji = nueva chance para buzzear: igual que nextFrame(), reabre
-  // siempre el buzzer (antes no se reabría en ningún modo).
   if(revealed&&phase==='idle'){autoRevealFrozen=false;fbOpenBuzzer();}
 }
 function syncEmojiHintUI(){
@@ -2962,17 +2735,12 @@ function toggleReveal(){
   sendState();
   if(revealed){
     fbOpenBuzzer();
-    // Si la carta es una canción, se reproduce sola al habilitar el buzzer.
-    // Solo suena en los modos con audio (Solo audio y Karaoke); los modos de
-    // letra pura (Solo letra, Progresiva, Huecos) son silenciosos.
     const c=currentCard();
     if(c&&c.type==='song'){const m=c.songMode||'audio';if(m==='audio'||m==='karaoke')kbPlaySong();}
-    // Si la carta es película con modo progresivo o multi-frame, arranca el auto-revelado.
     if(c&&c.type==='movie')maybeStartMovieAuto();
     updateCondProgress();
   } else {
     fbLock();
-    // Al ocultar la carta se corta la canción y el auto-revelado
     const c=currentCard();
     if(c&&c.type==='song') kbStopSong();
     stopMovieAuto();
@@ -3001,9 +2769,6 @@ function syncRevealUI(){
 }
 function resetGame(){if(!confirm('¿Reiniciar puntaje y cartas?'))return;scoreA=0;scoreB=0;if(GROUP){gTeams.forEach(t=>{gScores[t]=0;});gSave();gResetQueue();gLastCorrect=null;}cardIdx=0;phase='idle';activeBuzzer=null;revealed=false;stopTimer();timerLeft=timerDefault;const idxs=deck.map((_,i)=>i).filter(i=>deckFilter==='all'||deck[i].type===deckFilter);order=idxs.length?idxs:deck.map((_,i)=>i);saveScore();saveOrder();syncScoreUI();syncTimerUI();syncRevealUI();renderCondCard();updateCount();syncPhaseUI();sendState();fbLock();showToast('↺ Juego reiniciado');}
 
-// ─── GUARDAR YA (forzar) ──────────────────────────────────────────
-// El mazo se guarda solo en Firebase con cada cambio. Este botón fuerza
-// el guardado inmediato.
 function saveDeckNow(){
   if(!fbDeckRef){ showToast('⚠️ Firebase no conectado',2500); return; }
   clearTimeout(_deckSaveTimer);
@@ -3017,7 +2782,6 @@ function saveDeckNow(){
     .catch(e=>{ showToast('⚠️ Error: '+e.message,3000); });
 }
 
-// ─── IMPORTAR / EXPORTAR JSON ─────────────────────────────────────
 function exportDeckJson(){
   const blob=new Blob([JSON.stringify(deck,null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob);
@@ -3034,13 +2798,11 @@ function importDeckJson(input){
     try{
       const arr=JSON.parse(e.target.result);
       if(!Array.isArray(arr)||!arr.length) throw new Error('JSON inválido o vacío');
-      // Validación mínima
       const ok=arr.every(c=>c && (c.type==='movie'||c.type==='song'));
       if(!ok) throw new Error('El JSON no tiene el formato de mazo esperado');
       deck=arr.map(c=>({...c}));
       nextId=Math.max(200,...deck.map(c=>c.id||0))+1;
       order=deck.map((_,i)=>i); cardIdx=0;
-      // Guardar en las 3 capas
       idbSet('deck',deck); saveOrder(); saveDeckToFirebase();
       try{const light=deck.map(c=>{const x={...c};if(x.imgData)x.imgData='';if(x.audioData)x.audioData='';return x;});localStorage.setItem(SK.DECK,JSON.stringify(light));}catch(e){}
       renderDeckList(); renderCondCard(); updateCount(); sendState();
@@ -3052,7 +2814,6 @@ function importDeckJson(input){
   input.value='';
 }
 
-// ─── PARTICIPANT: RENDER ─────────────────────────────────────────
 let _pLastQsig='';
 let _pLastType=null,_pLastId=null,_pLastPhase=null,_pLastGrid=null,_pLastKey=null,_pLastLyricLine=null,_pLastProg=null,_pLastImg=null,_pLastEmojiStep=null;
 function updateMovieProgress(d){
@@ -3107,21 +2868,13 @@ function renderPartBonusOverlay(d){
     document.getElementById('pbo-status').textContent='El conductor marca quién acertó…';
   }
 }
-// ── AUTOESCALADO DE LA PANTALLA DE PARTICIPANTES (evita scroll en TVs grandes) ──
-// Se dispara después de cada actualización de #part-main (incluida la aparición
-// del timer), y si el contenido no entra en el espacio disponible debajo del
-// marcador, lo escala hacia abajo para que todo quede visible sin scrollear.
 function fitParticipantMain(){
   const main=document.getElementById('part-main');
   if(!main||!document.getElementById('participant').classList.contains('active'))return;
-  // transform no afecta scrollHeight/clientHeight: se puede medir y aplicar en
-  // el mismo tick, sin resetear antes ni esperar rAFs (eso hacía que
-  // actualizaciones seguidas, como el timer cada segundo, pisaran el cálculo
-  // antes de que llegara a aplicarse).
   const availH=main.clientHeight;
   const contentH=main.scrollHeight;
   if(contentH>availH&&availH>0){
-    const scale=Math.max(0.55,(availH/contentH)*0.97); // 3% de margen para TVs con overscan
+    const scale=Math.max(0.55,(availH/contentH)*0.97);
     main.style.transform=`scale(${scale})`;
   }else{
     main.style.transform='none';
@@ -3142,7 +2895,6 @@ function renderParticipant(d){
   if(diff>=5&&w){pb.textContent='🏆 Bonus: '+(w==='a'?(d.nameA||'Eq 1'):(d.nameB||'Eq 2'));pb.classList.add('show');}else pb.classList.remove('show');
   renderPartBonusOverlay(d);
   if(!d.cardType){document.getElementById('part-main').innerHTML='<div class="part-idle"><div class="part-idle-icon">🎬</div><div class="part-idle-text">Esperando al conductor…</div></div>';_pLastType=null;_pLastId=null;_pLastPhase=null;_pLastKey=null;_pLastLyricLine=null;_pLastProg=null;_pLastImg=null;_pLastEmojiStep=null;fitParticipantMain();return;}
-  // Si el conductor aún no reveló la carta, mostrar pantalla de espera
   if(!d.revealed){
     document.getElementById('part-main').innerHTML='<div class="part-idle"><div class="part-idle-icon" style="animation:auPulse 2s ease-in-out infinite">🎬</div><div class="part-idle-text" style="font-size:18px;font-weight:900;color:var(--text)">¡Listos!</div><div class="part-idle-text" style="margin-top:.35rem">Esperando que el conductor muestre la carta…</div></div>';
     _pLastType=null;_pLastId=null;_pLastPhase=null;_pLastKey=null;_pLastLyricLine=null;_pLastProg=null;_pLastImg=null;_pLastEmojiStep=null;fitParticipantMain();return;
@@ -3166,44 +2918,35 @@ function renderParticipant(d){
   if(d.cardType==='song'&&d.youtubeId&&!audioUnlocked)document.getElementById('audio-unlock').classList.remove('hidden');
   fitParticipantMain();
 }
-// ── Modos de letra: helpers de render en pantalla del jugador ──
 function _lyrHash(str){let h=2166136261>>>0;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
 function _lyrRand(seed){let s=seed>>>0||1;return function(){s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};}
-// ── Parseo de letra: acepta texto plano o formato LRC (con tiempos) ──
 function parseLyricsInput(raw){
   raw=(raw||'').replace(/\r/g,'');
-  const timeTag=/\[(\d{1,2}):(\d{1,2}(?:[.:]\d{1,3})?)\]/g;   // [mm:ss.xx]
+  const timeTag=/\[(\d{1,2}):(\d{1,2}(?:[.:]\d{1,3})?)\]/g;
   let offset=0,anyTime=false;
-  const items=[];      // para el formato LRC (con tiempos)
-  const plainLines=[]; // para texto plano: acá SÍ se guardan las líneas en blanco
-                        // (el usuario las usa como salto/separador entre estrofas)
+  const items=[];
+  const plainLines=[];
   for(let ln of raw.split('\n')){
     const off=ln.match(/^\s*\[offset:\s*([+-]?\d+)\s*\]/i);
     if(off){offset=parseInt(off[1],10)/1000;continue;}
     const times=[];let m;timeTag.lastIndex=0;
     while((m=timeTag.exec(ln))!==null){times.push(m[1]*60+parseFloat(m[2].replace(':','.')));}
-    // Solo recortamos espacios cuando hubo que sacar tags de tiempo/metadata (para
-    // limpiar el espacio que dejan). Si la línea es texto plano, se respeta tal cual
-    // la escribió el usuario (incluidos espacios múltiples o al inicio/fin).
     let text=ln;
     if(times.length)text=text.replace(timeTag,'').replace(/<\d{1,2}:\d{1,2}(?:[.:]\d{1,3})?>/g,'').trim();
-    if(/^\[[a-zA-Z#][^\]]*\]\s*/.test(text))text=text.replace(/^\[[a-zA-Z#][^\]]*\]\s*/,'');   // metadata [ar:][ti:][by:]…
+    if(/^\[[a-zA-Z#][^\]]*\]\s*/.test(text))text=text.replace(/^\[[a-zA-Z#][^\]]*\]\s*/,'');
     if(times.length){anyTime=true;for(const t of times){if(text.trim())items.push({t,text});}}
     else if(text.trim()){items.push({t:null,text});plainLines.push(text);}
-    else{plainLines.push('');} // línea en blanco → se conserva como salto entre estrofas
+    else{plainLines.push('');}
   }
   if(anyTime){
     const timed=items.filter(o=>o.t!==null).map(o=>({t:Math.max(0,o.t+offset),text:o.text})).sort((a,b)=>a.t-b.t);
     return {lyrics:timed.map(o=>o.text).join('\n'),lyricTimes:timed.map(o=>+o.t.toFixed(2))};
   }
-  // Texto plano: se respetan los saltos en blanco entre estrofas, pero se recortan
-  // los que hayan quedado sueltos al principio o al final del texto pegado.
   while(plainLines.length&&plainLines[0].trim()==='')plainLines.shift();
   while(plainLines.length&&plainLines[plainLines.length-1].trim()==='')plainLines.pop();
   return {lyrics:plainLines.join('\n'),lyricTimes:null};
 }
 function fmtLrc(sec){sec=Math.max(0,sec||0);const m=Math.floor(sec/60);const s=sec-m*60;return `${String(m).padStart(2,'0')}:${s.toFixed(2).padStart(5,'0')}`;}
-// ── Huecos estratégicos: *palabra* o *frase* marca qué tapar ──
 function lyricsHasMarks(s){return /\*[^*\n]+\*/.test(s||'');}
 function stripMarks(s){return (s||'').replace(/\*([^*\n]+)\*/g,'$1');}
 function _blankMarked(line){
@@ -3224,11 +2967,6 @@ function _blankLyricLine(line,key){
   });
   return out.join('');
 }
-// Arma el HTML de la letra respetando las líneas en blanco que el usuario dejó
-// entre estrofas (se muestran como un separador visual, no se descartan).
-// limitCount limita cuántas líneas CON TEXTO se incluyen (Infinity = todas).
-// Devuelve también cuántas líneas "crudas" (raw) se consumieron, para poder
-// retomar exactamente donde se quedó en actualizaciones incrementales.
 function buildLyricHtml(rawLines,limitCount,lineRenderer){
   let li=0,html='',consumed=0;
   for(const raw of rawLines){
@@ -3240,14 +2978,13 @@ function buildLyricHtml(rawLines,limitCount,lineRenderer){
   }
   return {html,consumed};
 }
-let _progRawPtr=0; // puntero de línea cruda para el avance incremental del modo Progresiva
+let _progRawPtr=0;
 function songLyricsData(d){
   const mode=d.songMode||'audio';
   const raw=(d.lyrics||'').split('\n');
   const lines=raw.filter(s=>s.trim()!=='');
   if(!lines.length)return null;
   if(mode==='audio'){
-    // Solo audio, pero si el conductor cargó letra igual la mostramos al reproducir.
     const {html}=buildLyricHtml(raw,Infinity,l=>`<div class="part-lyric-line">${esc(stripMarks(l))}</div>`);
     return {html,tag:'🎵 Letra',karaoke:false,mode};
   }
@@ -3268,16 +3005,13 @@ function songLyricsData(d){
       return `<div class="part-lyric-line${idx===cur?' active':''}" data-li="${idx}"><span class="klyr-wrap"><span class="klyr-base">${txt}</span><span class="klyr-fill">${txt}</span></span></div>`;
     }));
     tag='🎤 Seguí la letra';
-  }else{ // 'lyrics'
+  }else{
     ({html}=buildLyricHtml(raw,Infinity,l=>`<div class="part-lyric-line">${esc(stripMarks(l))}</div>`));
     tag='📄 Adiviná por la letra';
   }
   return {html,tag,karaoke,mode};
 }
 function scrollActiveLyric(){const box=document.getElementById('part-lyrics');if(!box)return;const t=box.querySelector('.part-lyric-line.active')||box.lastElementChild;if(t&&t.scrollIntoView){try{t.scrollIntoView({block:'center',behavior:'smooth'});}catch(e){t.scrollIntoView();}}}
-// Anima el relleno de color de la línea activa de karaoke: arranca desde el avance
-// ya conocido (lyricFrac) y transiciona en CSS hasta el 100% en lo que resta de línea
-// (lyricRemain), así el "colorcito" avanza fluido aunque el estado llegue cada ~350ms.
 function applyKaraokeFill(d){
   const box=document.getElementById('part-lyrics');if(!box)return;
   const fill=box.querySelector('.part-lyric-line.active .klyr-fill');if(!fill)return;
@@ -3285,7 +3019,7 @@ function applyKaraokeFill(d){
   const remain=typeof d.lyricRemain==='number'?Math.max(0.05,d.lyricRemain):3;
   fill.style.transition='none';
   fill.style.clipPath=`inset(0 ${((1-frac)*100).toFixed(2)}% 0 0)`;
-  void fill.offsetWidth; // fuerza reflow para que el siguiente cambio sí anime
+  void fill.offsetWidth;
   fill.style.transition=`clip-path linear ${remain}s`;
   fill.style.clipPath='inset(0 0% 0 0)';
 }
@@ -3377,7 +3111,6 @@ function buildPartCard(d){
   if(d.cardType==='song'&&(d.songMode==='karaoke'||d.songMode==='progresiva')){setTimeout(scrollActiveLyric,60);if(d.songMode==='karaoke')setTimeout(()=>applyKaraokeFill(d),60);}
 }
 
-// ─── DECK EDITOR ─────────────────────────────────────────────────
 function openDeckEditor(){renderDeckList();document.getElementById('deck-ov').classList.add('open');setTimeout(()=>{document.getElementById('deck-panel').scrollTop=0;},50);}
 function closeDeckEditor(){document.getElementById('deck-ov').classList.remove('open');hideAddForms();}
 function renderDeckList(){
@@ -3421,8 +3154,6 @@ function randomRevealMode(){const opts=['full','grid','crop','blur'];return opts
 function songHasLyrics(c){return !!(c&&c.lyrics&&c.lyrics.trim().length);}
 function songHasAudio(c){return !!(c&&(c.youtubeId||c.audioData));}
 function randomSongMode(c){
-  // Elige un modo válido según lo que tenga cargado la carta:
-  // audio → necesita audio · lyrics/progresiva/huecos → necesitan letra · karaoke → ambos.
   const pool=[];
   if(songHasAudio(c))pool.push('audio');
   if(songHasLyrics(c)){pool.push('lyrics','progresiva','huecos');if(songHasAudio(c))pool.push('karaoke');}
@@ -3430,7 +3161,6 @@ function randomSongMode(c){
   return pool[Math.floor(Math.random()*pool.length)];
 }
 function setSongMode(m){_songMode=m;['audio','lyrics','progresiva','huecos','karaoke'].forEach(x=>{const b=document.getElementById('sm-'+x);if(b)b.classList.toggle('on',x===m);});}
-// Re-sortea el modo de visualización de cada carta, a pedido (botones del editor).
 function randomizeMovieModes(){
   let n=0;deck.forEach(c=>{if(c.type==='movie'&&c.imgKind!=='emoji'){c.revealMode=randomRevealMode();n++;}});
   if(!n){showToast('No hay películas en el mazo');return;}
@@ -3457,7 +3187,6 @@ function setImgKind(k){
   document.getElementById('poster-fields').style.display=k==='poster'?'':'none';
   document.getElementById('frame-fields').style.display=k==='frame'?'':'none';
   document.getElementById('emoji-fields').style.display=k==='emoji'?'':'none';
-  // Grid/recorte/desenfoque no aplican a una carta de emojis
   const rm=document.getElementById('reveal-mode-fc');
   if(rm)rm.style.display=k==='emoji'?'none':'';
   if(k==='emoji')updateEmojiPreview();
@@ -3502,7 +3231,6 @@ function submitMovie(){
   });
   const card={id:isNaN(ei)?nextId++:deck[ei].id,type:'movie',title:t,img,imgData,imgKind:_imgKind,frames,
     emojis,emojiProgressive:_imgKind==='emoji'?_emojiProg:false,
-    // Una carta de emojis no se recorta ni se desenfoca: siempre 'full'
     revealMode:_imgKind==='emoji'?'full':_revealMode,
     bonusQ,bonusOptions,bonusCorrect};
   if(!isNaN(ei))deck[ei]=card;else deck.push(card);
@@ -3513,7 +3241,6 @@ function submitMovie(){
 function setAudioSrc(s){_audioSrc=s;document.getElementById('ast-yt').classList.toggle('on',s==='yt');document.getElementById('ast-file').classList.toggle('on',s==='file');document.getElementById('audio-yt-wrap').style.display=s==='yt'?'':'none';document.getElementById('audio-file-wrap').style.display=s==='file'?'':'none';}
 function handleAudioFile(input){const f=input.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{_audioData=e.target.result;document.getElementById('audio-file-preview').textContent='✓ '+f.name;};r.readAsDataURL(f);input.value='';}
 
-// ─── CARGA MASIVA DE AUDIOS (carpeta → canciones del mazo) ───────
 const _BK_STOP=new Set(['the','a','an','de','la','el','los','las','y','and','feat','ft','featuring','official','video','audio','lyrics','lyric','letra','hd','hq','oficial','version','remastered','remaster','mp3','con','by','music','clip','videoclip']);
 let _bkFiles=[],_bkRows=[];
 function bkTokens(str,isFile){
@@ -3535,8 +3262,8 @@ function bkScore(A,B){
   const exact=(ex===A.length&&A.length===B.length);
   let score=2*(ex+0.8*fz)/(A.length+B.length);
   if(!exact){
-    if(ex===A.length&&A.length>=2)score=Math.max(score,.7);   // el archivo tiene todo el título (y algo más)
-    else if(ex===B.length&&B.length>=2)score=Math.max(score,.7); // el título tiene todo el nombre del archivo
+    if(ex===A.length&&A.length>=2)score=Math.max(score,.7);
+    else if(ex===B.length&&B.length>=2)score=Math.max(score,.7);
     score=Math.min(score,.99);
   }else score=1;
   return{score,exact};
@@ -3617,92 +3344,85 @@ async function bulkApply(){
 function submitSong(){const t=document.getElementById('ns-title').value.trim();if(!t){showToast('Falta el título');return;}const ei=parseInt(document.getElementById('add-song-form').dataset.ei);let youtubeId='',startAt=0,audioData='',endAt=0;if(_audioSrc==='yt'){youtubeId=ytIdFromUrl(document.getElementById('ns-url').value.trim());startAt=parseInt(document.getElementById('ns-start').value)||0;endAt=parseInt(document.getElementById('ns-end').value)||0;}else{audioData=_audioData||'';startAt=parseInt(document.getElementById('ns-start-local').value)||0;endAt=parseInt(document.getElementById('ns-end-local').value)||0;}const _pl=parseLyricsInput(document.getElementById('ns-lyrics').value);const lyrics=_pl.lyrics;const lyricTimes=_pl.lyricTimes;const bonusQ=document.getElementById('ns-bonusq').value.trim();const correctRadio=document.querySelector('input[name="ns-bonus-correct"]:checked');const correctSlot=correctRadio?parseInt(correctRadio.value):-1;let bonusOptions=[],bonusCorrect=-1;[0,1,2,3].forEach(slot=>{const v=document.getElementById('ns-bonus-opt'+slot).value.trim();if(v){if(slot===correctSlot)bonusCorrect=bonusOptions.length;bonusOptions.push(v);}});const card={id:isNaN(ei)?nextId++:deck[ei].id,type:'song',title:t,youtubeId,startAt,endAt:(endAt>startAt?endAt:0),audioData,lyrics,lyricTimes:lyricTimes||null,songMode:_songMode||'audio',bonusQ,bonusOptions,bonusCorrect};if(!isNaN(ei))deck[ei]=card;else deck.push(card);saveDeck();if(order.length!==deck.length){order=deck.map((_,i)=>i);cardIdx=0;saveOrder();renderCondCard();updateCount();}renderDeckList();hideAddForms();const _msg=isNaN(ei)?'Canción agregada ✓':'Actualizada ✓';showToast(lyricTimes?`${_msg} · 🎤 ${lyricTimes.length} tiempos LRC`:_msg);}
 function ytIdFromUrl(url){if(!url)return'';url=url.trim();const m=url.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);return m?m[1]:(url.length===11?url:'');}
 
-// ─── NAME EDITOR ─────────────────────────────────────────────────
 function openNameEditor(){document.getElementById('ni-a').value=nameA;document.getElementById('ni-b').value=nameB;document.getElementById('name-ov').classList.add('open');}
 function closeNameEditor(){document.getElementById('name-ov').classList.remove('open');}
 function saveNames(){if(window.currentFixtureMatch && currentFixtureMatch()?.active){showToast('Los nombres se cambian desde el fixture');return;}nameA=document.getElementById('ni-a').value.trim()||'Equipo 1';nameB=document.getElementById('ni-b').value.trim()||'Equipo 2';_saveNames();syncNamesUI();syncPhaseUI();closeNameEditor();if(fbRef)fbRef.child('names').set({a:nameA,b:nameB});sendState();}
 
-// ─── URL PARAM AUTO-MODE ─────────────────────────────────────────
-// (El modo buzzer por URL se movió al index.html universal.)
 
-// ─── POSTER CAROUSEL ─────────────────────────────────────────────
 (function(){
   const BASE = 'https://image.tmdb.org/t/p/w185';
 
-  // 80 unique poster paths — movies (top) + series (bottom), no repeats
   const POSTERS = [
-    // ── MOVIES ──
-    '/3bhkrj58Vtu7enYsLegHzr4YfSA.jpg', // The Godfather
-    '/d5iIlFn5s0ImszYzBPb8JPIfbXD.jpg', // Pulp Fiction
-    '/lyQBXzOQSuE59IsHyhrp0qIiPAz.jpg', // Shawshank Redemption
-    '/sF1U4EUQS8YHUYjNl3pMGNIQyr0.jpg', // Schindler's List
-    '/arw2vcBveWOVZr6pxd9XTd1TdQa.jpg', // Forrest Gump
-    '/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg', // Fight Club
-    '/qJ2tW6WMUDux911r6m7haRef0WH.jpg', // The Dark Knight
-    '/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg', // The Matrix
-    '/6FfCtAuVAW8XJjZ7eWeLibRLWTw.jpg', // Star Wars A New Hope
-    '/56v2KjBlU4XaOv9rVYEQypROD7P.jpg', // LOTR Fellowship
-    '/2u7zbn8EudG6kLlBzUYqP8RyFU4.jpg', // Empire Strikes Back
-    '/rSPw7tgCH9c6NqICZef4kZjFOQ5.jpg', // Scarface
-    '/k7eYdWvhYQyRQoU2TB2A2Xu2TfD.jpg', // City of God
-    '/zwtMEr1OzKpJqB1DGYZ5SPlMgHg.jpg', // Silence of the Lambs
-    '/oMeLQOko2oFGaFXKcFBDqZGwqFe.jpg', // Interstellar
-    '/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg', // The Lion King
-    '/9O7gLzmreU0nGkIB6K3BsJbzvNv.jpg', // The Godfather II
-    '/8kSerJrhrJWKLk1LViesGcnrUPE.jpg', // Goodfellas
-    '/6yFoLNQgFdVbA8TZMdfgVpszOla.jpg', // The Departed
-    '/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg', // Joker
-    '/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg', // Avengers Endgame
-    '/hek3koDUyRQk7FIhPXsa6mT2Zc3.jpg', // Mad Max Fury Road
-    '/bvpOB7alGRPmSmEWVMFTvGMcGPJ.jpg', // Whiplash
-    '/AuGiPiGMYMkSosOJ9BaWBEBeOAP.jpg', // Gladiator
-    '/iVZ3JAcAjCHt9p0gjJob4bBMZFg.jpg', // The Truman Show
-    '/bXMs7GIh2cHnzODiTZ8FUMPGQiQ.jpg', // Parasite
-    '/vfrQk5IPloGg1v9Rzbh2Eg3VGyM.jpg', // La La Land
-    '/or06FN3Dka5tukK1e9sl16pB3iy.jpg', // The Grand Budapest Hotel
-    '/jRXYjXNq0Cs2TcJjLkki24MLp7u.jpg', // Blade Runner 2049
-    '/nkayOAUBUu4mMvyNf9iHyGQLRcA.jpg', // The Revenant
-    '/cezWGskPY5x7GaglTTRN4Fugfb8.jpg', // Avengers Infinity War
-    '/1g0dhYtq4irTY1GPXvft6k4YLjm.jpg', // Toy Story
-    '/q719jXXEzOoYaps6babgKnONONX.jpg', // Back to the Future
-    '/uXDfjJbdP4ijW5hWSBrPrlKpxab.jpg', // Jurassic Park
-    '/oYuLEt3zVCKq57qu2F8dT7NIa6f.jpg', // The Shining
-    '/5KCVkau1HEl7ZzSPHnqh9N0B9Wd.jpg', // No Country for Old Men
-    '/iiZZdoQBEYBv6id8su7ImL0oCbD.jpg', // Django Unchained
-    '/8N7fzTGSAcAMRk6hnNzGS4LOGq0.jpg', // Inglourious Basterds
-    '/eHuGQ10FUzK1mdOY69wF5pGgEf5.jpg', // The Social Network
-    '/pIkRyD18kl4FhoCAMsNkk4Ko9Ar.jpg', // Gone Girl
-    // ── SERIES ──
-    '/ggFHVNu6YYI5L9pCfOacjizRGt.jpg',  // Breaking Bad
-    '/1XS1oqL89opfnbLl8WnZY1O1uJx.jpg', // Game of Thrones
-    '/49WJfeN0moxb9IPfGn8AIqMGskD.jpg', // Stranger Things
-    '/ooBGRQBdbGzBxAVfExiO8r7kloA.jpg', // Big Bang Theory
-    '/f496cm9enuEsZkSPzCwnTESEK5s.jpg', // Friends
-    '/7WUHnWGx5OO145IRxKdvFAa3f1X.jpg', // The Office
-    '/dsAJhCLYX1fiNRoiiOqHvwqPson.jpg', // Peaky Blinders
-    '/q8eejQcg1bAqImEV8jh2RtygENv.jpg', // The Boys
-    '/lJA2RCMfsWoskqlQhXPSLFQGXEJ.jpg', // House of the Dragon
-    '/6kbAMLteGO8yyewYau6bJ683sw7.jpg', // Suits
-    '/f5uji7eTqMMqiCnW5GiCbAMEbST.jpg', // The Simpsons
-    '/lmZFxXgJE3vgrciwuDib0N8CfQo.jpg', // Euphoria
-    '/jtnfNzqZwN4E32FGGxx1YZaBWWf.jpg', // The Walking Dead
-    '/hpU2cHC9tk90vdzKcBMgHKcMdCq.jpg', // Black Mirror
-    '/fZ8j6f8kMmzOdzp3oIWiGBHbPVr.jpg', // Narcos
-    '/2Rm3lMkuCCkNNFxcFDRYoGp9YSm.jpg', // Squid Game
-    '/etj8E2o0Bud0HkONVQPjyCkIvpv.jpg', // Wednesday
-    '/a38ViLNhiMJvBgaRlVpvZKRhrLX.jpg', // Better Call Saul
-    '/gNbdjDi1HamTCrfvM9JeA94bNi2.jpg', // Severance
-    '/3oPxkGZ19bHAfFRjJy1iKGNaFo3.jpg', // Chernobyl
-    '/rqeYMLryjcawh2JeRpCVUDXYM5b.jpg', // The Mandalorian
-    '/4EYPN5mVIhKLfxGruy7Dy41dTVn.jpg', // Succession
-    '/ztkUQFLlC19CCMYHW9o1zWhJRNq.jpg', // Dark
-    '/4EYPN5mVIhKLfxGruy7Dy41dTVn.jpg', // Ozark — use same slot
-    '/o7qi2v4uWaW7b150pj0VyexsZan.jpg', // The Crown
-    '/4XddcRDtnNjYmLRMGrpwMKMBTvp.jpg', // Cobra Kai
-    '/u3bZgnGQ9T01sWNhyveQz0wH0Qo.jpg', // The Witcher
-    '/9Baumh0NLGDe6o8pJG6y0pHFJNf.jpg', // Sex Education
-    '/dYxHLlFkzFDqkfC2XJMQ6VqiANR.jpg', // Money Heist
-    '/nOHMm8ZBUqQ8a3LGDFkUCbJGfbp.jpg', // The Last of Us
+    '/3bhkrj58Vtu7enYsLegHzr4YfSA.jpg',
+    '/d5iIlFn5s0ImszYzBPb8JPIfbXD.jpg',
+    '/lyQBXzOQSuE59IsHyhrp0qIiPAz.jpg',
+    '/sF1U4EUQS8YHUYjNl3pMGNIQyr0.jpg',
+    '/arw2vcBveWOVZr6pxd9XTd1TdQa.jpg',
+    '/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg',
+    '/qJ2tW6WMUDux911r6m7haRef0WH.jpg',
+    '/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg',
+    '/6FfCtAuVAW8XJjZ7eWeLibRLWTw.jpg',
+    '/56v2KjBlU4XaOv9rVYEQypROD7P.jpg',
+    '/2u7zbn8EudG6kLlBzUYqP8RyFU4.jpg',
+    '/rSPw7tgCH9c6NqICZef4kZjFOQ5.jpg',
+    '/k7eYdWvhYQyRQoU2TB2A2Xu2TfD.jpg',
+    '/zwtMEr1OzKpJqB1DGYZ5SPlMgHg.jpg',
+    '/oMeLQOko2oFGaFXKcFBDqZGwqFe.jpg',
+    '/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg',
+    '/9O7gLzmreU0nGkIB6K3BsJbzvNv.jpg',
+    '/8kSerJrhrJWKLk1LViesGcnrUPE.jpg',
+    '/6yFoLNQgFdVbA8TZMdfgVpszOla.jpg',
+    '/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg',
+    '/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg',
+    '/hek3koDUyRQk7FIhPXsa6mT2Zc3.jpg',
+    '/bvpOB7alGRPmSmEWVMFTvGMcGPJ.jpg',
+    '/AuGiPiGMYMkSosOJ9BaWBEBeOAP.jpg',
+    '/iVZ3JAcAjCHt9p0gjJob4bBMZFg.jpg',
+    '/bXMs7GIh2cHnzODiTZ8FUMPGQiQ.jpg',
+    '/vfrQk5IPloGg1v9Rzbh2Eg3VGyM.jpg',
+    '/or06FN3Dka5tukK1e9sl16pB3iy.jpg',
+    '/jRXYjXNq0Cs2TcJjLkki24MLp7u.jpg',
+    '/nkayOAUBUu4mMvyNf9iHyGQLRcA.jpg',
+    '/cezWGskPY5x7GaglTTRN4Fugfb8.jpg',
+    '/1g0dhYtq4irTY1GPXvft6k4YLjm.jpg',
+    '/q719jXXEzOoYaps6babgKnONONX.jpg',
+    '/uXDfjJbdP4ijW5hWSBrPrlKpxab.jpg',
+    '/oYuLEt3zVCKq57qu2F8dT7NIa6f.jpg',
+    '/5KCVkau1HEl7ZzSPHnqh9N0B9Wd.jpg',
+    '/iiZZdoQBEYBv6id8su7ImL0oCbD.jpg',
+    '/8N7fzTGSAcAMRk6hnNzGS4LOGq0.jpg',
+    '/eHuGQ10FUzK1mdOY69wF5pGgEf5.jpg',
+    '/pIkRyD18kl4FhoCAMsNkk4Ko9Ar.jpg',
+    '/ggFHVNu6YYI5L9pCfOacjizRGt.jpg',
+    '/1XS1oqL89opfnbLl8WnZY1O1uJx.jpg',
+    '/49WJfeN0moxb9IPfGn8AIqMGskD.jpg',
+    '/ooBGRQBdbGzBxAVfExiO8r7kloA.jpg',
+    '/f496cm9enuEsZkSPzCwnTESEK5s.jpg',
+    '/7WUHnWGx5OO145IRxKdvFAa3f1X.jpg',
+    '/dsAJhCLYX1fiNRoiiOqHvwqPson.jpg',
+    '/q8eejQcg1bAqImEV8jh2RtygENv.jpg',
+    '/lJA2RCMfsWoskqlQhXPSLFQGXEJ.jpg',
+    '/6kbAMLteGO8yyewYau6bJ683sw7.jpg',
+    '/f5uji7eTqMMqiCnW5GiCbAMEbST.jpg',
+    '/lmZFxXgJE3vgrciwuDib0N8CfQo.jpg',
+    '/jtnfNzqZwN4E32FGGxx1YZaBWWf.jpg',
+    '/hpU2cHC9tk90vdzKcBMgHKcMdCq.jpg',
+    '/fZ8j6f8kMmzOdzp3oIWiGBHbPVr.jpg',
+    '/2Rm3lMkuCCkNNFxcFDRYoGp9YSm.jpg',
+    '/etj8E2o0Bud0HkONVQPjyCkIvpv.jpg',
+    '/a38ViLNhiMJvBgaRlVpvZKRhrLX.jpg',
+    '/gNbdjDi1HamTCrfvM9JeA94bNi2.jpg',
+    '/3oPxkGZ19bHAfFRjJy1iKGNaFo3.jpg',
+    '/rqeYMLryjcawh2JeRpCVUDXYM5b.jpg',
+    '/4EYPN5mVIhKLfxGruy7Dy41dTVn.jpg',
+    '/ztkUQFLlC19CCMYHW9o1zWhJRNq.jpg',
+    '/4EYPN5mVIhKLfxGruy7Dy41dTVn.jpg',
+    '/o7qi2v4uWaW7b150pj0VyexsZan.jpg',
+    '/4XddcRDtnNjYmLRMGrpwMKMBTvp.jpg',
+    '/u3bZgnGQ9T01sWNhyveQz0wH0Qo.jpg',
+    '/9Baumh0NLGDe6o8pJG6y0pHFJNf.jpg',
+    '/dYxHLlFkzFDqkfC2XJMQ6VqiANR.jpg',
+    '/nOHMm8ZBUqQ8a3LGDFkUCbJGfbp.jpg',
   ];
 
   function shuffle(arr){
@@ -3713,105 +3433,97 @@ function saveNames(){if(window.currentFixtureMatch && currentFixtureMatch()?.act
     return arr;
   }
 
-  // ── FALLBACK POOL ── paths adicionales de TMDB para reemplazar posters rotos
-  // Ninguno está en el array POSTERS de arriba. Se shufflean y se consumen en orden.
   const FALLBACK_EXTRA = [
-    '/pFlaoHTZeyNkG83vxsAJiGzfSsa.jpg', // The Dark Knight Rises
-    '/ngl2FKBlU4XaOv9rVYEQypROD7P.jpg', // Batman Begins
-    '/qJ2tW6WMUDux911r6m7haRef0WH.jpg', // Inception (diff size)
-    '/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg', // Inception
-    '/5qHNjhtjMD4YWH3UP0rm4tKwxCL.jpg', // The Prestige
-    '/yI6X2cCM5YPJtxMhUd3dPGqDAhw.jpg', // Memento
-    '/RYMX2wcKCBAr24UyPD7KE3gBsa.jpg',  // Dunkirk
-    '/wXqWR7dHncNDbM6MoFBEDKP8YTN.jpg', // Tenet
-    '/g3NHAnl3GRyIOYGVdStb32S5VTr.jpg', // Oppenheimer
-    '/vZloFAK7NmvMGKE7VkF5UHaz0I.jpg',  // Barbie
-    '/4m1Au3YkjqsxF8iwQy0fPYSxE68.jpg', // Top Gun Maverick
-    '/kSf9svfL2WrKeuK8W08xeR5lTn8.jpg', // Mission Impossible
-    '/edv5CZvWj09upnoGZ9ZQFP0iKxl.jpg', // Everything Everywhere
-    '/4GDy0PHSX6PuoMDLc7TCPJp4tGU.jpg', // CODA
-    '/rSPw7tgCH9c6NqICZef4kZjFOQ5.jpg', // American History X
-    '/6DrHO1jr3qVrViUO6s6kFiAGM7.jpg',  // A Beautiful Mind
-    '/hek3koDUyRQk7FIhPXsa6mT2Zc3.jpg', // Cast Away
-    '/39wmItIWsg5sZMyRUHLkWBcuVCM.jpg', // Catch Me If You Can
-    '/7cqKGQMAxsNSztIQieHCqT5l65A.jpg', // American Beauty
-    '/wuMc08IPKEatf9rnMNXvIDxqP4W.jpg', // There Will Be Blood
-    '/hBd6BpG4fHaMKjnPSA3XOUE4MvU.jpg', // 12 Years a Slave
-    '/TnOeov4w0sTtV2gqICqIxVi74V.jpg',  // Wolf of Wall Street
-    '/6WBeq4tPxkF0oGiCPOSTEHiEexc.jpg', // The Irishman
-    '/jQyGZlQhaWzGnIFRCCEnpRvDHsP.jpg', // 1917
-    '/iuFNMS8vlodyh5hvHvc1LZ9Cn4.jpg',  // Killers of the Flower Moon
-    '/AmR3JfHFQNJsxEL19HhGGpBOiSM.jpg', // Poor Things
-    '/loRmRzQXZeqG78TqZENbiOwjTx.jpg',  // Arrival
-    '/8rhMNMbBnMuMGH1QkKiyvIEUJRm.jpg', // Her (2013)
-    '/cRTctVlRhDGEXVMopjIHUBQYDa7.jpg', // Hereditary
-    '/AiAm0EtDvyGqBqBiKzNBnFTMkOC.jpg', // Get Out
-    '/g7T6kLsThMUdXU3bJJvNXGQWilN.jpg', // Us (Jordan Peele)
-    '/qBufCEHSKDKLhIE6YUdvrBLRkrO.jpg', // Midsommar
-    '/dW5U5yrIIPmMjRThR9KT2xH6nTz.jpg', // The Lighthouse
-    '/mQHdELkBCqcUmFzuWqYbnvkfBun.jpg', // Doctor Sleep
-    '/rXsh4MI6uyVgZBSSzXCfitJnVPy.jpg', // Once Upon a Time in Hollywood
-    '/rncAdHER7EKHHZ5hHhJHVoFmFzS.jpg', // Ford v Ferrari
-    '/99VDSddBMNNFPyV98JsFYEQf9eA.jpg', // The Father (2020)
-    '/sv1xJUazXoQuIDtiQesLqZSqJVY.jpg', // Green Book
-    '/f22pbFGdV7UJGLzuPSQqHfhwxlE.jpg', // Bohemian Rhapsody
-    '/xvk6yrfAFVm9kCFHiDOOTH0jMDU.jpg', // Rocketman
-    '/AiGXHBGCjkEDlBxVTpZnv3KDAS.jpg',  // Elvis (2022)
-    '/2CAL2433ZeIihfX1Hb2139CX0pW.jpg', // Spencer
-    '/vhNPlILiEIALBGslGh9HyFwJEze.jpg', // The Favourite
-    '/e1mjopzAS2KNsvpbpahQ1a6SkSn.jpg', // Marriage Story
-    '/3eCl7WoHGOAScV8nVGSrkBgAJyM.jpg', // Uncut Gems
-    '/kJlVJLSofKyB3DgOmGYwh6lBTHN.jpg', // The Menu
-    '/5jdLnvALRCiI3rp5lABUMFVOHKG.jpg', // Glass Onion
-    '/A3ZbZsmsvNGdprRi2lKgGEeVLEH.jpg', // Knives Out
-    '/vZloFAK7NmvMGKE7VkF5UHaz0I.jpg',  // Saltburn
-    '/wo2hJpn04vbtmh0LKG342gyDuca.jpg', // Priscilla
-    // SERIES adicionales
-    '/pCkEjbNpxSaqJKDHByxlh88TKZO.jpg', // The Sopranos
-    '/2Tptpcq37YORK4MiFBqxVnFJloW.jpg', // The Wire
-    '/mXpMEoV6pBXkEFiXY1YrT5JrSMq.jpg', // Mad Men
-    '/9GrBFcONfEqtsBLgfSfGSrJhJnO.jpg', // Lost
-    '/yDHYTfA3R0jFYba16jBB1ef8oIt.jpg', // Breaking Bad (alt poster)
-    '/tuVMTGPbsMnAbNUbfFhkRSYhjFI.jpg', // Westworld
-    '/v3hAEHN9NeKMJCyf8hQHAFwDsJw.jpg', // True Detective
-    '/hbhFnRzzg6ZDPfZhLcCGcLKAIkq.jpg', // Mindhunter
-    '/cVi5gKcBhBqAKOcl8qTCMCHpaob.jpg', // Dark (alt)
-    '/lOz3RXExBLG2Th3WJniW3g2ZSVG.jpg', // Squid Game alt
-    '/9l1eZiJHmhr5jIlthMdJN5WYoff.jpg', // Arcane
-    '/uKvVjHNqB5VmOrdxqAt2F7J78ED.jpg', // The Bear
-    '/2fjsNXaHpAhTAqUEU1r1DKUABDQ.jpg', // Barry (HBO)
-    '/uKvVjHNqB5VmOrdxqAt2F7J78ED.jpg', // Abbott Elementary
-    '/fmDjwPGCkSFbhBCgSETrURFxJaB.jpg', // White Lotus
-    '/fVa0YpkQ0RJWOkb8A8f8UNJdHOT.jpg', // Andor
-    '/jWXrQstj7p3Wl5MfYWY6IHqRpDb.jpg', // The Last of Us alt
-    '/jtnfNzqZwN4E32FGGxx1YZaBWWf.jpg', // The Penguin
-    '/8Xs20y8gFR0W9u8Yy9NKdpZtSu7.jpg', // Shogun (2024)
-    '/4EYPN5mVIhKLfxGruy7Dy41dTVn.jpg', // The Diplomat
-    '/9l1eZiJHmhr5jIlthMdJN5WYoff.jpg', // Industry (HBO)
-    '/dDlEmu3EZ0P1jh3HZSqOW2AQpNi.jpg', // Fallout (Amazon)
-    '/A3ZbZsmsvNGdprRi2lKgGEeVLEH.jpg', // Silo
-    '/bvpOB7alGRPmSmEWVMFTvGMcGPJ.jpg', // Yellowstone
-    '/v8FK2GHEh9LMBxBqKP5TckmEyTH.jpg', // Tulsa King
-    '/wD4oLEBaXe6NGWS3b6IUUuWiBlg.jpg', // Avatar alt
-    '/5s7McBklDmKqSIBRCFGFvKnLCia.jpg', // Spider-Man: No Way Home
-    '/1g0dhYtq4irTY1GPXvft6k4YLjm.jpg', // Toy Story 2
-    '/kave2nOH0jOBBOGEOBMjp4zLsOe.jpg', // Finding Nemo alt
-    '/hek3koDUyRQk7FIhPXsa6mT2Zc3.jpg', // WALL-E
-    '/qdIMHd4sEoerson72NMsMnOcLxp.jpg',  // Up
-    '/9Baumh0NLGDe6o8pJG6y0pHFJNf.jpg', // Coco
-    '/6Wdl9N6dL0Hi5T4thkQnErbbOLQ.jpg', // Soul (Pixar)
-    '/qbkAqmmEIZfrCO8ZQAuIuV5hRnD.jpg', // Turning Red
-    '/rcvGDaXkJ5BxEjDhWG9DwGSZuFi.jpg', // Encanto
-    '/h3jYanWMEJq6JJsCopyx6DldGJO.jpg', // Moana
+    '/pFlaoHTZeyNkG83vxsAJiGzfSsa.jpg',
+    '/ngl2FKBlU4XaOv9rVYEQypROD7P.jpg',
+    '/qJ2tW6WMUDux911r6m7haRef0WH.jpg',
+    '/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg',
+    '/5qHNjhtjMD4YWH3UP0rm4tKwxCL.jpg',
+    '/yI6X2cCM5YPJtxMhUd3dPGqDAhw.jpg',
+    '/RYMX2wcKCBAr24UyPD7KE3gBsa.jpg',
+    '/wXqWR7dHncNDbM6MoFBEDKP8YTN.jpg',
+    '/g3NHAnl3GRyIOYGVdStb32S5VTr.jpg',
+    '/vZloFAK7NmvMGKE7VkF5UHaz0I.jpg',
+    '/4m1Au3YkjqsxF8iwQy0fPYSxE68.jpg',
+    '/kSf9svfL2WrKeuK8W08xeR5lTn8.jpg',
+    '/edv5CZvWj09upnoGZ9ZQFP0iKxl.jpg',
+    '/4GDy0PHSX6PuoMDLc7TCPJp4tGU.jpg',
+    '/rSPw7tgCH9c6NqICZef4kZjFOQ5.jpg',
+    '/6DrHO1jr3qVrViUO6s6kFiAGM7.jpg',
+    '/hek3koDUyRQk7FIhPXsa6mT2Zc3.jpg',
+    '/39wmItIWsg5sZMyRUHLkWBcuVCM.jpg',
+    '/7cqKGQMAxsNSztIQieHCqT5l65A.jpg',
+    '/wuMc08IPKEatf9rnMNXvIDxqP4W.jpg',
+    '/hBd6BpG4fHaMKjnPSA3XOUE4MvU.jpg',
+    '/TnOeov4w0sTtV2gqICqIxVi74V.jpg',
+    '/6WBeq4tPxkF0oGiCPOSTEHiEexc.jpg',
+    '/jQyGZlQhaWzGnIFRCCEnpRvDHsP.jpg',
+    '/iuFNMS8vlodyh5hvHvc1LZ9Cn4.jpg',
+    '/AmR3JfHFQNJsxEL19HhGGpBOiSM.jpg',
+    '/loRmRzQXZeqG78TqZENbiOwjTx.jpg',
+    '/8rhMNMbBnMuMGH1QkKiyvIEUJRm.jpg',
+    '/cRTctVlRhDGEXVMopjIHUBQYDa7.jpg',
+    '/AiAm0EtDvyGqBqBiKzNBnFTMkOC.jpg',
+    '/g7T6kLsThMUdXU3bJJvNXGQWilN.jpg',
+    '/qBufCEHSKDKLhIE6YUdvrBLRkrO.jpg',
+    '/dW5U5yrIIPmMjRThR9KT2xH6nTz.jpg',
+    '/mQHdELkBCqcUmFzuWqYbnvkfBun.jpg',
+    '/rXsh4MI6uyVgZBSSzXCfitJnVPy.jpg',
+    '/rncAdHER7EKHHZ5hHhJHVoFmFzS.jpg',
+    '/99VDSddBMNNFPyV98JsFYEQf9eA.jpg',
+    '/sv1xJUazXoQuIDtiQesLqZSqJVY.jpg',
+    '/f22pbFGdV7UJGLzuPSQqHfhwxlE.jpg',
+    '/xvk6yrfAFVm9kCFHiDOOTH0jMDU.jpg',
+    '/AiGXHBGCjkEDlBxVTpZnv3KDAS.jpg',
+    '/2CAL2433ZeIihfX1Hb2139CX0pW.jpg',
+    '/vhNPlILiEIALBGslGh9HyFwJEze.jpg',
+    '/e1mjopzAS2KNsvpbpahQ1a6SkSn.jpg',
+    '/3eCl7WoHGOAScV8nVGSrkBgAJyM.jpg',
+    '/kJlVJLSofKyB3DgOmGYwh6lBTHN.jpg',
+    '/5jdLnvALRCiI3rp5lABUMFVOHKG.jpg',
+    '/A3ZbZsmsvNGdprRi2lKgGEeVLEH.jpg',
+    '/vZloFAK7NmvMGKE7VkF5UHaz0I.jpg',
+    '/wo2hJpn04vbtmh0LKG342gyDuca.jpg',
+    '/pCkEjbNpxSaqJKDHByxlh88TKZO.jpg',
+    '/2Tptpcq37YORK4MiFBqxVnFJloW.jpg',
+    '/mXpMEoV6pBXkEFiXY1YrT5JrSMq.jpg',
+    '/9GrBFcONfEqtsBLgfSfGSrJhJnO.jpg',
+    '/yDHYTfA3R0jFYba16jBB1ef8oIt.jpg',
+    '/tuVMTGPbsMnAbNUbfFhkRSYhjFI.jpg',
+    '/v3hAEHN9NeKMJCyf8hQHAFwDsJw.jpg',
+    '/hbhFnRzzg6ZDPfZhLcCGcLKAIkq.jpg',
+    '/cVi5gKcBhBqAKOcl8qTCMCHpaob.jpg',
+    '/lOz3RXExBLG2Th3WJniW3g2ZSVG.jpg',
+    '/9l1eZiJHmhr5jIlthMdJN5WYoff.jpg',
+    '/uKvVjHNqB5VmOrdxqAt2F7J78ED.jpg',
+    '/2fjsNXaHpAhTAqUEU1r1DKUABDQ.jpg',
+    '/uKvVjHNqB5VmOrdxqAt2F7J78ED.jpg',
+    '/fmDjwPGCkSFbhBCgSETrURFxJaB.jpg',
+    '/fVa0YpkQ0RJWOkb8A8f8UNJdHOT.jpg',
+    '/jWXrQstj7p3Wl5MfYWY6IHqRpDb.jpg',
+    '/jtnfNzqZwN4E32FGGxx1YZaBWWf.jpg',
+    '/8Xs20y8gFR0W9u8Yy9NKdpZtSu7.jpg',
+    '/4EYPN5mVIhKLfxGruy7Dy41dTVn.jpg',
+    '/9l1eZiJHmhr5jIlthMdJN5WYoff.jpg',
+    '/dDlEmu3EZ0P1jh3HZSqOW2AQpNi.jpg',
+    '/A3ZbZsmsvNGdprRi2lKgGEeVLEH.jpg',
+    '/bvpOB7alGRPmSmEWVMFTvGMcGPJ.jpg',
+    '/v8FK2GHEh9LMBxBqKP5TckmEyTH.jpg',
+    '/wD4oLEBaXe6NGWS3b6IUUuWiBlg.jpg',
+    '/5s7McBklDmKqSIBRCFGFvKnLCia.jpg',
+    '/1g0dhYtq4irTY1GPXvft6k4YLjm.jpg',
+    '/kave2nOH0jOBBOGEOBMjp4zLsOe.jpg',
+    '/hek3koDUyRQk7FIhPXsa6mT2Zc3.jpg',
+    '/qdIMHd4sEoerson72NMsMnOcLxp.jpg',
+    '/9Baumh0NLGDe6o8pJG6y0pHFJNf.jpg',
+    '/6Wdl9N6dL0Hi5T4thkQnErbbOLQ.jpg',
+    '/qbkAqmmEIZfrCO8ZQAuIuV5hRnD.jpg',
+    '/rcvGDaXkJ5BxEjDhWG9DwGSZuFi.jpg',
+    '/h3jYanWMEJq6JJsCopyx6DldGJO.jpg',
   ];
   const fallbackPool = shuffle([...FALLBACK_EXTRA, ...POSTERS]);
   let fallbackIdx = 0;
 
-  // ── Auto-reparación del mosaico ───────────────────────────────────
-  // Antes, si una URL fallaba se ocultaba la imagen y quedaba un hueco vacío
-  // de 150px en la columna. Ahora llevamos registro de los pósters que sí
-  // cargaron y reemplazamos al vuelo cualquiera que falle, así el mosaico
-  // queda siempre completo y sin demorar la aparición del fondo.
   const workingPosters = [];
   let workingIdx = 0;
 
@@ -3837,11 +3549,9 @@ function saveNames(){if(window.currentFixtureMatch && currentFixtureMatch()?.act
 
     const cols = Math.ceil(screenW / (POSTER_W + GAP)) + 1;
 
-    // Each column has enough posters to fill 3× screen height — seamless loop
-    // We scroll through the first half and reset; second half is identical copy
     const visibleRows = Math.ceil(screenH / STEP) + 2;
-    const halfRows = visibleRows + 2; // one full screen worth + buffer
-    const postersPerCol = halfRows * 2; // double: scroll first half, loop back
+    const halfRows = visibleRows + 2;
+    const postersPerCol = halfRows * 2;
 
     const pool = shuffle([...POSTERS]);
     let poolIdx = 0;
@@ -3859,31 +3569,26 @@ function saveNames(){if(window.currentFixtureMatch && currentFixtureMatch()?.act
       col.style.left = x + 'px';
       col.style.width = POSTER_W + 'px';
 
-      // Collect this column's unique posters (half the total)
       const colPosters = [];
       for(let r = 0; r < halfRows; r++){
         colPosters.push(pool[poolIdx % pool.length]);
         poolIdx++;
       }
 
-      // Build DOM: two identical halves back to back for seamless loop
       for(let half = 0; half < 2; half++){
         for(let r = 0; r < halfRows; r++){
           const img = document.createElement('img');
           img.className = 'carousel-poster';
           img.style.height = POSTER_H + 'px';
           img.decoding = 'async';
-          // Si aun así alguna fallara, se muestra la baldosa de relleno en vez
-          // de ocultarse: el mosaico nunca queda con un agujero.
           img.dataset.tries = '0';
           img.onerror = function(){
             const tries = parseInt(this.dataset.tries || '0', 10);
             const alt = tries < 4 ? pickWorking() : null;
             if(alt){
               this.dataset.tries = String(tries + 1);
-              this.src = BASE + alt;   // se reemplaza por uno que sí carga
+              this.src = BASE + alt;
             } else {
-              // Último recurso: baldosa tenue, nunca un hueco vacío
               this.onerror = null;
               this.removeAttribute('src');
               this.classList.add('is-blank', 'loaded');
@@ -3902,13 +3607,12 @@ function saveNames(){if(window.currentFixtureMatch && currentFixtureMatch()?.act
         }
       }
 
-      const loopH = halfRows * STEP; // distance of one full loop cycle
+      const loopH = halfRows * STEP;
 
-      // Stagger start so columns aren't all in sync
       const stagger = -(Math.random() * loopH);
       const startY = dir === 1
-        ? stagger                    // going down: start somewhere mid-loop
-        : stagger - loopH;          // going up: mirror
+        ? stagger
+        : stagger - loopH;
 
       col.style.transform = `translateY(${startY}px)`;
       bg.appendChild(col);
@@ -3926,8 +3630,6 @@ function saveNames(){if(window.currentFixtureMatch && currentFixtureMatch()?.act
         const d = colData[c];
         d.y += d.dir * d.speed * dt * 0.05;
 
-        // Seamless loop: once we've scrolled one full loopH, reset by loopH
-        // This works because content[0..loopH] === content[loopH..2*loopH]
         if(d.dir === 1 && d.y >= 0){
           d.y -= d.loopH;
         } else if(d.dir === -1 && d.y <= -d.loopH){
@@ -3949,10 +3651,6 @@ function saveNames(){if(window.currentFixtureMatch && currentFixtureMatch()?.act
   }, 100);
 })();
 
-// ── REACCIONES DE LOS INVITADOS ──────────────────────────────────────
-// Los emojis que mandan desde el celular suben flotando por la pantalla.
-// Cada toque lanza varias copias con retardo, para que se note aunque
-// alguien lo apriete una sola vez.
 (function(){
   var _reactSeen = {};
   var _reactReady = false;
@@ -3965,7 +3663,6 @@ function saveNames(){if(window.currentFixtureMatch && currentFixtureMatch()?.act
       cont.className = 'react-layer';
       document.body.appendChild(cont);
     }
-    // 5 o 6 copias escalonadas por cada toque
     var copias = 5 + Math.floor(Math.random()*2);
     for(var i=0;i<copias;i++){
       (function(k){
@@ -3973,13 +3670,10 @@ function saveNames(){if(window.currentFixtureMatch && currentFixtureMatch()?.act
           var el = document.createElement('div');
           el.className = 'react-float';
           el.textContent = emoji;
-          // cada copia sale de un punto distinto y con tamaño distinto
           el.style.left = (6 + Math.random()*26) + '%';
           el.style.fontSize = (26 + Math.random()*22) + 'px';
           el.style.setProperty('--drift', ((Math.random()-0.5)*140).toFixed(0) + 'px');
           el.style.setProperty('--dur', (2.6 + Math.random()*1.5).toFixed(2) + 's');
-          // Sin etiqueta de autor: en los juegos por equipo mostraba
-          // "Equipo 1" y ensuciaba; el emoji solo se lee mejor.
           cont.appendChild(el);
           setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 4600);
         }, k * (90 + Math.random()*130));
@@ -3987,14 +3681,10 @@ function saveNames(){if(window.currentFixtureMatch && currentFixtureMatch()?.act
     }
   }
 
-  // initFirebase() puede haber corrido antes de que este módulo se definiera:
-  // en ese caso la llamada quedaba en la nada. Reintentamos al final.
   window.__reactionsPendiente = true;
 
   window.initReactions = function(){
     if(typeof fbDb === 'undefined' || !fbDb) return;
-    // Solo en la pantalla de participantes (la que va al TV). En la del
-    // conductor los emojis tapan los controles y no aportan.
     if(typeof MODE !== 'undefined' && MODE !== 'participant') return;
     try{
       var ref = fbDb.ref('velada/reactions').limitToLast(12);
@@ -4002,13 +3692,10 @@ function saveNames(){if(window.currentFixtureMatch && currentFixtureMatch()?.act
         var v = snap.val(); if(!v || !v.e) return;
         if(_reactSeen[snap.key]) return;
         _reactSeen[snap.key] = 1;
-        // Al abrir la pantalla ignoramos lo viejo: solo mostramos lo nuevo
         if(!_reactReady) return;
         floatReact(v.e, v.by);
       });
-      // Damos un instante para que entre el historial antes de empezar a mostrar
       setTimeout(function(){ _reactReady = true; }, 1200);
-      // Limpieza: no dejamos crecer la lista toda la noche
       setInterval(function(){
         try{
           fbDb.ref('velada/reactions').once('value', function(s){
@@ -4025,16 +3712,10 @@ function saveNames(){if(window.currentFixtureMatch && currentFixtureMatch()?.act
 })();
 
 
-// ── BARRA: SE APARTA SOLA CUANDO HAY UN OVERLAY ──────────────────────
-// La barra está en z-index 9990 y quedaba por encima de las pantallas de
-// ganador, los reveals y los emojis flotantes, cortando el momento.
-// En vez de retocar el z-index de cada overlay, la barra se esconde mientras
-// haya algo a pantalla completa visible y vuelve cuando se cierra.
 (function(){
   var body = document.body;
   if(!body) return;
 
-  // Un overlay = elemento fijo que cubre (casi) toda la pantalla y está visible
   function hayOverlay(){
     var els = document.querySelectorAll('div,section,canvas');
     for(var i=0;i<els.length;i++){
@@ -4043,14 +3724,13 @@ function saveNames(){if(window.currentFixtureMatch && currentFixtureMatch()?.act
          el.classList.contains('velada-bar-title') ||
          el.classList.contains('velada-bar-dot') ||
          el.classList.contains('vb-peek') ||
-         el.classList.contains('react-layer')) continue;   // capa transparente
+         el.classList.contains('react-layer')) continue;
       var cs = getComputedStyle(el);
       if(cs.position !== 'fixed') continue;
       if(cs.display === 'none' || cs.visibility === 'hidden') continue;
       if(parseFloat(cs.opacity) < 0.15) continue;
       var z = parseInt(cs.zIndex, 10);
-      if(isNaN(z) || z < 40) continue;            // fondos animados: no cuentan
-      // Una capa sin fondo propio (confetti, emojis) no tapa nada: no cuenta
+      if(isNaN(z) || z < 40) continue;
       var bg = cs.backgroundColor || '';
       var transparente = bg === 'transparent' || bg === 'rgba(0, 0, 0, 0)';
       if(transparente && !cs.backdropFilter && cs.backdropFilter !== undefined) {
@@ -4065,7 +3745,7 @@ function saveNames(){if(window.currentFixtureMatch && currentFixtureMatch()?.act
 
   var ultimo = null;
   function revisar(){
-    if(body.classList.contains('vb-clean')) return;   // el modo limpio manda
+    if(body.classList.contains('vb-clean')) return;
     var v = hayOverlay();
     if(v !== ultimo){
       ultimo = v;
@@ -4073,7 +3753,6 @@ function saveNames(){if(window.currentFixtureMatch && currentFixtureMatch()?.act
     }
   }
 
-  // Revisamos ante cualquier cambio del DOM y también por si algo cambia solo
   try{
     new MutationObserver(revisar).observe(document.documentElement, {
       attributes:true, childList:true, subtree:true,
@@ -4083,9 +3762,6 @@ function saveNames(){if(window.currentFixtureMatch && currentFixtureMatch()?.act
   setInterval(revisar, 700);
   setTimeout(revisar, 300);
 
-  // ── MODO LIMPIO ──────────────────────────────────────────────────
-  // Para cuando se proyecta: un toque en la barra la esconde del todo.
-  // Queda una pestañita arriba al centro para traerla de vuelta.
   var peek = document.createElement('div');
   peek.className = 'vb-peek';
   peek.title = 'Mostrar la barra';
@@ -4103,7 +3779,6 @@ function saveNames(){if(window.currentFixtureMatch && currentFixtureMatch()?.act
     barra.style.cursor = 'pointer';
     barra.title = 'Tocá para ocultar la barra (modo proyección)';
     barra.addEventListener('click', function(e){
-      // Que no se dispare al tocar el botón de volver
       if(e.target.closest('.hub-link')) return;
       limpio(true);
     });
@@ -4111,9 +3786,6 @@ function saveNames(){if(window.currentFixtureMatch && currentFixtureMatch()?.act
   try{ if(localStorage.getItem('ndj_vb_clean') === '1') limpio(true); }catch(e){}
 })();
 
-// ── ESTADO DE CONEXIÓN CON TRES NIVELES ──────────────────────────────
-// Antes era verde o rojo: un parpadeo de red pintaba todo de rojo y asustaba.
-// Ahora hay un ámbar intermedio mientras intenta reconectar.
 window.veladaConn = function(estado){
   var d = document.getElementById('velada-conn-dot');
   if(!d) return;
@@ -4124,11 +3796,8 @@ window.veladaConn = function(estado){
 };
 
 
-// Arranque propio de las reacciones: initFirebase() suele correr antes de que
-// este bloque exista, así que su llamada quedaba en la nada y los emojis nunca
-// aparecían. Reintentamos hasta que la conexión y el modo estén listos.
 (function esperarReacciones(intentos){
-  if(intentos > 40) return;                        // ~20 s y abandonamos
+  if(intentos > 40) return;
   var hayDb   = (typeof fbDb !== 'undefined') && fbDb;
   var hayModo = (typeof MODE === 'undefined') || (MODE !== null);
   if(hayDb && hayModo){
@@ -4145,9 +3814,6 @@ BuzzerAutoLive.watchReset('movies',()=>fbDb,()=>{
 
 </script>
 <script>
-// ── Pantalla siempre encendida ─────────────────────────────────────────
-// Evita que el celular (o la notebook del TV) apague la pantalla mientras
-// la página está abierta. Si el navegador no lo soporta, no pasa nada.
 (function mantenerPantallaEncendida() {
   if (!('wakeLock' in navigator)) return;
   let lock = null;
@@ -4160,12 +3826,10 @@ BuzzerAutoLive.watchReset('movies',()=>fbDb,()=>{
   }
   pedir();
   document.addEventListener('visibilitychange', pedir);
-  // Algunos navegadores (Safari) solo lo dan después de un toque
   ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, pedir, { passive: true }));
 })();
 </script>
 <script>
-/* Sonidos unificados: delegan en velada-sfx.js (respetan el silencio propio de cada juego) */
 (function(){
 if(!window.VeladaSFX) return;
 var V=window.VeladaSFX;

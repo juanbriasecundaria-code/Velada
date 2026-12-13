@@ -1,6 +1,3 @@
-// Simula N celulares (+ un conductor) tocando el buzzer de ¿Quién lo dijo? con el código REAL de una carpeta
-// (el original o el modificado). Firebase simulado: latencia por celular, caché local con overlay de escrituras
-// propias pendientes, ServerValue.TIMESTAMP resuelto por el servidor, transacciones con reintento, timers virtuales.
 const fs = require('fs'), vm = require('vm');
 
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
@@ -13,20 +10,14 @@ function load(dir) {
   return {
     turns: read('qld-turns.js'),
     fair: fs.existsSync(dir + '/buzz-fair.js') ? read('buzz-fair.js') : null,
-    apply: extract(index, 'function applyGroupBuzz(', '// ── BUZZER LISTENER'),
-    dobuzz: extract(index, 'let _legacyBuzzPending=false;', '// ── SPLASH'),
+    apply: extract(index, 'function applyGroupBuzz(', 'let _autoAck = null;'),
+    dobuzz: extract(index, 'let _legacyBuzzPending=false;', 'function dismissSplash(){'),
   };
 }
 
 const resolve = (v, t) => { if (v && typeof v === 'object') { if (v['.sv'] === 'timestamp') return t; const o = Array.isArray(v) ? [] : {}; for (const k in v) o[k] = resolve(v[k], t); return o; } return v; };
 function setPath(root, path, val) { if (!path.length) return val; root = root && typeof root === 'object' ? root : {}; const [h, ...t] = path; root[h] = setPath(root[h], t, val); return root; }
 
-/**
- * players: [{name, up, down, jitter, react, err}]   (ms; err = error del reloj estimado vs servidor)
- * opts.mode: 'local' (la persona toca al ver abrirse SU pantalla) | 'anticipate' (toca siguiendo el 3-2-1)
- * opts.hostRtt: demora del conductor en escribir "open" después del GO
- * opts.noTapperWatch: los celulares no colaboran cerrando la ventana (prueba del respaldo del conductor)
- */
 function runRound(code, players, opts = {}) {
   const { mode = 'local', seed = 1, hostRtt = 80 } = opts;
   const r = rng(seed);
@@ -102,12 +93,12 @@ function runRound(code, players, opts = {}) {
     vm.runInContext(code.turns, ctx); if (code.fair) vm.runInContext(code.fair, ctx);
     vm.runInContext(code.apply, ctx); vm.runInContext(code.dobuzz, ctx);
     c.ctx = ctx; c.st = st;
-    c.ref.on('value', snap => ctx.applyGroupBuzz(snap.val() || {}, button, st));          // = bzListener de startBuzzListener
-    if (code.fair && !opts.noTapperWatch) ctx.BuzzFair.watch(c.ref, { now: ctx.nowServer }); // = primera línea de startBuzzListener
+    c.ref.on('value', snap => ctx.applyGroupBuzz(snap.val() || {}, button, st));
+    if (code.fair && !opts.noTapperWatch) ctx.BuzzFair.watch(c.ref, { now: ctx.nowServer });
     clients.push(c);
   });
   let host = null;
-  if (code.fair) {   // conductor: respaldo que también cierra la ventana (qld-timer.js hace BuzzFair.watch)
+  if (code.fair) {
     host = makeClient({ name: '__host__', up: 20, down: 20, jitter: 2, err: 0 }, true);
     const M = Object.create(Math); M.random = r;
     const ctx = { console, JSON, Math: M, Date: { now: () => T }, setTimeout: (fn, ms) => at(T + Math.max(0, ms), fn), clearTimeout: e => { if (e) e.dead = true; }, firebase: { database: { ServerValue: { TIMESTAMP: SV } } } };
@@ -116,7 +107,6 @@ function runRound(code, players, opts = {}) {
     clients.push(host);
   }
 
-  // Conductor: abre el buzzer con cuenta regresiva de 3 s (countdownStart lo resuelve el servidor) y luego escribe "open".
   server.data = { fixture, state: 'countdown', queue: [], turn: 0, winner: null, turnStartedAt: null, turnMs: 30000, countdownStart: 0, countdownMs: 3000 };
   const GO = 3000;
   broadcast(null);

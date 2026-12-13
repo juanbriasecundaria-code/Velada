@@ -15,12 +15,11 @@ function el(){return {innerHTML:'',textContent:'',style:{},classList:{add(){},re
  vm.runInContext(extract(a,'function normBankItem(', 'const SK_BANK'),c);vm.runInContext(extract(a,'function loadBank()', 'function loadState()'),c);
  c.loadBank();assert.equal(c.bank.length,0);assert(!a.includes('const DEFAULT_BANK'));assert(!a.includes('const FM_BANK'));assert(a.includes('shuffle(activeBank())'));
  c.FileReader=class{readAsText(file){this.result=file.text;this.onload();}};
- vm.runInContext(extract(a,'function importBankFile(', '// ── SPLASH'),c);
+ vm.runInContext(extract(a,'function importBankFile(', 'function dismissSplash() {'),c);
  const imported=[{q:'Mi pregunta JSON',cat:'Propias',a:[['Uno',60],['Dos',40]]}];c.importBankFile({target:{files:[{text:JSON.stringify(imported)}],value:'x'}});assert.equal(c.bank.length,1);assert.equal(c.bank[0].cat,'Propias');c.bank=[];c.loadBank();assert.equal(c.bank[0].q,'Mi pregunta JSON');
  vm.runInContext(extract(a,'function gmAdjustScore(', 'function gmRender()'),c);c.gmAdjustScore(2,1);assert.equal(c.gm.scores[2],1);assert.equal(c.score.c,1);
  vm.runInContext(extract(a,'function gmPlacePts(', 'function gmOpenFinal()'),c);vm.runInContext('_gmOrder=[2,0,1]',c);
- vm.runInContext(read('team-maps.js'),c);let result;c.fbDb={ref:()=>({set:async data=>{result=data;}})};vm.runInContext(extract(a,'async function gmConfirmFinal()', '// ── INICIAR RONDA'),c);await c.gmConfirmFinal();assert.equal(c.FirebaseTeamMaps.fromWire(result).byGroup['C / Cami'],3);assert(!Object.keys(result.byGroup).some(k=>k.includes('/')));assert.equal(result.teams.length,3);
- // Fotos desde el mismo proyecto y documento que ¿Quién lo dijo?.
+ vm.runInContext(read('team-maps.js'),c);let result;c.fbDb={ref:()=>({set:async data=>{result=data;}})};vm.runInContext(extract(a,'async function gmConfirmFinal()', 'let _pendingRoundPick = null;'),c);await c.gmConfirmFinal();assert.equal(c.FirebaseTeamMaps.fromWire(result).byGroup['C / Cami'],3);assert(!Object.keys(result.byGroup).some(k=>k.includes('/')));assert.equal(result.teams.length,3);
  let project,documentPath;const photos=ctx({console,firebase:{firestore(){},app(){throw Error('Sin app');},initializeApp:(cfg,name)=>{project=cfg.projectId;assert.equal(name,'photos');return {firestore:()=>({collection:collection=>({doc:doc=>({onSnapshot:fn=>{documentPath=collection+'/'+doc;fn({exists:true,data:()=>({data:JSON.stringify({Ana:'ana.jpg'})})});}})})})};}}});
  vm.runInContext(read('guess-teams.js'),photos);photos.GuessTeams.setRoster({f2:{teams:['Ana / Beto']}});photos.GuessTeams.bind({ref:()=>({on(){}})});assert.equal(project,'cumple-598e7');assert.equal(documentPath,'ndj/photos');assert(photos.GuessTeams.html({}).includes('ana.jpg'));
  console.log('OK: 15 segundos nuevos para 2.º y 3.º equipo, banco vacío sin defaults ni restauración, JSON persistente, puntaje y cierre del tercer grupo, fotos desde cumple/ndj/photos.');

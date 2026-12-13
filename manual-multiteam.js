@@ -1,9 +1,3 @@
-/* Partidas manuales de 3 o 4 equipos (por ahora solo Carrera de Mentes: es el único
-   juego cuya hoja/puntaje ya está generalizado para más de 2 equipos).
-   No toca el fixture automático ni sus resultados: usa Firebase (velada/carrera)
-   para activar el cruce en los celulares, y state.adjust.f2 (el mismo mecanismo de
-   ajustes manuales que ya existía) para sumar los puntos al ranking, con los MISMOS
-   valores de pts_win/pts_draw/pts_lose configurados para Carrera de Mentes. */
 (function(){
   'use strict';
   function esc(v){ return typeof commonEscape==='function' ? commonEscape(v) : String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -38,7 +32,6 @@
     else if (window.FasesExtra) { FasesExtra.render(); }
   }
 
-  // ── Elegir equipos (3 o 4) ──────────────────────────────────────────────
   window.openManualCarreraPicker = function(phase){
     phase = phase || 'f2';
     window._manualCarreraPhase = phase;
@@ -83,7 +76,6 @@
     } catch(e) { showToast('⚠️','No se pudo activar: '+e.message,false); }
   }
 
-  // ── Cargar resultado (coronas finales de cada equipo) ───────────────────
   window.openManualCarreraResultModal = function(matchId){
     const m = (state.manualMatches||[]).find(x=>x.id===matchId);
     if (!m) return;
@@ -143,7 +135,6 @@
     showToast('🗑️','Partida manual borrada',false);
   };
 
-  // Engancha el panel al render normal de Fase grupal, sin tocarlo.
   const _origRenderFase2 = window.renderFase2;
   if (typeof _origRenderFase2 === 'function') {
     window.renderFase2 = function(){

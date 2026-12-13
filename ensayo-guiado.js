@@ -1,4 +1,3 @@
-/* Ensayo real: observación de Firebase + confirmaciones humanas. No crea resultados. */
 (function () {
   'use strict';
   const files = {

@@ -171,7 +171,6 @@ button:disabled{opacity:.35;cursor:default}
 .persona span{color:var(--muted)}
 .note{color:var(--muted);font-size:.78rem;max-width:340px}
 
-/* ===== Estilo Biri Biri real: caja roja, cartas blancas, letra condensada ===== */
 :root{--cond:'Bebas Neue','Oswald','Arial Narrow',Impact,sans-serif;--kora:#b5121b;--kora-deep:#8e0c14;--fav:#1b6b2f;--con:#9b1c1c;--dep:#a86f00}
 input[type=checkbox]{width:auto;max-width:none;accent-color:#000}
 .screen.stage,.chooseWrap{background:var(--kora);color:#fff}
@@ -202,7 +201,6 @@ input[type=checkbox]{width:auto;max-width:none;accent-color:#000}
 .pack.on small{color:#555}.pack.on .nc{color:var(--kora)}
 .pack.on:after{content:"✓";position:absolute;top:8px;right:10px;font-weight:700;color:var(--fav)}
 .norep{display:flex;align-items:center;gap:8px;font-size:.88rem;max-width:380px;text-align:left;color:#fff;font-weight:600}
-/* carta */
 .burbuja{display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;font-family:var(--cond);color:var(--kora)}
 .burbuja b{width:34px;height:30px;border-radius:50% 50% 50% 8%;background:var(--kora);color:#fff;font-weight:400;font-size:1.15rem;display:flex;align-items:center;justify-content:center;line-height:1}
 .burbuja i{font-style:normal;font-size:.7rem;letter-spacing:.05em;text-transform:uppercase;font-family:-apple-system,Segoe UI,Roboto,sans-serif;font-weight:600}
@@ -261,25 +259,21 @@ const RETOS = [
 function depLeft(){ return DEP_MAX - Object.keys(depUsed).length; }
 function pickReto(){ return RETOS[Math.floor(Math.random()*RETOS.length)]; }
 function setVoteChoice(v){
-  // maneja el cupo de DEPENDE durante la primera votación
   if(v==='depende'){
     if(!depUsed[round]){ if(depLeft()<=0) return false; depUsed[round]=true; myReto = pickReto(); }
   } else if(depUsed[round]){ delete depUsed[round]; myReto = null; }
   myVote = v; return true;
 }
-// En el debate: si el que votó DEPENDE se pasa a un lado, recupera ese uso; si se queda (o vuelve), lo gasta
 function depDebate(v){
   if(phase!=='debate' || myLock!=='depende') return;
   if(v==='depende') depUsed[round] = true; else delete depUsed[round];
 }
-// ---------- Revelación dramática + unanimidad ----------
 const VLBL = {favor:'A FAVOR', contra:'EN CONTRA', depende:'DEPENDE'};
 let revealTimers = [], unanRound = 0, unanChoice = null, unanLeft = 0;
 function clearReveal(){
   revealTimers.forEach(clearTimeout); revealTimers = [];
   const o = document.getElementById('revealOv'); if(o) o.remove();
 }
-// Cuenta 3-2-1 y después pantalla completa del color de tu voto (o "¡Unanimidad!")
 function runReveal(vote, unan, done){
   clearReveal();
   const o = document.createElement('div'); o.id = 'revealOv'; o.className = 'revealOv';
@@ -312,7 +306,6 @@ function biriConfeti(host){
       ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.5);x.restore();}); requestAnimationFrame(t); })();
   }catch(e){}
 }
-// Si hubo unanimidad, el repartidor pasa solo a la siguiente carta
 function startUnanCountdown(r){
   let n = 4;
   const tick = ()=>{
@@ -326,8 +319,6 @@ function startUnanCountdown(r){
 let audioCtx = null;
 
 
-// ---------- Backend de salas (Firebase Realtime Database) ----------
-// Misma conexión Firebase que usa el HUB (index.html) y el resto de los juegos.
 const FIREBASE_CONFIG = {
   apiKey:"AIzaSyB37WkRQqBWVYkZ84AE2u17pAOs_9ZCgCg",
   authDomain:"guessmovie-905e2.firebaseapp.com",
@@ -368,7 +359,6 @@ function makeGame(db, code){
   const subs = [];
   let last = null;
   const sub = (ref, cb)=>{ const h = ref.on('value', cb); subs.push([ref, h]); };
-  // si se corta y vuelve la conexión, re-registrar presencia
   sub(db.ref('.info/connected'), s=>{
     if(s.val()===true && last){ myRef.onDisconnect().remove(); myRef.set(last); }
   });
@@ -397,7 +387,6 @@ function makeGame(db, code){
   };
 }
 
-// ---------- Mazos integrados ----------
 const PACKS = [
   {id:'suaves', n:'Suaves', e:'☀️', lvl:1, d:'Para romper el hielo', c:[
     'La pizza con ananá es válida','Es mejor madrugar que trasnochar','El mate se toma amargo y sin discusión','Los domingos son para no hacer nada',
@@ -538,7 +527,7 @@ const ICONS = {
 };
 function ic(nm, size){ size=size||22; return `<span class="icon" style="width:${size}px;height:${size}px">${ICONS[nm]}</span>`; }
 const ROOMS_PATH = 'velada/biribiri/rooms';
-const ROOM_TTL = 12*60*60*1000; // las salas vencen a las 12 hs
+const ROOM_TTL = 12*60*60*1000;
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function genCode(){ let c=''; for(let i=0;i<4;i++) c += CODE_CHARS[Math.floor(Math.random()*CODE_CHARS.length)]; return c; }
 function roomAlive(meta){ return !!(meta && meta.created && Date.now()-meta.created < ROOM_TTL); }
@@ -552,7 +541,6 @@ async function cleanupRooms(){
 }
 async function allocRoom(){
   await cleanupRooms();
-  // si este dispositivo ya tiene una sala propia vigente (ej. recargó la página), la reutiliza
   try{
     const saved = JSON.parse(localStorage.getItem('biriDealerRoom')||'null');
     if(saved && saved.code){
@@ -602,7 +590,6 @@ function syncDeckFromCloud(){
         deckFirst = false;
         if(rmeta) meta = rmeta;
         if(!synced && pendingCards.length){
-          // primera vez en este dispositivo: unir lo local con lo de la nube sin perder nada
           const have = new Set(remote.map(normCard)), merged = remote.slice();
           pendingCards.forEach(t=>{ const k=normCard(t); if(!have.has(k)){ have.add(k); merged.push(t); } });
           pendingCards = merged;
@@ -641,8 +628,6 @@ function goFullscreen(){
     const req = el.requestFullscreen || el.webkitRequestFullscreen;
     if(req) req.call(el, {navigationUI:'hide'})?.catch?.(()=>{});
   }catch(e){}
-  // En iPhone Safari no existe Fullscreen API para elementos normales (solo <video>):
-  // esto es lo más parecido, esconde la barra de arriba haciendo un scroll mínimo.
   setTimeout(()=>{ try{ window.scrollTo(0,1); }catch(e){} }, 50);
 }
 function exitFullscreenIfAny(){
@@ -670,7 +655,6 @@ function goBack(){
   renderLanding();
 }
 
-// ---------- Landing ----------
 function renderLanding(){
   const hashCode = location.hash.replace('#','').toUpperCase();
   const paletas = `<svg class="paletas" viewBox="0 0 220 104" aria-hidden="true">
@@ -770,7 +754,6 @@ async function start(r){
   }
 }
 
-// ---------- Helpers de partida ----------
 function resetGameState(){
   round=0; cardsShown=0; deckPtr=0; currentText=''; myVote=null; myBy=null; myLock=null; showResult=false;
   phase='vote'; lockVotes={}; roundLog=[]; lastSnapRound=0; endStage=null; lastEndNonce=null;
@@ -795,7 +778,6 @@ function otherNames(){
   Object.values(peers).forEach(p=>{ const n = p.name || 'Jugador/a'; if(n!==name && !out.includes(n)) out.push(n); });
   return out;
 }
-// Ventana "¿Quién te convenció?" — cb(nombre) o cb(null) si fue "nadie en particular"; cancelar no llama a cb
 function askPersuader(cb){
   const names = otherNames();
   const m = document.createElement('div');
@@ -814,7 +796,6 @@ function askPersuader(cb){
   };
 }
 
-// ---------- Dealer: card builder ----------
 function renderDealerSetup(){
   if(!pendingCards.length) pendingCards = loadDeck();
   render(`
@@ -1040,18 +1021,15 @@ function renderCardList(){
   renderPacks();
 }
 
-// ---------- Dealer: partida ----------
 function shuffleDeck(){
   deck = deck.slice();
   for(let i=deck.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [deck[i],deck[j]]=[deck[j],deck[i]]; }
-  // Evita que, al volver a dar toda la vuelta al mazo, la primera carta nueva sea la misma que la última mostrada
   if(currentText && deck.length>1 && deck[0]===currentText){
     const j = 1 + Math.floor(Math.random()*(deck.length-1));
     [deck[0], deck[j]] = [deck[j], deck[0]];
   }
   deckPtr = 0;
 }
-// Guarda en el historial cómo terminó la carta actual (voto 1, voto final, quién convenció)
 function snapshotRound(){
   if(!currentText || round===lastSnapRound) return;
   const cur = {};
@@ -1224,7 +1202,6 @@ function castVote(v){
   updateDealerView();
 }
 
-// ---------- Fin de partida: mejor defensa + resumen ----------
 function startAward(){
   snapshotRound();
   if(!roundLog.length){
@@ -1302,7 +1279,6 @@ function computeSummary(awards){
       if(n>=3 && f!==c){ const minor = f<c ? 'favor' : 'contra'; if(v.c2===minor) solo[nm] = (solo[nm]||0)+1; }
     });
   });
-  // carta más polémica: la más pareja
   let pool = cardStats.filter(s=>s.n>=3);
   if(!pool.length) pool = cardStats.filter(s=>s.n>=2);
   pool = pool.filter(s=>s.f>0 && s.c>0);
@@ -1310,7 +1286,6 @@ function computeSummary(awards){
     pool.sort((a,b)=> Math.abs(a.f-a.c)/a.n - Math.abs(b.f-b.c)/b.n || b.n-a.n);
     S.polemica = {text:pool[0].text, f:pool[0].f, c:pool[0].c};
   }
-  // afinidad entre personas
   const names = Object.keys(people), minCommon = Math.min(3, H.length), pairs = [];
   for(let i=0;i<names.length;i++) for(let j=i+1;j<names.length;j++){
     let common = 0, same = 0;
@@ -1382,7 +1357,6 @@ function renderSummary(){
   const br = document.getElementById('bResume'); if(br) br.onclick = resumePlay;
 }
 
-// ---------- Player ----------
 function renderPlayerWait(){
   render(`<div class="screen">
     ${backBtn()}
@@ -1511,7 +1485,6 @@ function renderAward(){
   wireAward(); wireBack();
 }
 
-// ---------- Eventos compartidos ----------
 function onCard(msg){
   if(!msg || typeof msg.round !== 'number' || !Number.isFinite(msg.round) || msg.round<=round) return;
   round = msg.round; currentText = msg.text; currentCat = msg.cat || ''; myVote = null; myBy = null; myLock = null; phase = 'vote'; myReto = null;

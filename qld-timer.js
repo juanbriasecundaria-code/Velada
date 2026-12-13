@@ -1,4 +1,3 @@
-/* Reloj local contra el inicio confirmado del servidor; no escribe cada segundo. */
 (function(){
   let last={},lastWinnerKey=null,offset=0,connected=false,clock=null,bound=null,advancing=false;
   function now(){return Date.now()+offset;}
@@ -57,9 +56,6 @@
     }
     return oldAssign(teamIdx);
   };
-  // Botón "✗ Falló": el conductor corta el turno apenas escucha la respuesta mala,
-  // sin esperar a que se agoten los 25 s. Pasa al siguiente equipo de la cola (si
-  // queda alguno) o cierra la pregunta como "nadie acertó".
   let failing=false;
   window.qldMarkFail=function(){
     if(!fbBuzzerRef){toast('Todavía no se conectó el buzzer');return;}

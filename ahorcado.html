@@ -55,7 +55,6 @@ details.mas{margin-top:.6rem}details.mas summary{cursor:pointer;font-weight:800;
 .sala-cod{font:900 2rem/1 var(--display);letter-spacing:.2em;color:var(--vela)}
 .cats{display:flex;flex-wrap:wrap;gap:.4rem}.cats label{margin:0;display:flex;gap:.3rem;align-items:center;background:rgba(255,255,255,.08);padding:.3rem .6rem;border-radius:99px;font-size:.85rem}.cats input{width:auto}
 
-/* ===== Escena (conductor y TV) ===== */
 .hud{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;align-items:center;margin-bottom:.4rem}
 .hud .grande{font:900 clamp(1rem,2.4vw,1.6rem)/1 var(--display);padding:.45rem 1rem;border-radius:99px;background:rgba(255,179,71,.18);border:2px solid var(--vela);color:var(--vela)}
 .hud .marc{display:flex;align-items:center;gap:.5rem;padding:.3rem .9rem;border-radius:99px;background:rgba(0,0,0,.45);border:2px solid var(--c,#888);font-weight:800}
@@ -143,7 +142,6 @@ body.tvmode .qr-tv{position:fixed;right:1rem;bottom:1rem;text-align:center;font-
 body.tvmode .qr-tv canvas,body.tvmode .qr-tv img{background:#fff;padding:5px;border-radius:8px;width:100px!important;height:100px!important}
 #sonido-tv{position:fixed;left:1rem;bottom:1rem;z-index:60}
 
-/* ===== Celular ===== */
 body.celu main{max-width:520px;padding-top:3.6rem}
 .c-head{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
 .c-estado{font:900 1.15rem/1.15 var(--display);text-align:center;padding:.55rem .8rem;border-radius:14px;background:rgba(0,0,0,.5);border:3px solid var(--c,var(--vela));margin:.5rem 0}
@@ -180,7 +178,6 @@ body.celu main{max-width:520px;padding-top:3.6rem}
     </div>
   </section>
 
-  <!-- Armado -->
   <section id="lobby" hidden style="max-width:780px;margin:0 auto">
     <h1 class="titulo">🪢 Ahorcado</h1>
     <p class="sub">Un muñeco por equipo. Cada error lo asusta un poco más.</p>
@@ -234,7 +231,6 @@ body.celu main{max-width:520px;padding-top:3.6rem}
     <div class="fila" style="justify-content:center"><button id="empezar" class="tecla" style="min-width:16rem">🪢 ¡Empezar el juego!</button></div>
   </section>
 
-  <!-- Escena (conductor y TV) -->
   <section id="sala-wrap" hidden>
     <h1 class="titulo">🪢 Ahorcado</h1>
     <div class="hud" id="hud"></div>
@@ -256,7 +252,6 @@ body.celu main{max-width:520px;padding-top:3.6rem}
     <button id="sonido-tv" class="tecla" hidden>🔊 Tocá para activar el sonido</button>
   </section>
 
-  <!-- Celular -->
   <section id="celu" hidden>
     <h1 class="titulo">🪢 Ahorcado</h1>
     <p class="sub" id="celu-sub">Conectando…</p>
@@ -310,7 +305,7 @@ const CLAVE_CONDUCTOR = '100';
 const RAIZ = 'velada/ahorcado';
 const CRUCE_PATH = 'velada/ahorcadoCruce';
 const MAX_DEF = 7;
-let MAX = MAX_DEF; // errores permitidos (1 a 10); lo elige el conductor y viaja en el estado (S.maxErr)
+let MAX = MAX_DEF;
 const COLORES = ['#e0344a', '#ffb53d', '#4aa8ff', '#3ecf7a', '#b36bff', '#ff6fb0', '#26c6c6', '#ff7a3d'];
 const colorEq = i => COLORES[i % COLORES.length];
 const lsGet = (k, d) => { try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } };
@@ -319,7 +314,6 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp
 const V = window.VeladaSFX || {};
 const sfx = (n, a) => { try{ V[n] && V[n](a); }catch(e){} };
 
-// ===== Banco de palabras =====
 const BANCO = {
   'Películas': ['El secreto de sus ojos', 'Relatos salvajes', 'Esperando la carroza', 'Volver al futuro', 'Buscando a Nemo', 'Toy Story', 'El Padrino', 'Jurassic Park', 'Titanic', 'Los increíbles', 'Intensamente', 'Matrix'],
   'Comida argentina': ['empanadas', 'milanesa a la napolitana', 'choripán', 'dulce de leche', 'alfajor de maicena', 'provoleta', 'locro', 'medialunas', 'ñoquis', 'asado', 'fernet con coca', 'pan dulce'],
@@ -338,7 +332,6 @@ function quitarAcentos(s){
 function limpiar(s){ return quitarAcentos(s).replace(/[^A-ZÑ ]/g, ' ').replace(/\s+/g, ' ').trim(); }
 const sinEspacios = s => s.replace(/ /g, '');
 
-// ===== Firebase =====
 const FB_CFG = {
   apiKey:'AIzaSyB37WkRQqBWVYkZ84AE2u17pAOs_9ZCgCg', authDomain:'guessmovie-905e2.firebaseapp.com',
   databaseURL:'https://guessmovie-905e2-default-rtdb.firebaseio.com', projectId:'guessmovie-905e2', appId:'1:313601369235:web:f8b28a2ec187a934fa1966'
@@ -380,23 +373,17 @@ function confeti(n){
   }
 }
 
-// ===== El muñeco =====
-// st = errores (0..7). 0 tranquilo → 7 ahorcado (versión caricatura: se va un fantasmita).
 function figura(st, col){
-  // st = errores reales; la figura tiene 8 etapas (0..7): con pocos errores permitidos se salta de etapa más rápido.
   const errReal = Math.max(0, st | 0);
   st = errReal >= MAX ? 7 : (errReal <= 0 ? 0 : Math.max(1, Math.min(6, Math.floor(errReal / MAX * 7))));
   const skin = ['#ffd9b0', '#ffd9b0', '#fbd2b0', '#f4cfc0', '#ecd0cc', '#e6d3cf', '#c9e0b4', '#d9dbe8'][st];
   const ropeY = [54, 60, 68, 76, 82, 86, 0, 0][st];
   const cx = 130;
   let s = '<svg class="fig s' + st + '" viewBox="0 0 220 280" role="img" aria-label="Muñeco con ' + errReal + ' errores de ' + MAX + '">';
-  // luna y fondo
   s += '<circle cx="182" cy="46" r="30" fill="#fdf3c4" opacity=".1"/><circle cx="182" cy="46" r="19" fill="#fdf3c4" opacity=".9"/><circle cx="175" cy="42" r="4" fill="#e6d79a"/><circle cx="188" cy="53" r="3" fill="#e6d79a"/>';
   if(st >= 6) s += '<polyline class="rayo" points="196,0 176,60 192,60 170,118" fill="none" stroke="#fff6a8" stroke-width="5" stroke-linejoin="round"/>';
-  // horca
   s += '<path d="M30 262V28H150" fill="none" stroke="#5b3a22" stroke-width="10" stroke-linecap="round"/><path d="M30 74L76 28" stroke="#5b3a22" stroke-width="7" stroke-linecap="round"/>';
   s += '<rect x="12" y="258" width="196" height="14" rx="5" fill="#2b1b12"/>';
-  // plataforma
   if(st < 7){
     s += '<rect x="90" y="244" width="80" height="11" rx="2" fill="#7a5233"/>';
     if(st >= 4) s += '<path d="M118 244l5 6 6-6M142 244l-4 7" stroke="#2b1b12" stroke-width="2" fill="none"/>';
@@ -404,7 +391,6 @@ function figura(st, col){
   }else{
     s += '<rect x="90" y="244" width="34" height="9" rx="2" fill="#7a5233" transform="rotate(64 90 248)"/><rect x="136" y="244" width="34" height="9" rx="2" fill="#7a5233" transform="rotate(-64 170 248)"/>';
   }
-  // cuerda hasta la cabeza (detrás)
   const colg = st === 7 ? '<g class="colgado">' : '<g>';
   s += colg;
   if(st < 6) s += '<path d="M130 28V' + ropeY + '" stroke="#c9a66b" stroke-width="4" stroke-dasharray="2 0"/><circle cx="130" cy="' + ropeY + '" r="6" fill="none" stroke="#c9a66b" stroke-width="3.5"/>';
@@ -412,13 +398,10 @@ function figura(st, col){
   else s += '<path d="M130 28L109 124M130 28L151 124" stroke="#c9a66b" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="130" cy="28" r="5" fill="#8a6a3a"/>';
   s += st === 7 ? '<g transform="translate(0,-16)"><g class="cuerpo">' : '<g class="cuerpo">';
   if(st < 7) s += '<ellipse cx="130" cy="246" rx="32" ry="5" fill="#000" opacity=".35"/>';
-  // piernas
   const dang = st === 7 ? 6 : 0;
   s += '<path d="M122 198L' + (120 + dang) + ' 236M138 198L' + (140 - dang) + ' 236" stroke="#34406b" stroke-width="10" stroke-linecap="round"/>';
   s += '<ellipse cx="' + (117 + dang) + '" cy="240" rx="10" ry="5" fill="#1d1d28"/><ellipse cx="' + (143 - dang) + '" cy="240" rx="10" ry="5" fill="#1d1d28"/>';
-  // torso
   s += '<rect x="112" y="140" width="36" height="62" rx="13" fill="' + col + '"/><rect x="112" y="192" width="36" height="8" fill="#34406b" opacity=".0"/>';
-  // brazos
   let arms = '', hands = '';
   if(st <= 1 || st === 7){ arms = 'M113 150L102 190M147 150L158 190'; hands = [[101, 194], [159, 194]]; }
   else if(st <= 3){ arms = 'M113 152L123 178M147 152L137 178'; hands = [[124, 180], [136, 180]]; }
@@ -426,12 +409,10 @@ function figura(st, col){
   else { arms = 'M113 148L96 114M147 148L164 114'; hands = [[94, 102], [166, 102]]; }
   s += '<path d="' + arms + '" stroke="' + col + '" stroke-width="10" stroke-linecap="round"/>';
   hands.forEach(h => { s += '<circle cx="' + h[0] + '" cy="' + h[1] + '" r="6.5" fill="' + skin + '"/>'; });
-  // cabeza
   s += '<circle cx="' + cx + '" cy="112" r="26" fill="' + skin + '" stroke="#b7835a" stroke-width="2"/>';
   if(st < 4) s += '<path d="M104 108Q106 84 130 84Q154 84 156 108Q146 96 130 96Q114 96 104 108Z" fill="#3b2417"/>';
   else if(st < 7) s += '<polygon points="104,106 98,78 112,92 114,68 124,88 130,62 138,88 148,68 148,92 162,78 156,106" fill="#3b2417"/>';
   else s += '<path d="M104 108Q106 86 130 86Q154 86 156 108Q146 98 130 98Q114 98 104 108Z" fill="#3b2417"/>';
-  // cara
   const eyeY = 112;
   if(st === 0){
     s += '<g class="parpado ojo"><circle cx="121" cy="' + eyeY + '" r="3.2" fill="#222"/><circle cx="139" cy="' + eyeY + '" r="3.2" fill="#222"/></g><path d="M119 124Q130 134 141 124" fill="none" stroke="#7a2a1a" stroke-width="3" stroke-linecap="round"/><circle cx="113" cy="121" r="4" fill="#ff9a9a" opacity=".5"/><circle cx="147" cy="121" r="4" fill="#ff9a9a" opacity=".5"/>';
@@ -447,7 +428,6 @@ function figura(st, col){
     s += '<path d="M111 100l15-10M149 100l-15-10" stroke="#3b2417" stroke-width="3.4" stroke-linecap="round"/><circle cx="121" cy="' + eyeY + '" r="9" fill="#fff" stroke="#555"/><circle cx="121" cy="' + eyeY + '" r="1.8" fill="#222"/><circle cx="139" cy="' + eyeY + '" r="9" fill="#fff" stroke="#555"/><circle cx="139" cy="' + eyeY + '" r="1.8" fill="#222"/><rect x="119" y="122" width="22" height="16" rx="8" fill="#5a1a1a"/><rect x="123" y="122" width="14" height="4" fill="#fff"/><path class="gota" d="M112 120q3 7 0 10q-3-3 0-10z" fill="#8fd3ff"/><path class="gota" style="animation-delay:.3s" d="M148 120q3 7 0 10q-3-3 0-10z" fill="#8fd3ff"/>';
   }else if(st === 6){
     s += '<path d="M111 99l15-11M149 99l-15-11" stroke="#3b2417" stroke-width="3.4" stroke-linecap="round"/><circle cx="121" cy="' + eyeY + '" r="9.5" fill="#fff" stroke="#555"/><circle cx="121" cy="' + eyeY + '" r="1.4" fill="#222"/><circle cx="139" cy="' + eyeY + '" r="9.5" fill="#fff" stroke="#555"/><circle cx="139" cy="' + eyeY + '" r="1.4" fill="#222"/><path d="M117 128q3-3 6 0t7 0t7 0t6 0v6q-3 4-6 0t-7 0t-7 0t-6 0z" fill="#5a1a1a" stroke="#3a0f0f" stroke-width="1"/><path class="gota" d="M110 120q3 7 0 10q-3-3 0-10z" fill="#8fd3ff"/><path class="gota" style="animation-delay:.25s" d="M150 120q3 7 0 10q-3-3 0-10z" fill="#8fd3ff"/>';
-    // lazo flojo al cuello
     s += '<ellipse cx="130" cy="139" rx="21" ry="7" fill="none" stroke="#c9a66b" stroke-width="4"/>';
   }else{
     s += '<g stroke="#444" stroke-width="3" stroke-linecap="round"><path d="M115 106l12 12M127 106l-12 12M133 106l12 12M145 106l-12 12"/></g><path d="M121 129q9 5 18 0" fill="none" stroke="#7a2a1a" stroke-width="3" stroke-linecap="round"/><path d="M129 131v9" stroke="#ff7a8a" stroke-width="5" stroke-linecap="round"/>';
@@ -459,7 +439,6 @@ function figura(st, col){
   return s;
 }
 
-// ===== Estado =====
 let S = null, recv = 0, prev = null;
 const vacio = () => ({fase:'espera', ronda:0, rondas:3, maxErr:5, modo:'banco', equipos:[], ctx:null, patron:'', cat:'', usadas:[], errores:[], vivos:[], turno:null, autor:null, puntos:[], tl:0, seg:25, palabra:'', ganadorRonda:null, motivo:'', msg:''});
 const nEq = () => (S && S.equipos ? S.equipos.length : 0);
@@ -481,14 +460,12 @@ VeladaFotos.onChange(() => { try{ if(S && MODO !== 'celu') pintarEscena(); }catc
 function pintarEscena(){
   if(!S) return;
   const eqs = S.equipos || [];
-  // HUD
   const hud = $('hud'); hud.replaceChildren();
   const rondaTxt = S.fase === 'espera' ? 'Preparando…' : S.fase === 'fin' ? '🏁 Fin del juego' : 'Ronda ' + S.ronda + ' de ' + S.rondas;
   const g = document.createElement('div'); g.className = 'grande';
   g.textContent = (S.ctx ? (S.ctx.emoji || '') + ' ' + S.ctx.nombre + ' · ' : '') + rondaTxt; hud.append(g);
   if(S.cat && (S.fase === 'jugando' || S.fase === 'ronda-fin')){ const c = document.createElement('div'); c.className = 'grande'; c.style.cssText = 'background:rgba(253,243,196,.12);border-color:var(--luna);color:var(--luna)'; c.textContent = '🏷️ ' + S.cat; hud.append(c); }
   eqs.forEach((n, i) => { const m = document.createElement('div'); m.className = 'marc'; m.style.setProperty('--c', colorEq(i)); m.innerHTML = esc(n) + ' <b>' + (S.puntos[i] || 0) + '</b>'; hud.append(m); });
-  // turno / reloj
   const tt = $('turno-txt'); let txt = '', col = '#ffb347';
   if(S.fase === 'palabra') txt = '✍️ ' + (eqs[S.autor] || 'Un equipo') + ' está escribiendo la palabra secreta…', col = colorEq(S.autor || 0);
   else if(S.fase === 'jugando' && S.turno != null){ txt = 'Juega ' + eqs[S.turno]; col = colorEq(S.turno); }
@@ -497,14 +474,11 @@ function pintarEscena(){
   else txt = 'Esperando que arranque el juego…';
   tt.textContent = txt; tt.style.setProperty('--c', col); $('turno-barra').hidden = !txt;
   $('reloj').hidden = !(S.fase === 'jugando' && S.turno != null);
-  // palabra
   const nuevos = prev && prev.patron && prev.patron.length === (S.patron || '').length ? new Set((S.patron || '').split('').filter((c, i) => c !== '_' && prev.patron[i] === '_')) : null;
   const final = S.fase === 'ronda-fin' ? new Set((S.palabra || '').split('').filter((c, i) => (S.patron || '')[i] === '_')) : null;
   pintarPalabra($('palabra'), S.fase === 'ronda-fin' ? S.palabra : S.patron, nuevos, final);
-  // letras usadas
   const u = $('uso'); u.replaceChildren();
   (S.usadas || []).forEach(x => { const sp = document.createElement('span'); sp.className = x.ok ? 'ok' : 'mal'; sp.style.setProperty('--c', colorEq(x.eq)); sp.textContent = x.l; u.append(sp); });
-  // muñecos
   const fg = $('figs');
   const prevErr = prev && prev.errores ? prev.errores : [];
   fg.replaceChildren(...eqs.map((n, i) => {
@@ -520,7 +494,6 @@ function pintarEscena(){
   }));
   const peor = Math.max(0, ...(S.errores || [0]).filter((e, i) => (S.vivos || [])[i] !== false));
   document.documentElement.style.setProperty('--peor', S.fase === 'jugando' ? Math.min(1, peor / MAX) : 0);
-  // ranking final
   const rb = $('rank-box');
   rb.hidden = S.fase !== 'fin';
   if(!rb.hidden){
@@ -570,7 +543,6 @@ function anunciarRonda(s){
 $('fx').onclick = () => $('fx').classList.remove('ver');
 setInterval(tickReloj, 250);
 
-// ===================== CONDUCTOR =====================
 let jug = {}, reg = {}, procesados = new Set(), faseV = null, cruce = null, cruceJugado = null;
 let PAL = '', usadasBanco = new Set(), turnoHasta = 0, palabraHasta = 0, autoSig = null, loop = null;
 const eqDeNombre = n => { if(!cruce) return null; const p = (cruce.players || []).find(x => x.name === n); return p ? (p.side === 'a' ? 0 : 1) : undefined; };
@@ -673,7 +645,6 @@ $('empezar').onclick = () => {
   let equipos = cfg.equipos, ctx = cfg.ctx;
   const ids = Object.keys(reg).filter(id => reg[id]);
   if(!equipos.length){
-    // cada jugador es su equipo
     const nombres = [...new Set(ids.map(id => reg[id].n))].slice(0, 8);
     if(nombres.length < 2) return ($('lobby-msg').textContent = 'Hacen falta al menos 2 jugadores (o 2 equipos) para empezar.');
     equipos = nombres;
@@ -777,7 +748,6 @@ function procesarAcciones(todo){
         const patron = PAL.split('').map((ch, i) => ch === ' ' ? ' ' : (S.patron[i] !== '_' || ch === L) ? ch : '_').join('');
         publicar({usadas, patron});
         if(!patron.includes('_')) return terminarRonda(eq);
-        // Acertó: sigue el mismo equipo hasta que falle.
         turnoHasta = Date.now() + S.seg * 1000; publicar({turno:eq, msg:'¡' + S.equipos[eq] + ' acertó y sigue!'});
       }else{ publicar({usadas}); falla(eq, 1); }
     }else if(c.tipo === 'arriesgar'){
@@ -813,7 +783,6 @@ $('enviar-pts').onclick = () => {
     .catch(e => { $('envio-msg').textContent = 'No se pudo enviar: ' + e.message; });
 };
 
-// ===================== TV =====================
 async function iniciarTV(){
   document.body.classList.add('tvmode'); $('volver').hidden = true;
   $('sala-wrap').hidden = false; $('sonido-tv').hidden = false;
@@ -834,7 +803,6 @@ async function iniciarTV(){
   rt.onValue(rf(RAIZ + '/_activa'), x => { const v = x.val(); if(v && /^[A-Z]{4}$/.test(v.sala || '')) seguir(v.sala); });
 }
 
-// ===================== CELULAR =====================
 let yo = lsGet('ah_yo', null), miEq = null, regOff = null;
 function armarTeclado(){
   const kb = $('kb'); kb.replaceChildren();
@@ -967,7 +935,6 @@ async function iniciarCelu(){
   rt.onValue(rf(RAIZ + '/_activa'), x => { const v = x.val(); if(v && /^[A-Z]{4}$/.test(v.sala || '')) seguir(v.sala); else if(!actual) $('celu-sub').textContent = 'Todavía no hay un juego abierto. Esperá al conductor.'; });
 }
 
-// ===================== Arranque =====================
 function probarClave(){
   const pw = $('puerta-pw');
   if(pw.value.trim() === CLAVE_CONDUCTOR){

@@ -7,7 +7,6 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>El Erudito</title>
-<!-- ── PWA / Agregar a pantalla de inicio ── -->
 <meta name="theme-color" content="#ff5f5f">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,7 +16,6 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22180%22%20height%3D%22180%22%20viewBox%3D%220%200%20180%20180%22%3E%3Crect%20width%3D%22180%22%20height%3D%22180%22%20rx%3D%2240%22%20fill%3D%22%230a0a0e%22/%3E%3Ctext%20x%3D%2250%25%22%20y%3D%2250%25%22%20font-size%3D%22110%22%20text-anchor%3D%22middle%22%20dominant-baseline%3D%22central%22%3E%F0%9F%A7%A0%3C/text%3E%3C/svg%3E">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧠</text></svg>">
 <script>
-// Carga Firebase de forma deferida para no bloquear el juego si falla la red
 window._fbScriptsLoaded = 0;
 window._fbScriptsDone = false;
 function _onFbScriptLoad(){
@@ -60,7 +58,6 @@ function _onFbScriptError(){ window._fbScriptsDone = true; console.warn('[Fireba
   }
   body { background: transparent; }
 
-  /* ── FONDO ANIMADO (lluvia de números) ── */
   .num-rain { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
   .num-rain::after {
     content: ''; position: absolute; inset: 0; z-index: 2;
@@ -72,7 +69,6 @@ function _onFbScriptError(){ window._fbScriptsDone = true; console.warn('[Fireba
   .nrain-word { font-size: 13px; font-weight: 800; letter-spacing: .12em; white-space: nowrap; line-height: 1; opacity: 0; transition: opacity .4s; }
   .nrain-word.vis { opacity: 1; }
 
-  /* ── TÍTULO COMPARTIDO (cabecera de las pantallas internas) ── */
   .er-eyebrow {
     font-size: 11px; font-weight: 700; letter-spacing: 0.34em; text-transform: uppercase;
     color: var(--gold); opacity: 0.85; padding-left: 0.34em;
@@ -92,7 +88,6 @@ function _onFbScriptError(){ window._fbScriptsDone = true; console.warn('[Fireba
     filter: drop-shadow(0 0 40px rgba(255,95,95,0.22));
   }
 
-  /* ── SPLASH ── */
   .er-splash {
     position: fixed; inset: 0; z-index: 10000;
     display: flex; align-items: center; justify-content: center; overflow: hidden;
@@ -106,7 +101,6 @@ function _onFbScriptError(){ window._fbScriptsDone = true; console.warn('[Fireba
   }
   .er-splash.out { opacity: 0; transform: scale(1.07); filter: blur(6px); pointer-events: none; }
 
-  /* dos blooms que respiran */
   .er-bloom { position: absolute; border-radius: 50%; filter: blur(70px); opacity: 0; z-index: 1;
     animation: erBloomIn 1.2s ease forwards, erBreathe 6s ease-in-out 1.2s infinite; }
   .er-bloom-a { width: 65vw; height: 65vw; max-width: 560px; max-height: 560px; left: -12vw; top: -16vw;
@@ -118,7 +112,6 @@ function _onFbScriptError(){ window._fbScriptsDone = true; console.warn('[Fireba
 
   .er-splash-inner { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 0; padding: 2rem; text-align: center; }
 
-  /* DIANA DE APROXIMACIÓN — la firma del juego */
   .er-target { position: relative; width: clamp(116px, 34vw, 150px); height: clamp(116px, 34vw, 150px); margin-bottom: 1.3rem;
     opacity: 0; transform: scale(0.7); animation: erTargetIn 0.85s cubic-bezier(.2,.8,.25,1.1) 0.15s forwards; }
   .er-ring { position: absolute; inset: 0; margin: auto; border-radius: 50%; border: 1.5px solid; }
@@ -129,7 +122,6 @@ function _onFbScriptError(){ window._fbScriptsDone = true; console.warn('[Fireba
     border: 1.5px dashed rgba(245,200,66,0.45); animation: erBandSpin 14s linear infinite; }
   .er-bull { position: absolute; inset: 0; margin: auto; width: 9px; height: 9px; border-radius: 50%; background: var(--gold);
     box-shadow: 0 0 14px rgba(245,200,66,0.8); }
-  /* dos "dardos" que se acercan al centro */
   .er-dart { position: absolute; width: 7px; height: 7px; border-radius: 50%; top: 50%; left: 50%; }
   .er-dart-a { background: var(--blue); box-shadow: 0 0 10px rgba(96,180,240,0.8);
     animation: erDartA 3.2s cubic-bezier(.3,.6,.3,1) 0.7s infinite; }
@@ -179,7 +171,6 @@ function _onFbScriptError(){ window._fbScriptsDone = true; console.warn('[Fireba
     .er-splash *, .er-bloom { animation: none !important; opacity: 1 !important; transform: none !important; }
   }
 
-  /* ── SCREENS ── */
   .screen { display: none; }
   .screen.active { display: flex; }
 
@@ -192,7 +183,6 @@ function _onFbScriptError(){ window._fbScriptsDone = true; console.warn('[Fireba
 
   .er-header { display: flex; flex-direction: column; align-items: center; gap: 0.45rem; margin-bottom: 0.3rem; }
 
-  /* ── SELECCIÓN DE EQUIPO ── */
   .team-pick {
     display: flex; flex-direction: column; gap: 0.7rem; width: 100%; max-width: 320px; margin-top: 0.5rem;
   }
@@ -211,7 +201,6 @@ function _onFbScriptError(){ window._fbScriptsDone = true; console.warn('[Fireba
   .team-pick-btn[disabled] { opacity: 0.3; pointer-events: none; }
   .tp-occupied { font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-left: auto; }
 
-  /* ── STATUS FIREBASE ── */
   .fb-status {
     display: inline-flex; align-items: center; gap: 0.45rem;
     background: rgba(10,10,14,0.62); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
@@ -224,7 +213,6 @@ function _onFbScriptError(){ window._fbScriptsDone = true; console.warn('[Fireba
   .fb-dot.error { background: var(--red); box-shadow: 0 0 7px rgba(255,95,95,0.6); }
   @keyframes fbPulse { 0%,100%{ opacity: 1; } 50%{ opacity: 0.35; } }
 
-  /* ── MARCADOR ── */
   .scoreboard { display: flex; align-items: stretch; justify-content: center; gap: 0.5rem; width: 100%; max-width: 360px; }
   .sb-team {
     flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 0.2rem;
@@ -257,7 +245,6 @@ function _onFbScriptError(){ window._fbScriptsDone = true; console.warn('[Fireba
   .link-btn:active { opacity: 1; }
   .footer-sep { color: var(--muted); opacity: 0.5; }
 
-  /* ── ROUND CARD ── */
   .round-card {
     width: 100%; max-width: 360px; border-radius: var(--radius);
     border: 1.5px solid var(--border2); background: var(--surface);
@@ -310,7 +297,6 @@ function _onFbScriptError(){ window._fbScriptsDone = true; console.warn('[Fireba
   .ready-chip.is-ready { border-color: var(--success); }
   .ready-chip.is-ready .ready-chip-state { color: var(--success); }
 
-  /* ── REVEAL OVERLAY ── */
   .reveal-overlay {
     position: fixed; inset: 0; z-index: 300; display: none;
     flex-direction: column; align-items: center; justify-content: center;
@@ -322,7 +308,6 @@ function _onFbScriptError(){ window._fbScriptsDone = true; console.warn('[Fireba
   .reveal-overlay.open { display: flex; animation: rvFade 0.25s ease-out; }
   @keyframes rvFade { from { opacity: 0; } to { opacity: 1; } }
 
-  /* ── VS OVERLAY: cara a cara cuando ambos equipos cargaron su respuesta ── */
   .vs-overlay { position: fixed; inset: 0; z-index: 850; display: none; align-items: stretch; justify-content: center; pointer-events: none; }
   .vs-overlay.open { display: flex; animation: vsFadeOut 0.35s ease-out 1.55s forwards; }
   .vs-side { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; overflow: hidden; }
@@ -391,7 +376,6 @@ function _onFbScriptError(){ window._fbScriptsDone = true; console.warn('[Fireba
   }
   .reveal-next.show { opacity: 1; transform: none; }
 
-  /* ── ESCAPE ROW (finalizar / página principal) ── */
   .escape-row {
     display: flex; gap: 0.5rem; width: 100%; max-width: 360px; margin-top: 0.3rem;
   }
@@ -407,7 +391,6 @@ function _onFbScriptError(){ window._fbScriptsDone = true; console.warn('[Fireba
   .escape-btn.finish:active { border-color: var(--gold); color: var(--gold); }
   .escape-btn.home:active { border-color: var(--red); color: var(--red); }
 
-  /* ── WIN OVERLAY ── */
   .win-overlay {
     position: fixed; inset: 0; z-index: 500; display: none;
     flex-direction: column; align-items: center; justify-content: center; gap: 1.2rem; text-align: center;
@@ -425,7 +408,6 @@ function _onFbScriptError(){ window._fbScriptsDone = true; console.warn('[Fireba
   }
   .win-score { font-size: 1.1rem; font-weight: 800; color: var(--text); opacity: 0.85; }
 
-  /* ── OVERLAYS GENÉRICOS (nombre / config) ── */
   .sheet-overlay {
     position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 480;
     display: none; align-items: center; justify-content: center;
@@ -449,7 +431,6 @@ function _onFbScriptError(){ window._fbScriptsDone = true; console.warn('[Fireba
   .sheet-input:focus { outline: none; border-color: var(--red); }
   .sheet-row { display: flex; gap: 0.6rem; }
 
-  /* ── CUSTOM CONFIRM ── */
   #cc-overlay { display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,0.7); align-items: center; justify-content: center; }
   #cc-overlay.show { display: flex; }
   #cc-box { background: #1a1a2e; border: 1px solid rgba(255,255,255,0.15); border-radius: 16px; padding: 1.5rem 1.5rem 1.2rem; max-width: 300px; width: 88%; text-align: center; color: #eee; font-size: 15px; line-height: 1.5; }
@@ -459,7 +440,6 @@ function _onFbScriptError(){ window._fbScriptsDone = true; console.warn('[Fireba
   #cc-box .cc-cancel { background: rgba(255,255,255,0.1); color: #ccc; }
   #cc-box .cc-ok { background: #c0392b; color: #fff; }
 
-  /* ── PIN OVERLAY ── */
   #pin-overlay {
     display: none; position: fixed; inset: 0; z-index: 8000; background: rgba(0,0,0,0.88);
     align-items: center; justify-content: center;
@@ -490,7 +470,6 @@ function _onFbScriptError(){ window._fbScriptsDone = true; console.warn('[Fireba
   .pin-cancel-btn { font-size: 12px; color: var(--muted); background: none; border: none; cursor: pointer; padding: 0.5rem 1rem; letter-spacing: 0.04em; text-decoration: underline; text-underline-offset: 3px; opacity: 0.65; font-family: inherit; }
   @keyframes pinShake { 0%,100%{ transform: translateX(0); } 20%{ transform: translateX(-6px); } 40%{ transform: translateX(6px); } 60%{ transform: translateX(-4px); } 80%{ transform: translateX(4px); } }
 
-  /* ── BACK / TOP LINKS ── */
   .back-link {
     position: fixed; top: max(0.9rem, env(safe-area-inset-top)); left: 0.9rem; z-index: 50;
     font-size: 12px; font-weight: 700; color: var(--muted); background: rgba(10,10,14,0.55);
@@ -507,7 +486,6 @@ function _onFbScriptError(){ window._fbScriptsDone = true; console.warn('[Fireba
 
   canvas#er-confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 330; }
 
-/* ── Golpe del número correcto al aparecer ── */
 .reveal-correct-val.landed{
   animation:rvLand .55s cubic-bezier(.2,1.5,.35,1)}
 @keyframes rvLand{
@@ -516,7 +494,6 @@ function _onFbScriptError(){ window._fbScriptsDone = true; console.warn('[Fireba
 @media (prefers-reduced-motion:reduce){
   .reveal-correct-val.landed{animation:none}}
 
-/* ── Respuestas reveladas de a una ── */
 .reveal-ans{opacity:.25;transform:translateY(8px);
   transition:opacity .35s ease,transform .4s cubic-bezier(.2,1.2,.35,1),border-color .3s}
 .reveal-ans.revealed{opacity:1;transform:none;
@@ -528,16 +505,10 @@ function _onFbScriptError(){ window._fbScriptsDone = true; console.warn('[Fireba
   .reveal-ans{opacity:1;transform:none}
   .reveal-ans.revealed{animation:none}}
 
-/* ── ENTRADA UNIFICADA ────────────────────────────────────────────────
-   Misma aparición en los seis juegos y en el HUB: al pasar de una pantalla
-   a otra se siente una sola app y no seis páginas sueltas.
-   Solo animamos la opacidad — un transform o un filter en <body> rompería
-   los elementos con position:fixed (overlays, barras, confetti). */
 @keyframes appEnter { from { opacity: 0 } to { opacity: 1 } }
 body { animation: appEnter .32s ease-out both; }
 @media (prefers-reduced-motion: reduce) { body { animation: none } }
 
-/* ── BARRA SUPERIOR UNIFICADA (La Velada del Año) ── */
 body { padding-top: 44px; padding-top: calc(44px + env(safe-area-inset-top)); }
 .velada-bar{position:fixed;top:0;left:0;right:0;height:44px;height:calc(44px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);background:rgba(10,10,14,.85);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.06);z-index:9990;box-sizing:border-box}
 .velada-bar-title{position:fixed;top:0;left:0;right:0;height:44px;margin-top:env(safe-area-inset-top);display:flex;align-items:center;justify-content:center;gap:.4rem;font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#f0efe8;z-index:9991;pointer-events:none;white-space:nowrap}
@@ -548,10 +519,6 @@ body { padding-top: 44px; padding-top: calc(44px + env(safe-area-inset-top)); }
 .velada-bar-dot span.err{background:var(--red,#ff5f5f);box-shadow:0 0 6px rgba(255,95,95,.5)}
 @media (prefers-reduced-motion: reduce){.velada-bar-dot span{transition:none}}
 
-/* ── BARRA: AUTO-OCULTADO Y MODO LIMPIO ────────────────────────────── */
-/* La barra vive en z-index 9990, por encima de casi todos los overlays.
-   En vez de subirle el z-index a treinta overlays uno por uno, la barra se
-   aparta sola cuando hay algo a pantalla completa abierto. */
 .velada-bar, .velada-bar-title, .velada-bar-dot, .hub-link {
   transition: opacity .25s ease, transform .25s ease;
 }
@@ -563,7 +530,6 @@ body.vb-hide .hub-link {
   transform: translateY(-8px);
   pointer-events: none;
 }
-/* Modo limpio: para proyectar sin la barra encima */
 body.vb-clean .velada-bar,
 body.vb-clean .velada-bar-title,
 body.vb-clean .velada-bar-dot,
@@ -571,7 +537,6 @@ body.vb-clean .hub-link {
   opacity: 0;
   pointer-events: none;
 }
-/* Pestañita para recuperar la barra en modo limpio */
 .vb-peek {
   position: fixed; top: 0; left: 50%;
   transform: translateX(-50%);
@@ -589,7 +554,6 @@ body.vb-clean .hub-link {
   background: rgba(240,239,232,.45);
 }
 body.vb-clean .vb-peek { display: flex; }
-/* El punto de conexión suma un estado intermedio: reconectando */
 .velada-bar-dot span.warn {
   background: var(--gold, #f5c842);
   box-shadow: 0 0 6px rgba(245,200,66,.6);
@@ -602,7 +566,6 @@ body.vb-clean .vb-peek { display: flex; }
 }
 
 
-/* ── Quién está jugando ── */
 .now-playing{display:flex;flex-direction:column;align-items:center;gap:.15rem;
   width:100%;max-width:360px;margin:0 auto .6rem;padding:.55rem .7rem;
   border-radius:14px;background:rgba(255,255,255,.035);
@@ -610,9 +573,6 @@ body.vb-clean .vb-peek { display: flex; }
 .np-lbl{font-size:9px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;
   color:var(--muted)}
 .np-names{display:block;text-align:center;line-height:1.25;max-width:100%}
-/* Tamaño en px primero: si el navegador no entiende clamp, igual se lee grande */
-/* Sin recorte: los nombres son cortos y es preferible que bajen de línea
-   antes que aparecer cortados, que es justo lo que no queremos acá. */
 .np-names b{display:inline-block;vertical-align:middle;font-size:19px;
   font-size:clamp(15px,4.4vw,21px);font-weight:900;color:var(--text);
   letter-spacing:-.01em}
@@ -620,7 +580,6 @@ body.vb-clean .vb-peek { display: flex; }
   font-size:10px;font-weight:800;color:var(--muted);letter-spacing:.1em;
   text-transform:uppercase;margin:0 .5rem}
 
-  /* ===== v2: estética del juego de mesa (tarjeta amarilla de Aproximación, naranja y verde azulado) ===== */
   :root{--er-yellow:#f4d548;--er-yellow2:#e8bd2a;--er-brown:#4a2f12;--er-orange:#ee7f1f;--er-teal:#1f8f8c;--er-cream:#f6ecc8;--er-serif:Georgia,'Times New Roman',serif}
   .round-card{max-width:400px!important;position:relative;border:none!important;border-radius:8px!important;padding:1.9rem 1.5rem 1.4rem!important;color:var(--er-brown);
     background:radial-gradient(120% 90% at 30% 0%,#fbe97a,var(--er-yellow) 55%,var(--er-yellow2))!important;
@@ -639,19 +598,16 @@ body.vb-clean .vb-peek { display: flex; }
   .round-card .ready-chip{background:rgba(255,248,214,.75)!important;border:1.5px solid rgba(74,47,18,.55)!important;border-radius:6px!important}
   .round-card .ready-chip-name{color:var(--er-brown)!important}.round-card .ready-chip-state{color:rgba(74,47,18,.75)!important}
   .round-card .wait-note{color:rgba(74,47,18,.8)}
-  /* encabezados y marcador */
   .er-eyebrow{font-family:var(--er-serif)!important;color:var(--er-yellow)!important;letter-spacing:.22em!important;font-size:13px!important}
   .scoreboard .sb-team{border-radius:8px!important;border-width:2px!important}
   .sb-score{font-family:var(--er-serif)}
   .now-playing{border-radius:8px!important;border:1.5px solid rgba(244,213,72,.4)!important;background:linear-gradient(180deg,rgba(244,213,72,.10),rgba(244,213,72,.03))!important}
-  /* splash */
   .er-title .et-1{font-family:var(--er-serif)!important;color:var(--er-orange)!important;-webkit-text-fill-color:var(--er-orange)!important;background:none!important;font-style:italic;letter-spacing:.2em}
   .er-title .et-2{font-family:var(--er-serif)!important;background:none!important;color:var(--er-cream)!important;-webkit-text-fill-color:var(--er-cream)!important;font-weight:900;letter-spacing:.02em;
     text-shadow:0 3px 0 var(--er-brown),0 0 30px rgba(244,213,72,.35)}
   .er-splash-sub{background:var(--er-orange);color:#fff!important;padding:.35rem 1.2rem;font-family:var(--er-serif);font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:12px!important;
     box-shadow:0 3px 0 #a9550c;transform:rotate(-1deg)}
   .er-splash-start{background:var(--er-teal)!important;color:#fff!important;border-radius:6px!important;font-family:var(--er-serif);box-shadow:0 4px 0 #115c5a!important}
-  /* revelación: la respuesta sale en una tarjeta amarilla */
   .reveal-correct-wrap{background:radial-gradient(120% 90% at 30% 0%,#fbe97a,var(--er-yellow) 55%,var(--er-yellow2));padding:1.1rem 2.2rem 1.2rem;border-radius:8px;position:relative;
     box-shadow:0 18px 40px -14px rgba(0,0,0,.8);outline:2px solid var(--er-brown);outline-offset:-8px}
   .reveal-correct-label{color:var(--er-brown)!important;font-family:var(--er-serif);font-size:13px!important;letter-spacing:.18em!important;opacity:1!important}
@@ -671,12 +627,10 @@ body.vb-clean .vb-peek { display: flex; }
 <div class="velada-bar-dot"><span id="velada-conn-dot"></span></div>
 <a class="hub-link" href="index.html?hub=1">← Volver</a>
 
-<!-- ── FONDO ANIMADO ── -->
 <div class="num-rain" id="num-rain"></div>
 
 <canvas id="er-confetti"></canvas>
 
-<!-- ── SPLASH ── -->
 <div id="er-splash" class="er-splash" onclick="dismissSplash()" role="button" tabindex="0" aria-label="Entrar">
   <div class="er-bloom er-bloom-a"></div>
   <div class="er-bloom er-bloom-b"></div>
@@ -697,7 +651,6 @@ body.vb-clean .vb-peek { display: flex; }
   </div>
 </div>
 
-<!-- ① SELECCIÓN DE EQUIPO -->
 <div class="screen pad" id="screen-team">
   <div class="er-header">
     <div class="er-eyebrow">🧠 Juego de aproximación</div>
@@ -720,7 +673,6 @@ body.vb-clean .vb-peek { display: flex; }
   <a class="back-link" href="index.html?hub=1">← Volver</a>
 </div>
 
-<!-- ② JUEGO -->
 <div class="screen pad" id="screen-game">
   <a class="back-link" href="#" onclick="leaveGame(event)">← Cambiar participante</a>
   <div class="config-link" id="config-gear" onclick="openConfig()">⚙️</div>
@@ -729,9 +681,6 @@ body.vb-clean .vb-peek { display: flex; }
     <div class="er-eyebrow">🧠 El Erudito</div>
   </div>
 
-  <!-- Marcador -->
-  <!-- Quién está jugando: en los juegos físicos la pantalla es de apoyo,
-       así que conviene que se lea de lejos quién está en la mesa. -->
   <div class="now-playing" id="now-playing">
     <span class="np-lbl">Ahora juegan</span>
     <span class="np-names">
@@ -757,7 +706,6 @@ body.vb-clean .vb-peek { display: flex; }
     <span style="font-size:11px;color:var(--muted)" id="round-counter">Ronda 1</span>
   </div>
 
-  <!-- Tarjeta de ronda -->
   <div class="round-card">
     <div class="round-label" id="round-label">Tu respuesta</div>
     <div class="round-hint" id="round-hint">Leé la pregunta del papel y anotá tu número (la pregunta la leen del juego de mesa).</div>
@@ -782,7 +730,6 @@ body.vb-clean .vb-peek { display: flex; }
   </div>
 </div>
 
-<!-- CARGAR CORRECTO (overlay simple) -->
 <div class="sheet-overlay" id="correct-overlay">
   <div class="sheet-box">
     <div class="sheet-title">🔒 Respuesta correcta</div>
@@ -796,7 +743,6 @@ body.vb-clean .vb-peek { display: flex; }
   </div>
 </div>
 
-<!-- REVEAL -->
 <div class="reveal-overlay" id="reveal-overlay">
   <div class="reveal-suspense" id="reveal-suspense">Calculando…</div>
   <div class="reveal-correct-wrap" id="reveal-correct-wrap">
@@ -822,7 +768,6 @@ body.vb-clean .vb-peek { display: flex; }
   </div>
 </div>
 
-<!-- WIN -->
 <div class="win-overlay" id="win-overlay">
   <div class="win-trophy" id="win-trophy">🏆</div>
   <div class="win-label" id="win-label">Ganador del duelo</div>
@@ -832,7 +777,6 @@ body.vb-clean .vb-peek { display: flex; }
   <a class="big-btn ghost" style="max-width:300px;text-decoration:none" href="index.html?hub=1">← Volver al hub</a>
 </div>
 
-<!-- EDITOR DE NOMBRE -->
 <div class="sheet-overlay" id="names-overlay">
   <div class="sheet-box">
     <div class="sheet-title">✏️ Nombre del equipo</div>
@@ -848,7 +792,6 @@ body.vb-clean .vb-peek { display: flex; }
   </div>
 </div>
 
-<!-- CONFIG (PIN) -->
 <div class="sheet-overlay" id="config-overlay">
   <div class="sheet-box">
     <div class="sheet-title">⚙️ Configuración del duelo</div>
@@ -864,7 +807,6 @@ body.vb-clean .vb-peek { display: flex; }
   </div>
 </div>
 
-<!-- CUSTOM CONFIRM -->
 <div id="cc-overlay">
   <div id="cc-box">
     <div class="cc-msg" id="cc-msg-text"></div>
@@ -875,7 +817,6 @@ body.vb-clean .vb-peek { display: flex; }
   </div>
 </div>
 
-<!-- PIN -->
 <div id="pin-overlay">
   <div class="pin-box">
     <div class="pin-title">🔒 Código del creador</div>
@@ -905,11 +846,7 @@ body.vb-clean .vb-peek { display: flex; }
 </div>
 
 <script>
-// ════════════════════════════════════════════════════════════════
-//  EL ERUDITO — modo aproximación, 2 equipos sincronizados
-// ════════════════════════════════════════════════════════════════
 
-// ─── FIREBASE (misma config que el resto de la suite) ────────────
 const FB_CFG = {
   apiKey:"AIzaSyB37WkRQqBWVYkZ84AE2u17pAOs_9ZCgCg",
   authDomain:"guessmovie-905e2.firebaseapp.com",
@@ -922,15 +859,14 @@ const FB_CFG = {
 let fbDb=null, fbRef=null, fbInited=false;
 const FB_PATH = 'velada/erudito';
 
-// Estado local de este dispositivo
-let myTeam = null;           // 'a' | 'b' | null
-let G = null;                // último snapshot del estado compartido
+let myTeam = null;
+let G = null;
 let _prevPhase = null;
 let _revealAnimating = false;
-let _vsShown = false;        // controla que el "cara a cara" se muestre una sola vez por ronda
+let _vsShown = false;
 
 const DEFAULT_STATE = {
-  phase: 'answering',        // answering | correct_locked | revealed | finished
+  phase: 'answering',
   round: 1,
   limit: 7,
   teams: {
@@ -938,7 +874,7 @@ const DEFAULT_STATE = {
     b: { name: 'Equipo 2', answer: null, ready: false, score: 0, next: false }
   },
   correct: { value: null, lockedBy: null },
-  winner: null               // 'a' | 'b' | null (ganador del duelo)
+  winner: null
 };
 
 function initFirebase(){
@@ -962,10 +898,8 @@ function initFirebase(){
       const ok = snap.val();
       if(ok) setFbStatus('ok', 'Conectado');
       else   setFbStatus('connecting', 'Reconectando…');
-      // El punto de la barra acompaña: verde conectado, ámbar reconectando
       if(window.veladaConn) window.veladaConn(ok ? 'ok' : 'warn');
     });
-    // Listener principal
     fbRef.on('value', snap=>{
       G = snap.val();
       if(!G){ G = JSON.parse(JSON.stringify(DEFAULT_STATE)); }
@@ -988,16 +922,14 @@ function setFbStatus(state, msg){
   if(barDot) barDot.className = state==='ok' ? 'on' : state==='error' ? 'err' : '';
 }
 
-// Crea el estado base si no existe (transacción para evitar pisar)
 function ensureState(cb){
   if(!fbRef){ if(cb) cb(); return; }
   fbRef.transaction(cur=>{
     if(cur === null) return JSON.parse(JSON.stringify(DEFAULT_STATE));
-    return cur;          // ya existe, no tocar
+    return cur;
   }, ()=>{ if(cb) cb(); });
 }
 
-// ─── SELECCIÓN DE EQUIPO ─────────────────────────────────────────
 function pickTeam(t){
   if(!fbRef){ alert('Sin conexión a Firebase. Revisá el WiFi e intentá de nuevo.'); return; }
   ensureState(()=>{
@@ -1016,16 +948,13 @@ function leaveGame(e){
   showScreen('team');
 }
 
-// ─── RENDER PRINCIPAL (cada vez que cambia el estado) ────────────
 function onState(){
   if(!G) return;
   const a = G.teams.a, b = G.teams.b;
 
-  // Cabecera de selección: mostrar nombres / ocupado
   _setText('pick-a-name', a.name || 'Equipo 1');
   _setText('pick-b-name', b.name || 'Equipo 2');
 
-  // Marcador
   _setText('sb-name-a', a.name || 'Equipo 1');
   _setText('sb-name-b', b.name || 'Equipo 2');
   bumpScore('a', a.score||0);
@@ -1033,26 +962,22 @@ function onState(){
   _setText('sb-target', 'a ' + (G.limit||7));
   _setText('round-counter', 'Pregunta ' + (G.round||1));
 
-  // Marca de "vos sos este equipo"
   document.getElementById('sb-team-a').classList.toggle('you', myTeam==='a');
   document.getElementById('sb-team-b').classList.toggle('you', myTeam==='b');
   _setText('sb-you-a', myTeam==='a' ? '◆ vos' : '');
   _setText('sb-you-b', myTeam==='b' ? '◆ vos' : '');
 
-  // Chips de "listo"
   _setText('chip-a-name', a.name || 'Equipo 1');
   _setText('chip-b-name', b.name || 'Equipo 2');
   syncReadyChip('a', a);
   syncReadyChip('b', b);
 
-  // Reaccionar a cambios de fase
   if(G.phase !== _prevPhase){
     handlePhaseChange(G.phase);
     _prevPhase = G.phase;
   } else {
     refreshPhaseUI();
   }
-  // Actualizar chips de "siguiente ronda" si estamos en revealed
   if(G.phase === 'revealed'){ refreshNextWait(); }
 }
 
@@ -1065,12 +990,11 @@ function syncReadyChip(t, team){
 }
 
 function handlePhaseChange(phase){
-  // cerrar overlays que no correspondan
   if(phase !== 'revealed'){ closeRevealOverlay(); }
   if(phase === 'answering'){
     closeRevealOverlay();
     document.getElementById('win-overlay').classList.remove('open');
-    _vsShown = false; // nueva ronda: habilitamos que el VS se pueda volver a mostrar
+    _vsShown = false;
     syncMyInputs();
   }
   if(phase === 'correct_locked'){
@@ -1085,7 +1009,6 @@ function handlePhaseChange(phase){
   refreshPhaseUI();
 }
 
-// Sincroniza la tarjeta de ronda según la fase (sin re-animar el reveal)
 function refreshPhaseUI(){
   if(!G || !myTeam) return;
   const me = G.teams[myTeam];
@@ -1097,7 +1020,6 @@ function refreshPhaseUI(){
   const correctWait = document.getElementById('correct-wait');
   const foot = document.getElementById('game-foot');
 
-  // Estado por defecto: ocultar lo de "correcto"
   correctBtn.style.display = 'none';
   correctWait.style.display = 'none';
   foot.textContent = '';
@@ -1119,7 +1041,6 @@ function refreshPhaseUI(){
       readyBtn.disabled = false;
       readyBtn.textContent = '✓ Listo';
     }
-    // Si ambos respondieron, mostrar botón de cargar correcto
     if(me.ready && other.ready){
       correctBtn.style.display = '';
       correctBtn.disabled = false;
@@ -1136,7 +1057,6 @@ function refreshPhaseUI(){
       correctBtn.style.display = 'none';
       correctWait.style.display = '';
       correctWait.innerHTML = 'Cargando la respuesta correcta…';
-      // este dispositivo tiene abierto el overlay para cargar
     } else {
       correctBtn.style.display = 'none';
       correctWait.style.display = '';
@@ -1149,9 +1069,6 @@ function refreshPhaseUI(){
   }
 }
 
-// "Cara a cara" visual (split screen tipo VS) que aparece un instante en
-// cuanto los dos equipos cargaron su respuesta, antes de habilitar el botón
-// de cargar el correcto. Se ve en el celular de cada equipo.
 function _escVs(s){ return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function showVsOverlay(){
   if(!G) return;
@@ -1177,7 +1094,6 @@ function syncMyInputs(){
   if(!G || !myTeam) return;
   const me = G.teams[myTeam];
   const input = document.getElementById('answer-input');
-  // Si estoy en answering y todavía no marqué listo, dejo lo que tenga escrito
   if(G.phase === 'answering' && !me.ready){
     input.disabled = false;
     if(input.value === '' && me.answer != null) input.value = me.answer;
@@ -1185,7 +1101,6 @@ function syncMyInputs(){
   refreshPhaseUI();
 }
 
-// ─── ACCIONES DEL JUGADOR ────────────────────────────────────────
 function submitReady(){
   if(!fbRef || !myTeam || !G) return;
   if(G.phase !== 'answering') return;
@@ -1199,11 +1114,10 @@ function submitReady(){
 
 function grabCorrectLock(){
   if(!fbRef || !myTeam || !G) return;
-  // Transacción: el primero que llega gana el lock
   fbRef.transaction(cur=>{
     if(!cur) return cur;
-    if(cur.phase !== 'answering') return; // ya cambió, abortar
-    if(!cur.teams.a.ready || !cur.teams.b.ready) return; // seguridad
+    if(cur.phase !== 'answering') return;
+    if(!cur.teams.a.ready || !cur.teams.b.ready) return;
     cur.phase = 'correct_locked';
     cur.correct = { value: null, lockedBy: myTeam };
     return cur;
@@ -1225,7 +1139,6 @@ function openCorrectOverlay(){
 }
 
 function cancelCorrect(){
-  // Libera el lock y vuelve a answering (ambos siguen "listos")
   document.getElementById('correct-overlay').classList.remove('open');
   if(!fbRef) return;
   fbRef.transaction(cur=>{
@@ -1245,17 +1158,15 @@ function submitCorrect(){
   if(num === null){ pulseEl('correct-input'); return; }
   document.getElementById('correct-overlay').classList.remove('open');
 
-  // Calcular ganador y comprometer todo en una transacción
   fbRef.transaction(cur=>{
     if(!cur) return cur;
-    if(cur.phase !== 'correct_locked') return; // seguridad
+    if(cur.phase !== 'correct_locked') return;
     const av = cur.teams.a.answer, bv = cur.teams.b.answer;
     const da = deviation(av, num);
     const db = deviation(bv, num);
     let winner = 'tie';
     if(da < db) winner = 'a';
     else if(db < da) winner = 'b';
-    // sumar puntos
     if(winner === 'a') cur.teams.a.score = (cur.teams.a.score||0) + 1;
     else if(winner === 'b') cur.teams.b.score = (cur.teams.b.score||0) + 1;
     else { cur.teams.a.score = (cur.teams.a.score||0) + 1; cur.teams.b.score = (cur.teams.b.score||0) + 1; }
@@ -1273,12 +1184,10 @@ function submitNext(){
   if(G.phase !== 'revealed') return;
   fbRef.child('teams/'+myTeam+'/next').set(true);
   if(navigator.vibrate) navigator.vibrate(20);
-  // Cuando ambos pusieron next, el primero que lo detecta avanza (transacción)
   fbRef.transaction(cur=>{
     if(!cur) return cur;
     if(cur.phase !== 'revealed') return;
     if(cur.teams.a.next && cur.teams.b.next){
-      // ¿Alguien llegó al límite?
       const lim = cur.limit || 7;
       const sa = cur.teams.a.score||0, sb = cur.teams.b.score||0;
       if(sa >= lim || sb >= lim){
@@ -1294,7 +1203,6 @@ function submitNext(){
     }
     return cur;
   });
-  // feedback de espera
   refreshNextWait();
 }
 
@@ -1307,7 +1215,6 @@ function refreshNextWait(){
   const ta = G.teams.a, tb = G.teams.b;
   const nameA = ta.name || 'Equipo 1', nameB = tb.name || 'Equipo 2';
 
-  // Actualizar chips individuales
   const chipA = document.getElementById('next-chip-a'), chipB = document.getElementById('next-chip-b');
   _setText('next-chip-a-name', nameA); _setText('next-chip-b-name', nameB);
   if(ta.next){
@@ -1332,7 +1239,6 @@ function refreshNextWait(){
     }
   } else {
     nb.disabled = false;
-    // Mostrar chips solo si el otro ya apretó (para que veas que falta vos)
     if(other.next){
       chips.style.display = '';
       const myName = me.name || (myTeam==='a'?'Equipo 1':'Equipo 2');
@@ -1349,7 +1255,6 @@ function refreshNextWait(){
 
 let _revealTimers = [];
 
-// ─── REVEAL (showcito de tensión) ────────────────────────────────
 function doReveal(){
   if(_revealAnimating) return;
   _revealAnimating = true;
@@ -1361,7 +1266,6 @@ function doReveal(){
   const ans = document.getElementById('reveal-answers');
   const next = document.getElementById('reveal-next');
 
-  // reset
   cw.classList.remove('show'); res.classList.remove('show','tie'); ans.classList.remove('show'); next.classList.remove('show');
   res.textContent=''; susp.textContent='Calculando';
   ov.classList.add('open');
@@ -1370,10 +1274,6 @@ function doReveal(){
   const correct = G.correct.value;
   const winner = G.correct.winner;
 
-  // El número correcto lo acaba de tipear uno de los dos equipos, así que no
-  // tiene sentido fingir suspenso con él: se muestra de una.
-  // Lo que nadie sabe todavía es qué puso el rival y quién quedó más cerca:
-  // ahí está la tensión, y por eso las respuestas se revelan de a una.
   susp.textContent = '';
   cv.textContent = fmt(correct);
   cw.classList.add('show');
@@ -1382,8 +1282,6 @@ function doReveal(){
   _revealTimers.push(setTimeout(()=>cv.classList.remove('landed'), 700));
   if(navigator.vibrate) navigator.vibrate([20,40,20]);
 
-  // Las respuestas se revelan de a una: ver la primera y esperar la otra es
-  // el momento de tensión real, porque nadie sabía qué había puesto el rival.
   const ea = document.getElementById('rv-ans-a'), eb = document.getElementById('rv-ans-b');
   _setText('rv-ans-a-name', a.name||'Equipo 1');
   _setText('rv-ans-b-name', b.name||'Equipo 2');
@@ -1391,7 +1289,6 @@ function doReveal(){
   _setText('rv-ans-a-val','—'); _setText('rv-ans-b-val','—');
   _setText('rv-ans-a-tag',''); _setText('rv-ans-b-tag','');
 
-  // Cuánto erró cada uno, en la unidad del número
   const offA = (a.answer == null) ? null : Math.abs(a.answer - correct);
   const offB = (b.answer == null) ? null : Math.abs(b.answer - correct);
   const dist = off => off == null ? 'sin respuesta'
@@ -1414,7 +1311,6 @@ function doReveal(){
     if(navigator.vibrate) navigator.vibrate(25);
   }, 2500));
 
-  // Tras 3.4s: el veredicto
   setTimeout(()=>{
     if(winner === 'tie'){
       res.textContent = '¡Empate! Punto para ambos';
@@ -1436,7 +1332,6 @@ function doReveal(){
     if(navigator.vibrate) navigator.vibrate([20,20,60]);
   }, 3400);
 
-  // Tras 4.2s: botón siguiente
   setTimeout(()=>{
     next.classList.add('show');
     refreshNextWait();
@@ -1450,7 +1345,6 @@ function closeRevealOverlay(){
   _revealAnimating = false;
 }
 
-// ─── WIN ─────────────────────────────────────────────────────────
 function showWin(){
   closeRevealOverlay();
   const w = G.winner;
@@ -1478,7 +1372,6 @@ function newDuel(){
   document.getElementById('win-overlay').classList.remove('open');
 }
 
-// Finalizar el duelo en cualquier momento → gana el de más puntos (empate: Equipo 1)
 function finishDuelNow(){
   ccConfirm('¿Finalizar el duelo ahora? Gana el equipo con más puntos.', ()=>{
     if(!fbRef){ return; }
@@ -1493,19 +1386,15 @@ function finishDuelNow(){
   });
 }
 
-// Volver al hub (index)
 function goHome(e){
   if(e) e.preventDefault();
   ccConfirm('¿Volver al inicio de El Erudito? Vas a salir de este duelo.', ()=>{
-    // cerrar overlays activos
     closeRevealOverlay();
     document.getElementById('win-overlay').classList.remove('open');
     document.getElementById('config-overlay').classList.remove('open');
     document.getElementById('correct-overlay').classList.remove('open');
-    // asegurar que el splash quede oculto (evita superposición)
     const s = document.getElementById('er-splash');
     if(s){ s.classList.add('out'); s.style.display = 'none'; }
-    // salir del equipo y volver a la pantalla de inicio (título de El Erudito)
     myTeam = null;
     try { localStorage.removeItem('erudito_team'); } catch(err){}
     showScreen('team');
@@ -1514,7 +1403,6 @@ function goHome(e){
   });
 }
 
-// ─── NOMBRES ─────────────────────────────────────────────────────
 function openNameEditor(){
   if(!myTeam) return;
   const cur = G ? (G.teams[myTeam].name || '') : '';
@@ -1533,10 +1421,9 @@ function saveMyName(){
   if(navigator.vibrate) navigator.vibrate(30);
 }
 
-// ─── CONFIG + PIN ────────────────────────────────────────────────
 const PIN_KEY = 'erudito_pin_v1';
 let _pinBuffer = '';
-let _pinMode = null;   // 'open_config' | 'set_pin'
+let _pinMode = null;
 
 function getStoredPin(){ try { return localStorage.getItem(PIN_KEY) || '1227'; } catch(e){ return '1227'; } }
 function setStoredPin(p){ try { if(p) localStorage.setItem(PIN_KEY, p); } catch(e){} }
@@ -1601,7 +1488,6 @@ function resolvePin(){
     if(navigator.vibrate) navigator.vibrate([20,20,40]);
     return;
   }
-  // open_config: validar
   const stored = getStoredPin();
   if(_pinBuffer === stored){
     closePinOverlay();
@@ -1620,37 +1506,29 @@ document.addEventListener('keydown', e=>{
   else if(e.key==='Escape'){ e.preventDefault(); closePinOverlay(); }
 });
 
-// ─── HELPERS NUMÉRICOS ───────────────────────────────────────────
-// Acepta "1.200", "1,200", "1200,5", "1.200,50" → número JS
 function parseNum(raw){
   if(raw == null) return null;
   let s = String(raw).trim().replace(/\s+/g,'');
   if(s === '') return null;
-  // Si tiene coma y punto, asumimos punto = miles, coma = decimal (formato AR)
   if(s.indexOf(',') > -1 && s.indexOf('.') > -1){
     s = s.replace(/\./g,'').replace(',', '.');
   } else if(s.indexOf(',') > -1){
-    // solo coma → decimal
     s = s.replace(',', '.');
   }
   const n = parseFloat(s);
   return isNaN(n) ? null : n;
 }
-// Desvío respecto al correcto: porcentual, con fallback absoluto si correcto≈0
 function deviation(val, correct){
   if(val == null) return Infinity;
   if(Math.abs(correct) < 1e-9) return Math.abs(val - correct);
   return Math.abs(val - correct) / Math.abs(correct);
 }
-// Formato lindo para mostrar números (sin decimales innecesarios)
 function fmt(n){
   if(n == null) return '—';
   if(Number.isInteger(n)) return n.toLocaleString('es-AR');
   return Number(n.toFixed(2)).toLocaleString('es-AR');
 }
 
-// ─── UI HELPERS ──────────────────────────────────────────────────
-// Nombres de equipo con las fotos de sus integrantes (velada-fotos.js)
 const _FOTO_IDS = { 'pick-a-name':38, 'pick-b-name':38, 'sb-name-a':30, 'sb-name-b':30, 'chip-a-name':24, 'chip-b-name':24,
   'next-chip-a-name':24, 'next-chip-b-name':24, 'rv-ans-a-name':26, 'rv-ans-b-name':26, 'win-name':44 };
 function _setText(id, v){
@@ -1682,7 +1560,6 @@ function pulseEl(id){
   setTimeout(()=>{ el.style.borderColor=''; }, 500);
 }
 
-// Enter para enviar respuesta
 document.getElementById('answer-input').addEventListener('keydown', e=>{
   if(e.key === 'Enter'){ e.preventDefault(); submitReady(); }
 });
@@ -1690,21 +1567,17 @@ document.getElementById('correct-input').addEventListener('keydown', e=>{
   if(e.key === 'Enter'){ e.preventDefault(); submitCorrect(); }
 });
 
-// ─── CUSTOM CONFIRM ──────────────────────────────────────────────
 let _ccCb = null;
 function ccConfirm(msg, onOk){ _ccCb = onOk; _setText('cc-msg-text', msg); document.getElementById('cc-overlay').classList.add('show'); }
 function ccAnswer(ok){ document.getElementById('cc-overlay').classList.remove('show'); if(ok && _ccCb) _ccCb(); _ccCb=null; }
 
-// ─── SPLASH ──────────────────────────────────────────────────────
 function dismissSplash(){
   const s = document.getElementById('er-splash');
   if(!s || s.classList.contains('out')) return;
   s.classList.add('out');
   setTimeout(()=>{ if(s) s.style.display='none'; }, 650);
   setTimeout(()=>{
-    // entrar a selección de equipo (o reconectar al equipo guardado)
     let saved = null;
-    // La identidad debe elegirse para el cruce activo, no restaurarse por lado.
     if(saved === 'a' || saved === 'b'){
       myTeam = saved;
       showScreen('game');
@@ -1715,7 +1588,6 @@ function dismissSplash(){
   }, 600);
 }
 
-// ─── AUDIO (Web Audio sintetizado, igual que Palabras a Tiempo) ──
 let _audioCtx = null;
 function getAudioCtx(){ if(!_audioCtx) _audioCtx = new (window.AudioContext||window.webkitAudioContext)(); return _audioCtx; }
 function _unlockAudio(){ getAudioCtx(); document.removeEventListener('touchstart',_unlockAudio); document.removeEventListener('pointerdown',_unlockAudio); }
@@ -1732,7 +1604,6 @@ function playTick(){
     osc.start(t); osc.stop(t+0.06);
   }catch(e){}
 }
-// Redoble grave de tensión al revelar el correcto
 function playDrum(){
   try{
     const ctx=getAudioCtx(); const now=ctx.currentTime;
@@ -1760,7 +1631,6 @@ function playDing(){
   }catch(e){}
 }
 
-// ─── CONFETTI ────────────────────────────────────────────────────
 let _confAF = null;
 function launchConfetti(){
   const canvas = document.getElementById('er-confetti');
@@ -1793,12 +1663,10 @@ function launchConfetti(){
   draw();
 }
 
-// ─── FONDO: LLUVIA DE NÚMEROS ────────────────────────────────────
 (function initNumRain(){
   const container = document.getElementById('num-rain');
   if(!container) return;
   const NUMS = [];
-  // genera "cifras" variadas con onda numérica/aproximación
   const samples = ['206','7,4','1.927','42','3,14','99','12.500','365','1.000.000','2026','88','0,5','451','321','9.000','64','10⁹','÷','%','≈','150','2.500','37°','100','50/50','π','√','1.609','60','24','4K','180°','f1.8','ISO','215','290','70'];
   for(let i=0;i<80;i++) NUMS.push(samples[i % samples.length]);
   const COLORS = ['rgba(255,95,95,IDX)','rgba(245,200,66,IDX)','rgba(96,180,240,IDX)','rgba(240,239,232,IDX)'];
@@ -1846,7 +1714,6 @@ function launchConfetti(){
   requestAnimationFrame(tick);
 })();
 
-// ─── INIT ────────────────────────────────────────────────────────
 initFirebase();
 (function initSplash(){
   const s=document.getElementById('er-splash');
@@ -1855,7 +1722,6 @@ initFirebase();
   try { s.focus({ preventScroll:true }); } catch(e){}
 })();
 
-// Mantiene sincronizado el cartel de "ahora juegan" con los nombres del marcador
 function syncNowPlaying(){
   var np = document.getElementById('now-playing');
   if(!np) return;
@@ -1866,7 +1732,6 @@ function syncNowPlaying(){
   if(a && na) na.textContent = a.textContent || '—';
   if(b && nb) nb.textContent = b.textContent || '—';
 }
-// Se actualiza solo cuando cambian los nombres del marcador
 (function(){
   function arrancar(){
     syncNowPlaying();
@@ -1881,16 +1746,10 @@ function syncNowPlaying(){
 })();
 
 
-// ── BARRA: SE APARTA SOLA CUANDO HAY UN OVERLAY ──────────────────────
-// La barra está en z-index 9990 y quedaba por encima de las pantallas de
-// ganador, los reveals y los emojis flotantes, cortando el momento.
-// En vez de retocar el z-index de cada overlay, la barra se esconde mientras
-// haya algo a pantalla completa visible y vuelve cuando se cierra.
 (function(){
   var body = document.body;
   if(!body) return;
 
-  // Un overlay = elemento fijo que cubre (casi) toda la pantalla y está visible
   function hayOverlay(){
     var els = document.querySelectorAll('div,section,canvas');
     for(var i=0;i<els.length;i++){
@@ -1899,14 +1758,13 @@ function syncNowPlaying(){
          el.classList.contains('velada-bar-title') ||
          el.classList.contains('velada-bar-dot') ||
          el.classList.contains('vb-peek') ||
-         el.classList.contains('react-layer')) continue;   // capa transparente
+         el.classList.contains('react-layer')) continue;
       var cs = getComputedStyle(el);
       if(cs.position !== 'fixed') continue;
       if(cs.display === 'none' || cs.visibility === 'hidden') continue;
       if(parseFloat(cs.opacity) < 0.15) continue;
       var z = parseInt(cs.zIndex, 10);
-      if(isNaN(z) || z < 40) continue;            // fondos animados: no cuentan
-      // Una capa sin fondo propio (confetti, emojis) no tapa nada: no cuenta
+      if(isNaN(z) || z < 40) continue;
       var bg = cs.backgroundColor || '';
       var transparente = bg === 'transparent' || bg === 'rgba(0, 0, 0, 0)';
       if(transparente && !cs.backdropFilter && cs.backdropFilter !== undefined) {
@@ -1921,7 +1779,7 @@ function syncNowPlaying(){
 
   var ultimo = null;
   function revisar(){
-    if(body.classList.contains('vb-clean')) return;   // el modo limpio manda
+    if(body.classList.contains('vb-clean')) return;
     var v = hayOverlay();
     if(v !== ultimo){
       ultimo = v;
@@ -1929,7 +1787,6 @@ function syncNowPlaying(){
     }
   }
 
-  // Revisamos ante cualquier cambio del DOM y también por si algo cambia solo
   try{
     new MutationObserver(revisar).observe(document.documentElement, {
       attributes:true, childList:true, subtree:true,
@@ -1939,9 +1796,6 @@ function syncNowPlaying(){
   setInterval(revisar, 700);
   setTimeout(revisar, 300);
 
-  // ── MODO LIMPIO ──────────────────────────────────────────────────
-  // Para cuando se proyecta: un toque en la barra la esconde del todo.
-  // Queda una pestañita arriba al centro para traerla de vuelta.
   var peek = document.createElement('div');
   peek.className = 'vb-peek';
   peek.title = 'Mostrar la barra';
@@ -1959,7 +1813,6 @@ function syncNowPlaying(){
     barra.style.cursor = 'pointer';
     barra.title = 'Tocá para ocultar la barra (modo proyección)';
     barra.addEventListener('click', function(e){
-      // Que no se dispare al tocar el botón de volver
       if(e.target.closest('.hub-link')) return;
       limpio(true);
     });
@@ -1967,9 +1820,6 @@ function syncNowPlaying(){
   try{ if(localStorage.getItem('ndj_vb_clean') === '1') limpio(true); }catch(e){}
 })();
 
-// ── ESTADO DE CONEXIÓN CON TRES NIVELES ──────────────────────────────
-// Antes era verde o rojo: un parpadeo de red pintaba todo de rojo y asustaba.
-// Ahora hay un ámbar intermedio mientras intenta reconectar.
 window.veladaConn = function(estado){
   var d = document.getElementById('velada-conn-dot');
   if(!d) return;
@@ -1981,9 +1831,6 @@ window.veladaConn = function(estado){
 
 </script>
 <script>
-// ── Pantalla siempre encendida ─────────────────────────────────────────
-// Evita que el celular (o la notebook del TV) apague la pantalla mientras
-// la página está abierta. Si el navegador no lo soporta, no pasa nada.
 (function mantenerPantallaEncendida() {
   if (!('wakeLock' in navigator)) return;
   let lock = null;
@@ -1996,12 +1843,10 @@ window.veladaConn = function(estado){
   }
   pedir();
   document.addEventListener('visibilitychange', pedir);
-  // Algunos navegadores (Safari) solo lo dan después de un toque
   ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, pedir, { passive: true }));
 })();
 </script>
 <script>
-/* Sonidos unificados: delegan en velada-sfx.js (respetan el silencio propio de cada juego) */
 (function(){
 if(!window.VeladaSFX) return;
 var V=window.VeladaSFX;

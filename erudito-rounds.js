@@ -1,4 +1,3 @@
-/* Numeric answers stay unchanged; identity is selected from the active fixture. */
 window.connectEruditoRound=function(ref){
   const query=new URLSearchParams(location.search);
   const tx=ref.transaction.bind(ref);
@@ -10,7 +9,6 @@ window.connectEruditoRound=function(ref){
   document.querySelector('.team-pick-sub').textContent='Elegí tu equipo';
   const oldPick=pickTeam;
   function permitted(cur,id,name,side){return !!(connected&&cur&&cur.fixture&&cur.fixture.id===id&&BuzzerRounds.allowed(cur.fixture,name,side));}
-  // All existing writes, including child updates, are checked against the same match.
   ref.transaction=function(fn,cb,local){
     const id=selectedId, name=identity, side=myTeam;
     return tx(cur=>{
@@ -40,7 +38,7 @@ window.connectEruditoRound=function(ref){
     oldPick(p.side);
     updateBanner();
   }
-  pickTeam=function(){ /* Side-only selection is intentionally disabled. */ };
+  pickTeam=function(){  };
   const oldLeave=leaveGame;
   leaveGame=function(e){identity=null;identityLabel=null;selectedId=null;oldLeave(e);render();};
   function updateBanner(){
@@ -75,7 +73,6 @@ window.connectEruditoRound=function(ref){
       linkUsed=true;
       const p=match.players.find(p=>p.name===query.get('player'));
       if(query.get('match')===match.id&&p){
-        // Skip splash only for a validated hub selection.
         const splash=document.getElementById('er-splash');if(splash){splash.classList.add('out');splash.style.display='none';}
         choose(p);
       }

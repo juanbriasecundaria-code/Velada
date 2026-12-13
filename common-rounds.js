@@ -1,5 +1,3 @@
-/* El número visible de ronda es independiente de las claves de resultados.
-   Así insertar rondas nunca cambia partidos, apuestas ni puntajes ya guardados. */
 (function(){
   window.ensureCommonRoundOrder=function(shuffle){
     const ids=RoundPlan.ids(F2_FIXTURE,GAMES_F2,RoundPlan.impostorOn?RoundPlan.impostorOn(state,'f2'):true);
@@ -15,9 +13,6 @@
     return order;
   };
   window.commonRoundNumber=id=>ensureCommonRoundOrder().indexOf(id)+1;
-  /* Reordenar rondas a mano: mueve una ronda una posición arriba (-1) o abajo (+1).
-     Los resultados, apuestas y puntajes están guardados por id de ronda (no por número),
-     así que cambiar el orden solo cambia el número visible y el orden en que se juegan. */
   window.moveCommonRound=function(id,dir){
     const order=ensureCommonRoundOrder().slice(), i=order.indexOf(id), j=i+dir;
     if(i<0||j<0||j>=order.length)return;
@@ -41,9 +36,6 @@
     try{renderFase2();}catch(e){console.error(e);}
     try{if(typeof updateNavProgress==='function')updateNavProgress();}catch(e){}
   };
-  /* Fase 1 y fases extra (f3, f4…): las claves de resultados llevan el número de ronda,
-     así que mover una ronda la RENUMERA (los números 1..N se reparten en el nuevo orden).
-     Por seguridad solo se permite mientras la fase no tenga resultados ni apuestas cargadas. */
   window.movePhaseRound=function(phase,round,newPos){
     const warn=m=>{if(typeof showToast==='function')showToast('⚠️',m,false);};
     const ctx=phaseCtx(phase), fixture=ctx.fixture;
@@ -78,7 +70,6 @@
     if(!(n>=1&&n<=nums.length)){if(typeof showToast==='function')showToast('⚠️','Poné un número entre 1 y '+nums.length,false);return;}
     movePhaseRound(phase,round,n-1);
   };
-  // Botones ▲▼⇅ de una ronda de fase (pos = posición actual, base 0).
   window.phaseRoundMoveButtons=function(phase,round,pos,total){
     const ctx=phaseCtx(phase);
     if(Object.keys(ctx.store||{}).length)return '';
@@ -89,12 +80,6 @@
       +'<button class="fixture-edit-toggle" style="'+st+'" title="Mover a una posición" onclick="event.stopPropagation();movePhaseRoundTo('+ph+','+round+')">⇅</button>'
       +'</span>';
   };
-  /* ── Apuestas automáticas al activar una ronda ───────────────────────────────
-     Al activar una ronda se abren sus apuestas y se cierran solas al minuto (BET_WINDOW_MS).
-     También se cierran todas las ventanas abiertas cuando se activa cualquier otra ronda.
-     · Rondas con duelos (f1, f2, fases extra): se apuesta al ganador de cada duelo.
-     · Rondas de todos juntos (Guess, 100 Argentinos, ¿Quién lo dijo?): se apuesta al equipo ganador
-       (clave 'g:<id>' en betsF2). Impostor y las rondas individuales no tienen apuestas. */
   window.BET_WINDOW_MS=60000;
   window.BET_GROUP_NAMES={guess:'Guess Movies/Songs',argentinos:'100 Argentinos Dicen',qld:'¿Quién lo dijo?'};
   window.betCountdownSpan=function(bw){
@@ -105,7 +90,6 @@
     Object.keys(state.betWindowX||{}).forEach(id=>out.push([id,state.betWindowX[id]]));
     return out;
   }
-  // Cierra todas las ventanas abiertas (no borra apuestas). Devuelve las fases que cambiaron.
   window.closeAllBetWindows=function(quiet){
     const changed=[], snaps=[];
     betWindows().forEach(([ph,w])=>{if(w&&w.open){w.open=false;w.ts=Date.now();changed.push(ph);snaps.push([ph,Object.assign({},w)]);}});
@@ -117,9 +101,6 @@
     }
     return changed;
   };
-  /* ── Revelación de apuestas en la TV ─────────────────────────────────────────
-     Al cerrarse una ventana de apuestas se publica en state.betReveal cuántos apostaron a cada
-     lado (solo números, nunca quién apostó qué). La TV (tv.html) lo lee del estado y lo muestra. */
   window.betRevealFor=function(phase,w){
     try{
       if(!w||phase==='f1')return null;
@@ -143,7 +124,6 @@
       return {ts:Date.now(),phase:phase,title:title,kind:w.common?'group':'duel',rows:rows,bettors:Object.keys(who).length};
     }catch(e){console.error(e);return null;}
   };
-  // Trae las apuestas más frescas de Firebase (los celulares escriben ahí) antes de contar.
   function refreshRemoteBets(){
     if(typeof window._fbRead!=='function')return Promise.resolve();
     const one=(name,fn)=>Promise.resolve().then(()=>window._fbRead(name)).then(d=>{if(!d)return;const r=JSON.parse(d);if(r&&typeof r==='object')fn(r);}).catch(()=>{});
@@ -185,7 +165,6 @@
       return true;
     }catch(e){console.error(e);return false;}
   };
-  // Cierre automático al vencer el minuto + cuenta regresiva viva en pantalla.
   if(typeof setInterval==='function'&&typeof document!=='undefined'&&!window._betTicker){
     window._betTicker=setInterval(function(){
       try{
@@ -263,7 +242,6 @@
     if(row.status!=='auto')return false;
     const res=row.resultado,byTeam=res.byTeam||res.byGroup;
     if((row.common==='guess'||row.common==='argentinos')&&res.individual){
-      // Ronda individual: cada persona suma a un ranking aparte, no al de equipos.
       if(!byTeam||!PLAYERS.every(p=>Number.isFinite(byTeam[p])))return false;
       state.individualRounds=state.individualRounds||{};
       state.individualRounds[row.common]={byPlayer:Object.fromEntries(PLAYERS.map(p=>[p,byTeam[p]])),ts:res.ts||Date.now()};
@@ -325,8 +303,6 @@ window.saveCommonResult=function(){
   saveState();renderFase2();if(id==='impostor'&&typeof renderImpostor==='function')renderImpostor();document.getElementById('common-result-modal').classList.remove('open');
 };
 
-/* Modo de las rondas comunes (Guess, 100 Argentinos): por equipos o individual.
-   Individual: cada persona juega sola y sus puntos van a un ranking aparte. */
 window.commonMode=function(){return state.commonMode==='individual'?'individual':'teams';};
 window.isIndividualRound=function(id){return (id==='guess'||id==='argentinos')&&commonMode()==='individual';};
 window.setCommonMode=function(mode){state.commonMode=mode==='individual'?'individual':'teams';saveState();renderFase2();};

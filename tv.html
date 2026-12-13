@@ -40,12 +40,6 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    /* Antes centraba todo verticalmente con overflow:hidden — cuando el
-       contenido no entraba en una sola pantalla (p.ej. fase con 10+
-       jugadores listados) el recorte se comía parejo el borde superior,
-       incluyendo el título. Ahora arranca siempre desde arriba (el título
-       nunca se corta) y si el contenido no entra, se puede hacer scroll
-       en vez de perderlo. */
     justify-content: flex-start;
     min-height: 100vh;
     padding: 2vw;
@@ -53,7 +47,6 @@
     position: relative;
   }
 
-  /* ── Resplandor de fondo detrás del podio (según fase activa) ── */
   .tv-bg-glow {
     position: fixed; inset: 0; z-index: -1; pointer-events: none;
   }
@@ -68,8 +61,6 @@
       radial-gradient(ellipse 44% 46% at 26% 38%, rgba(200,240,96,0.14), transparent 70%),
       radial-gradient(ellipse 44% 46% at 74% 38%, rgba(96,180,240,0.14), transparent 70%);
   }
-  /* Con pestañas activas mostramos una sola fase, así que el glow sigue a la
-     fase visible (verde para Impostor, azul para Fase grupal) en vez del split. */
   body.phase-both[data-tv-view="f1"] .tv-bg-glow {
     background: radial-gradient(ellipse 60% 46% at 50% 38%, rgba(200,240,96,0.16), rgba(200,240,96,0.05) 55%, transparent 74%);
   }
@@ -77,7 +68,6 @@
     background: radial-gradient(ellipse 60% 46% at 50% 38%, rgba(96,180,240,0.16), rgba(96,180,240,0.05) 55%, transparent 74%);
   }
 
-  /* ── Marca fija en la esquina (ancla visual en todos los estados) ── */
   .tv-brand {
     position: fixed;
     top: clamp(10px, 2vh, 20px);
@@ -96,7 +86,6 @@
   }
   .tv-brand-mark { font-size: 1.25em; line-height: 1; opacity: 0.9; }
 
-  /* Header */
   .tv-header {
     text-align: center;
     margin-bottom: 3vh;
@@ -117,8 +106,6 @@
     font-weight: 600;
   }
 
-  /* Pestañas Impostor / Fase grupal — solo en modo 'both' (abierto desde Reglas).
-     En modo de una sola fase se ocultan (ya se ve solo esa fase). */
   .tv-phase-tabs { display: none; justify-content: center; gap: clamp(8px, 1vw, 14px);
     margin-top: clamp(10px, 1.8vh, 20px); }
   body.phase-both .tv-phase-tabs { display: flex; }
@@ -141,7 +128,6 @@
   .tv-phase-tab[data-view="f2"].active { border-color: var(--info);
     background: rgba(96,180,240,0.12); box-shadow: 0 0 18px rgba(96,180,240,0.22); }
 
-  /* Two podiums side by side */
   .tv-podiums {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -170,7 +156,6 @@
   .dot.f1 { background: var(--accent); box-shadow: 0 0 8px rgba(200,240,96,0.7); }
   .dot.f2 { background: var(--info);   box-shadow: 0 0 8px rgba(96,180,240,0.7); }
 
-  /* Podium wrap */
   .podium-wrap {
     display: flex;
     align-items: flex-end;
@@ -185,7 +170,6 @@
     flex: 1;
     position: relative;
   }
-  /* "Piso": sombra proyectada bajo cada bloque para dar profundidad */
   .podium-slot::before {
     content: '';
     position: absolute;
@@ -197,7 +181,6 @@
     pointer-events: none;
   }
 
-  /* Figure */
   .podium-avatar-wrap {
     position: relative;
     display: flex;
@@ -234,7 +217,6 @@
     50%      { transform: translateY(-4px) rotate(4deg); }
   }
 
-  /* Name + pts badges */
   .podium-name {
     font-size: clamp(13px, 2vw, 26px);
     font-weight: 800;
@@ -259,7 +241,6 @@
     letter-spacing: 0.04em;
   }
 
-  /* Platform blocks */
   .podium-block {
     width: 100%;
     border-radius: 10px 10px 0 0;
@@ -300,7 +281,6 @@
   .slot-2 .podium-block-num { color: rgba(255,255,255,0.6); }
   .podium-block-num { position: relative; z-index: 1; text-shadow: 0 2px 6px rgba(0,0,0,0.4); font-family: var(--font-display); }
 
-  /* Ranking list (positions 4+) */
   .tv-rank-list {
     margin-top: 1.4vh;
     width: 100%;
@@ -341,9 +321,6 @@
     border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
     font-size: clamp(8px,0.9vw,12px); font-weight: 700; color: var(--text); opacity: 0.85;
   }
-  /* Equipos de dos: avatares solapados en el ranking del TV.
-     nth-last-child en vez de nth-child: así el z-index decreciente
-     funciona para cualquier cantidad de integrantes, no solo hasta 3. */
   .tv-avatar-duo { display: inline-flex; align-items: center; flex-shrink: 0; }
   .tv-avatar-duo > * + * { margin-left: calc(clamp(16px,1.9vw,27px) * -0.38); }
   .tv-avatar-duo > * { box-shadow: 0 0 0 2px var(--bg, #0f0f13); }
@@ -356,14 +333,11 @@
   .tv-avatar-duo > *:nth-last-child(6) { z-index: 6; }
   .tv-avatar-duo > *:nth-last-child(7) { z-index: 7; }
   .tv-avatar-duo > *:nth-last-child(8) { z-index: 8; }
-  /* Equipos de dos: figuras abrazadas en el podio del TV */
   .mii-duo { display: flex; align-items: flex-end; justify-content: center; }
   .mii-duo-fig { flex: 0 0 auto; display: flex; align-items: flex-end; }
   .mii-duo-l { margin-right: -11%; z-index: 2; }
   .mii-duo-r { margin-left: -11%; z-index: 1; }
 
-  /* Equipos de 3 o más: los del medio se solapan un poco menos y quedan
-     detrás, así el conjunto no se ensancha ni empuja lo que tiene al lado. */
   .mii-duo-m { margin-left: -9%; margin-right: -9%; z-index: 0; }
   .mii-grupo-3 .mii-duo-l { margin-right: -9%; }
   .mii-grupo-3 .mii-duo-r { margin-left: -9%; }
@@ -373,7 +347,6 @@
   .mii-grupo-5 .mii-duo-l,
   .mii-grupo-5 .mii-duo-r,
   .mii-grupo-5 .mii-duo-m { margin-left: -7%; margin-right: -7%; }
-  /* El del medio queda apenas atrás para que se lea la profundidad */
   .mii-duo-m > * { transform: translateY(4%); }
 
   .tv-rank-pts {
@@ -383,7 +356,6 @@
   }
   .tv-rank-pts.f2 { color: var(--info); }
 
-  /* Divider */
   .tv-divider {
     position: relative;
     width: 1px;
@@ -406,7 +378,6 @@
     box-shadow: 0 0 0 6px var(--bg), 0 4px 18px rgba(0,0,0,0.5);
   }
 
-  /* Live dot */
   .live-dot {
     display: inline-block;
     width: 9px; height: 9px;
@@ -421,7 +392,6 @@
     50%      { opacity: 0.5; transform: scale(0.85); }
   }
 
-  /* Empty slot */
   .podium-empty-name {
     font-size: clamp(10px,1.3vw,17px);
     color: var(--muted);
@@ -430,7 +400,6 @@
     margin-bottom: 0.5vh;
   }
 
-  /* Enter animations */
   @keyframes podiumRise { from { transform: translateY(40px); opacity:0; } to { transform:translateY(0); opacity:1; } }
   @keyframes podiumBounce {
     0% { transform: scale(0.4) translateY(30px); opacity:0; }
@@ -441,7 +410,6 @@
   .enter-1 { animation: podiumBounce 0.65s cubic-bezier(.22,1,.36,1) 0s    both; }
   .enter-2 { animation: podiumRise   0.55s cubic-bezier(.22,1,.36,1) 0.30s both; }
 
-  /* Last-updated label */
   .tv-footer {
     margin-top: 2vh;
     font-size: clamp(9px, 1vw, 13px);
@@ -450,7 +418,6 @@
     letter-spacing: 0.05em;
   }
 
-  /* ── MIENTRAS TANTO ── */
   .tv-idle {
     position: fixed; z-index: 58;
     left: 50%; top: 50%; transform: translate(-50%, -50%) scale(0.92);
@@ -472,7 +439,6 @@
     margin-top: clamp(6px,1vh,14px); letter-spacing: 0.02em; }
   .tv-idle-sub { font-size: clamp(11px,1.2vw,19px); color: var(--muted); margin-top: clamp(4px,0.7vh,10px); font-weight: 600; }
 
-  /* ── EVOLUCIÓN (gráfico de la noche) ── */
   .tv-evo {
     position: fixed; z-index: 58;
     left: 50%; top: 50%; transform: translate(-50%, -50%) scale(0.94);
@@ -551,7 +517,6 @@
   .tv-evo-sub { font-size: clamp(9px,1vw,12px); color: var(--muted); font-weight: 600; margin-top: 1px; }
   .tv-evo-pts { font-size: clamp(12px,1.4vw,17px); font-weight: 900; }
 
-  /* ── LOGRO DESBLOQUEADO ── */
   .tv-logro {
     position: fixed; z-index: 70;
     left: 50%; transform: translateX(-50%) translateY(-30px) scale(0.94);
@@ -580,7 +545,6 @@
 
 
 
-  /* Saltito del avatar cuando su dueño suma */
   .podium-avatar-wrap.bump { animation: podBump .75s cubic-bezier(.28,1.5,.4,1); }
   @keyframes podBump {
     0%   { transform: translateY(0) scale(1); }
@@ -590,7 +554,6 @@
     100% { transform: translateY(0) scale(1); }
   }
   @media (prefers-reduced-motion: reduce) { .podium-avatar-wrap.bump { animation: none; } }
-  /* ── Reacción al cambiar el puntaje ── */
   .tv-rank-row { transition: background 0.4s ease, box-shadow 0.4s ease; }
   .tv-rank-row.pts-up {
     animation: rowUp 1.8s ease;
@@ -606,7 +569,6 @@
     100% { background: transparent; box-shadow: none; }
   }
 
-  /* ── Cambio de líder ── */
   .tv-leader-change {
     position: fixed; left: 50%; top: 50%;
     transform: translate(-50%,-50%) scale(.86);
@@ -627,7 +589,6 @@
   @media (prefers-reduced-motion: reduce) {
     .tv-rank-row.pts-up, .tv-rank-row.pts-down { animation: none; }
   }
-  /* ── MURO DE FOTOS ── */
   .tv-wall {
     position: fixed; z-index: 55;
     right: clamp(10px,2vw,28px);
@@ -649,7 +610,6 @@
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
 
-  /* ── RELATOR ── */
   .tv-relator {
     position: fixed; left: 50%; transform: translateX(-50%);
     bottom: calc(clamp(30px,4.4vh,56px) + clamp(10px,1.4vh,18px));
@@ -668,7 +628,6 @@
   .tv-relator b { color: var(--gold); }
   .tv-relator .rl-emoji { margin-right: 8px; }
 
-  /* ── TICKER ── */
   .tv-ticker {
     position: fixed;
     bottom: 0; left: 0; right: 0;
@@ -722,7 +681,6 @@
   .tv-ticker-item .tk-game { color: var(--muted); }
   .tv-ticker-item .tk-vs { color: var(--muted); }
 
-  /* ── CRONÓMETRO TV ── */
   .tv-timer {
     position: fixed;
     top: clamp(10px, 2vh, 24px);
@@ -815,11 +773,9 @@
     color: var(--gold);
   }
 
-  /* Arc progress ring */
   .timer-ring-bg   { fill: none; stroke: var(--surface2); }
   .timer-ring-fill { fill: none; stroke-linecap: round; transition: stroke-dashoffset 1s linear, stroke 0.3s; }
 
-  /* ── ESTADO DE LA NOCHE (TV) ── */
   .tv-estado {
     width: 100%;
     max-width: 1600px;
@@ -919,7 +875,6 @@
   .qld .tv-estado-pct { color: var(--gold); }
   .tv-estado-pct.done { color: var(--success) !important; }
 
-  /* ── Anuncio de "próxima ronda" (replica del que ve el conductor) ── */
   .round-intro{position:fixed;inset:0;z-index:9700;display:flex;flex-direction:column;
     align-items:center;justify-content:center;gap:clamp(1rem,3vh,2rem);
     padding:calc(2rem + env(safe-area-inset-top)) 1.25rem calc(2rem + env(safe-area-inset-bottom));
@@ -947,7 +902,6 @@
   .ri-rest{font-size:12px;color:var(--muted);text-align:center}
   .ri-rest b{color:var(--text)}
 
-/* ===== v3: QR del invitado ===== */
 #tv-guest-qr{height:auto!important;min-height:0!important;width:fit-content!important;max-width:200px;align-self:flex-start;overflow:hidden}
 #tv-guest-qr[style*="top"]{bottom:auto!important}
 #tv-guest-qr .tv-guest-qr-canvas{aspect-ratio:1/1;height:auto!important;width:clamp(84px,7vw,130px)!important}
@@ -955,31 +909,27 @@ body #tv-audio-unlock{top:auto!important;left:50%!important;right:auto!important
 </style>
 <style>.hub-link{position:fixed;top:max(0.75rem,env(safe-area-inset-top));left:max(0.75rem,env(safe-area-inset-left));z-index:99999;font-size:11px;font-weight:700;color:rgba(240,239,232,0.7);background:rgba(10,10,14,0.6);border:1px solid rgba(255,255,255,0.1);border-radius:99px;padding:0.38rem 0.85rem;text-decoration:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);letter-spacing:0.04em;transition:color 0.15s,border-color 0.15s;white-space:nowrap}.hub-link:hover{color:#f0efe8;border-color:rgba(255,255,255,0.25)}</style>
 <style>
-  /* Arrastrables: el conductor los acomoda donde quiera */
   .tv-drag{cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none}
   .tv-drag:active{cursor:grabbing}
   .tv-drag.dragging{opacity:0.85;box-shadow:0 0 0 2px var(--accent),0 10px 50px rgba(0,0,0,0.6)!important;z-index:200!important}
   .tv-drag::after{content:'✥';position:absolute;top:4px;right:6px;font-size:11px;color:var(--muted);opacity:0;transition:opacity .2s;pointer-events:none}
   .tv-drag:hover::after{opacity:0.65}
-  /* Botón discreto para reubicar el widget sin depender de saber el doble-click */
   .tv-drag-reset{position:absolute;top:3px;left:6px;width:16px;height:16px;border-radius:50%;background:rgba(0,0,0,0.35);color:var(--muted);font-size:10px;line-height:16px;text-align:center;opacity:0;transition:opacity .2s,color .2s,background .2s;cursor:pointer;z-index:5}
   .tv-drag:hover .tv-drag-reset{opacity:0.7}
   .tv-drag-reset:hover{opacity:1!important;color:var(--text);background:rgba(0,0,0,0.6)}
 
-  /* Agrandar / achicar QR y cronómetro */
   .tv-resizable{transition:transform .15s ease;transform-origin:top left}
   .tv-resizable.dragging{transition:none}
   .tv-resize-controls{position:absolute;top:3px;right:6px;display:flex;gap:3px;opacity:0;transition:opacity .2s;z-index:5}
   .tv-resizable:hover .tv-resize-controls{opacity:0.8}
   .tv-resize-btn{width:16px;height:16px;border-radius:50%;background:rgba(0,0,0,0.35);color:var(--muted);font-size:12px;line-height:15px;text-align:center;cursor:pointer;user-select:none;transition:color .2s,background .2s}
   .tv-resize-btn:hover{color:var(--text);background:rgba(0,0,0,0.6)}
-  .tv-drag.tv-resizable::after{display:none} /* el ✥ se solapaba con los botones de tamaño; el cursor ya avisa que se arrastra */
+  .tv-drag.tv-resizable::after{display:none}
   .tv-guest-qr{position:fixed;bottom:clamp(10px,2vh,24px);left:clamp(10px,2vw,28px);z-index:50;padding:clamp(8px,1vh,12px);display:flex;flex-direction:column;align-items:center;gap:6px}
   .tv-guest-qr-canvas{background:#fff;border-radius:8px;width:clamp(64px,7vw,110px);height:clamp(64px,7vw,110px);display:flex;align-items:center;justify-content:center;overflow:hidden}
   .tv-guest-qr-canvas img,.tv-guest-qr-canvas canvas{width:100%!important;height:100%!important}
   .tv-guest-qr-label{font-size:clamp(9px,0.8vw,12px);font-weight:700;color:var(--muted);text-align:center;letter-spacing:.02em;line-height:1.3;max-width:clamp(70px,8vw,130px)}
 
-  /* ── Chrome unificado para los widgets flotantes (QR, cronómetro, muro) ── */
   .tv-chrome{
     border-radius:18px;
     background:linear-gradient(165deg, rgba(28,28,37,0.94), rgba(15,15,20,0.94));
@@ -988,7 +938,6 @@ body #tv-audio-unlock{top:auto!important;left:50%!important;right:auto!important
     backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
   }
 
-  /* ── REVELACIÓN DE APUESTAS y AVISO DE EMPATE en el TV ── */
   .tv-bets-overlay{
     position:fixed; inset:0; z-index:8900; display:none;
     align-items:center; justify-content:center;
@@ -1017,7 +966,6 @@ body #tv-audio-unlock{top:auto!important;left:50%!important;right:auto!important
   .tv-notice.open{ opacity:1; transform:translate(-50%,0); }
   .tv-notice small{ display:block; margin-top:.25em; font-size:.62em; font-weight:600; opacity:.8; }
 
-  /* ── RULETA DE COMODINES en el TV ── */
   .tv-ruleta-overlay{
     position:fixed; inset:0; z-index:9000; display:none;
     align-items:center; justify-content:center;
@@ -1090,10 +1038,6 @@ body #tv-audio-unlock{top:auto!important;left:50%!important;right:auto!important
   .tv-ruleta-card .rc-name{ font-size:clamp(16px,2vw,25px); font-weight:800; margin-top:0.35em; }
   .tv-ruleta-card .rc-desc{ font-size:clamp(12px,1.25vw,16px); color:var(--muted); margin-top:0.4em; line-height:1.45; }
 
-  /* ── MOTES DE LA NOCHE en el TV ── */
-  /* Mismo truco que la ruleta: el fondo (radial-gradient oscuro + blur)
-     va en el propio overlay, así difumina/oscurece todo lo que está
-     detrás sin tener que tocar el resto del DOM. */
   .tv-mote-overlay{
     position:fixed; inset:0; z-index:9100; display:none;
     align-items:center; justify-content:center; flex-direction:column;
@@ -1162,13 +1106,11 @@ body #tv-audio-unlock{top:auto!important;left:50%!important;right:auto!important
     50%{ box-shadow:0 0 70px rgba(245,200,66,0.45); }
   }
 
-  /* ===== v2: TV sin solapes + podio con volumen ===== */
   .tv-phase-tabs{flex-wrap:wrap;max-width:min(62vw,calc(100vw - 2*(clamp(110px,13vw,190px) + 56px)));margin-left:auto;margin-right:auto}
   .tv-estado{padding-left:clamp(120px,10.5vw,170px)!important;padding-right:clamp(10px,2vw,28px)!important;box-sizing:border-box}
   #tv-audio-unlock{bottom:auto!important;right:auto!important;top:3.2rem!important;left:.75rem!important;font-size:.8rem!important;padding:.4rem .8rem!important}
   .tv-guest-qr{bottom:clamp(44px,6vh,64px)!important}
   .tv-timer.tv-chrome{max-height:calc(100vh - 2*clamp(10px,2vh,24px))}
-  /* Podio: escalones con frente, lateral oscuro y brillo */
   .podium-block{border-radius:12px 12px 0 0;
     background-image:linear-gradient(90deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,0) 18%,rgba(0,0,0,0) 78%,rgba(0,0,0,.32) 100%),linear-gradient(180deg,rgba(255,255,255,.18) 0%,rgba(255,255,255,0) 22%,rgba(0,0,0,.28) 100%)!important;
     background-blend-mode:normal;
@@ -1189,21 +1131,17 @@ body #tv-audio-unlock{top:auto!important;left:50%!important;right:auto!important
 </head>
 <body>
 
-<!-- ── Resplandor de fondo + marca fija (presentes en todos los estados) ── -->
 <div class="tv-bg-glow" aria-hidden="true"></div>
 <div class="tv-brand" aria-hidden="true"><span class="tv-brand-mark">🎮</span>La Velada del Año</div>
 
-<!-- ── QR PARA INVITADOS (siempre visible) ── -->
 <div class="tv-guest-qr tv-drag tv-resizable tv-chrome" id="tv-guest-qr" title="Arrastrame">
   <div class="tv-guest-qr-canvas" id="tv-guest-qr-canvas"></div>
   <div class="tv-guest-qr-label">📱 Escaneá para<br>ver tu ranking</div>
 </div>
 
-<!-- ── CRONÓMETRO ── -->
 <div class="tv-timer tv-drag tv-resizable tv-chrome" id="tv-timer" title="Arrastrame">
   <div class="tv-timer-label">⏱ Cronómetro</div>
 
-  <!-- Arc SVG -->
   <svg class="tv-timer-arc" viewBox="0 0 48 48" id="timer-arc-svg">
     <circle class="timer-ring-bg"   cx="24" cy="24" r="20" stroke-width="3.5"/>
     <circle class="timer-ring-fill" cx="24" cy="24" r="20" stroke-width="3.5"
@@ -1291,23 +1229,18 @@ body #tv-audio-unlock{top:auto!important;left:50%!important;right:auto!important
 
 <div class="tv-footer" id="tv-footer">Actualizando...</div>
 
-<!-- ── MIENTRAS TANTO ── -->
 <div class="tv-idle" id="tv-idle"></div>
 <div class="tv-evo" id="tv-evo"></div>
 
-<!-- ── LOGRO DESBLOQUEADO ── -->
 <div class="tv-logro" id="tv-logro"></div>
 
-<!-- ── MURO DE FOTOS ── -->
 <div class="tv-wall tv-chrome" id="tv-wall">
   <img id="tv-wall-img" alt="">
   <div class="tv-wall-tag" id="tv-wall-tag"></div>
 </div>
 
-<!-- ── RELATOR ── -->
 <div class="tv-relator" id="tv-relator"><span id="tv-relator-text"></span></div>
 
-<!-- ── TICKER ── -->
 <div class="tv-ticker" id="tv-ticker">
   <div class="tv-ticker-label"><span class="live-dot" style="width:6px;height:6px"></span>Últimos resultados</div>
   <div class="tv-ticker-track" id="tv-ticker-track">
@@ -1317,11 +1250,9 @@ body #tv-audio-unlock{top:auto!important;left:50%!important;right:auto!important
   </div>
 </div>
 
-<!-- ── REVELACIÓN DE APUESTAS (al cerrarse la ventana) y AVISO DE EMPATE ── -->
 <div class="tv-bets-overlay" id="tv-bets-overlay"><div class="tv-bets-box" id="tv-bets-box"></div></div>
 <div class="tv-notice" id="tv-notice" role="status" aria-live="polite"></div>
 
-<!-- ── RULETA DE COMODINES (aparece cuando el conductor la gira) ── -->
 <div class="tv-ruleta-overlay" id="tv-ruleta-overlay">
   <div class="tv-ruleta-box">
     <div class="tv-ruleta-eyebrow">Ruleta de comodines</div>
@@ -1337,7 +1268,6 @@ body #tv-audio-unlock{top:auto!important;left:50%!important;right:auto!important
   </div>
 </div>
 
-<!-- ── MOTES DE LA NOCHE (aparece cuando el conductor los revela) ── -->
 <div class="tv-mote-overlay" id="tv-mote-overlay">
   <div class="tv-mote-progress" id="tv-mote-progress"></div>
   <div class="tv-mote-envelope-wrap">
@@ -1354,10 +1284,6 @@ body #tv-audio-unlock{top:auto!important;left:50%!important;right:auto!important
 <script src="puntos.js?v=20261129c"></script>
 <script src="fases-view.js?v=20261211r"></script>
 <script>
-// ── SEMILLA DEL MODO TV ─────────────────────────────────────────────
-// velada.html la manda en la URL (#s=...) y además la deja en localStorage.
-// Como viaja en la URL, un F5 (o que Edge restaure la pestaña) la conserva:
-// la TV vuelve sola, sin tener que abrirla de nuevo desde la app.
 function __byesDe(fixture, n) {
   const byes = {};
   const rounds = {};
@@ -1387,7 +1313,6 @@ var __SEED = (function () {
   if (m) seed = dec(m[1]);
   if (!seed) { try { seed = JSON.parse(localStorage.getItem('ndj_tv_seed') || 'null'); } catch (e) {} }
   seed = seed || {};
-  // Lo más nuevo que haya guardado en esta PC le gana a la semilla
   try {
     const st = JSON.parse(localStorage.getItem('ndj_state') || 'null');
     if (st) {
@@ -1406,14 +1331,11 @@ var __SEED = (function () {
 })();
 </script>
 <script>
-// ============================================================
-// CRONÓMETRO
-// ============================================================
-let _timerTotal    = 0;   // segundos totales del preset
-let _timerLeft     = 0;   // segundos restantes
+let _timerTotal    = 0;
+let _timerLeft     = 0;
 let _timerRunning  = false;
 let _timerInterval = null;
-const CIRCUMFERENCE = 2 * Math.PI * 20; // r=20 → 125.66
+const CIRCUMFERENCE = 2 * Math.PI * 20;
 
 function timerFmt(s) {
   if (s < 0) s = 0;
@@ -1427,7 +1349,6 @@ function timerSetPreset(secs) {
   _timerTotal = secs;
   _timerLeft  = secs;
   timerUpdateUI();
-  // Mark active preset
   document.querySelectorAll('.tv-preset-btn').forEach(b => b.classList.remove('active'));
   event.target.classList.add('active');
 }
@@ -1446,11 +1367,11 @@ function timerAskCustom() {
 }
 
 function timerPlayPause() {
-  if (_timerTotal === 0) return; // nothing set
+  if (_timerTotal === 0) return;
   if (_timerRunning) {
     timerStop();
   } else {
-    if (_timerLeft <= 0) { _timerLeft = _timerTotal; } // restart if done
+    if (_timerLeft <= 0) { _timerLeft = _timerTotal; }
     timerStart();
   }
 }
@@ -1476,7 +1397,6 @@ function timerStop() {
   if (_timerInterval) { clearInterval(_timerInterval); _timerInterval = null; }
   const btn = document.getElementById('timer-play-btn');
   if (btn) { btn.textContent = '▶'; btn.classList.replace('pause','play'); }
-  // Remove done state if manually stopped
   const el = document.getElementById('tv-timer');
   if (el) el.classList.remove('done');
   timerUpdateUI();
@@ -1491,7 +1411,6 @@ function timerReset() {
 function timerDone() {
   const el = document.getElementById('tv-timer');
   if (el) { el.classList.add('done'); el.classList.remove('running','danger'); }
-  // Alarm sound: descending beeps
   try {
     const ctx = window._tvAC || new (window.AudioContext || window.webkitAudioContext)();
     if (ctx.state === 'suspended') ctx.resume();
@@ -1517,47 +1436,39 @@ function timerUpdateUI() {
 
   display.textContent = _timerTotal > 0 ? timerFmt(_timerLeft) : '--:--';
 
-  // Arc progress
   const pct = _timerTotal > 0 ? (_timerLeft / _timerTotal) : 1;
   const offset = CIRCUMFERENCE * (1 - pct);
   ring.style.strokeDashoffset = offset;
 
-  // Color: green → gold → red
   const isRunning = _timerRunning;
   const isDanger  = _timerTotal > 0 && _timerLeft <= 30 && _timerLeft > 0;
   const isDone    = _timerTotal > 0 && _timerLeft <= 0;
 
   el.classList.toggle('running', isRunning && !isDanger && !isDone);
   el.classList.toggle('danger',  isRunning && isDanger);
-  // done is set by timerDone()
 
   const strokeColor = isDone ? 'var(--danger)' : isDanger ? 'var(--danger)' : isRunning ? 'var(--success)' : 'var(--border2)';
   ring.style.stroke = strokeColor;
 }
 
-// Init display
 timerUpdateUI();
 
-// ---- Data seeded from parent at open time, refreshed from localStorage ----
 const PLAYERS_INIT = (__SEED.players || []);
 const TEAMS_INIT   = (__SEED.teams || []);
 let   F1_FIXTURE   = [];
 let   F1_BYES      = (__SEED.f1Byes || {});
 let   F2_FIXTURE   = (__SEED.f2Fixture || []);
-const TV_PHASE     = __TV_PHASE; // 'fase1' | 'fase2' | 'both'
+const TV_PHASE     = __TV_PHASE;
 try { document.getElementById('tv-sub-fase').textContent = TV_PHASE === 'fase1' ? ' — Impostor Individual' : TV_PHASE === 'fase2' ? ' — Fase grupal Grupal' : ''; } catch (e) {}
 const FULL_NAMES_TV = (__SEED.fullNames || {});
-// En modo 'both' (abierto desde Reglas) el TV muestra una fase por vez con
-// pestañas; esta variable recuerda cuál se está viendo (arranca en Impostor).
 let _tvBothView = 'f2';
 try { const _v = localStorage.getItem('ndj_tv_both_view'); if (_v === 'f1' || _v === 'f2' || /^fx-/.test(_v || '')) _tvBothView = _v; } catch (e) {}
-const RULES_INIT   = (__SEED.rules || null);    // reglas sembradas desde el padre (clave en file://)
-const ENTITY_COLORS_INIT = (__SEED.colors || {}); // colores custom por jugador/equipo
-let   MIIS_INIT = (__SEED.miis || {}); // personalizacion (pose/accesorio) por jugador
+const RULES_INIT   = (__SEED.rules || null);
+const ENTITY_COLORS_INIT = (__SEED.colors || {});
+let   MIIS_INIT = (__SEED.miis || {});
 function tvMii(n){ try{ const raw=localStorage.getItem('ndj_miis'); if(raw){ const o=JSON.parse(raw); if(o&&o[n]) return o[n]; } }catch(e){} return MIIS_INIT[n]||null; }
-const GUEST_URL    = new URL('participante.html', location.href).href; // link a participante.html (calculado en la ventana principal)
+const GUEST_URL    = new URL('participante.html', location.href).href;
 
-// ── QR de invitados: siempre visible, se dibuja solo al abrir el TV ──
 (function renderTVGuestQR() {
   const el = document.getElementById('tv-guest-qr-canvas');
   if (!el) return;
@@ -1577,27 +1488,22 @@ const GUEST_URL    = new URL('participante.html', location.href).href; // link a
   document.head.appendChild(s);
 })();
 
-// Reglas en el TV: prioriza localStorage (updates en vivo si el origin lo comparte),
-// y si no hay (caso file://), usa lo sembrado al abrir. Nunca cae a hardcode.
 function getTVRules() {
   try { const s = localStorage.getItem('ndj_rules'); if (s) return InterfaceCopy.clean(JSON.parse(s)); } catch(e) {}
   return RULES_INIT;
 }
 
-// Colores custom: prioriza localStorage, sino usa los sembrados al abrir
 function getTVEntityColors() {
   try { const s = localStorage.getItem('ndj_colors'); if (s) return InterfaceCopy.clean(JSON.parse(s)); } catch(e) {}
   return ENTITY_COLORS_INIT || {};
 }
 
-// Paleta de fallback por índice (igual que teamColor en el padre)
 const TV_PALETTE = ['#60b4f0','#e84040','#c8f060','#c060e8','#f5c842','#3aaa68','#e8903a','#ff7eb6','#ffffff','#a0c4ff'];
 function tvEntityColor(name, idx) {
   const colors = getTVEntityColors();
   return (colors && colors[name]) || TV_PALETTE[idx % TV_PALETTE.length];
 }
 
-// ── EQUIPOS DE DOS en el TV: cada integrante puede tener su propia foto ──
 function tvMembers(name) {
   return String(name || '').split('/').map(function(s) { return s.trim(); }).filter(Boolean);
 }
@@ -1611,8 +1517,6 @@ function tvPhotosFor(name, photos) {
 function tvFigureHtml(name, color, size, pose, photos) {
   const parts = tvMembers(name);
   if (parts.length > 1) {
-    // Mismo criterio que en la app: dibujamos a todos los integrantes y
-    // achicamos según cuántos sean, para no descolocar el podio del TV.
     const ph = tvPhotosFor(name, photos);
     const n = parts.length;
     const escala = n === 2 ? 0.86 : (n === 3 ? 0.70 : 0.60);
@@ -1641,7 +1545,6 @@ function tvAvatarHtml(name, idx, photos) {
       return p ? '<img class="tv-rank-avatar-img" src="' + p + '" alt="">'
                : '<div class="tv-rank-avatar-fallback" style="background:' + color + '">' + ((m.trim()[0] || '?').toUpperCase()) + '</div>';
     };
-    // Un avatar por integrante: antes se cortaba en dos y el tercero no salía
     return '<span class="tv-avatar-duo">'
       + parts.map(function(m, i){ return one(ph[i], m); }).join('') + '</span>';
   }
@@ -1650,7 +1553,6 @@ function tvAvatarHtml(name, idx, photos) {
             : '<div class="tv-rank-avatar-fallback" style="background:' + color + '">' + ((name.split('/')[0].trim()[0] || '?').toUpperCase()) + '</div>';
 }
 
-// Apply single-phase layout immediately
 (function applyPhaseLayout() {
   const podiums = document.getElementById('tv-podiums');
   const f1El    = document.getElementById('tv-f1');
@@ -1672,16 +1574,10 @@ function tvAvatarHtml(name, idx, photos) {
     f2El.style.margin = '0 auto';
     f2El.style.width = '100%';
   } else {
-    // 'both': en vez de apilar las dos fases (queda larguísimo), se muestran
-    // en pestañas Impostor / Fase grupal — se arranca en Impostor y se alterna con los
-    // botones del header. Cada pestaña se ve igual que abrir esa fase directo.
     setTVBothView(_tvBothView);
   }
 })();
 
-// Alterna qué fase se ve en modo 'both' (solo aplica en ese modo). Muestra una
-// fase por vez, centrada y a ancho completo — idéntico al layout de una sola
-// fase — y marca la pestaña activa. No toca nada más del Modo TV.
 function setTVBothView(view) {
   if (TV_PHASE !== 'both') return;
   _tvBothView = (view === 'f2' || /^fx-/.test(view || '')) ? view : 'f1';
@@ -1764,8 +1660,6 @@ function miiFigureSVG(color, size, pose, photoDataUrl) {
   return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 '+s+' '+s+'" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">'+aL+aR+torsoEl+legLEl+legREl+sL+sR+neckEl+headEl+'</svg>';
 }
 
-// Totales oficiales publicados por la app principal (state.liveTotals).
-// Devuelve null si no hay dato para ese nombre → se usa el cálculo local.
 function tvLiveTotal(state, phase, name) {
   const lt = state && state.liveTotals && state.liveTotals[phase];
   if (!lt || !Object.prototype.hasOwnProperty.call(lt, name)) return null;
@@ -1779,7 +1673,6 @@ function getPoints(type, state, PLAYERS, TEAMS) {
   return pts;
 }
 function _getPointsLocal(type, state, PLAYERS, TEAMS) {
-  // Misma cuenta que la tabla de velada.html (puntos.js)
   const ctx = {
     state: state, players: PLAYERS, teams: TEAMS,
     f1Fixture: F1_FIXTURE, f1Byes: F1_BYES, f2Fixture: F2_FIXTURE,
@@ -1788,14 +1681,6 @@ function _getPointsLocal(type, state, PLAYERS, TEAMS) {
   return type === 'f1' ? Puntos.jugadores(ctx) : Puntos.equipos(ctx);
 }
 
-// ── ORDEN CRONOLÓGICO REAL DE JUEGO ─────────────────────────────────────
-// Compartido por el gráfico de evolución, los logros y el resumen de cierre,
-// para que los tres cuenten siempre la misma historia. Si el resultado tiene
-// timestamp real (res.t, guardado desde que existe este gráfico) se ordena
-// por hora exacta; los resultados viejos o los de "Simular velada" no tienen
-// timestamp, así que quedan en su orden de fixture — y siempre van antes que
-// los que sí lo tienen, asumiendo que ya estaban jugados cuando se empezó a
-// trackear la hora.
 function sortByPlayOrder(entries) {
   return entries.slice().sort((x, y) => {
     if (x.t != null && y.t != null) return x.t - y.t;
@@ -1804,7 +1689,6 @@ function sortByPlayOrder(entries) {
     return x.fixtureIdx - y.fixtureIdx;
   });
 }
-// Entradas jugadas de una sola fase (F1 o F2), en orden real de juego.
 function phaseChronoEntries(fixture, bucket) {
   const entries = [];
   fixture.forEach(([r, a, b, g], fixtureIdx) => {
@@ -1814,8 +1698,6 @@ function phaseChronoEntries(fixture, bucket) {
   });
   return sortByPlayOrder(entries);
 }
-// Entradas jugadas de F1 + F2 combinadas, en orden real de juego (mismo
-// criterio que el modo "Total" del gráfico de evolución).
 function combinedChronoEntries(state) {
   const combined = [];
   F1_FIXTURE.forEach(m => combined.push({ type: 'f1', r: m[0], m: m }));
@@ -1831,24 +1713,13 @@ function combinedChronoEntries(state) {
   return sortByPlayOrder(entries);
 }
 
-// ── EVOLUCIÓN DE LA NOCHE — curva acumulada duelo a duelo ──────────────
-// Reconstruye, en el orden real de juego (por hora cuando existe, si no en
-// el orden del fixture), cómo fue subiendo el total de cada jugador/equipo.
-// Los extras que no tienen un duelo asociado (bonus manual, comodines,
-// apuestas, Impostor, ¿Quién lo dijo?, ajustes) se suman como un último
-// escalón, para que el total final coincida siempre con el de getPoints().
 function buildEvoSeries(mode, state, PLAYERS, TEAMS) {
   const RC = getTVRules();
   const short = n => String(n || '').split('/')[0].trim().split(' ')[0];
 
-  // Mapa jugador → índice de su equipo (equipos son "Nombre / Nombre")
   const teamOfPlayer = {};
   TEAMS.forEach((t, ti) => { String(t || '').split('/').forEach(p => { teamOfPlayer[p.trim()] = ti; }); });
 
-  // idxA/idxB: índices originales del fixture (contra los que se compara res.winner).
-  // nameA/nameB: nombres a usar como claves del delta devuelto (pueden ser
-  // distintos de PLAYERS/TEAMS, p.ej. cuando en modo 'total' se reparte un
-  // resultado de equipo entre sus integrantes).
   function f1MatchDelta(idxA, idxB, nameA, nameB, res, g) {
     const gCfg = (RC && g !== undefined && RC.f1 && RC.f1[g]) ? RC.f1[g] : null;
     const winPts = gCfg ? gCfg.pts_win : 3, bonusPts = gCfg ? gCfg.pts_bonus : 1, drawPts = gCfg ? gCfg.pts_draw : 1;
@@ -1906,8 +1777,6 @@ function buildEvoSeries(mode, state, PLAYERS, TEAMS) {
     return ex;
   }
 
-  // Construye pasos [{run:{nombre:total}}] a partir de una secuencia de
-  // entradas ya ordenadas cronológicamente (ver phaseChronoEntries arriba).
   function stepsFromEntries(entries, names, deltaFn) {
     const run = {}; names.forEach(n => run[n] = 0);
     const steps = [];
@@ -1931,8 +1800,6 @@ function buildEvoSeries(mode, state, PLAYERS, TEAMS) {
       if (res.winner !== 'empate') { const w = names[res.winner]; wins[w] = (wins[w] || 0) + 1; } });
   } else if (mode === 'total') {
     names = PLAYERS.slice();
-    // Combina F1 (por jugador) + F2 (por equipo, repartido a sus integrantes),
-    // en el mismo orden real de juego que usan los logros y el resumen.
     orderedEntries = combinedChronoEntries(state);
     const run = {}; names.forEach(n => run[n] = 0);
     steps = [];
@@ -1963,10 +1830,7 @@ function buildEvoSeries(mode, state, PLAYERS, TEAMS) {
       if (res.winner !== 'empate') { const w = names[res.winner]; wins[w] = (wins[w] || 0) + 1; } });
   }
 
-  // Punto final: sumar extras (bonus, comodines, impostor, etc.)
   const lastRun = steps.length ? Object.assign({}, steps[steps.length - 1]) : (() => { const z = {}; names.forEach(n => z[n] = 0); return z; })();
-  // Con totales oficiales disponibles, los extras son la diferencia exacta
-  // entre lo que suman los duelos y el total de la tabla.
   names.forEach(n => {
     let target = null;
     if (mode === 'f2') target = tvLiveTotal(state, 'f2', n);
@@ -2005,7 +1869,7 @@ function evoModeLabel(mode) {
 
 function renderEvoSVG(series, maxSteps, stars, viewMode) {
   const W = 600, H = 260, padL = 8, padR = 8, padT = 10, padB = 10;
-  const n = maxSteps + 1; // incluye el punto inicial en 0
+  const n = maxSteps + 1;
   const x = i => padL + (n > 1 ? (i / (n - 1)) * (W - padL - padR) : 0);
 
   let grid = '';
@@ -2014,8 +1878,6 @@ function renderEvoSVG(series, maxSteps, stars, viewMode) {
     grid += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (W - padR) + '" y2="' + gy + '" stroke="var(--border2)" stroke-width="1" stroke-dasharray="3,4" opacity="0.6"/>';
   });
 
-  // Extiende los puntos de cada serie a exactamente n pasos (repitiendo el
-  // último valor si una serie tiene menos pasos que el máximo).
   const matrix = series.map(s => {
     const pts = s.points.slice(0, n);
     while (pts.length < n) pts.push(pts[pts.length - 1] || 0);
@@ -2023,14 +1885,10 @@ function renderEvoSVG(series, maxSteps, stars, viewMode) {
   });
 
   let lines = '';
-  let yOf; // función paso→coordenada Y para una serie puntual (para ubicar estrellitas)
+  let yOf;
   const byName = {};
 
   if (viewMode === 'pos') {
-    // Bump chart: eje Y = ranking (1° arriba del todo) en vez de puntos
-    // absolutos — con 6+ jugadores las curvas de puntos se apretujan, pero
-    // el orden relativo se lee mejor así. Empates se desempatan de forma
-    // estable por el índice ya ordenado por total final.
     const count = series.length;
     const ranks = matrix.map(() => new Array(n).fill(1));
     for (let j = 0; j < n; j++) {
@@ -2064,9 +1922,6 @@ function renderEvoSVG(series, maxSteps, stars, viewMode) {
     yOf = (si, step) => y(matrix[si][step]);
   }
 
-  // Estrellitas: un logro marcado en el paso exacto de la curva del jugador/
-  // equipo al que le pasó. Tocarla recuerda qué fue (tvEvoStarTap lee de
-  // window._tvEvoStars, que se llena en renderEvoChart antes de esto).
   let starsSvg = '';
   (stars || []).forEach((st, i) => {
     const entry = byName[st.logro.who];
@@ -2079,12 +1934,6 @@ function renderEvoSVG(series, maxSteps, stars, viewMode) {
   return '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' + grid + lines + starsSvg + '</svg>';
 }
 
-// ── CAMBIOS DE LÍDER — cuenta cuántas veces cambió el 1er puesto en la
-// noche, recorriendo los mismos pasos de buildEvoSeries pero ordenando por
-// posición (no por puntos) en cada paso. Distinto de "El duelo más parejo"
-// del Wrapped: acá importa el trono (quién manda en cada momento), no un
-// cruce puntual. Un empate en la punta no cuenta como cambio (es ambiguo)
-// ni resetea al líder vigente.
 function countLeaderChanges(series, maxSteps) {
   const n = maxSteps + 1;
   if (!series.length || n < 2) return 0;
@@ -2100,7 +1949,7 @@ function countLeaderChanges(series, maxSteps) {
       if (row[j] > maxVal) { maxVal = row[j]; leaders = [i]; }
       else if (row[j] === maxVal) leaders.push(i);
     });
-    if (maxVal <= 0) continue; // todavía nadie tiene puntos
+    if (maxVal <= 0) continue;
     if (leaders.length === 1) {
       if (prevLeader !== null && leaders[0] !== prevLeader) changes++;
       prevLeader = leaders[0];
@@ -2109,7 +1958,6 @@ function countLeaderChanges(series, maxSteps) {
   return changes;
 }
 
-// Toca una estrellita del gráfico: muestra qué logro se disparó ahí.
 function tvEvoStarTap(ev, i) {
   if (ev) ev.stopPropagation();
   const stars = window._tvEvoStars || [];
@@ -2185,8 +2033,6 @@ function renderEvoChart() {
   box.querySelectorAll('.tv-evo-toggle2 button').forEach(btn => {
     btn.addEventListener('click', ev => { ev.stopPropagation(); setEvoView(btn.dataset.view); renderEvoChart(); });
   });
-  // Pasar el dedo/mouse por una fila (o su línea en la curva) resalta esa
-  // línea un instante y atenúa las demás — más fácil de seguir con 6+ series.
   box.querySelectorAll('.tv-evo-row, .tv-evo-line').forEach(el => {
     const si = el.dataset.si;
     el.addEventListener('mouseenter', () => tvEvoHighlight(si));
@@ -2212,18 +2058,15 @@ function setEvoView(v) {
 const COLORS=['#a0b4c8','#f5c842','#cd7f32'];
 const POSES=['side','victory','slump'];
 const POS_LABELS=['2°','1°','3°'];
-const ORDER=[1,0,2]; // display: 2nd left, 1st center, 3rd right
-// figsize scales with viewport — grande en fase única. Como el modo 'both'
-// ahora muestra una fase por vez (con pestañas), también usa el tamaño grande.
+const ORDER=[1,0,2];
 function figSize(slotIdx){
   const base = [0.10,0.13,0.085];
   return Math.round(Math.min(window.innerWidth,window.innerHeight)*base[slotIdx]);
 }
 
 let _prevKeys={f1:'',f2:''};
-let _tvCachedState = null; // estado recibido por postMessage (más fresco que localStorage)
+let _tvCachedState = null;
 
-// Fases adicionales: pestañas y panel propio (se arman desde state.phases)
 function renderFxTV() {
   if (typeof FasesView === 'undefined' || TV_PHASE !== 'both') return;
   let st = {}, PL = PLAYERS_INIT.slice(), TM = TEAMS_INIT.slice();
@@ -2248,16 +2091,13 @@ function renderFxTV() {
     if (el && el._h !== h) { el.innerHTML = h; el._h = h; }
   }
 }
-// ── Revelación de apuestas + aviso de empate ────────────────────────
-// El panel publica state.betReveal (solo conteos, nunca quién apostó qué) al cerrar la ventana
-// de apuestas, y state.empateAviso al cargar un duelo empatado. Se muestran una sola vez por ts.
 let _tvBetRevealTs = 0, _tvBetRevealTimer = null, _tvEmpateTs = 0, _tvNoticeTimer = null;
 function _tvEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function tvBetReveal(state) {
   const rv = state && state.betReveal;
   if (!rv || !rv.ts || rv.ts === _tvBetRevealTs) return;
   _tvBetRevealTs = rv.ts;
-  if (Math.abs(Date.now() - rv.ts) > 90000) return;            // dato viejo (recarga de la TV)
+  if (Math.abs(Date.now() - rv.ts) > 90000) return;
   const box = document.getElementById('tv-bets-box'), ov = document.getElementById('tv-bets-overlay');
   if (!box || !ov || !Array.isArray(rv.rows) || !rv.rows.length) return;
   let rows = '';
@@ -2299,20 +2139,16 @@ function renderTV() {
   let PLAYERS=PLAYERS_INIT.slice();
   let TEAMS=TEAMS_INIT.slice();
   try{
-    // Prioridad: estado recibido por postMessage > localStorage
     const s = _tvCachedState || localStorage.getItem('ndj_state');
     if(s) state=Object.assign({f1:{},f2:{},impostor:{rounds:[]}},InterfaceCopy.clean(JSON.parse(s)));
     const p=localStorage.getItem('ndj_photos');
     if(p) photos=JSON.parse(p);
-    // Restore roster if saved
     if(state.playersSnapshot) PLAYERS=state.playersSnapshot.slice();
     if(state.teamsSnapshot)   TEAMS=state.teamsSnapshot.slice();
-    // Fixture en vivo: si el organizador lo regenera, la TV lo toma sin recargar
     if(state.f1FixtureSnapshot&&Array.isArray(state.f1FixtureSnapshot.fixture)){ F1_FIXTURE=[]; F1_BYES=__byesDe(F1_FIXTURE, PLAYERS.length); }
     if(state.f2FixtureSnapshot&&Array.isArray(state.f2FixtureSnapshot.fixture)){ F2_FIXTURE=state.f2FixtureSnapshot.fixture; }
   }catch(e){}
 
-  // Only render the phases that are shown
   const phasesToRender = TV_PHASE === 'fase1' ? ['f1'] : TV_PHASE === 'fase2' ? ['f2'] : ['f1','f2'];
 
   phasesToRender.forEach(phase=>{
@@ -2325,7 +2161,6 @@ function renderTV() {
     const changed=key!==_prevKeys[phase];
     if(changed) _prevKeys[phase]=key;
 
-    // Podium (top 3)
     const podiumEl=document.getElementById('tv-podium-'+phase);
     const slots=ORDER.map((pos,slotIdx)=>{
       const entry=sorted[pos];
@@ -2344,11 +2179,9 @@ function renderTV() {
       const animCls=changed?'enter-'+slotIdx:'';
       return '<div class="podium-slot slot-'+slotIdx+' '+animCls+'"><div class="podium-avatar-wrap">'+crown+'<div style="position:relative;z-index:1">'+figHtml+'</div></div>'+nameHtml+ptsHtml+'<div class="podium-block"><span class="podium-block-num">'+POS_LABELS[slotIdx]+'</span></div></div>';
     });
-    // No reconstruir el podio (fotos, glow) si nada cambió: renderTV se llama desde 6 canales.
     const _podHtml=slots.join('');
     if(podiumEl._h!==_podHtml){podiumEl.innerHTML=_podHtml;podiumEl._h=_podHtml;}
 
-    // Rank list (4th+)
     const rankEl=document.getElementById('tv-rank-'+phase);
     const rest=sorted.slice(3);
     const _rankHtml=rest.length?rest.map((e,i)=>{
@@ -2357,19 +2190,15 @@ function renderTV() {
     }).join(''):'';
     if(rankEl._h!==_rankHtml){rankEl.innerHTML=_rankHtml;rankEl._h=_rankHtml;}
 
-    // Quién sumó desde la última actualización: se le hace un flash a la fila y
-    // el total sube contando. Antes la tabla cambiaba sin que se notara nada.
     reactToScoreChanges(phase, sorted);
   });
 
   renderTicker(state, PLAYERS, TEAMS);
-  // El relator lee siempre el último snapshot (state es local a renderTV)
   window._tvLastState   = state;
   try { tvBetReveal(state); tvEmpateAviso(state); } catch (e) { console.warn(e); }
   window._tvLastPlayers = PLAYERS;
   window._tvLastTeams   = TEAMS;
   window._tvLastPhotos  = photos;
-  // Cambió algo real → cortamos el modo "mientras tanto" y buscamos logros nuevos
   try {
     const sig = JSON.stringify([state.f1, state.f2, (state.impostor || {}).rounds, state.comodines, state.comodinesF2, state.liveTotals]);
     if (sig !== window._tvLastSig) {
@@ -2382,15 +2211,10 @@ function renderTV() {
       _idleOn = false;
     }
   } catch(e) {}
-  // El footer separa el reloj de la etiqueta de estado: "En vivo" solo si
-  // hubo un cambio real de datos hace poco. Si no, avisamos desde cuándo
-  // no hay novedades en vez de seguir mostrando la hora actual con el
-  // marcador "En vivo" — eso daría falsa confianza si Firebase se cortó
-  // y nadie lo nota.
   try {
     const _footerEl = document.getElementById('tv-footer');
     if (_footerEl) {
-      const STALE_AFTER_MS = 10000; // ~5 ciclos de polling (2s c/u)
+      const STALE_AFTER_MS = 10000;
       const msSinceChange = Date.now() - _idleLastChange;
       const lastChangeStr = new Date(_idleLastChange).toLocaleTimeString('es-AR');
       _footerEl.textContent = msSinceChange < STALE_AFTER_MS
@@ -2401,9 +2225,6 @@ function renderTV() {
   scanLogros(state, PLAYERS, TEAMS);
   if (!window._relatorStarted) {
     window._relatorStarted = true;
-    // Cada arranque va en su propio try/catch: si alguno falla, no se
-    // lleva puestos a los demás (antes un solo error acá abortaba todo
-    // el script, incluida la sincronización en vivo de más abajo).
     try { startRelator(); } catch(e) { console.warn('startRelator:', e); }
     try { startWall(); } catch(e) { console.warn('startWall:', e); }
     try { startIdle(); } catch(e) { console.warn('startIdle:', e); }
@@ -2412,7 +2233,6 @@ function renderTV() {
   try { renderEstado(state); } catch(e) { console.warn('renderEstado:', e); }
 }
 
-// Apply estado layout once at init (hides irrelevant phase cards permanently)
 (function initEstadoLayout() {
   const estadoEl = document.getElementById('tv-estado');
   if (!estadoEl) return;
@@ -2460,28 +2280,11 @@ function renderEstado(state) {
   if (TV_PHASE !== 'fase1') setPhase('qld', qldDone ? '✓ completada' : 'pendiente', qldPct, qldDone);
 }
 
-// ── TICKER (estado) ─────────────────────────────────────────
-// IMPORTANTE: declarado ANTES de la primera llamada a renderTV().
-// renderTV() -> renderTicker() usa estas variables; si quedan declaradas
-// más abajo, la llamada inicial cae en la Temporal Dead Zone y aborta todo
-// el script (incluido startSync), dejando la TV congelada.
-//
-// IMPORTANTE: renderTV() también dispara, en su primera ejecución,
-// startRelator() / startWall() / startIdle() / initDraggables() — así que
-// TODAS las variables que esas funciones tocan tienen que estar declaradas
-// (con let/const) ANTES de esta primera llamada, por la misma razón. Antes
-// vivían más abajo, en el bloque "natural" de cada feature, y como ninguna
-// de esas tres llamadas está en un try/catch, la primera de ellas que
-// pisaba una variable en TDZ (Temporal Dead Zone) tiraba un ReferenceError
-// que abortaba TODO el script — incluido startSync() más abajo, que es
-// justamente el que conecta Firebase/BroadcastChannel/polling. Por eso
-// fallaban a la vez el muro de fotos, el drag del QR/cronómetro y la
-// actualización en vivo: ninguno llegaba a inicializarse nunca.
 let _tickerAnim = null;
 let _tickerPos = 0;
 let _tickerWidth = 0;
-let _tickerSpeed = 50; // px/s
-let _tickerGen = 0; // generación: solo el loop más nuevo sobrevive
+let _tickerSpeed = 50;
+let _tickerGen = 0;
 
 let _relatorQueue = [], _relatorSeen = {}, _relatorTimer = null, _relatorShowing = false;
 
@@ -2489,39 +2292,23 @@ let _logrosShown = {}, _logroQueue = [], _logroBusy = false;
 try { _logrosShown = JSON.parse(localStorage.getItem('ndj_logros_tv') || '{}'); } catch(e) { _logrosShown = {}; }
 
 let _idleLastChange = Date.now(), _idleTimer = null, _idleOn = false, _idleIdx = 0;
-const IDLE_AFTER_MS = 150000; // 2 min y medio sin novedades
+const IDLE_AFTER_MS = 150000;
 
 let _tvWall = [], _tvWallIdx = 0, _tvWallTimer = null;
 
-// TV_SCALE_* también tienen que estar declaradas ANTES de esta primera
-// llamada a renderTV(): initDraggables() (invocada desde adentro de
-// renderTV en su primer render) las usa para restaurar el tamaño guardado,
-// y al ser const quedaban en Temporal Dead Zone si se declaraban más
-// abajo, junto a initDraggables(). Eso rompía el drag/resize sin mostrar
-// ningún error (el ReferenceError caía en el try/catch de más abajo, pero
-// window._dragBooted ya había quedado en true, así que nunca se
-// reintentaba). Mismo patrón que el bug de _tickerAnim y compañía.
 const TV_SCALE_MIN = 0.55, TV_SCALE_MAX = 2.0, TV_SCALE_STEP = 0.1;
 
-// reactToScoreChanges() (llamada desde renderTV, incluida su primera
-// ejecución de más abajo) necesita estas dos declaradas ya. Mismo motivo
-// que TV_SCALE_*: si vivían junto a la función, más abajo, quedaban en
-// Temporal Dead Zone en el primer render y tiraban ReferenceError.
 const _prevPts = { f1: null, f2: null };
 const _prevLeader = { f1: null, f2: null };
 
-// Blindado: un error acá no debe impedir que el resto del script (sync,
-// drag, QR, etc.) se termine de definir y ejecutar más abajo.
 try { renderTV(); } catch(e) { console.warn('renderTV inicial:', e); }
 
 function buildTickerItems(state, PLAYERS, TEAMS) {
   const items = [];
 
-  // Collect f1 results (most recent first via Object.entries order)
   const f1Entries = Object.entries(state.f1 || {});
   const f2Entries = Object.entries(state.f2 || {});
 
-  // Helpers
   function f1Item(key, res) {
     const [r, a, b] = key.split('-').map(Number);
     const game = (() => {
@@ -2568,23 +2355,12 @@ function buildTickerItems(state, PLAYERS, TEAMS) {
   return items;
 }
 
-// ── RELATOR: frases automáticas según lo que va pasando ──────────────
-// (variables declaradas más arriba, antes de la primera llamada a renderTV())
 
-// ── LOGROS EN VIVO ───────────────────────────────────────────────────
-// Se detectan sobre el estado y se muestran en el TV apenas se desbloquean.
-// Cada uno tiene un id único: si ya se mostró, no vuelve a saltar.
-// (variables declaradas más arriba, antes de la primera llamada a renderTV())
 function markLogro(id) {
   _logrosShown[id] = 1;
   try { localStorage.setItem('ndj_logros_tv', JSON.stringify(_logrosShown)); } catch(e) {}
 }
 
-// computeLogros hace todo el trabajo: detecta los logros de la noche Y, de
-// paso, anota en qué "paso" de cada curva del gráfico de evolución se
-// disparó cada uno (stars.f1 / stars.f2 / stars.total — steps[i-1] en
-// buildEvoSeries corresponde a stars[*][j].step === i). Así el feed de
-// logros y las estrellitas de la curva salen siempre de la misma cuenta.
 function computeLogros(state, PLAYERS, TEAMS) {
   const found = [];
   const starsF1 = [], starsF2 = [], starsTotal = [];
@@ -2594,12 +2370,11 @@ function computeLogros(state, PLAYERS, TEAMS) {
   const f2Entries = phaseChronoEntries(F2_FIXTURE, state.f2 || {});
   const totalEntries = combinedChronoEntries(state);
   const totalIndexOf = {};
-  totalEntries.forEach((e, i) => { totalIndexOf[e.type + '-' + e.key] = i + 1; }); // +1: points[0] es el punto inicial en 0
+  totalEntries.forEach((e, i) => { totalIndexOf[e.type + '-' + e.key] = i + 1; });
 
   const mark = (starsArr, step, l) => { if (step >= 1) starsArr.push({ step: step, logro: l }); };
   const markTotal = (typePrefix, key, l) => { const ti = totalIndexOf[typePrefix + '-' + key]; if (ti) starsTotal.push({ step: ti, logro: l }); };
 
-  // "Primera sangre" — el primer ganador de la noche
   const firstF1Idx = f1Entries.findIndex(x => x.res.winner !== 'empate');
   if (firstF1Idx >= 0) {
     const x = f1Entries[firstF1Idx];
@@ -2611,7 +2386,6 @@ function computeLogros(state, PLAYERS, TEAMS) {
     }
   }
 
-  // Rachas F1: doblete, triplete, imparable, con estilo
   const streaks = {};
   f1Entries.forEach((x, idx) => {
     const step = idx + 1;
@@ -2626,7 +2400,6 @@ function computeLogros(state, PLAYERS, TEAMS) {
     if (x.res.bonus) { const l = add('bonus-' + x.key, '⭐', 'Con Estilo', w, 'Ganó con bonus incluido'); mark(starsF1, step, l); markTotal('f1', x.key, l); }
   });
 
-  // "Superviviente" — ganó un duelo estando último en la tabla
   try {
     const pts = getPoints('f1', state, PLAYERS, TEAMS) || [];
     if (pts.length) {
@@ -2643,7 +2416,6 @@ function computeLogros(state, PLAYERS, TEAMS) {
     }
   } catch(e) {}
 
-  // Impostor (no tiene curva asociada; solo va al feed)
   try {
     const rounds = (state.impostor && state.impostor.rounds) || [];
     rounds.forEach((rd, i) => {
@@ -2655,7 +2427,6 @@ function computeLogros(state, PLAYERS, TEAMS) {
     });
   } catch(e) {}
 
-  // Rachas F2: dupla encendida / imparable
   const tstreaks = {};
   f2Entries.forEach((x, idx) => {
     const step = idx + 1;
@@ -2668,7 +2439,6 @@ function computeLogros(state, PLAYERS, TEAMS) {
     if (tstreaks[w] === 3) { const l = add('duo-triplete-' + w, '🏆', 'Dupla Imparable', w, 'Tres victorias al hilo'); mark(starsF2, step, l); markTotal('f2', x.key, l); }
   });
 
-  // Comodines (no tienen curva asociada; solo van al feed)
   try {
     (state.comodines || []).forEach(c => {
       if (c.status !== 'done') return;
@@ -2682,10 +2452,6 @@ function computeLogros(state, PLAYERS, TEAMS) {
     });
   } catch(e) {}
 
-  // "Rayo" / "Se Hizo Desear" — ritmo real entre resultados consecutivos de
-  // toda la noche (F1 + F2 mezclados, tal cual se fueron cargando). Solo se
-  // evalúa entre dos resultados que ambos tengan hora real: sin eso no hay
-  // forma honesta de medir cuánto tardó la mesa.
   for (let i = 1; i < totalEntries.length; i++) {
     const prev = totalEntries[i - 1], cur = totalEntries[i];
     if (prev.t == null || cur.t == null) continue;
@@ -2712,8 +2478,6 @@ function computeLogros(state, PLAYERS, TEAMS) {
   return { found: found, stars: { f1: starsF1, f2: starsF2, total: starsTotal } };
 }
 
-// Mantiene la firma vieja: el resto del código (ticker, feed de logros del
-// TV, participante.html) sigue llamando detectLogros(state, PLAYERS, TEAMS).
 function detectLogros(state, PLAYERS, TEAMS) {
   return computeLogros(state, PLAYERS, TEAMS).found;
 }
@@ -2766,7 +2530,6 @@ function logroSound() {
 function scanLogros(state, PLAYERS, TEAMS) {
   try {
     const found = detectLogros(state, PLAYERS, TEAMS);
-    // Primer scan de la sesión: marcar todo lo viejo como visto sin mostrarlo
     if (!window._logrosPrimed) {
       window._logrosPrimed = true;
       const isFresh = Object.keys(_logrosShown).length === 0;
@@ -2777,10 +2540,6 @@ function scanLogros(state, PLAYERS, TEAMS) {
   } catch(e) {}
 }
 
-// ── PANTALLA "MIENTRAS TANTO" ────────────────────────────────────────
-// Si pasan varios minutos sin cargar un resultado, el TV pasa a un modo de
-// datos curiosos para no quedarse mostrando siempre lo mismo.
-// (variables declaradas más arriba, antes de la primera llamada a renderTV())
 
 function buildIdleFacts(state, PLAYERS, TEAMS) {
   const facts = [];
@@ -2789,7 +2548,6 @@ function buildIdleFacts(state, PLAYERS, TEAMS) {
   try { ppts = getPoints('f1', state, PLAYERS, TEAMS) || []; } catch(e) {}
   try { tpts = getPoints('f2', state, PLAYERS, TEAMS) || []; } catch(e) {}
 
-  // Porcentaje de victorias
   try {
     const rec = {};
     F1_FIXTURE.forEach(m => {
@@ -2809,7 +2567,6 @@ function buildIdleFacts(state, PLAYERS, TEAMS) {
     }
   } catch(e) {}
 
-  // Progreso
   try {
     const f1Done = F1_FIXTURE.filter(m => state.f1[m[0] + '-' + m[1] + '-' + m[2]]).length;
     const f2Done = F2_FIXTURE.filter(m => state.f2[m[0] + '-' + m[1] + '-' + m[2]]).length;
@@ -2819,7 +2576,6 @@ function buildIdleFacts(state, PLAYERS, TEAMS) {
     if (totalAll) facts.push({ big: Math.round((totalDone / totalAll) * 100) + '%', lbl: 'de la noche jugada', sub: totalDone + ' de ' + totalAll + ' duelos' });
   } catch(e) {}
 
-  // Líderes
   try {
     if (ppts.length) {
       const s = PLAYERS.map((n, i) => ({ n: n, t: ppts[i] ? ppts[i].total : 0 })).sort((a, b) => b.t - a.t);
@@ -2832,14 +2588,12 @@ function buildIdleFacts(state, PLAYERS, TEAMS) {
     }
   } catch(e) {}
 
-  // Bonus conseguidos
   try {
     const bonusCount = Object.values(state.f1 || {}).filter(r => r && r.bonus).length
                      + Object.values(state.f2 || {}).filter(r => r && r.bonus).length;
     if (bonusCount) facts.push({ big: String(bonusCount), lbl: 'bonus conseguidos', sub: 'en toda la noche' });
   } catch(e) {}
 
-  // Impostor
   try {
     const rounds = (state.impostor && state.impostor.rounds) || [];
     if (rounds.length) {
@@ -2848,7 +2602,6 @@ function buildIdleFacts(state, PLAYERS, TEAMS) {
     }
   } catch(e) {}
 
-  // Próximo partido
   try {
     const nxt = F1_FIXTURE.find(m => !state.f1[m[0] + '-' + m[1] + '-' + m[2]]);
     if (nxt) facts.push({ big: '🎮', lbl: 'Próximo duelo', sub: short(PLAYERS[nxt[1]]) + '  vs  ' + short(PLAYERS[nxt[2]]) });
@@ -2858,17 +2611,11 @@ function buildIdleFacts(state, PLAYERS, TEAMS) {
     }
   } catch(e) {}
 
-  // Fotos del muro
   try { if (_tvWall && _tvWall.length) facts.push({ big: String(_tvWall.length), lbl: 'fotos en el muro', sub: 'la noche va quedando registrada' }); } catch(e) {}
 
   return facts;
 }
 
-// Cada tick de "mientras tanto" alterna entre un dato curioso (tv-idle) y el
-// gráfico de evolución de la noche (tv-evo), para no repetir siempre lo mismo.
-// Rotación automática del TV: en vez de quedarse fijo, va alternando entre
-// las tres cosas que valen la pena mirar mientras se acomodan las mesas.
-// El orden salta solo lo que no tenga contenido (ej. sin fotos cargadas).
 function showIdleFact() {
   const box = document.getElementById('tv-idle');
   const evoBox = document.getElementById('tv-evo');
@@ -2878,7 +2625,6 @@ function showIdleFact() {
   if (!st) return;
   const facts = buildIdleFacts(st, window._tvLastPlayers || [], window._tvLastTeams || []);
 
-  // Qué vistas hay disponibles en este momento
   const vistas = [];
   if (facts.length) vistas.push('datos');
   vistas.push('grafico');
@@ -2888,7 +2634,6 @@ function showIdleFact() {
   _idleIdx++;
   const vista = vistas[_idleIdx % vistas.length];
 
-  // Apagamos todo antes de encender la que toca
   box.classList.remove('show');
   evoBox.classList.remove('show');
   if (wallBox && vista !== 'fotos') wallBox.classList.remove('show');
@@ -2899,12 +2644,10 @@ function showIdleFact() {
   }
 
   if (vista === 'fotos') {
-    // El muro ya rota solo; acá solo nos aseguramos de que esté visible
     setTimeout(() => { try { tickWall(); } catch (e) {} }, 500);
     return;
   }
 
-  // Dato curioso
   setTimeout(() => {
     const f = facts[Math.floor(_idleIdx / vistas.length) % facts.length];
     box.innerHTML =
@@ -2925,23 +2668,15 @@ function idleTick() {
 }
 function startIdle() {
   if (_idleTimer) clearInterval(_idleTimer);
-  _idleTimer = setInterval(idleTick, 30000);   // una vista cada 30 s
+  _idleTimer = setInterval(idleTick, 30000);
 }
 
-// ── ELEMENTOS ARRASTRABLES DEL TV (QR y cronómetro) ──────────────────
-// El conductor los acomoda donde le quede cómodo según cómo esté puesta la TV,
-// y puede agrandarlos o achicarlos con los botones +/- o la rueda del mouse.
-// (TV_SCALE_MIN/MAX/STEP quedaron declaradas más arriba, junto a las demás
-// variables que initDraggables() necesita antes del primer renderTV() — ver
-// el comentario ahí.)
 
 function initDraggables() {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem('ndj_tv_pos') || '{}'); } catch(e) { saved = {}; }
   const persist = () => { try { localStorage.setItem('ndj_tv_pos', JSON.stringify(saved)); } catch(e) {} };
 
-  // Reubica un widget a su posición y tamaño original. La usan tanto el
-  // doble-click como el botoncito "↺" de la esquina.
   const resetPos = (el, id) => {
     el.style.left = ''; el.style.top = ''; el.style.right = ''; el.style.bottom = '';
     el.style.transform = '';
@@ -2960,7 +2695,6 @@ function initDraggables() {
     const id = el.id;
     if (!id) return;
 
-    // Restaurar posición guardada
     const p = saved[id];
     if (p && typeof p.x === 'number') {
       el.style.left = p.x + 'px';
@@ -2968,16 +2702,12 @@ function initDraggables() {
       el.style.right = 'auto';
       el.style.bottom = 'auto';
     }
-    // Restaurar tamaño guardado
     if (p && typeof p.s === 'number' && p.s !== 1) {
       el.style.transform = 'scale(' + p.s.toFixed(2) + ')';
     }
 
     const resizable = el.classList.contains('tv-resizable');
 
-    // Pista visual del doble-click (antes no había ninguna: si alguien
-    // lo arrastraba sin querer y no sabía del doble-click, quedaba mal
-    // ubicado el resto de la noche). Botón discreto + tooltip.
     if (!el.title || el.title === 'Arrastrame') {
       el.title = resizable
         ? 'Arrastrame · rueda o +/- para el tamaño · doble-click para reubicar'
@@ -2994,7 +2724,6 @@ function initDraggables() {
       el.appendChild(resetBtn);
     }
 
-    // Botones +/- para agrandar o achicar (solo QR y cronómetro)
     if (resizable && !el.querySelector(':scope > .tv-resize-controls')) {
       const wrap = document.createElement('div');
       wrap.className = 'tv-resize-controls';
@@ -3016,7 +2745,6 @@ function initDraggables() {
       wrap.appendChild(mkBtn('＋', 'Agrandar', TV_SCALE_STEP));
       el.appendChild(wrap);
 
-      // Rueda del mouse sobre el widget: agranda/achica
       el.addEventListener('wheel', ev => {
         ev.preventDefault();
         const cur = (saved[id] && typeof saved[id].s === 'number') ? saved[id].s : 1;
@@ -3028,11 +2756,9 @@ function initDraggables() {
     let sx = 0, sy = 0, ox = 0, oy = 0, moved = false;
 
     const onDown = ev => {
-      // Ignorar clicks en botones internos
       if (ev.target.closest('button, a, input')) return;
       const pt = ev.touches ? ev.touches[0] : ev;
       const r = el.getBoundingClientRect();
-      // Pasar a coordenadas absolutas antes de mover
       el.style.left = r.left + 'px';
       el.style.top = r.top + 'px';
       el.style.right = 'auto';
@@ -3053,7 +2779,6 @@ function initDraggables() {
       const dx = pt.clientX - sx, dy = pt.clientY - sy;
       if (Math.abs(dx) > 2 || Math.abs(dy) > 2) moved = true;
       const r = el.getBoundingClientRect();
-      // No dejar que se escape de la pantalla
       const nx = Math.max(0, Math.min(window.innerWidth  - r.width,  ox + dx));
       const ny = Math.max(0, Math.min(window.innerHeight - r.height, oy + dy));
       el.style.left = nx + 'px';
@@ -3077,14 +2802,12 @@ function initDraggables() {
     el.addEventListener('mousedown', onDown);
     el.addEventListener('touchstart', onDown, { passive: false });
 
-    // Doble click: volver al lugar original
     el.addEventListener('dblclick', ev => {
       if (ev.target.closest('button, a, input')) return;
       resetPos(el, id);
     });
   });
 }
-// Enganchar apenas carga el TV, sin esperar al primer dato del torneo
 (function bootDrag() {
   if (window._dragBooted) return;
   const go = () => {
@@ -3098,14 +2821,6 @@ function initDraggables() {
   setTimeout(go, 500);
 })();
 
-// ── RULETA DE COMODINES en el TV ─────────────────────────────────────
-// El conductor gira la ruleta desde su pantalla y acá se replica la misma
-// animación (mismo ganador, misma duración) para que los invitados vean
-// caer la aguja en vivo. Ojo: TODO lo que arma HTML/SVG acá abajo usa
-// concatenación con "+" y nunca comillas invertidas — este bloque entero
-// vive adentro del template literal gigante que arma la ventana del TV
-// (la variable "html" de openTVMode), así que una comilla invertida suelta
-// cerraría ese template en el lugar equivocado y rompería todo el script.
 let _tvRuletaBusy = false;
 const TV_RULETA_SPIN_MS = 3700;
 
@@ -3182,12 +2897,6 @@ function tvShowRuleta(payload) {
     const extraSpins = 5;
     const rot = targetMod + 360 * extraSpins;
 
-    // Como todo esto pasa en el mismo instante (el giro llega por mensaje,
-    // no por un clic del usuario), el navegador puede agrupar el "volver a
-    // 0" y el "animar al resultado" en un solo frame y saltar directo al
-    // final sin mostrar el giro. Forzamos dos vueltas de rAF (más
-    // confiable que leer offsetWidth en un <svg>) para garantizar que el
-    // ángulo 0 se pinte antes de arrancar la animación.
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
         svg.style.transition = 'transform ' + (TV_RULETA_SPIN_MS / 1000) + 's cubic-bezier(0.13,0.85,0.18,1)';
@@ -3216,11 +2925,6 @@ function tvShowRuletaCard(cm) {
     + '<div class="rc-desc">' + (cm.desc || '') + '</div>';
 }
 
-// ── MOTES DE LA NOCHE en el TV ──────────────────────────────────────
-// Espeja el sobre del conductor (mismo sobre cerrado → volteo → cierre)
-// para que los participantes vean lo mismo en la pantalla grande, con
-// el resto de la pantalla difuminado/oscurecido para que se concentren
-// en el mote (el propio overlay trae el blur, ver CSS .tv-mote-overlay).
 function tvShowMote(payload) {
   try {
     const ov     = document.getElementById('tv-mote-overlay');
@@ -3252,12 +2956,6 @@ function tvCloseMoteOverlay() {
   if (env) env.classList.remove('flipped');
 }
 
-// Replica en la TV el anuncio de "próxima ronda" que ve el conductor (mismas
-// clases .round-intro/.ri-* — ver broadcastRoundIntro en la ventana principal).
-// OJO: esta función vive dentro del template gigante de openTVMode(), que ya
-// está entre backticks — por eso acá abajo se arma el HTML a mano con '+' y
-// comillas simples en vez de template literals (backticks anidados cerrarían
-// el string de afuera antes de tiempo).
 function tvShowRoundIntro(payload) {
   try {
     var ov = document.getElementById('tv-round-intro');
@@ -3296,12 +2994,6 @@ function tvCloseRoundIntro() {
 }
 
 
-// ── REACCIÓN A LOS CAMBIOS DE PUNTAJE ────────────────────────────────
-// El TV se actualizaba en silencio; ahora marca visualmente quién sumó y
-// avisa cuando cambia el puntero, que es el momento que más ruido genera.
-// (_prevPts / _prevLeader se declaran más arriba, junto a las demás
-// variables que renderTV() necesita desde su primera ejecución — ver nota
-// de TDZ en ese bloque.)
 
 function reactToScoreChanges(phase, sorted) {
   const now = {};
@@ -3313,9 +3005,8 @@ function reactToScoreChanges(phase, sorted) {
   const leaderBefore = _prevLeader[phase];
   _prevLeader[phase] = leaderNow;
 
-  if (!before) return;   // primer render: nada que comparar
+  if (!before) return;
 
-  // El avatar del que sumó pega un saltito en el podio
   Object.keys(now).forEach(name => {
     if (before[name] === undefined || now[name] <= before[name]) return;
     document.querySelectorAll('.podium-slot').forEach(slot => {
@@ -3330,7 +3021,6 @@ function reactToScoreChanges(phase, sorted) {
     });
   });
 
-  // Flash + conteo en las filas que cambiaron
   Object.keys(now).forEach(name => {
     if (before[name] === undefined || now[name] === before[name]) return;
     const up = now[name] > before[name];
@@ -3346,13 +3036,11 @@ function reactToScoreChanges(phase, sorted) {
     }
   });
 
-  // Cambio de puntero
   if (leaderNow && leaderBefore && leaderNow !== leaderBefore) {
     announceLeaderChange(leaderNow, leaderBefore, phase);
   }
 }
 
-// El número sube de a poco en vez de saltar de golpe
 function countUpPts(el, from, to) {
   const dur = 700, t0 = performance.now();
   const suffix = ' pts';
@@ -3367,7 +3055,6 @@ function countUpPts(el, from, to) {
   requestAnimationFrame(step);
 }
 
-// Cartel a pantalla ancha cuando alguien destrona al puntero
 function announceLeaderChange(nuevo, anterior, phase) {
   let el = document.getElementById('tv-leader-change');
   if (!el) {
@@ -3405,8 +3092,6 @@ function leaderChangeSound() {
   });
 }
 
-// ── MURO DE FOTOS en el TV: rota una foto cada tanto ─────────────────
-// (variables declaradas más arriba, antes de la primera llamada a renderTV())
 function loadTVWall() {
   try {
     let raw = null;
@@ -3455,7 +3140,6 @@ function buildRelatorLines(state, PLAYERS, TEAMS) {
   try { ppts = getPoints('f1', state, PLAYERS, TEAMS) || []; } catch(e) {}
   try { tpts = getPoints('f2', state, PLAYERS, TEAMS) || []; } catch(e) {}
 
-  // Rachas de victorias / derrotas en Impostor
   if (ppts.length) {
     PLAYERS.forEach((n, i) => {
       if (!ppts[i]) return;
@@ -3482,7 +3166,6 @@ function buildRelatorLines(state, PLAYERS, TEAMS) {
     }
   }
 
-  // Fase grupal
   if (tpts.length && TEAMS.length) {
     const sortedT = TEAMS.map((n, i) => ({ n: n, t: tpts[i] ? tpts[i].total : 0 })).sort((a, b) => b.t - a.t);
     if (sortedT.length && sortedT[0].t > 0) {
@@ -3494,7 +3177,6 @@ function buildRelatorLines(state, PLAYERS, TEAMS) {
     }
   }
 
-  // Progreso de fases
   try {
     const f1Done = F1_FIXTURE.filter(m => state.f1[m[0] + '-' + m[1] + '-' + m[2]]).length;
     const f2Done = F2_FIXTURE.filter(m => state.f2[m[0] + '-' + m[1] + '-' + m[2]]).length;
@@ -3506,7 +3188,6 @@ function buildRelatorLines(state, PLAYERS, TEAMS) {
       'Quedan ' + (F2_FIXTURE.length - f2Done) + ' duelos de Fase Grupal');
   } catch(e) {}
 
-  // Impostor
   try {
     const rounds = (state.impostor && state.impostor.rounds) || [];
     if (rounds.length) {
@@ -3520,7 +3201,6 @@ function buildRelatorLines(state, PLAYERS, TEAMS) {
     }
   } catch(e) {}
 
-  // Comodines de la ruleta
   try {
     const comos = (state.comodines || []).filter(c => c.status === 'done');
     if (comos.length) {
@@ -3578,9 +3258,6 @@ function renderTicker(state, PLAYERS, TEAMS) {
   const track = document.getElementById('tv-ticker-track');
   if (!inner) return;
 
-  // Reset any previous animation before touching the DOM.
-  // _tickerGen invalida cualquier loop anterior que siga vivo (evita que se
-  // acumulen varios loops corriendo en paralelo y multiplicando la velocidad).
   _tickerGen++;
   const myGen = _tickerGen;
   if (_tickerAnim) { cancelAnimationFrame(_tickerAnim); _tickerAnim = null; }
@@ -3593,30 +3270,25 @@ function renderTicker(state, PLAYERS, TEAMS) {
     return;
   }
 
-  // Render a single copy first. Only duplicate it (for the seamless
-  // scroll-loop trick) if the content actually overflows the track —
-  // otherwise, with few results, both copies fit on screen at once and
-  // every result visibly appears "duplicated".
   inner.innerHTML = items.join('');
   if (!track) return;
 
   requestAnimationFrame(() => {
-    if (myGen !== _tickerGen) return; // renderTicker volvió a correr: abortar
+    if (myGen !== _tickerGen) return;
     const singleWidth = inner.scrollWidth;
     const trackWidth  = track.clientWidth;
 
-    if (singleWidth <= trackWidth) return; // fits — show once, no scroll needed
+    if (singleWidth <= trackWidth) return;
 
-    // Doesn't fit — duplicate exactly once so the loop is seamless
     inner.innerHTML = items.join('') + items.join('');
 
     requestAnimationFrame(() => {
-      if (myGen !== _tickerGen) return; // abortar si ya hay un render más nuevo
-      _tickerWidth = inner.scrollWidth / 2; // half-width (one copy of items)
+      if (myGen !== _tickerGen) return;
+      _tickerWidth = inner.scrollWidth / 2;
       if (_tickerWidth <= 0) return;
       let last = null;
       function step(ts) {
-        if (myGen !== _tickerGen) return; // loop viejo: morir, no acumular velocidad
+        if (myGen !== _tickerGen) return;
         if (last === null) last = ts;
         const dt = (ts - last) / 1000;
         last = ts;
@@ -3630,13 +3302,6 @@ function renderTicker(state, PLAYERS, TEAMS) {
   });
 }
 
-// ── Live sync ───────────────────────────────────────────────
-// Mecanismos en orden de prioridad:
-// 1. BroadcastChannel: INSTANTÁNEO, funciona en misma PC (misma ventana que escribe).
-//    El evento 'storage' NO se dispara en la ventana que escribe, pero BroadcastChannel sí.
-// 2. storage event: backup para otras pestañas/ventanas del mismo origen.
-// 3. Firebase onSnapshot: para celular → TV (distinto dispositivo).
-// 4. Polling cada 2s: último recurso si Firebase no conecta.
 (function startSync() {
   let fbActive = false;
   let pollId = null;
@@ -3649,12 +3314,9 @@ function renderTicker(state, PLAYERS, TEAMS) {
     if (pollId) { clearInterval(pollId); pollId = null; }
   }
 
-  // ── 0. postMessage directo (misma PC, MÁS CONFIABLE) ─────
-  // La ventana principal tiene referencia a esta ventana y le manda
-  // los datos directamente. No depende de localStorage ni de eventos.
   window.addEventListener('message', (e) => {
     if (e.data && e.data.type === 'ndj_state') {
-      _tvCachedState = e.data.data; // string JSON, renderTV lo parsea
+      _tvCachedState = e.data.data;
       renderTV();
     }
     if (e.data && e.data.type === 'ndj_wall') {
@@ -3682,11 +3344,6 @@ function renderTicker(state, PLAYERS, TEAMS) {
     }
   });
 
-  // ── 0b. Pull desde window.opener (solo si el origin lo permite) ──
-  // window.opener sobrevive recargas de la principal (a diferencia de _tvWin).
-  // PERO con file:// cada archivo es un origin opaco único y el acceso a
-  // opener lanza SecurityError, así que primero sondeamos una vez y solo
-  // montamos el intervalo si funciona (típicamente al servir por http).
   let _openerReadable = false;
   try { void (window.opener && window.opener._ndjState); _openerReadable = !!window.opener; } catch (e) { _openerReadable = false; }
   if (_openerReadable) {
@@ -3706,17 +3363,16 @@ function renderTicker(state, PLAYERS, TEAMS) {
           window._tvCachedWall = w;
           try { localStorage.setItem('ndj_wall', w); } catch(e) {}
         }
-      } catch (e) { /* opener cerrado o sin acceso: ignorar */ }
+      } catch (e) {  }
     }, 400);
   }
 
-  // ── 1. BroadcastChannel (misma PC, instantáneo) ──────────
   try {
     const bc = new BroadcastChannel('ndj_sync');
     bc.onmessage = (e) => {
       if (e.data && e.data.key === 'ndj_state') {
         try { localStorage.setItem('ndj_state', e.data.data); } catch(err) {}
-        _tvCachedState = e.data.data; // que gane el dato más reciente
+        _tvCachedState = e.data.data;
         renderTV();
       }
       if (e.data && e.data.key === 'ndj_wall') {
@@ -3745,7 +3401,6 @@ function renderTicker(state, PLAYERS, TEAMS) {
     };
   } catch(e) { console.warn('BroadcastChannel no disponible:', e); }
 
-  // ── 2. storage event (otras pestañas, mismo origen) ──────
   window.addEventListener('storage', (e) => {
     if (e.key === 'ndj_wall') { window._tvCachedWall = e.newValue; return; }
     if (!e.key || e.key === 'ndj_state' || e.key === 'ndj_rules' || e.key === 'ndj_photos') {
@@ -3753,14 +3408,11 @@ function renderTicker(state, PLAYERS, TEAMS) {
     }
   });
 
-  // Safety net: if any timer got throttled while this window was hidden
-  // or unfocused, force a fresh render the moment it's visible again.
   document.addEventListener('visibilitychange', () => { if (!document.hidden) renderTV(); });
   window.addEventListener('focus', renderTV);
   window.addEventListener('pageshow', renderTV);
 
   try {
-    // Dynamically import Firebase (same CDN, no bundler needed)
     import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js').then(({initializeApp}) => {
       import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js').then(({getFirestore, doc, onSnapshot}) => {
         const app = initializeApp({
@@ -3778,7 +3430,7 @@ function renderTicker(state, PLAYERS, TEAMS) {
           const raw = snap.data().data;
           if (raw) {
             try { localStorage.setItem('ndj_state', raw); } catch(e) {}
-            _tvCachedState = raw; // CLAVE cross-device: el dato de la nube gana
+            _tvCachedState = raw;
           }
           stopPolling();
           renderTV();
@@ -3788,7 +3440,6 @@ function renderTicker(state, PLAYERS, TEAMS) {
           startPolling();
         });
 
-        // Muro de fotos: lo escriben los invitados desde el celular
         onSnapshot(doc(db, 'ndj', 'wall'), (snap) => {
           if (!snap.exists()) return;
           const raw = snap.data().data;
@@ -3800,8 +3451,6 @@ function renderTicker(state, PLAYERS, TEAMS) {
             if (Array.isArray(arr)) {
               const was = _tvWall.length;
               _tvWall = arr;
-              // Foto nueva (o primera de la noche): mostrarla enseguida en vez de
-              // esperar a que la rotación normal (una cada 11s) le llegue el turno.
               if (arr.length > was) {
                 if (_tvWallTimer) clearInterval(_tvWallTimer);
                 showWallAt(arr.length - 1);
@@ -3811,7 +3460,6 @@ function renderTicker(state, PLAYERS, TEAMS) {
           } catch(e) {}
         }, () => {});
 
-        // Personalización de figuras (color / pose / accesorio)
         onSnapshot(doc(db, 'ndj', 'miis'), (snap) => {
           if (!snap.exists()) return;
           const raw = snap.data().data;
@@ -3821,7 +3469,6 @@ function renderTicker(state, PLAYERS, TEAMS) {
           renderTV();
         }, () => {});
 
-        // Apuestas: para que el TV pueda mostrar quién acertó
         onSnapshot(doc(db, 'ndj', 'bets'), (snap) => {
           if (!snap.exists()) return;
           try { window._tvBets = JSON.parse(snap.data().data) || {}; } catch(e) {}
@@ -3840,14 +3487,10 @@ function renderTicker(state, PLAYERS, TEAMS) {
     startPolling();
   }
 
-  // Fallback: if Firebase doesn't connect in 5s, start polling anyway
   setTimeout(() => { if (!fbActive) startPolling(); }, 5000);
 })();
 </script>
 <script>
-// ── Pantalla siempre encendida ─────────────────────────────────────────
-// Evita que el celular (o la notebook del TV) apague la pantalla mientras
-// la página está abierta. Si el navegador no lo soporta, no pasa nada.
 (function mantenerPantallaEncendida() {
   if (!('wakeLock' in navigator)) return;
   let lock = null;
@@ -3860,16 +3503,11 @@ function renderTicker(state, PLAYERS, TEAMS) {
   }
   pedir();
   document.addEventListener('visibilitychange', pedir);
-  // Algunos navegadores (Safari) solo lo dan después de un toque
   ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, pedir, { passive: true }));
 })();
 </script>
 <button id="tv-audio-unlock" type="button" style="position:fixed;right:1rem;bottom:4.2rem;z-index:99999;display:none;padding:.55rem 1rem;border-radius:99px;border:1px solid rgba(255,200,80,.6);background:rgba(30,22,5,.92);color:#ffd27a;font:700 14px system-ui,sans-serif;cursor:pointer">🔇 Tocá acá para activar el sonido</button>
 <script>
-// ── Desbloqueo de sonido del TV ────────────────────────────────────────
-// El navegador no deja sonar nada hasta que alguien toca ESTA ventana
-// (también después de un F5). Si el audio está bloqueado, se muestra un
-// botón; con cualquier clic o tecla se habilita y el botón desaparece.
 (function desbloquearSonidoTV() {
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return;
@@ -3879,7 +3517,6 @@ function renderTicker(state, PLAYERS, TEAMS) {
   const refrescar = () => { btn.style.display = ctx.state === 'running' ? 'none' : 'block'; };
   const activar = () => {
     ctx.resume().then(() => {
-      // Un sonido silencioso para "despertar" la salida de audio
       try { const o = ctx.createOscillator(), g = ctx.createGain(); g.gain.value = 0; o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.05); } catch (e) {}
       refrescar();
     }).catch(refrescar);
@@ -3889,7 +3526,6 @@ function renderTicker(state, PLAYERS, TEAMS) {
   setTimeout(refrescar, 800);
 })();
 </script>
-<!-- ── RESUMEN FINAL DE LA VELADA (tecla R o botón 🏆) ── -->
 <button id="tv-resumen-btn" type="button" title="Resumen final (R)" onclick="tvResumen()">🏆 Resumen</button>
 <div id="tv-resumen" class="tv-resumen" onclick="tvResumenCerrar()">
   <canvas id="tv-res-confetti"></canvas>
@@ -3981,7 +3617,6 @@ function renderTicker(state, PLAYERS, TEAMS) {
 })();
 </script>
 <script>
-/* Sonidos unificados: delegan en velada-sfx.js (respetan el silencio propio de cada juego) */
 (function(){
 if(!window.VeladaSFX) return;
 var V=window.VeladaSFX;

@@ -1,9 +1,6 @@
-/* Numeración estable de los equipos para las fotos publicadas en GitHub. */
 (function (root) {
   'use strict';
   const clean = s => String(s || '').trim();
-  // Este orden es el de la lista original de jugadores. Los números son
-  // estables: no dependen del ranking ni del orden en que se elijan nombres.
   const roster = ['Risu','Totti','Thiago','Mica','Valentín','Laza','Lara','Martín','Cori','Flor','Tomás'];
   const fixed = [
     ['Martín','Valentín'], ['Laza','Tomás'], ['Thiago','Lara'],

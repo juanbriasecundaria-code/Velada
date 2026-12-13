@@ -1,16 +1,3 @@
-/* ===== TV · pantalla fija por juego =====
- * Una TV (o una pestaña) puede quedar "clavada" en un juego y mostrar sola:
- *   - qué cruce le toca (primer pendiente de ese juego), con equipos y fotos,
- *   - el marcador en vivo (RTDB velada/enVivo/<fase>-<ronda>-<a>-<b>),
- *   - formato y reglas, qué sigue y cómo viene el ranking.
- * Cuando el conductor carga el resultado y pasa de ronda, la pantalla pasa sola
- * al siguiente cruce de ese juego. Nadie tiene que tocar la TV.
- *
- * Elegir pantalla:  tv.html?juego=Erudito   (parte del nombre, sin importar mayúsculas)
- *                   tv.html?juego=auto      (sigue al juego que está sumando puntos)
- *                   o el botón 🎯 de abajo a la izquierda (se recuerda en este equipo).
- * Rockola tiene su propia pantalla (rockola.html?tv): el menú te lleva ahí.
- */
 (function () {
   'use strict';
   var KEY = 'ndj_tv_juego';
@@ -22,8 +9,8 @@
     projectId: 'guessmovie-905e2',
     appId: '1:313601369235:web:f8b28a2ec187a934fa1966'
   };
-  var live = {};            // velada/enVivo
-  var sel = null;           // null = marcador general · 'auto' · texto del nombre del juego
+  var live = {};
+  var sel = null;
   var last = { sig: '', cur: '', liveSig: '' };
   var menuOpen = false;
 
@@ -31,7 +18,6 @@
   function norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} return null; }
 
-  // Selección: URL > recuerdo del equipo
   try {
     var q = new URLSearchParams(location.search).get('juego');
     if (q) { sel = q; ls(KEY, q); } else { sel = ls(KEY) || null; }
@@ -77,7 +63,6 @@
     return -1;
   }
 
-  // ---------- Datos de un juego ----------
   function compute(st) {
     var rules = rulesF2(), fx = fixture(st), tm = teams(st);
     var gi = -1, auto = false;
@@ -85,7 +70,7 @@
       auto = true;
       var e = lastLiveEntry();
       if (e) gi = gameOfMatchId(fx, e.matchId);
-      if (gi < 0) { // sin marcador en vivo: el primer cruce pendiente de la partida
+      if (gi < 0) {
         var pend = fx.filter(function (m) { return !(st.f2 && st.f2[m[0] + '-' + m[1] + '-' + m[2]]); })
           .sort(function (a, b) { return a[0] - b[0]; })[0];
         if (pend) gi = pend[3];
@@ -109,7 +94,6 @@
     } catch (e) { return ''; }
   }
 
-  // ---------- Dibujo ----------
   function ensure() {
     var el = document.getElementById('tvj');
     if (!el) {
@@ -153,7 +137,6 @@
     });
   }
 
-  // ---------- Avatares propios (tamaño por CSS, una foto por integrante) ----------
   function members(name) { return String(name || '').split('/').map(function (s) { return s.trim(); }).filter(Boolean); }
   function photosMap() { try { return JSON.parse(localStorage.getItem('ndj_photos') || '{}'); } catch (e) { return {}; } }
   function av(name, idx, size) {
@@ -173,7 +156,6 @@
       (score == null ? '<div class="tvj-wait">listos</div>' : '<div class="tvj-sc">' + esc(score) + '</div>') + '</div>';
   }
 
-  // Resultados del juego: victorias y puntos que dejó a cada equipo
   function gameStats(D, tm) {
     var r = D.r, wins = {}, pts = {}, played = {};
     D.done.forEach(function (m) {
@@ -193,7 +175,7 @@
     var st = readState();
     var btn = ensureBtn();
     var el = ensure();
-    if (!sel) { // marcador general: no se dibuja nada propio
+    if (!sel) {
       document.body.classList.remove('tvj-on'); el.innerHTML = ''; el.style.display = 'none'; last.sig = ''; return;
     }
     var D = compute(st);
@@ -216,7 +198,6 @@
     else if (stats.length) { colA = tcolor(tm[stats[0].i], stats[0].i); colB = tcolor(tm[(stats[1] || stats[0]).i], (stats[1] || stats[0]).i); }
     el.style.setProperty('--tcA', colA); el.style.setProperty('--tcB', colB);
 
-    // Progreso de cruces del juego
     var total = D.entries.length;
     var prog = '';
     if (total) {
@@ -292,7 +273,6 @@
     el.innerHTML = head + title + '<div class="tvj-main">' + '<div class="tvj-center">' + body + '</div>' + side + '</div>' +
       '<div class="tvj-foot">' + (nextTxt ? '<div class="tvj-next">' + nextTxt + '</div>' : '') + (tot ? '<div class="tvj-rkt">Ranking de la fase grupal</div>' : '') + tot + '</div>';
 
-    // Sonidos: cruce nuevo = ding; marcador que se mueve = ok; juego terminado = win
     try {
       var curSig = c ? c.join('-') : 'fin';
       if (!firstDraw && curSig !== last.cur) { if (window.VeladaSFX) (c ? VeladaSFX.ding() : VeladaSFX.win()); }
@@ -302,7 +282,6 @@
     } catch (e) {}
   }
 
-  // ---------- RTDB en vivo ----------
   function connectLive() {
     try {
       Promise.all([import(FB_V + 'firebase-app.js'), import(FB_V + 'firebase-database.js')]).then(function (m) {
@@ -313,7 +292,6 @@
     } catch (e) {}
   }
 
-  // ---------- Estilos ----------
   var css = '' +
     '#tvj{position:fixed;inset:0;z-index:8800;display:none;flex-direction:column;gap:clamp(.6rem,1.6vh,1.4rem);padding:clamp(1rem,3.4vh,2.6rem) clamp(1.2rem,4vw,4rem) clamp(1rem,2.4vh,2rem);' +
     'background:radial-gradient(120% 90% at 50% 0%,#17171f 0%,#0a0a0e 62%);color:var(--vu-ink,#f0efe8);overflow:hidden;font-family:inherit}' +

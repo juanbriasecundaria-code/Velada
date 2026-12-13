@@ -19,15 +19,13 @@ let html=sb.renderBetCardF2('Ana',0);
 assert(html.includes('data-key="g:guess"')&&html.includes('data-bet="2"'),'botones por equipo');
 assert(html.includes('Ana/Beto'.split('/')[0]+' ⭐'),'marca tu equipo');
 assert(html.includes('data-bet-countdown'),'cuenta regresiva');
-sb.latestState.betWindowF2.closesAt=now-1;                       // venció
+sb.latestState.betWindowF2.closesAt=now-1;
 html=sb.renderBetCardF2('Ana',0);
 assert(!html.includes('data-key="g:guess"'),'vencida: sin botones');
 assert(html.includes('Cerradas'),'badge cerradas');
-// con resultado: marca de acierto y puntaje
 sb.latestState={f2:{},guessRound:{byTeam:{'Ana/Beto':3,'Cami/Dani':1,'Eli/Fer':0}},betsF2:{'g:guess':{Ana:0}},betWindowF2:{open:false,round:0}};
 const t=sb.myBetTallyF2('Ana');assert.strictEqual(t.net,2);assert.strictEqual(t.hits,1);
 html=sb.renderBetCardF2('Ana',0);assert(html.includes('✓ +2')&&html.includes('ganó Ana'));
-// duelo normal sigue andando
 sb.latestState={f2:{},betsF2:{},betWindowF2:{open:true,round:1,ts:now,closesAt:now+60000}};
 html=sb.renderBetCardF2('Ana',0);assert(html.includes('data-key="1-0-1"'));
 console.log('OK participante: render de apuestas grupales, vencimiento, puntaje y duelos.');

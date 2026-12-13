@@ -57,9 +57,7 @@ input,select{width:100%;font:inherit;padding:.7rem .8rem;border-radius:10px;bord
 .join-qr{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
 .join-qr canvas,.join-qr img{background:#fff;padding:6px;border-radius:10px}
 
-/* ===== Escena ===== */
 .escena{display:grid;grid-template-columns:minmax(8rem,15.5%) 1fr minmax(8rem,15.5%);gap:1rem;align-items:start;max-width:1560px;margin:0 auto}
-/* Tableros de montos: paneles de vidrio con filas luminosas */
 .col-din{display:flex;flex-direction:column;gap:.3rem;padding:.55rem;border-radius:16px;position:relative;
   background:linear-gradient(180deg,rgba(14,32,84,.85),rgba(4,10,30,.92));border:2px solid #3159c4;
   box-shadow:0 0 0 2px #0a1636,0 0 38px rgba(60,110,255,.35),inset 0 0 30px rgba(0,0,0,.6)}
@@ -75,14 +73,12 @@ input,select{width:100%;font:inherit;padding:.7rem .8rem;border-radius:10px;bord
 .din.nuevo{animation:dinOut 1.2s ease-out}
 @keyframes dinOut{0%{transform:scale(1.22);box-shadow:0 0 40px #fff;filter:brightness(2)}100%{transform:scale(.96)}}
 .centro{display:flex;flex-direction:column;gap:1rem;align-items:center;min-width:0}
-/* Cartel tipo tele */
 .cartel{width:100%;text-align:center;padding:.65rem 1.4rem;position:relative;
   background:linear-gradient(90deg,transparent,rgba(5,12,36,.88) 12%,rgba(5,12,36,.88) 88%,transparent);
   border-top:3px solid transparent;border-bottom:3px solid transparent;
   border-image:linear-gradient(90deg,transparent,#ffcf4a 20%,#ffcf4a 80%,transparent) 1}
 .cartel b{display:block;font:900 clamp(1.2rem,2.8vw,2.2rem)/1.1 var(--display);color:var(--oro);text-shadow:0 2px 0 #7a4300,0 0 22px rgba(255,190,60,.55);letter-spacing:.02em}
 .cartel span{opacity:.88;font-weight:700}
-/* Plato: presentador, maletín propio y cabina del Banquero */
 .plato{display:grid;grid-template-columns:minmax(0,1.25fr) auto minmax(0,1fr);gap:1.2rem;align-items:end;width:100%}
 @media(max-width:900px){.plato{grid-template-columns:1fr;justify-items:center}}
 .pres{position:relative;display:flex;align-items:flex-end;gap:.6rem;min-height:17rem}
@@ -105,7 +101,6 @@ input,select{width:100%;font:inherit;padding:.7rem .8rem;border-radius:10px;bord
   background:radial-gradient(ellipse at 50% 50%,rgba(255,215,100,.75),rgba(255,160,40,.25) 45%,transparent 70%);filter:blur(2px)}
 .pedestal::after{content:"";position:absolute;bottom:.55rem;left:50%;width:120%;height:.5rem;transform:translateX(-50%);border-radius:50%;background:#0a1230;box-shadow:0 0 0 2px #6b7a9c,0 0 0 4px #1b2440}
 .pedestal>div{position:relative;z-index:1}
-/* Maletines */
 .maletines{display:grid;grid-template-columns:repeat(9,1fr);gap:.7rem .55rem;width:100%;max-width:62rem;padding:.4rem .2rem 1rem}
 .mal{--glow:#3a7bff;position:relative;border:0;background:none;padding:0;color:inherit;aspect-ratio:1.28;width:100%;min-width:0;transition:transform .18s,filter .18s;-webkit-tap-highlight-color:transparent}
 .mal.v-alto{--glow:#ffcf4a}
@@ -133,7 +128,6 @@ input,select{width:100%;font:inherit;padding:.7rem .8rem;border-radius:10px;bord
 @keyframes flip{0%{transform:rotateX(0)}45%{transform:rotateX(85deg) scale(1.15);filter:brightness(2)}100%{transform:rotateX(0)}}
 .mal.grande{width:clamp(8rem,13vw,11rem)}
 .mal.grande .placa{font-size:clamp(1.5rem,3vw,2.6rem)}
-/* Banquero: cabina con luz y teléfono */
 .banquero{width:100%;max-width:44rem;border-radius:20px;padding:1rem 1.1rem 1.1rem;text-align:center;position:relative;overflow:hidden;
   background:radial-gradient(120% 90% at 50% 0%,#18327a,#0a1536 60%,#050b1f);border:2px solid #4668c8;
   box-shadow:0 0 0 3px #0a1636,0 0 46px rgba(70,120,255,.35),0 16px 34px rgba(0,0,0,.55)}
@@ -153,7 +147,6 @@ input,select{width:100%;font:inherit;padding:.7rem .8rem;border-radius:10px;bord
 .voto{display:flex;height:.9rem;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.12);margin:.6rem auto 0;max-width:24rem}
 .voto i{display:block;transition:width .4s}.voto .d{background:var(--rojo)}.voto .n{background:#3b82f6}
 .votot{font-size:.8rem;font-weight:800;opacity:.85;margin-top:.2rem}
-/* Cabina del Banquero (silueta oscura, como en el show) */
 .plato .banquero{max-width:none;padding:0;background:none;border:0;box-shadow:none;overflow:visible;animation:none!important}
 .plato .banquero::before{margin-bottom:.35rem}
 .ventana{position:relative;width:100%;max-width:17rem;aspect-ratio:4/3;margin:0 auto;border-radius:14px;overflow:hidden;border:3px solid #4668c8;
@@ -177,7 +170,6 @@ input,select{width:100%;font:inherit;padding:.7rem .8rem;border-radius:10px;bord
 .b-info{margin-top:.6rem}
 .plato .banquero .oferta{min-width:0;width:100%;font-size:clamp(1.8rem,3.4vw,3.2rem);padding:.2rem .6rem}
 
-/* ===== Set de TV (pseudo 3D): gradas con modelos, tablero central y hinchada ===== */
 .tablero,.hinchada{display:none}
 body.tvmode .tablero{display:block;width:min(100%,25rem);border-radius:14px;padding:.35rem .5rem .5rem;background:linear-gradient(#1a0f06,#0a0604);border:3px solid #ffd24a;
   box-shadow:0 0 0 3px #7a4a00,0 0 40px rgba(255,200,60,.55),inset 0 0 30px rgba(0,0,0,.7)}
@@ -248,7 +240,6 @@ body.tvmode .panel-cond{display:none}
 .mod.nuevo{animation:salta .8s ease-out}
 @keyframes salta{0%,100%{transform:translateY(0)}35%{transform:translateY(-14px) scale(1.08)}}
 .mod.sel .pl{background:var(--oro)}
-/* Hinchada */
 body.tvmode .hinchada{display:flex;position:fixed;left:0;right:0;bottom:0;height:13vh;z-index:3;pointer-events:none;justify-content:space-between;padding:0 1vw}
 .hin{display:flex;align-items:flex-end;gap:.1rem}
 .hin svg{filter:blur(.4px);width:clamp(2.2rem,3.6vw,4rem);height:auto;transform-origin:50% 100%;animation:animo 1.6s ease-in-out infinite;animation-delay:var(--d)}
@@ -275,7 +266,6 @@ body.tvmode .dealtv{display:flex;flex-direction:column;align-items:center;justif
 .dealtv.act .dt-cupula{animation:dtpulso 1s ease-in-out infinite}
 @keyframes dtpulso{50%{box-shadow:0 0 0 .45rem #2a3552,0 0 0 .6rem #8a98bd,0 .9rem 0 .6rem #111a33,0 0 3rem 1rem rgba(255,60,80,.8)}}
 .dealtv.dado .dt-cupula{transform:translateY(.7rem);box-shadow:0 0 0 .45rem #2a3552,0 0 0 .6rem #8a98bd,0 .3rem 0 .6rem #111a33,0 0 3rem 1rem rgba(255,60,80,.8)}
-/* Botón rojo */
 .podio{display:flex;flex-direction:column;align-items:center;gap:.7rem;margin:.4rem 0}
 .boton{position:relative;width:min(70vw,17rem);aspect-ratio:1;border-radius:50%;border:0;padding:0;background:radial-gradient(circle at 50% 38%,#ff6a74,var(--rojo) 55%,var(--rojo2));
   box-shadow:0 0 0 .7rem #2a3552,0 0 0 .95rem #6b7a9c,0 14px 0 .95rem #111a33,0 20px 30px rgba(0,0,0,.6);color:#fff;font:900 clamp(2rem,9vw,3.2rem)/1 var(--display);letter-spacing:.04em;text-shadow:0 3px 0 #6d0b15;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
@@ -285,7 +275,6 @@ body.tvmode .dealtv{display:flex;flex-direction:column;align-items:center;justif
 .tapa{width:min(70vw,17rem);padding:.9rem;border-radius:1rem;border:3px solid #7aa6ff;background:linear-gradient(#2a64d6,#143a8e);color:#fff;font:900 1.5rem/1 var(--display);box-shadow:0 6px 0 #0b1f55;text-align:center}
 .tapa:active{transform:translateY(3px);box-shadow:0 3px 0 #0b1f55}
 .pista{font-weight:700;opacity:.85;text-align:center;min-height:1.3em}
-/* Pantalla de revelación */
 #rev{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(2,6,20,.82);opacity:0;pointer-events:none;transition:opacity .2s}
 #rev.on{opacity:1;pointer-events:auto}
 #rev .tarj{text-align:center;transform:scale(.7);transition:transform .35s cubic-bezier(.2,1.4,.4,1)}
@@ -295,17 +284,14 @@ body.tvmode .dealtv{display:flex;flex-direction:column;align-items:center;justif
 #rev .v.bajo{color:#7ab0ff;text-shadow:0 0 40px #2a64d6}
 #rev .v.alto{color:var(--oro);text-shadow:0 0 50px var(--oro2)}
 #rev .d{font:800 clamp(1rem,3vw,2rem)/1.2 var(--display)}
-/* Fin */
 .final{width:100%;max-width:42rem;text-align:center;padding:1rem;border-radius:18px;background:rgba(0,0,0,.5);border:2px solid var(--oro)}
 .final .grande{font:900 clamp(2.4rem,8vw,5.5rem)/1 var(--display);color:var(--oro);text-shadow:0 3px 0 #7a4300}
 .conf{position:fixed;top:-12px;width:10px;height:14px;z-index:70;animation:cae linear forwards;pointer-events:none}
 @keyframes cae{to{transform:translateY(110vh) rotate(720deg)}}
 .panel-cond{max-width:60rem;margin:1rem auto 0;display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:center}
-/* TV */
 body.tvmode main{padding-top:1rem}
 #sonido-tv{position:fixed;right:1rem;bottom:1rem;z-index:80}
 .sala-tv{position:fixed;left:1rem;bottom:1rem;z-index:5;display:flex;gap:.6rem;align-items:center;background:rgba(0,0,0,.5);padding:.5rem .8rem;border-radius:14px;font-weight:800}
-/* Celu */
 body.celu main{padding:3.2rem .8rem 2rem;max-width:34rem}
 body.celu .escena{display:block}
 body.celu .col-din{flex-direction:row;flex-wrap:wrap;justify-content:center;margin-bottom:.5rem}
@@ -331,7 +317,6 @@ body.celu .mal .placa{font-size:1.05rem}
   <h1 class="titulo" id="titulo">💼 Deal or No Deal</h1>
   <p class="sub" id="subtitulo">El Banquero te hace una oferta. ¿La aceptás o te la jugás con tu maletín?</p>
 
-  <!-- Puerta del conductor -->
   <div class="panel" id="tabla-box" hidden></div>
 
   <section class="panel" id="puerta" hidden>
@@ -342,7 +327,6 @@ body.celu .mal .placa{font-size:1.05rem}
     <div class="fila"><button class="tecla" id="puerta-ok" type="button">Entrar</button></div>
   </section>
 
-  <!-- Lobby del conductor -->
   <section id="lobby" hidden>
     <div class="panel">
       <h2>1 · Que entren los jugadores</h2>
@@ -366,7 +350,6 @@ body.celu .mal .placa{font-size:1.05rem}
     </div>
   </section>
 
-  <!-- Escena (host y TV) -->
   <section id="escena-wrap" hidden>
     <div class="escena" id="escena">
       <div class="col-din" id="col-izq"></div>
@@ -456,7 +439,6 @@ body.celu .mal .placa{font-size:1.05rem}
     </div>
   </section>
 
-  <!-- Celu -->
   <section id="celu" hidden>
     <div class="panel" id="celu-id" hidden>
       <h2>¿Quién sos?</h2>
@@ -499,15 +481,11 @@ const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLow
 const V = window.VeladaSFX || {};
 const sfx = (n, a) => { try{ V[n] && V[n](a); }catch(e){} };
 
-// ===== Reglas del show =====
-// Montos del show norteamericano, en dólares (de 1 centavo a 1 millón).
 const MONTOS_SHOW = [0.01, 1, 5, 10, 25, 50, 75, 100, 200, 300, 400, 500, 750, 1000, 5000, 10000, 25000, 50000, 75000, 100000, 200000, 300000, 400000, 500000, 750000, 1000000];
-const RONDAS = [6, 5, 4, 3, 2, 1, 1, 1, 1];                       // maletines a abrir en cada ronda (hay una oferta después de cada una)
-const PCT = [0.14, 0.22, 0.32, 0.43, 0.54, 0.65, 0.76, 0.86, 0.95]; // porcentaje del promedio que ofrece el Banquero en cada ronda
+const RONDAS = [6, 5, 4, 3, 2, 1, 1, 1, 1];
+const PCT = [0.14, 0.22, 0.32, 0.43, 0.54, 0.65, 0.76, 0.86, 0.95];
 const miles = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 const fmt = v => '$' + (v < 1 ? v.toFixed(2).replace('.', ',') : miles(v));
-// Puntos de la Velada según el puesto en la partida: 1.º 3 pts, 2.º 1 pt, resto 0.
-// Empate en el 1.º: 1,5 c/u y el siguiente puesto cobra 1 pt (si también empatan, 0,5 c/u).
 function puntosSesion(ses){
   const ord = ses.slice().sort((a, b) => b.premio - a.premio);
   const grupos = []; ord.forEach(x => { const g = grupos[grupos.length - 1]; if(g && g[0].premio === x.premio) g.push(x); else grupos.push([x]); });
@@ -517,7 +495,7 @@ function puntosSesion(ses){
 }
 function redondearOferta(o){
   if(o < 1) return Math.max(0.01, Math.round(o * 100) / 100);
-  const mag = Math.pow(10, Math.floor(Math.log10(o)) - 1);        // dos cifras significativas, como en el show
+  const mag = Math.pow(10, Math.floor(Math.log10(o)) - 1);
   return Math.max(1, Math.round(o / mag) * mag);
 }
 function ofertaBanquero(restantes, ronda){
@@ -527,7 +505,6 @@ function ofertaBanquero(restantes, ronda){
 }
 function barajar(a){ a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
-// ===== Firebase =====
 const FB_CFG = {
   apiKey:'AIzaSyB37WkRQqBWVYkZ84AE2u17pAOs_9ZCgCg', authDomain:'guessmovie-905e2.firebaseapp.com',
   databaseURL:'https://guessmovie-905e2-default-rtdb.firebaseio.com', projectId:'guessmovie-905e2', appId:'1:313601369235:web:f8b28a2ec187a934fa1966'
@@ -566,7 +543,6 @@ function confeti(n){
   }
 }
 
-// ===== Sonidos propios =====
 let AC = null;
 function ac(){ try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if(AC.state === 'suspended') AC.resume(); }catch(e){} return AC; }
 function tono(f, t0, dur, vol, tipo){
@@ -586,23 +562,20 @@ const SND = {
   tension(){ tono(98, 0, 1.2, .2, 'sawtooth'); }
 };
 
-// ===== Estado =====
-// S: estado público. SEC: valor de cada maletín (solo lo conoce el host; nunca se publica).
 let S = null, prev = null, SEC = null;
 const vacio = () => ({fase:'espera', paso:0, modo:'solo', jugador:'', miembros:[], valores:[], abiertos:[], mio:null, ronda:0, quedan:0, oferta:null, ofertas:[], ult:null, votos:{d:0, n:0}, premio:null, motivo:'', msg:'', lista:[], ctx:null, conectados:0, sesion:[]});
 const maletinesN = () => 26;
-const valorDe = n => SEC ? SEC[n - 1] : null;                         // solo host
+const valorDe = n => SEC ? SEC[n - 1] : null;
 const abiertoSet = () => new Set((S && S.abiertos || []).map(a => a.n));
 const valorAbierto = n => { const a = (S.abiertos || []).find(x => x.n === n); return a ? a.v : null; };
-const esAlto = v => S && S.valores.length ? v >= S.valores[S.valores.length - 7] : false; // los 7 más altos
-function restantes(){ // valores que siguen en juego (incluye el del maletín del jugador)
+const esAlto = v => S && S.valores.length ? v >= S.valores[S.valores.length - 7] : false;
+function restantes(){
   const fuera = (S.abiertos || []).map(a => a.v).slice();
   const res = [];
   S.valores.forEach(v => { const i = fuera.indexOf(v); if(i >= 0) fuera.splice(i, 1); else res.push(v); });
   return res;
 }
 
-// ===== Pintado (host/TV) =====
 function pintarColumnas(izq, der, S){
   const fuera = (S.abiertos || []).map(a => a.v).slice();
   const marcas = S.valores.map(v => { const i = fuera.indexOf(v); if(i >= 0){ fuera.splice(i, 1); return true; } return false; });
@@ -638,7 +611,6 @@ function textoCartel(S, eres){
   return ['', ''];
 }
 
-// ===== Set de TV: modelos en gradas, tablero y hinchada =====
 const PIELES = ['#f3cca5', '#e0ae82', '#c98d62', '#9a6a45', '#6d4630', '#f6d6b8'];
 const PELOS = ['#2a1810', '#5a3320', '#a8642a', '#d9a441', '#151010', '#7a2a1a', '#3a2a50'];
 const figSVG = (n, sinCara) => {
@@ -651,19 +623,15 @@ const figSVG = (n, sinCara) => {
   return '<svg class="fig" viewBox="0 0 64 138" aria-hidden="true">'
   + '<ellipse cx="32" cy="134" rx="17" ry="3" fill="#000" opacity=".45"/>'
   + (sinCara ? '' : pelo)
-  // piernas
   + '<path d="M24.5 92 L30.6 92 L30 126 L26 126Z" fill="var(--piel)"/><path d="M33.4 92 L39.5 92 L38 126 L34 126Z" fill="var(--piel)"/>'
   + '<path d="M24.5 92 L30.6 92 L30 126 L26 126Z M33.4 92 L39.5 92 L38 126 L34 126Z" fill="url(#gSh)"/>'
   + '<path d="M24.8 125 L30.2 125 L31.2 131 L25 132.6Z M33.8 125 L39.2 125 L40.6 132.6 L34.4 131Z" fill="#1a1216"/>'
-  // vestido
   + '<path d="M22 38.5 Q32 43 42 38.5 L44.6 47 Q43.2 57 41.2 66 L46.8 99 Q32 104 17.2 99 L22.8 66 Q20.8 57 19.4 47Z" fill="var(--vest)"/>'
   + '<path d="M22 38.5 Q32 43 42 38.5 L44.6 47 Q43.2 57 41.2 66 L46.8 99 Q32 104 17.2 99 L22.8 66 Q20.8 57 19.4 47Z" fill="url(#gSh)"/>'
   + '<path d="M22.8 66 Q32 69.5 41.2 66" stroke="#000" stroke-opacity=".28" stroke-width="1.2" fill="none"/>'
   + '<path d="M26 41 Q32 47 38 41" stroke="#000" stroke-opacity=".25" stroke-width="1" fill="none"/>'
-  // brazos
   + '<path d="M20.2 41 Q14.5 50 16 59 Q19 61.5 23.5 60" stroke="var(--piel)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
   + '<path d="M43.8 41 Q49.5 50 48 59 Q45 61.5 40.5 60" stroke="var(--piel)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
-  // cuello, cabeza
   + '<path d="M29 27 L35 27 L35.6 40 Q32 43 28.4 40Z" fill="var(--piel)"/><path d="M29 27 L35 27 L35.2 33 Q32 35 28.8 33Z" fill="#000" opacity=".22"/>'
   + (sinCara ? '' : (''
   + '<ellipse cx="32" cy="19.5" rx="7.4" ry="9.4" fill="var(--piel)"/><ellipse cx="32" cy="19.5" rx="7.4" ry="9.4" fill="url(#gCara)"/>'
@@ -676,16 +644,13 @@ const figSVG = (n, sinCara) => {
 };
 const figJean = () => '<svg class="fig" viewBox="0 0 64 138" aria-hidden="true">'
   + '<ellipse cx="32" cy="134" rx="17" ry="3" fill="#000" opacity=".45"/>'
-  // jean
   + '<path d="M22 70 L42 70 L43.5 128 L34.4 128 L32 84 L29.6 128 L20.5 128Z" fill="#2f5a99"/>'
   + '<path d="M22 70 L42 70 L43.5 128 L34.4 128 L32 84 L29.6 128 L20.5 128Z" fill="url(#gSh)"/>'
   + '<path d="M22 70 L42 70" stroke="#c9a15a" stroke-width="1.2"/><path d="M32 71 L32 84" stroke="#1d3a69" stroke-width="1"/>'
   + '<path d="M20.5 126 L29.6 126 L30 133 L19.6 133Z M34.4 126 L43.5 126 L44.4 133 L34 133Z" fill="#f2f2f2"/><path d="M19.6 131 L30 131 M34 131 L44.4 131" stroke="#8a8a8a" stroke-width="1"/>'
-  // remera
   + '<path d="M20 40 Q32 43.5 44 40 L51 52 L45.5 56 L42.5 50 L43 74 L21 74 L21.5 50 L18.5 56 L13 52Z" fill="var(--vest)"/>'
   + '<path d="M20 40 Q32 43.5 44 40 L51 52 L45.5 56 L42.5 50 L43 74 L21 74 L21.5 50 L18.5 56 L13 52Z" fill="url(#gSh)"/>'
   + '<path d="M26 41 Q32 47 38 41" stroke="#000" stroke-opacity=".3" stroke-width="1.2" fill="none"/>'
-  // brazos
   + '<path d="M16 54 Q13 62 19 70" stroke="var(--piel)" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M48 54 Q51 62 45 70" stroke="var(--piel)" stroke-width="4" stroke-linecap="round" fill="none"/>'
   + '<path d="M29 27 L35 27 L35.6 41 Q32 44 28.4 41Z" fill="var(--piel)"/>'
   + '</svg>';
@@ -695,7 +660,7 @@ function construirSet(){
   document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gSh" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".42"/><stop offset=".28" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient><radialGradient id="gCara" cx=".38" cy=".32" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></radialGradient><linearGradient id="gSil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26365f"/><stop offset="1" stop-color="#070b18"/></linearGradient></defs></svg>');
   const izq = $('col-izq'), der = $('col-der'); izq.classList.add('estrado', 'izq'); der.classList.add('estrado', 'der');
   const wrap = $('escena-wrap'), esc = $('escena'); esc.after($('plato')); $('plato').after($('final'));
-  const filas = [[10, 11, 12, 13], [5, 6, 7, 8, 9], [1, 2, 3, 4]];            // de arriba hacia abajo
+  const filas = [[10, 11, 12, 13], [5, 6, 7, 8, 9], [1, 2, 3, 4]];
   const filasD = [[23, 24, 25, 26], [18, 19, 20, 21, 22], [14, 15, 16, 17]];
   const mk = (n, lado) => {
     const m = document.createElement('div'); m.className = 'mod'; m.dataset.n = n;
@@ -764,7 +729,6 @@ function pintarEscena(){
   if(MODO === 'tv') pintarSet(); else pintarColumnas($('col-izq'), $('col-der'), S);
   const [t, s] = textoCartel(S);
   $('c-t').innerHTML = t; $('c-s').textContent = s;
-  // maletín propio
   $('pedestal').style.visibility = (S.mio == null && MODO !== 'tv') ? 'hidden' : 'visible'; $('mio-q').textContent = 'Maletín de ' + (S.jugador || 'quien juega');
   $('mio-q').style.visibility = S.mio == null ? 'hidden' : 'visible';
   if(S.mio == null) $('mio-mal').replaceChildren();
@@ -774,7 +738,6 @@ function pintarEscena(){
     if(S.fase === 'fin' && valorAbierto(S.mio) != null){ const p = m.querySelector('.placa'); p.textContent = fmt(valorAbierto(S.mio)); p.style.fontSize = '1.1rem'; p.style.whiteSpace = 'nowrap'; m.classList.remove('abierto'); m.classList.add(esAlto(valorAbierto(S.mio)) ? 'v-alto' : 'v-bajo'); }
     $('mio-mal').replaceChildren(m);
   }
-  // grilla
   const ab = abiertoSet();
   const puede = MODO === 'host' && $('cond-toco') && $('cond-toco').checked && (S.fase === 'elegir' || S.fase === 'abrir');
   const grid = $('maletines');
@@ -787,7 +750,6 @@ function pintarEscena(){
     if(S.ult && S.ult.n === n && Date.now() - S.ult.t < 900) b.classList.add('flip');
     return b;
   }).filter(Boolean));
-  // banquero
   const bq = $('banquero'); const act = S.fase === 'llamada' || S.fase === 'oferta' || S.fase === 'cambio';
   $('b-info').hidden = !act; bq.classList.toggle('activa', act); bq.classList.toggle('ring', S.fase === 'llamada');
   $('pres').classList.toggle('tel-up', S.fase === 'llamada' || S.fase === 'oferta');
@@ -797,7 +759,6 @@ function pintarEscena(){
   $('b-v').hidden = !(S.fase === 'oferta' && tot > 0);
   if(tot > 0){ $('b-v').children[0].style.width = (100 * S.votos.d / tot) + '%'; $('b-v').children[1].style.width = (100 * S.votos.n / tot) + '%'; }
   $('b-vt').textContent = S.fase === 'oferta' && tot > 0 ? 'Opinan: ' + S.votos.d + ' DEAL · ' + S.votos.n + ' NO DEAL' : '';
-  // fin
   const fin = $('final'); fin.hidden = S.fase !== 'fin';
   if(S.fase === 'fin'){
     const mio = S.mio != null ? valorAbierto(S.mio) : null;
@@ -864,9 +825,8 @@ function efectos(a, b){
   }
 }
 
-// ===== Presentador y Banquero (frases + voz opcional) =====
 let vozOn = false, cola = [], hablando = false, vozTO = null;
-const fmtV = v => { // monto para leer en voz alta
+const fmtV = v => {
   v = Number(v); if(v < 1) return 'un centavo'; if(v >= 1000000) return 'un millón de dólares';
   if(v >= 1000){ const m = Math.floor(v / 1000), r = v % 1000; return (m === 1 ? 'mil' : m + ' mil') + (r ? ' ' + r : '') + ' dólares'; }
   return v + (v === 1 ? ' dólar' : ' dólares');
@@ -874,7 +834,7 @@ const fmtV = v => { // monto para leer en voz alta
 const unNombre = n => String(n || '').replace(/\s*\/\s*/g, ' y ');
 const pick = a => a[Math.floor(Math.random() * a.length)];
 function limpiarCola(){ cola.length = 0; hablando = false; clearTimeout(vozTO); try{ window.speechSynthesis && speechSynthesis.cancel(); }catch(e){} const p = $('pres'); if(p) p.classList.remove('habla'); const bu = $('burbuja'); if(bu) bu.classList.remove('on'); }
-function decir(quien, fn){ // fn(f) devuelve la frase usando f(monto) para formatear
+function decir(quien, fn){
   cola.push({quien, txt: fn(fmt), voz: fn(fmtV)}); if(!hablando) siguienteFrase();
 }
 function siguienteFrase(){
@@ -913,7 +873,6 @@ function dichos(a, b){
   if(b.fase === 'fin' && a.fase !== 'fin'){ limpiarCola(); decir('pres', f => b.modoFin === 'deal' ? '¡DEAL! ' + nom + ' se lleva ' + f(b.premio) + '.' : '¡' + nom + ' se lleva ' + f(b.premio) + '!'); return; }
 }
 
-// ===================== LÓGICA (HOST) =====================
 let jug = {}, faseV = null, cruce = null, cruceRaw = null, cruceVisto = null, procesados = new Set(), timers = [], votosRaw = {};
 const later = (fn, ms) => { const h = setTimeout(fn, ms); timers.push(h); return h; };
 const limpiarTimers = () => { timers.forEach(clearTimeout); timers = []; };
@@ -995,7 +954,6 @@ function decidir(tipo, quien){
   if(MODO === 'celu' || !S || S.fase !== 'oferta') return;
   if(quien !== '_host' && !esDelJugador(quien)) return;
   if(tipo === 'deal'){
-    // El maletín propio no se abre todavía: se muestra al final con «Mostrar lo que había».
     publicar({fase:'fin', modoFin:'deal', premio:S.oferta, motivo:'Aceptó el trato del Banquero', paso:S.paso + 1, sesion:S.sesion.concat([{nombre:S.jugador, premio:S.oferta}])});
   }else{
     SND.no();
@@ -1102,7 +1060,6 @@ async function iniciarHost(){
   rt.onValue(rf(CRUCE_PATH), x => {
     const v = x.val();
     cruceRaw = v && v.fixture && v.fixture.active && v.fixture.names ? v.fixture : null; cruce = cruceRaw;
-    // cambió el cruce activo con la partida en espera: se empieza una sesión nueva
     if(S && S.fase === 'espera' && S.ctx && S.ctx.tipo === 'cruce' && (!cruce || cruce.id !== S.ctx.id)){ S.sesion = []; S.ctx = null; }
     pintarLista(); if(S) pintarTabla();
   });
@@ -1143,7 +1100,6 @@ function cerrarPartida(){
 $('cond-enviar').onclick = cerrarPartida;
 $('cerrar-lobby').onclick = cerrarPartida;
 
-// ===================== TV =====================
 async function iniciarTV(){
   document.body.classList.add('tvmode'); $('volver').hidden = true;
   $('sonido-tv').hidden = false; $('sonido-tv').onclick = () => { ac(); sfx('ding'); vozOn = true; try{ speechSynthesis.getVoices(); }catch(e){} $('sonido-tv').hidden = true; };
@@ -1161,14 +1117,12 @@ async function iniciarTV(){
   rt.onValue(rf(RAIZ + '/_activa'), x => { const v = x.val(); if(v && /^[A-Z]{4}$/.test(v.sala || '')) seguir(v.sala); });
 }
 
-// ===================== CELU =====================
 let yo = lsGet('dl_yo', null), seleccion = null, unido = null;
 function soyJugador(){ return !!yo && esDelJugador(yo.nombre); }
 function pintarCelu(){
   if(!S || !yo || $('celu-juego').hidden) return;
   const eres = soyJugador();
   $('yo-bar').innerHTML = '<span class="chip">👤 ' + esc(yo.nombre) + '</span>' + (S.jugador ? '<span class="chip">🎯 Juega: ' + esc(S.jugador) + '</span>' : '') + (eres ? '<span class="chip" style="background:var(--oro);color:#3a2200">¡Sos vos!</span>' : '<span class="chip">Público</span>');
-  // el panel de montos del celu: todos los montos en una sola fila de chips
   const todos = $('cc-din'); const fuera = (S.abiertos || []).map(a => a.v).slice();
   todos.replaceChildren(...S.valores.map((v, i) => {
     const d = document.createElement('div'); const k = fuera.indexOf(v);
@@ -1304,7 +1258,6 @@ async function iniciarCelu(){
   rt.onValue(rf(RAIZ + '/_activa'), x => { const v = x.val(); if(v && /^[A-Z]{4}$/.test(v.sala || '')) seguir(v.sala); else if(!actual) $('celu-sub').textContent = 'Todavía no hay un juego abierto. Esperá al conductor.'; });
 }
 
-// ===================== Arranque =====================
 function probarClave(){
   const pw = $('puerta-pw');
   if(pw.value.trim() === CLAVE_CONDUCTOR){

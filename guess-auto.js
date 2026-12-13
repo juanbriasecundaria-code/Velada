@@ -1,7 +1,3 @@
-/* Guess Movies & Songs · conductor automático.
-   Va DESPUÉS del script principal. Muestra la carta, abre el buzzer, el que buzzea contesta desde su celu,
-   la app corrige sola (✓ punto / ✗ pasa al otro equipo), muestra la respuesta y pasa a la próxima carta.
-   Sirve para 2 equipos (a/b) y para modo grupal. El conductor humano sigue funcionando igual. */
 (function () {
   'use strict';
   if (typeof ConductorAuto === 'undefined') return;
@@ -50,16 +46,15 @@
   function goNext() {
     if (!on) return;
     nextAfterReveal();
-    if (order.length > 1) randomCard();   // las cartas salen al azar
+    if (order.length > 1) randomCard();
     if (!order.length) { ConductorAuto.hud('🏁 Se jugaron todas las cartas'); return; }
-    if (order.length > 1) randomCard();   // carta al azar entre las que quedan
+    if (order.length > 1) randomCard();
     resetCard(); status('Próxima carta…');
     later(function () { if (on && !revealed) { toggleReveal(); ph.opened = true; status('Buzzer abierto · esperando'); armIdle(); } }, 2500);
   }
   function armIdle() {
     later(function () { if (on && ph && !ph.done && !ConductorAuto.turn(buzz) && phase === 'idle') finishNone('Nadie respondió'); }, 45000);
   }
-  // Se termina la carta sin punto: se muestra la respuesta y se sigue.
   function finishNone(msg) {
     if (!ph || ph.done) return;
     ph.done = true; clearTimers(); stopTimer();
@@ -74,7 +69,6 @@
     status(msg + (hasBonus(currentCard()) ? ' · ahora la pregunta bonus' : ' · siguiente en 7 s'), true);
     advance();
   }
-  // Después de la película/canción: si la carta tiene pregunta bonus, va la bonus; si no, a la próxima.
   function advance() {
     if (ph && ph.stage === 'main' && hasBonus(currentCard())) later(startBonus, 4500);
     else later(goNext, 7000);
@@ -85,7 +79,7 @@
     clearTimers(); stopTimer();
     ph.stage = 'bonus'; ph.done = false; ph.opened = true; judged = null;
     phase = 'idle'; activeBuzzer = null;
-    if (!bonusShown) toggleBonusShown();          // la pregunta aparece en la pantalla de participantes
+    if (!bonusShown) toggleBonusShown();
     syncPhaseUI(); sendState();
     publishInfo();
     fbOpenBuzzer();
@@ -126,7 +120,7 @@
       judged = { name: a.name, team: a.team, text: a.text, exp: corr, ok: okb, awarded: false, bonus: true };
       if (okb) {
         stopTimer(); phase = 'idle'; activeBuzzer = null; judged.awarded = true;
-        bonusAnswer(GROUP ? a.team : a.team);      // +1 y revela la correcta
+        bonusAnswer(GROUP ? a.team : a.team);
         if (GROUP) { try { gPatch({ state: 'locked', queue: null, turn: null, verdict: { team: a.team, name: a.name, ok: true, pts: 1, ts: Date.now() } }); } catch (e) {} }
         else gmsSendVerdict(a.team, true, 1);
         bonusDone('✓ ' + label(a.team) + ' acertó la bonus');
@@ -140,7 +134,6 @@
       finishOk('✓ ' + label(a.team) + ' acertó');
     } else wrong(a.name, a.team, a.text, r.maybe);
   }
-  // Tiempo agotado en un turno sin respuesta
   function watchTurn() {
     var t = ConductorAuto.turn(buzz);
     if (!t || !ph || ph.done || ph.turnKey === t.key) return;
@@ -162,7 +155,6 @@
     watchTurn();
   }
 
-  // ── Debate ─────────────────────────────────────────────────────────────
   function bump(team, d) {
     if (GROUP) { gScores[team] = Math.max(0, (gScores[team] || 0) + d); gSave(); gRenderBoard(); }
     else { if (team === 'a') scoreA = Math.max(0, scoreA + d); else scoreB = Math.max(0, scoreB + d); saveScore(); syncScoreUI(); }
@@ -189,7 +181,6 @@
     });
   }
 
-  // ── Encendido / apagado ────────────────────────────────────────────────
   function bind() {
     if (bound || !ready()) return;
     bound = true;

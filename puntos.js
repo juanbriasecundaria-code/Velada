@@ -1,9 +1,3 @@
-/* ============================================================
-   puntos.js — ÚNICA cuenta de puntos de La Velada del Año.
-   La usan velada.html (la tabla), tv.html (el Modo TV) y
-   participante.html (los celulares). Si cambia una regla de puntaje,
-   se cambia ACÁ y nada más.
-   ============================================================ */
 (function (root) {
   'use strict';
 
@@ -15,13 +9,8 @@
       return value;
     }
   };
-  // Apuestas en rondas donde juegan todos juntos (Guess, 100 Argentinos, ¿Quién lo dijo?).
-  // La apuesta se guarda en betsF2 con clave 'g:<id>' = { apostador: idxEquipo }.
-  // Gana quien apostó a un equipo que terminó primero (si empatan arriba, ganan los dos).
   var BET_GROUP_IDS = ['guess', 'argentinos', 'qld'];
-  // Puntos por acierto: 1 con 2 equipos, 2 con 3 o más (adivinar entre muchos es más difícil).
   function groupBetHitPts(nTeams) { return nTeams >= 3 ? 2 : 1; }
-  // Devuelve los índices de equipo ganadores o null si todavía no hay resultado (o todos empatan).
   function ganadoresRondaGrupal(state, id, teams, qldPoints) {
     state = state || {}; teams = teams || [];
     var ov = state.commonCellPts || {}, qld = qldPoints || state.qldTeamPoints || {}, qldOv = state.qldOverride || {};
@@ -47,14 +36,11 @@
       const matches=(fixture||[]).filter(m=>m[0]===Number(id.slice(5)));
       return matches.length>0 && matches.every(m=>(games||[])[m[3]]==='Mario Party') && !(fixture||[]).some(m=>m[0]!==Number(id.slice(5)) && (games||[])[m[3]]==='Mario Party');
     },
-    // ¿La fase incluye el Impostor? Se decide por fase (phase.impostor). Sin dato guardado:
-    // la Fase grupal (f2) lo incluye, como siempre; las fases nuevas no.
     impostorOn: function(state,phaseId) {
       const p=((state&&state.phases)||[]).find(x=>x&&x.id===phaseId);
       if(p&&typeof p.impostor==='boolean')return p.impostor;
       return phaseId==='f2';
     },
-    // Cierre del Impostor en una fase (mapa por fase; el formato viejo {ts,...} valía para f2).
     impostorClosed: function(state,phaseId) {
       const c=state&&state.impostorClosed;
       if(!c||typeof c!=='object')return null;
@@ -89,8 +75,6 @@
     };
   }
 
-  // Ranking INDIVIDUAL del Impostor (aparte de la fase grupal; solo vale ahí).
-  // ctx: { state, players, rules }
   function jugadores(ctx) {
     const { st: state, rules: RULES_CONFIG } = prep(ctx);
     const PLAYERS = ctx.players || [];
@@ -119,9 +103,6 @@
     return pts;
   }
 
-  // Puntos de apuestas de UN jugador en la Fase grupal (duelos + rondas de todos juntos).
-  // Se puede apostar al propio equipo, pero si lo perdés se anulan SOLO los puntos de apuestas
-  // de esa ronda; los de otras rondas se mantienen. Un duelo empatado no suma ni resta.
   function betStatsF2(state, name, tIdx, TEAMS, QLD_POINTS) {
     const betsF2 = state.betsF2 || {}, f2 = state.f2 || {};
     const rWon = {}, rBlown = {};
@@ -148,9 +129,6 @@
     return { net: net, lost: lost, hits: hits, misses: misses };
   }
 
-  // Ranking de apostadores (para el premio "Mejor apostador"): Fase grupal + fases nuevas.
-  // ctx: { state, players, teams, qldTeamPoints, fullNames, teamIndexForPlayer }
-  // Devuelve [{ name, net, lost, hits, misses }] de mejor a peor (solo quienes tienen apuestas resueltas).
   function apostadores(ctx) {
     const st = prep(ctx).st;
     const PLAYERS = ctx.players || [], TEAMS = ctx.teams || [];
@@ -176,7 +154,6 @@
       .sort((a, b) => b.net - a.net || b.hits - a.hits || a.misses - b.misses || String(a.name).localeCompare(String(b.name)));
   }
 
-  // ctx: { state, players, teams, f2Fixture, f2Byes, rules, qldTeamPoints, fullNames, teamIndexForPlayer }
   function equipos(ctx) {
     const { st: state, rules: RULES_CONFIG } = prep(ctx);
     const PLAYERS = ctx.players || [];
@@ -186,7 +163,6 @@
     const QLD_POINTS = ctx.qldTeamPoints || state.qldTeamPoints || {};
     const teamIndexForPlayer = ctx.teamIndexForPlayer || indiceEquipoDefault(ctx.fullNames, TEAMS);
 
-  // Ronda extra de 100 Argentinos Dicen (todos juntos): una columna más al final.
   const argRound = state.argentinosRound || null;
   const totalRounds = F2_FIXTURE.reduce((m, x) => Math.max(m, x[0]), 0) + (argRound ? 1 : 0);
   const pts = TEAMS.map(() => ({ rounds: Array(totalRounds).fill(null), total: 0, qld: 0 }));
@@ -228,9 +204,6 @@
     });
   }
 
-  // Puntos de "¿Quién lo dijo?" — ya vienen resueltos por equipo (1°=3, 2°=2, 3°=1) desde Firebase,
-  // una vez que el conductor finaliza la ronda especial. Se puede pisar a mano por equipo
-  // (state.qldOverride) — por ejemplo si el resultado no llegó bien sincronizado.
   const qldTeamPoints = QLD_POINTS;
   const qldOverride = state.qldOverride || {};
   pts.forEach((p, idx) => {
@@ -239,10 +212,6 @@
       : (qldTeamPoints[idx] || 0);
   });
 
-  // Apuestas de Fase 2: cada jugador (invitado) apuesta a los duelos de equipos.
-  // Cada acierto suma 1 punto al EQUIPO del apostador (en Fase 2 se puntúa por equipo).
-  // Se puede apostar al propio equipo, pero si lo perdés se anulan SOLO los puntos de apuestas
-  // de esa ronda; los puntos ganados en otras rondas se mantienen.
   const betsF2 = state.betsF2 || {};
   PLAYERS.forEach(name => {
     const tIdx = teamIndexForPlayer(name);
@@ -251,7 +220,6 @@
     if (net) pts[tIdx].betsF2 = (pts[tIdx].betsF2 || 0) + net;
   });
 
-  // Override manual de apuestas de Fase 2: pisa el valor calculado por equipo
   const betsOverrideF2 = state.betsOverrideF2 || {};
   TEAMS.forEach((name, idx) => {
     if (Object.prototype.hasOwnProperty.call(betsOverrideF2, name)) {
@@ -259,7 +227,6 @@
     }
   });
 
-  // Comodines de la ruleta (solo los ya resueltos suman/restan)
   const comosF2 = state.comodinesF2 || [];
   TEAMS.forEach((name, idx) => {
     let d = 0;
@@ -267,7 +234,6 @@
     if (d) pts[idx].comodin = d;
   });
 
-  // Overrides de celda: pisan el valor calculado de esa ronda
   const ovF2 = (state.cellPts && state.cellPts.f2) || {};
   TEAMS.forEach((name, idx) => {
     pts[idx].rounds.forEach((v, ri) => {
@@ -276,7 +242,6 @@
     });
   });
 
-  // Ajustes manuales cargados a mano durante la noche
   const adjF2 = (state.adjust && state.adjust.f2) || [];
   TEAMS.forEach((name, idx) => {
     let d = 0;
@@ -305,7 +270,6 @@
     p.total=p.rounds.reduce((sum,v)=>sum+(typeof v==='number'?v:0),0)+(p.betsF2||0)+(p.comodin||0)+(p.adjust||0);
   });
 
-  // Victorias / derrotas (las usa el TV para los íconos 🔥 / 🤡)
   F2_FIXTURE.forEach(([r, a, b]) => {
     const res = state.f2[r + '-' + a + '-' + b];
     if (!res || res.winner === 'empate') return;

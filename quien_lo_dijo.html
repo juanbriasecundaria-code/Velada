@@ -23,7 +23,6 @@ function _onFbError(){window._fbScriptsDone=true;console.warn('[FB] script load 
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js" onload="_onFbLoad()" onerror="_onFbError()"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js" onload="_onFbLoad()" onerror="_onFbError()"></script>
 <script>
-// ── YouTube IFrame API (para sincronizar play/pause entre conductor y participantes) ──
 window._ytApiReady = false;
 window._ytApiCbs = [];
 window.onYouTubeIframeAPIReady = function(){
@@ -53,7 +52,6 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 body{background:transparent}
 html{background:var(--bg)}
 
-/* ── FONDO ANIMADO (lluvia de frases/citas — persiste en splash y juego) ── */
 .qld-word-rain{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
 .qld-word-rain::after{
   content:'';position:absolute;inset:0;z-index:2;
@@ -65,11 +63,9 @@ html{background:var(--bg)}
 .qldrain-word{font-size:13px;font-weight:800;letter-spacing:.06em;white-space:nowrap;line-height:1;opacity:0;transition:opacity .4s}
 .qldrain-word.vis{opacity:1}
 
-/* ── HUB LINK ── */
 .hub-link{position:fixed;top:0;left:max(.6rem,env(safe-area-inset-left));height:44px;margin-top:env(safe-area-inset-top);display:inline-flex;align-items:center;z-index:9992;font-size:11px;font-weight:700;color:rgba(240,239,232,.7);background:transparent;border:none;padding:0 .3rem;text-decoration:none;letter-spacing:.04em;transition:color .15s;white-space:nowrap}
 .hub-link:hover{color:#f0efe8}
 
-/* ── BARRA SUPERIOR UNIFICADA (La Velada del Año) ── */
 body{padding-top:44px;padding-top:calc(44px + env(safe-area-inset-top))}
 .velada-bar{position:fixed;top:0;left:0;right:0;height:44px;height:calc(44px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);background:rgba(10,10,14,.85);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.06);z-index:9990;box-sizing:border-box}
 .velada-bar-title{position:fixed;top:0;left:0;right:0;height:44px;margin-top:env(safe-area-inset-top);display:flex;align-items:center;justify-content:center;gap:.4rem;font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#f0efe8;z-index:9991;pointer-events:none;white-space:nowrap}
@@ -80,10 +76,6 @@ body{padding-top:44px;padding-top:calc(44px + env(safe-area-inset-top))}
 .velada-bar-dot span.err{background:var(--red,#ff5f5f);box-shadow:0 0 6px rgba(255,95,95,.5)}
 @media (prefers-reduced-motion: reduce){.velada-bar-dot span{transition:none}}
 
-/* ── BARRA: AUTO-OCULTADO Y MODO LIMPIO ────────────────────────────── */
-/* La barra vive en z-index 9990, por encima de casi todos los overlays.
-   En vez de subirle el z-index a treinta overlays uno por uno, la barra se
-   aparta sola cuando hay algo a pantalla completa abierto. */
 .velada-bar, .velada-bar-title, .velada-bar-dot, .hub-link {
   transition: opacity .25s ease, transform .25s ease;
 }
@@ -95,7 +87,6 @@ body.vb-hide .hub-link {
   transform: translateY(-8px);
   pointer-events: none;
 }
-/* Modo limpio: para proyectar sin la barra encima */
 body.vb-clean .velada-bar,
 body.vb-clean .velada-bar-title,
 body.vb-clean .velada-bar-dot,
@@ -103,7 +94,6 @@ body.vb-clean .hub-link {
   opacity: 0;
   pointer-events: none;
 }
-/* Pestañita para recuperar la barra en modo limpio */
 .vb-peek {
   position: fixed; top: 0; left: 50%;
   transform: translateX(-50%);
@@ -121,7 +111,6 @@ body.vb-clean .hub-link {
   background: rgba(240,239,232,.45);
 }
 body.vb-clean .vb-peek { display: flex; }
-/* El punto de conexión suma un estado intermedio: reconectando */
 .velada-bar-dot span.warn {
   background: var(--gold, #f5c842);
   box-shadow: 0 0 6px rgba(245,200,66,.6);
@@ -134,14 +123,12 @@ body.vb-clean .vb-peek { display: flex; }
 }
 
 
-/* ── SPLASH ── */
 #splash{position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;
   background:var(--bg);
   overflow:hidden;cursor:pointer;
   transition:opacity .65s ease,transform .65s ease,filter .65s ease;
   -webkit-tap-highlight-color:transparent}
 #splash.fade{opacity:0;transform:scale(1.07);filter:blur(6px);pointer-events:none}
-/* ── GRILLA DE FICHAS: fondo lleno, mismo lenguaje que el Hub / La Velada, con vocabulario propio de este juego ── */
 .sp-tilegrid{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1;
   display:flex;flex-wrap:wrap;align-content:center;justify-content:center;pointer-events:none}
 .sp-tile{width:82px;height:82px;margin:4px;border-radius:14px;flex:0 0 auto;
@@ -151,20 +138,17 @@ body.vb-clean .vb-peek { display: flex; }
 .sp-tile-ic{font-size:19px;line-height:1}
 .sp-tile-lb{font-size:8px;font-weight:800;letter-spacing:.05em;color:var(--tc,rgba(192,96,232,.5));
   text-transform:uppercase;text-align:center;line-height:1.15;max-width:68px}
-/* dispersión de glifos de cita flotando por encima de la grilla — movimiento y foco */
 .sp-scatter{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none;opacity:.35}
 .sp-tilegrid{opacity:.4}
 .sp-scatter span{position:absolute;font-weight:800;line-height:1;opacity:0;will-change:transform,opacity}
 .sp-bloom{position:absolute;border-radius:50%;filter:blur(70px);opacity:0;animation:spBloomIn 1.2s ease forwards,spBreathe 6s ease-in-out 1.2s infinite;z-index:3;mix-blend-mode:screen}
 .sp-bloom-a{width:65vw;height:65vw;left:-12vw;top:-18vw;background:radial-gradient(circle,rgba(192,96,232,.45),transparent 65%)}
 .sp-bloom-b{width:55vw;height:55vw;right:-10vw;bottom:-15vw;background:radial-gradient(circle,rgba(245,200,66,.4),transparent 65%);animation-delay:.15s,1.35s}
-/* viñeta oscura para que el centro (título) siga siendo legible sobre la grilla llena */
 .sp-vignette{position:absolute;inset:0;z-index:3;pointer-events:none;
   background:radial-gradient(ellipse 78% 70% at 50% 48%,rgba(10,10,14,.94) 0%,rgba(10,10,14,.78) 50%,rgba(10,10,14,.35) 80%,transparent 100%),
     linear-gradient(to bottom,rgba(10,10,14,.55) 0%,transparent 22%,transparent 78%,rgba(10,10,14,.6) 100%)}
 .sp-inner{position:relative;z-index:4;text-align:center;padding:2rem;display:flex;flex-direction:column;align-items:center;gap:.4rem}
 .sp-eye{font-size:10px;font-weight:900;letter-spacing:.28em;text-transform:uppercase;color:var(--muted2);margin-bottom:14px;opacity:0;animation:spRise .55s ease .05s forwards}
-/* ── EMBLEMA: dos globos de diálogo superpuestos + signo de interrogación ── */
 .sp-emblem{position:relative;width:clamp(92px,24vw,124px);height:clamp(78px,20vw,106px);margin-bottom:.35rem;
   opacity:0;animation:spRise .6s cubic-bezier(.2,.7,.2,1) .13s forwards;display:flex;align-items:center;justify-content:center}
 .sp-emblem-svg{position:relative;width:100%;height:100%;filter:drop-shadow(0 6px 20px rgba(192,96,232,.45))}
@@ -184,7 +168,6 @@ body.vb-clean .vb-peek { display: flex; }
 @keyframes spFloat{0%,100%{transform:translateY(0) rotate(var(--rot,0deg))}50%{transform:translateY(-14px) rotate(var(--rot,0deg))}}
 @media (prefers-reduced-motion: reduce){#splash,#splash *{animation:none!important;opacity:1!important;transform:none!important}}
 
-/* ── MODE GATE ── */
 #gate{position:fixed;inset:0;z-index:800;display:none;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1.5rem;gap:2rem;background:var(--bg)}
 #gate.active{display:flex}
 .gate-head{text-align:center}
@@ -202,12 +185,10 @@ body.vb-clean .vb-peek { display: flex; }
 .gate-pass input:focus{outline:none;border-color:var(--purple)}
 .gate-pass-btn{padding:.75rem 1rem;border-radius:var(--radius);border:none;background:var(--purple);color:#0f0f13;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer}
 
-/* ── LAYOUT SCREENS ── */
 #conductor{display:none;min-height:100dvh;flex-direction:column;position:relative;z-index:1}
 #participant{display:none;flex-direction:column;position:fixed;inset:0;overflow:hidden;z-index:1}
 #conductor.active,#participant.active{display:flex}
 
-/* ── SCORE BAR (todos-contra-todos) ── */
 .score-strip{position:sticky;top:0;z-index:20;background:rgba(14,14,20,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--border);padding:.5rem .5rem;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 .score-strip::-webkit-scrollbar{display:none}
 .score-strip-inner{display:flex;gap:.4rem;padding:0 .25rem 0 4.5rem;min-width:min-content}
@@ -221,7 +202,6 @@ body.vb-clean .vb-peek { display: flex; }
 .score-chip-recent{position:absolute;top:-6px;right:-6px;background:var(--green);color:#0a0a0e;font-size:9px;font-weight:900;padding:1px 5px;border-radius:99px;pointer-events:none}
 .score-chip{position:relative}
 
-/* ── AVATARES DE EQUIPO/JUGADOR (fotos sincronizadas desde velada.html) ── */
 .team-avatar-img{border-radius:50%;object-fit:cover;flex-shrink:0;border:1.5px solid var(--border2);display:block}
 .team-avatar-fallback{border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:800;background:var(--purple-dim);color:var(--purple);border:1.5px solid var(--border2)}
 .team-avatar-duo{display:inline-flex;align-items:center;flex-shrink:0}
@@ -235,7 +215,6 @@ body.vb-clean .vb-peek { display: flex; }
 .part-chip .team-avatar-img,.part-chip .team-avatar-fallback,.part-chip .team-avatar-duo{margin-bottom:.25rem}
 .ed-item-icon.has-avatar{display:flex;align-items:center;justify-content:center;width:auto;min-width:32px}
 
-/* ── COND TOP BAR ── */
 .cond-topbar{display:flex;gap:.4rem;padding:.6rem .75rem;align-items:center;flex-wrap:wrap}
 .cta-btn{padding:.5rem .85rem;border-radius:99px;border:1.5px solid var(--border2);background:var(--surface2);color:var(--text);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:.35rem;transition:border-color .15s,background .15s}
 .cta-btn:active{opacity:.85}
@@ -243,7 +222,6 @@ body.vb-clean .vb-peek { display: flex; }
 .cta-btn.danger{background:var(--red-dim);border-color:var(--red);color:var(--red)}
 .cta-spacer{flex:1}
 
-/* ── BODY / CARD ── */
 .cond-body{flex:1;display:flex;flex-direction:column;padding:.5rem 1rem 1.25rem;gap:.6rem;max-width:820px;width:100%;margin:0 auto}
 .cond-card{background:var(--surface);border:1.5px solid var(--border2);border-radius:20px;padding:1.25rem 1.1rem;display:flex;flex-direction:column;gap:.8rem;min-height:280px;position:relative}
 .cc-empty{margin:auto;text-align:center;color:var(--muted2);font-size:14px;padding:2rem 1rem}
@@ -257,7 +235,6 @@ body.vb-clean .vb-peek { display: flex; }
 .cc-media.audio{flex-direction:column;gap:.6rem;padding:1rem;min-height:0}
 .cc-media.audio audio{width:100%}
 .media-audio-tag{font-size:11px;font-weight:800;color:var(--gold);letter-spacing:.08em;text-transform:uppercase}
-/* tarjeta de audio en la pantalla de participantes */
 .part-audio{width:100%;border-radius:16px;background:var(--surface2);border:1.5px solid var(--border2);padding:1.4rem 1rem;display:flex;flex-direction:column;align-items:center;gap:.8rem}
 .part-audio-icon{font-size:2.6rem}
 .part-audio-txt{font-size:13px;font-weight:800;color:var(--muted2);text-align:center}
@@ -273,7 +250,6 @@ body.vb-clean .vb-peek { display: flex; }
 .cc-prompt .gap{display:inline-block;min-width:80px;border-bottom:2.5px solid var(--purple);margin:0 .15rem;color:transparent;padding:0 .3rem}
 .cc-prompt.revealed .gap{color:var(--purple);border-bottom-color:var(--purple);background:var(--purple-dim);border-radius:4px}
 
-/* ── DIÁLOGO POR PERSONAJES ── */
 .dlg-wrap{display:flex;flex-direction:column;gap:.55rem;padding:.5rem .25rem;width:100%}
 .dlg-row{display:flex;flex-direction:column;max-width:82%}
 .dlg-row.side-a{align-self:flex-start;align-items:flex-start}
@@ -286,7 +262,6 @@ body.vb-clean .vb-peek { display: flex; }
 .part-dlg .dlg-name{font-size:12px}
 .dlg-bubble .gap{display:inline-block;min-width:70px;border-bottom:2.5px solid currentColor;margin:0 .15rem;color:transparent;padding:0 .3rem}
 
-/* editor: tabs de modo + filas de diálogo */
 .prompt-mode-tabs{display:flex;gap:1rem;margin-bottom:.5rem;font-size:13px;font-weight:600;color:var(--muted2)}
 .prompt-mode-tab{display:flex;align-items:center;gap:.35rem;cursor:pointer}
 .dlg-edit-row{display:flex;gap:.5rem;align-items:flex-start;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:10px;padding:.6rem;margin-bottom:.5rem}
@@ -308,13 +283,11 @@ body.vb-clean .vb-peek { display: flex; }
 .cc-options{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin-top:.25rem}
 .cc-opt{flex:0 1 calc(50% - .25rem);min-width:130px;padding:.65rem .8rem;border-radius:10px;background:var(--surface2);border:1.5px solid var(--border2);font-family:inherit;font-size:13px;font-weight:700;color:var(--text);cursor:default;text-align:center}
 .cc-opt.correct{border-color:var(--green);background:var(--green-dim);color:var(--green)}
-/* opciones con imagen / gif */
 .cc-opt.has-img{padding:0;overflow:hidden;position:relative;display:flex;flex-direction:column}
 .cc-opt.has-img .oi-img{width:100%;max-height:260px;object-fit:contain;display:block;background:#000}
 .cc-opt.has-img .oi-lbl{padding:.45rem .5rem;font-size:12px;font-weight:800;line-height:1.2}
 .cc-opt .oi-tick{position:absolute;top:.3rem;right:.3rem;width:22px;height:22px;border-radius:50%;background:var(--green);color:#06110c;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.5)}
 
-/* ── NAV ── */
 .nav-row{display:flex;gap:.4rem;align-items:center;justify-content:center;padding:.25rem 0}
 .nav-btn{background:var(--surface2);border:1.5px solid var(--border2);color:var(--text);padding:.5rem 1rem;border-radius:12px;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;min-width:44px}
 .nav-btn:disabled{opacity:.35;cursor:not-allowed}
@@ -323,7 +296,6 @@ body.vb-clean .vb-peek { display: flex; }
 .card-count{text-align:center;font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em}
 .rand-btn{background:var(--purple-dim);border:1.5px solid var(--purple);color:var(--purple);padding:.5rem .75rem;border-radius:12px;font-family:inherit;font-size:16px;cursor:pointer}
 
-/* ── ACTIONS ── */
 .action-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
 .action-grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
 .act-btn{padding:.7rem .8rem;border-radius:12px;border:1.5px solid;background:transparent;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.35rem;transition:opacity .15s,transform .1s}
@@ -335,7 +307,6 @@ body.vb-clean .vb-peek { display: flex; }
 .act-btn.blue{border-color:var(--blue);color:var(--blue);background:var(--blue-dim)}
 .act-btn.ghost{border-color:var(--border2);color:var(--muted2);background:var(--surface2)}
 
-/* ── ASSIGN POINT PANEL ── */
 .assign-panel{background:var(--surface);border:1.5px solid var(--purple);border-radius:16px;padding:.9rem;display:flex;flex-direction:column;gap:.6rem}
 .assign-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
 .assign-title{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--purple)}
@@ -352,7 +323,6 @@ body.vb-clean .vb-peek { display: flex; }
 .assign-player.winner{border-color:var(--gold);background:var(--gold-dim);color:var(--gold);box-shadow:0 0 12px rgba(245,200,66,.35);animation:winnerPulse 1.4s ease-in-out infinite}
 @keyframes winnerPulse{0%,100%{box-shadow:0 0 8px rgba(245,200,66,.3)}50%{box-shadow:0 0 18px rgba(245,200,66,.6)}}
 
-/* ── BUZZER BANNER ── */
 .buzzer-banner{display:flex;align-items:center;gap:.75rem;padding:.85rem 1rem;border-radius:14px;border:1.5px solid;font-weight:800;margin-bottom:.5rem;animation:bbSlide .3s ease}
 .buzzer-banner.open{background:var(--purple-dim);border-color:var(--purple);color:var(--purple)}
 .buzzer-banner.won{background:var(--gold-dim);border-color:var(--gold);color:var(--gold);animation:bbSlide .3s ease, bbPulse 1.4s ease-in-out infinite}
@@ -365,7 +335,6 @@ body.vb-clean .vb-peek { display: flex; }
 .bb-reset:hover{background:rgba(255,255,255,.05)}
 .bb-photo{width:40px;height:40px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid var(--gold);box-shadow:0 0 10px rgba(245,200,66,.5)}
 
-/* ── FOTO GRANDE AL GANAR EL BUZZER (pensado para la pantalla de TV) ── */
 .buzzer-photo-pop{position:fixed;inset:0;z-index:900;display:none;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(circle at 50% 45%,rgba(245,200,66,.16),transparent 60%)}
 .buzzer-photo-pop.show{display:flex}
 .bpp-card{display:flex;flex-direction:column;align-items:center;gap:.6rem;animation:bppPop .5s cubic-bezier(.2,1.4,.4,1)}
@@ -382,7 +351,6 @@ body.vb-clean .vb-peek { display: flex; }
 @keyframes bbSlide{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 @keyframes bbPulse{0%,100%{box-shadow:0 0 12px rgba(245,200,66,.25)}50%{box-shadow:0 0 24px rgba(245,200,66,.5)}}
 
-/* ── EDITOR ── */
 .overlay{position:fixed;inset:0;background:rgba(10,10,14,.85);z-index:700;display:none;align-items:center;justify-content:center;padding:1rem;backdrop-filter:blur(10px)}
 .overlay.open{display:flex}
 .ed-panel{background:var(--surface);border:1px solid var(--border2);border-radius:18px;width:100%;max-width:640px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
@@ -409,7 +377,6 @@ body.vb-clean .vb-peek { display: flex; }
 .ed-filter{padding:.35rem .7rem;border-radius:99px;border:1px solid var(--border2);background:transparent;font-family:inherit;font-size:11px;font-weight:800;color:var(--muted2);cursor:pointer}
 .ed-filter.on{border-color:var(--purple);background:var(--purple-dim);color:var(--purple)}
 
-/* ── FORM ── */
 .form-row{display:flex;flex-direction:column;gap:.35rem}
 .form-lbl{font-size:11px;font-weight:800;color:var(--muted2);letter-spacing:.05em;text-transform:uppercase}
 .form-in,.form-ta,.form-sel{width:100%;padding:.7rem .85rem;border-radius:10px;border:1.5px solid var(--border2);background:var(--surface2);color:var(--text);font-family:inherit;font-size:14px;font-weight:600;-webkit-appearance:none;appearance:none}
@@ -428,7 +395,6 @@ body.vb-clean .vb-peek { display: flex; }
 .opt-check input{accent-color:var(--purple)}
 .opt-check.on{color:var(--green);border-color:var(--green)}
 
-/* ── PARTICIPANT ── */
 #participant{
   background:
     radial-gradient(120% 45% at 50% -10%,rgba(192,96,232,.10),transparent 55%),
@@ -456,7 +422,6 @@ body.vb-clean .vb-peek { display: flex; }
 .part-media{width:100%;background:linear-gradient(180deg,#2c2c3c,#242430);border-radius:18px;overflow:hidden;display:flex;justify-content:center;align-items:center;min-height:180px;border:1.5px solid var(--border2)}
 .part-media img,.part-media video{max-width:100%;max-height:60vh;display:block;filter:brightness(1.14) contrast(1.02)}
 .part-media iframe{width:100%;aspect-ratio:16/9;border:none;background:#000}
-/* tarjeta de audio en la pantalla de participantes */
 .part-audio{width:100%;border-radius:18px;background:linear-gradient(180deg,var(--surface2),var(--surface));border:1.5px solid var(--border2);padding:1.7rem 1.2rem;display:flex;flex-direction:column;align-items:center;gap:1rem;box-shadow:0 14px 30px -18px rgba(0,0,0,.8)}
 .part-audio-icon{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.9rem;background:radial-gradient(circle at 35% 30%,rgba(245,200,66,.35),var(--gold-dim) 70%);border:1.5px solid rgba(245,200,66,.4);box-shadow:0 0 0 6px rgba(245,200,66,.08)}
 .part-audio-txt{font-size:13px;font-weight:800;color:var(--muted2);text-align:center;letter-spacing:.02em}
@@ -480,7 +445,6 @@ body.vb-clean .vb-peek { display: flex; }
 .part-opts{display:flex;flex-wrap:wrap;justify-content:center;gap:.65rem;width:100%}
 .part-opt{flex:0 1 calc(50% - .33rem);min-width:140px;padding:1rem 1.1rem;border-radius:14px;background:linear-gradient(180deg,var(--surface2),var(--surface));border:2px solid var(--border2);font-size:14px;font-weight:800;color:var(--text);text-align:center;box-shadow:0 8px 18px -14px rgba(0,0,0,.8)}
 .part-opt.correct{border-color:var(--green);background:linear-gradient(180deg,var(--green-dim),var(--surface));color:var(--green);box-shadow:0 0 0 1px rgba(76,219,122,.3),0 10px 24px -12px rgba(76,219,122,.5)}
-/* opciones con imagen / gif */
 .part-opt.has-img{padding:0;overflow:hidden;position:relative;display:flex;flex-direction:column;border-color:var(--border2)}
 .part-opt.has-img .oi-img{width:100%;max-height:320px;object-fit:contain;display:block;background:#000}
 .part-opt.has-img .oi-lbl{padding:.65rem .6rem;font-size:14px;font-weight:800;line-height:1.2;background:linear-gradient(180deg,var(--surface2),var(--surface))}
@@ -488,7 +452,6 @@ body.vb-clean .vb-peek { display: flex; }
 .part-opt .oi-badge{position:absolute;top:.5rem;left:.5rem;width:28px;height:28px;border-radius:50%;background:linear-gradient(160deg,#f0d6ff,var(--purple) 60%,#8a3fb0);color:#1a0620;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px -3px rgba(192,96,232,.7)}
 .part-opt .oi-tick{position:absolute;top:.5rem;right:.5rem;width:28px;height:28px;border-radius:50%;background:var(--green);color:#06110c;font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.5)}
 .part-opt.dimmed{opacity:.35;filter:grayscale(.6)}
-/* editor: filas de opción con imagen */
 .opt-edit-row{display:flex;gap:.5rem;align-items:flex-start;margin-bottom:.5rem}
 .opt-edit-main{flex:1;display:flex;flex-direction:column;gap:.3rem;min-width:0}
 .opt-edit-imgrow{display:flex;gap:.3rem;align-items:center}
@@ -500,14 +463,12 @@ body.vb-clean .vb-peek { display: flex; }
 .opt-correct-box{padding:.55rem .6rem;border-radius:10px;background:var(--green-dim);border:1px solid var(--green);margin-bottom:.6rem}
 .opt-correct-tag{font-size:10px;font-weight:800;color:var(--green);letter-spacing:.08em;text-transform:uppercase;margin-bottom:.35rem}
 
-/* ── AUDIO UNLOCK OVERLAY (participante) ── */
 .audio-unlock{position:fixed;inset:0;z-index:9500;display:none;flex-direction:column;align-items:center;justify-content:center;gap:.75rem;background:rgba(10,10,14,.85);backdrop-filter:blur(10px);cursor:pointer;text-align:center;padding:2rem}
 .au-icon{font-size:3.5rem;animation:auPulse2 1.4s ease-in-out infinite}
 .au-text{font-size:16px;font-weight:800;color:var(--text)}
 .au-sub{font-size:12px;color:var(--muted2);font-weight:600}
 @keyframes auPulse2{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 
-/* ── REVEAL CUE OVERLAY (participante) — clip de audio/video al revelar ── */
 .reveal-cue-overlay{position:fixed;inset:0;z-index:9400;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.92);cursor:pointer}
 .reveal-cue-overlay.show{display:flex}
 #reveal-cue-video{max-width:92vw;max-height:80vh;border-radius:12px;box-shadow:0 8px 60px rgba(0,0,0,.6);display:none}
@@ -516,17 +477,14 @@ body.vb-clean .vb-peek { display: flex; }
 .rcv-icon{font-size:4rem;animation:auPulse2 1s ease-in-out infinite}
 .rcv-text{font-size:14px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
 
-/* ── FB STATUS ── */
 .fb-status{position:fixed;top:calc(44px + env(safe-area-inset-top) + .5rem);right:.6rem;z-index:50;display:flex;align-items:center;gap:.35rem;padding:.3rem .6rem;background:rgba(20,20,28,.7);border:1px solid var(--border2);border-radius:99px;backdrop-filter:blur(6px);font-size:10px;font-weight:700;color:var(--muted2);letter-spacing:.03em}
 .fb-dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
 .fb-dot.ok{background:var(--green);box-shadow:0 0 6px var(--green)}
 .fb-dot.err{background:var(--red)}
 
-/* ── TOAST ── */
 .toast{position:fixed;bottom:calc(1.5rem + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(20px);background:var(--surface);border:1.5px solid var(--purple);color:var(--text);padding:.75rem 1.2rem;border-radius:99px;font-size:13px;font-weight:700;z-index:9999;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;box-shadow:0 4px 24px rgba(0,0,0,.5);white-space:nowrap}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
-/* ── SETTINGS MENU ── */
 .set-wrap{position:relative}
 .set-menu{position:absolute;right:0;top:calc(100% + .4rem);background:var(--surface);border:1px solid var(--border2);border-radius:12px;padding:.4rem;display:none;flex-direction:column;gap:.15rem;min-width:200px;z-index:100;box-shadow:0 4px 24px rgba(0,0,0,.5)}
 .set-menu.open{display:flex}
@@ -535,7 +493,6 @@ body.vb-clean .vb-peek { display: flex; }
 .set-btn.danger{color:var(--red)}
 .set-divider{height:1px;background:var(--border);margin:.15rem 0}
 
-/* ── RESPONSIVE ── */
 @media (max-width:520px){
   .cc-opt,.part-opt{flex-basis:100%}
   .form-2col{grid-template-columns:1fr}
@@ -544,7 +501,6 @@ body.vb-clean .vb-peek { display: flex; }
 .floating-reaction{position:fixed;bottom:8vh;font-size:64px;z-index:9999;pointer-events:none;animation:floatUp 2.2s ease-out forwards}
 @keyframes floatUp{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1;transform:translateY(-10vh) scale(1.15)}100%{transform:translateY(-55vh) scale(1);opacity:0}}
 
-/* ── Festejo al sumar punto ── */
 .qld-score-pop{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.7);
   z-index:9450;text-align:center;pointer-events:none;opacity:0;
   transition:opacity .3s ease,transform .45s cubic-bezier(.2,1.5,.4,1)}
@@ -558,7 +514,6 @@ body.vb-clean .vb-peek { display: flex; }
   #qld-confetti{display:none}
 }
 
-/* ── Reacciones flotantes de los invitados ── */
 .react-layer{position:fixed;inset:0;pointer-events:none;z-index:9995;overflow:hidden}
 .react-float{position:absolute;bottom:-60px;line-height:1;
   filter:drop-shadow(0 3px 10px rgba(0,0,0,.55));
@@ -573,21 +528,11 @@ body.vb-clean .vb-peek { display: flex; }
   text-shadow:0 2px 6px rgba(0,0,0,.9)}
 @media (prefers-reduced-motion:reduce){.react-layer{display:none}}
 
-/* ── ENTRADA UNIFICADA ────────────────────────────────────────────────
-   Misma aparición en los seis juegos y en el HUB: al pasar de una pantalla
-   a otra se siente una sola app y no seis páginas sueltas.
-   Solo animamos la opacidad — un transform o un filter en <body> rompería
-   los elementos con position:fixed (overlays, barras, confetti). */
 @keyframes appEnter { from { opacity: 0 } to { opacity: 1 } }
 body { animation: appEnter .32s ease-out both; }
 @media (prefers-reduced-motion: reduce) { body { animation: none } }
 
-/* En pantallas anchas (TV) el marcador pasa a una columna lateral izquierda,
-   en vez de una tira arriba que se solapa con la barra superior del HUB
-   y deja todo el costado izquierdo vacío. */
 @media (min-width:900px){
-  /* En modo Participantes (TV) se oculta la barra superior del HUB para ganar
-     ese alto: la pantalla es sólo para mirar, no se navega desde ahí. */
   body.qld-tv{padding-top:0}
   body.qld-tv .velada-bar,
   body.qld-tv .velada-bar-title,
@@ -603,21 +548,14 @@ body { animation: appEnter .32s ease-out both; }
     padding:.9rem 1.1rem;
     display:flex;flex-direction:column;
   }
-  /* La columna se reparte en filas IGUALES (una por equipo). Así entran
-     siempre todos, sean 2 u 8, sin depender de ningún cálculo en JS. */
   .part-score-inner{
     flex:1;min-height:0;
     display:grid;grid-auto-rows:1fr;gap:.6rem;padding:0;min-width:0;
   }
-  /* Cada tarjeta se vuelve "contenedor": su contenido se mide en cqh, es
-     decir, en porcentaje del alto de la propia tarjeta. Si hay más equipos,
-     cada fila es más baja y todo el contenido se achica solo, en proporción. */
   .part-chip{
     container-type:size;
     width:100%;min-width:0;min-height:0;height:100%;overflow:hidden;
     display:flex;flex-direction:column;align-items:center;justify-content:center;
-    /* OJO: en el propio contenedor, cqh se resuelve contra el viewport (no contra la tarjeta),
-       por eso el padding/gap NO va en cqh: dejaba el contenido en ~0 px y las tarjetas se veían vacías. */
     padding:4px 7%;gap:0;
   }
   .part-chip .team-avatar-img,.part-chip .team-avatar-fallback{
@@ -627,7 +565,6 @@ body { animation: appEnter .32s ease-out both; }
   .part-chip .team-avatar-img,.part-chip .team-avatar-fallback{margin:0 !important}
   .part-chip-name{font-size:13cqh;line-height:1.1;margin:3cqh 0 0}
   .part-chip-pts{font-size:26cqh;line-height:1;margin:2cqh 0 0}
-  /* Muchos equipos (7 o más): la tarjeta pasa a fila (foto · nombre · puntos) y aprovecha el ancho. */
   .part-score-inner.dense .part-chip{flex-direction:row;justify-content:flex-start;padding:4px 5%}
   .part-score-inner.dense .part-chip .team-avatar-img,
   .part-score-inner.dense .part-chip .team-avatar-fallback{width:66cqh !important;height:66cqh !important;font-size:28cqh !important;margin:0 0 0 -8cqh !important;flex-shrink:0}
@@ -638,32 +575,23 @@ body { animation: appEnter .32s ease-out both; }
 
   .part-card{flex:0 0 auto;max-width:min(1500px, 60vw)}
   .part-media img,.part-media video{max-height:44vh}
-  /* En 4K los tamaños tope en px quedan minúsculos: acá escalan con el ancho. */
   .part-prompt{font-size:clamp(22px, 1.7vw, 48px)}
   .part-dlg .dlg-bubble{font-size:clamp(18px, 1.35vw, 38px)}
   .part-dlg .dlg-name{font-size:clamp(12px, .75vw, 22px)}
   .part-cat{font-size:clamp(11px, .7vw, 20px);padding:.5rem 1.2rem}
-  /* La respuesta ("quién lo dijo" + "cómo termina") va en dos columnas lado a
-     lado, para no empujar el bloque fuera de pantalla. */
   .part-answer{flex-direction:row;align-items:center;justify-content:space-around;gap:1.5rem;padding:1rem 1.4rem}
   .part-answer > div{flex:1 1 0;min-width:0;margin-top:0 !important;text-align:center}
   .part-answer .aq{font-size:clamp(10px, .65vw, 18px)}
   .part-answer .av{font-size:clamp(17px, 1.25vw, 34px);line-height:1.2}
-  /* Opciones: todas en una sola fila (aprovecha el ancho de la TV en vez de
-     apilarse de a dos y crecer hacia abajo). */
   .part-opts{flex-wrap:nowrap;align-items:stretch;gap:.8rem}
   .part-opt{flex:1 1 0;min-width:0;font-size:clamp(14px, 1.05vw, 26px)}
   .part-opt.has-img .oi-img{max-height:26vh}
   .part-opt.has-img .oi-lbl{font-size:clamp(13px, .95vw, 24px)}
-  /* Cuando la carta trae opciones con imagen, el medio de arriba se achica
-     para que la fila de opciones entre completa. */
   .part-card:has(.part-opt.has-img) .part-media img,
   .part-card:has(.part-opt.has-img) .part-media video{max-height:26vh}
-  /* El contenido arranca arriba para no desperdiciar la franja superior. */
   .part-main{padding:1rem 1.75rem;overflow:hidden;justify-content:flex-start;gap:.8rem}
 }
 
-/* ── Media en lote ── */
 .qb-row{display:flex;flex-direction:column;gap:.35rem;padding:.55rem .7rem;border-radius:12px;background:var(--surface2);border:1.5px solid var(--border2)}
 .qb-row.ok{border-color:rgba(60,200,120,.6)}
 .qb-row.maybe{border-color:rgba(255,190,50,.85);background:rgba(255,190,50,.07)}
@@ -675,7 +603,6 @@ body { animation: appEnter .32s ease-out both; }
 .qb-two{display:flex;gap:.4rem}
 .qb-chk{display:flex;align-items:center;gap:.4rem;font-size:12px;font-weight:700;color:var(--text)}
 
-/* ===== v2 · Globos de diálogo ===== */
 #gate{gap:2.4rem;overflow:hidden;background:radial-gradient(ellipse 80% 60% at 20% 20%,rgba(192,96,232,.18),transparent 60%),radial-gradient(ellipse 70% 60% at 85% 85%,rgba(245,200,66,.16),transparent 60%),var(--bg)}
 #gate:before,#gate:after{position:absolute;font-family:Georgia,serif;font-weight:900;line-height:.7;pointer-events:none}
 #gate:before{content:"\201C";left:3vw;top:-2vw;font-size:42vw;color:rgba(192,96,232,.09)}
@@ -695,7 +622,6 @@ body { animation: appEnter .32s ease-out both; }
 #gate .gate-part{background:linear-gradient(145deg,#ffd95a,#f0b429);color:#2a1d00;border-radius:30px 30px 6px 30px;margin-top:1.4rem}
 #gate .gate-part:after{content:"";position:absolute;right:22px;bottom:-23px;width:0;height:0;border:0;border-top:24px solid #f0b429;border-right:4px solid transparent;border-left:14px solid transparent}
 
-/* ===== v3: globos de diálogo y espera ===== */
 .cc-prompt,.part-prompt{position:relative;background:linear-gradient(180deg,#f7f3ff,#e4d9fb)!important;color:#241438!important;border:3px solid #241438!important;border-radius:26px!important;
   padding:1.1rem 1.6rem!important;box-shadow:0 18px 30px -12px rgba(150,70,230,.55)!important;margin-bottom:30px;font-weight:800}
 .cc-prompt::before,.part-prompt::before{content:none!important;display:none!important}
@@ -703,7 +629,6 @@ body { animation: appEnter .32s ease-out both; }
 .cc-prompt .gap,.part-prompt .gap{border-bottom-color:#9b45e0!important}
 .cc-prompt.revealed .gap,.part-prompt.revealed .gap{color:#7a1fc2!important;background:rgba(155,69,224,.18)!important}
 .cc-prompt *,.part-prompt *{color:inherit}
-/* espera de participantes: escenario con foco */
 #participant .part-idle{position:fixed;inset:0;justify-content:center;gap:1.1rem;background:radial-gradient(60% 55% at 50% 40%,rgba(192,96,232,.28),transparent 70%),radial-gradient(40% 30% at 50% 100%,rgba(245,200,66,.12),transparent 70%);z-index:0;pointer-events:none}
 #participant .part-idle-icon{font-size:7rem;filter:drop-shadow(0 0 30px rgba(192,96,232,.7))}
 #participant .part-idle-text{font-size:clamp(20px,3vw,34px);font-weight:900;letter-spacing:.02em;color:#e4d9fb}
@@ -715,7 +640,6 @@ body { animation: appEnter .32s ease-out both; }
 </head>
 <body>
 
-<!-- ── FONDO ANIMADO (persiste en splash y juego) ── -->
 <div class="qld-word-rain" id="qld-word-rain" style="position:fixed;z-index:0"></div>
 
 <div class="velada-bar"></div>
@@ -723,7 +647,6 @@ body { animation: appEnter .32s ease-out both; }
 <div class="velada-bar-dot"><span id="velada-conn-dot"></span></div>
 <a class="hub-link" href="index.html?hub=1">← Volver</a>
 
-<!-- SPLASH -->
 <div id="splash" onclick="dismissSplash()">
   <div class="sp-tilegrid" id="sp-tilegrid"></div>
   <div class="sp-scatter" id="sp-scatter"></div>
@@ -744,10 +667,8 @@ body { animation: appEnter .32s ease-out both; }
             <stop offset="100%" stop-color="#f5c842"/>
           </linearGradient>
         </defs>
-        <!-- globo trasero: quien pregunta -->
         <path d="M14 14 h72 a11 11 0 0 1 11 11 v28 a11 11 0 0 1 -11 11 h-42 l-15 14 v-14 h-15 a11 11 0 0 1 -11 -11 v-28 a11 11 0 0 1 11 -11 z"
               fill="rgba(20,20,28,.55)" stroke="url(#qldGradBack)" stroke-width="2.5" opacity=".6"/>
-        <!-- globo delantero: la cita en cuestión -->
         <path d="M46 34 h68 a11 11 0 0 1 11 11 v26 a11 11 0 0 1 -11 11 h-36 l-13 13 v-13 h-19 a11 11 0 0 1 -11 -11 v-26 a11 11 0 0 1 11 -11 z"
               fill="rgba(16,16,22,.92)" stroke="url(#qldGradFront)" stroke-width="2.8"/>
         <text x="82" y="70" font-size="36" font-weight="900" fill="url(#qldGradFront)" text-anchor="middle" font-family="inherit">?</text>
@@ -759,7 +680,6 @@ body { animation: appEnter .32s ease-out both; }
   </div>
 </div>
 
-<!-- MODE GATE -->
 <div id="gate">
   <div class="gate-head">
     <div class="gate-eye">¿Quién lo dijo?</div>
@@ -782,7 +702,6 @@ body { animation: appEnter .32s ease-out both; }
   </div>
 </div>
 
-<!-- CONDUCTOR -->
 <div id="conductor">
   <div class="fb-status"><div class="fb-dot" id="fb-dot"></div><span id="fb-txt">Iniciando…</span></div>
   <div class="score-strip"><div class="score-strip-inner" id="score-strip"></div></div>
@@ -851,7 +770,6 @@ body { animation: appEnter .32s ease-out both; }
   </div>
 </div>
 
-<!-- PARTICIPANT -->
 <div id="participant">
   <div class="fb-status"><div class="fb-dot" id="fb-dot-p"></div><span id="fb-txt-p">Conectando…</span></div>
   <div class="audio-unlock" id="audio-unlock" onclick="unlockPartAudio()">
@@ -877,7 +795,6 @@ body { animation: appEnter .32s ease-out both; }
   </div>
 </div>
 
-<!-- EDITOR OVERLAY -->
 <div class="overlay" id="qb-ov" style="z-index:760">
   <div class="ed-panel">
     <div class="ed-head"><div class="ed-title">📂 Cargar media en lote</div><button class="ed-close" onclick="closeBulkMedia()">×</button></div>
@@ -1076,7 +993,6 @@ body { animation: appEnter .32s ease-out both; }
   </div>
 </div>
 
-<!-- PLAYERS OVERLAY -->
 <div class="overlay" id="pl-overlay">
   <div class="ed-panel" style="max-width:420px">
     <div class="ed-head">
@@ -1093,28 +1009,19 @@ body { animation: appEnter .32s ease-out both; }
   </div>
 </div>
 
-<!-- TOAST -->
 <div class="toast" id="toast"></div>
 
 <script>
-// ============================================================
-//   ¿QUIÉN LO DIJO? — Buzzer individual todos-contra-todos
-// ============================================================
 
 const SK = {
   DECK: 'qld_deck',
   IDX: 'qld_idx',
   TEAM_SCORES: 'qld_team_scores',
-  TEAM_LABELS: 'qld_team_labels', // { teamIndex: nombre del equipo } al guardar los puntajes
-  TEAMS_CACHE: 'qld_teams_cache', // último roster real recibido de Velada
+  TEAM_LABELS: 'qld_team_labels',
+  TEAMS_CACHE: 'qld_teams_cache',
   MODE: 'qld_mode'
 };
-const WIN_TARGET = 10; // puntos para ganar la ronda especial
-// Roster por defecto (offline / antes de que velada.html publique los equipos reales vía Firebase).
-// Genérico a propósito: antes tenía nombres reales de invitados de una edición
-// anterior, que podían verse un instante (parpadeo) al cargar mientras llegaba
-// el roster real — confuso incluso siendo temporal. Con nombres de placeholder
-// ("Equipo N") no pasa nada si se ve un instante.
+const WIN_TARGET = 10;
 const DEFAULT_TEAMS = [
   { index: 0, label: 'Equipo 1', members: ['Equipo 1'] },
   { index: 1, label: 'Equipo 2', members: ['Equipo 2'] },
@@ -1134,7 +1041,6 @@ const CATEGORIES = [
 ];
 const CAT_BY_ID = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
 
-// ── FIREBASE ──
 const FB_CFG = {
   apiKey:"AIzaSyB37WkRQqBWVYkZ84AE2u17pAOs_9ZCgCg",
   authDomain:"guessmovie-905e2.firebaseapp.com",
@@ -1146,7 +1052,6 @@ const FB_CFG = {
 };
 let fbDb=null, fbStateRef=null, fbDeckRef=null, fbBuzzerRef=null, fbTeamsRef=null, fbResultRef=null, fbInited=false, _lastFbJson=null;
 
-// ── REACCIONES RÁPIDAS DE LOS JUGADORES ─────────────────────────────
 let _lastReactionTs = 0;
 function listenReactions(){
   if(!fbBuzzerRef) return;
@@ -1159,7 +1064,7 @@ function listenReactions(){
   });
 }
 function showFloatingReaction(emoji){
-  const count = 3 + Math.floor(Math.random()*3); // ráfaga de 3 a 5
+  const count = 3 + Math.floor(Math.random()*3);
   for(let i=0;i<count;i++){
     setTimeout(()=>{
       const el = document.createElement('div');
@@ -1184,7 +1089,7 @@ function initFirebase(){
     fbDeckRef   = fbDb.ref('velada/qld/deck');
     fbBuzzerRef = fbDb.ref('velada/qld/buzzer');
     fbTeamsRef  = fbDb.ref('velada/qld/teams');
-    if(window.initReactions) initReactions();   // emojis de los invitados
+    if(window.initReactions) initReactions();
     fbResultRef = fbDb.ref('velada/qld/result');
     fbInited = true;
     listenReactions();
@@ -1193,13 +1098,9 @@ function initFirebase(){
       setFbStatus(ok?'ok':'','Conectado');
       if(window.veladaConn) window.veladaConn(ok ? 'ok' : 'warn');
     });
-    // Roster de equipos — lo publica velada.html; lo escuchan conductor y participantes por igual
     fbTeamsRef.on('value', snap => {
       const d = snap.val();
       if(d && Array.isArray(d.teams)) applyTeams(d.teams);
-      // Velada publicó el roster pero sin equipos (se borraron): Firebase no guarda
-      // arrays vacíos, así que acá llega solo `updated`. Se vacía la lista en vez
-      // de quedarse con los equipos viejos o los de ejemplo.
       else if(d && d.updated) applyTeams([], true);
     });
     if(MODE==='participant'){
@@ -1207,14 +1108,11 @@ function initFirebase(){
       fbDeckRef.on('value', snap => {
         const d = snap.val();
         if(d && Array.isArray(d.deck)){
-          deck = qldMergeBlobs(d.deck, deck);   // conserva los archivos locales de esta PC
-          // Los archivos locales se leen de IndexedDB: re-renderizamos la carta actual
-          if(_partMediaPending) _lastPartCardId = null; // forzamos remontar la media
+          deck = qldMergeBlobs(d.deck, deck);
+          if(_partMediaPending) _lastPartCardId = null;
           if(_lastLiveState) renderPartCard(_lastLiveState);
         }
       });
-      // Buzzer: en esta pantalla (pensada para el TV) solo mostramos el pop
-      // grande con las fotos del equipo ganador, sin abrir el panel de asignación.
       fbBuzzerRef.on('value', snap => {
         const d = snap.val() || {};
         const winner = d.winner || null;
@@ -1225,7 +1123,6 @@ function initFirebase(){
       });
     }
     if(MODE==='conductor'){
-      // Al iniciar como conductor: si hay mazo en la nube, mergeamos (nube tiene prioridad si es más nuevo)
       fbDeckRef.once('value').then(snap => {
         const d = snap.val();
         if(d && Array.isArray(d.deck) && d.updated && d.updated > (deckMeta.updated||0)){
@@ -1235,17 +1132,14 @@ function initFirebase(){
           renderCard(); renderEditorList();
         }
       });
-      // Listener del buzzer para mostrar quién ganó
       fbBuzzerRef.on('value', snap => {
         const d = snap.val() || {};
         applyBuzzerState(d);
       });
-      // Resultado ya finalizado de la ronda (por si se recarga la página con la ronda ya cerrada)
       fbResultRef.on('value', snap => {
         roundResult = snap.val() || null;
         renderRoundStatus();
       });
-      // Se conserva el turno confirmado al recargar el conductor.
     }
   }catch(e){ console.error('[FB] init error', e); setFbStatus('err','Error FB'); }
 }
@@ -1263,29 +1157,23 @@ function fbPushLive(){
   if(!fbStateRef) return;
   const st = liveStateSnapshot();
   const j = JSON.stringify(Object.assign({}, st, { t: 0 }));
-  if(j===_lastFbJson && Date.now() - _lastFbPushAt < 15000) return;   // sin cambios: solo latido cada 15s
+  if(j===_lastFbJson && Date.now() - _lastFbPushAt < 15000) return;
   _lastFbJson = j; _lastFbPushAt = Date.now();
   try{ fbStateRef.set(st); }catch(e){}
 }
 function fbPushDeck(){
   if(!fbDeckRef) return;
-  // Sin fotos/videos pesados: solo entran los blobs chicos (hasta ~3MB en total); el resto queda en la PC del conductor
   const payload = { deck: qldStripDeck(deck, 3000000), updated: Date.now() };
   try{ const pr = fbDeckRef.set(payload); if(pr && pr.catch) pr.catch(e => console.warn('[QLD] deck no subido', e)); }catch(e){}
 }
 
-// ── BUZZER ──
-let buzzerState = 'locked'; // 'locked' | 'countdown' | 'open' | 'won'
-let buzzerWinner = null;    // { name }
-const BUZZ_COUNTDOWN_MS = 3000; // 3, 2, 1 antes de habilitar
+let buzzerState = 'locked';
+let buzzerWinner = null;
+const BUZZ_COUNTDOWN_MS = 3000;
 let _buzzCountdownTimer = null;
 function fbOpenBuzzer(){
   if(!fbBuzzerRef) return;
   clearTimeout(_buzzCountdownTimer);
-  // countdownStart se manda como ServerValue.TIMESTAMP: lo resuelve el
-  // servidor de Firebase (no el reloj de este celu), así todos los
-  // dispositivos calculan el 3-2-1 contra el mismo reloj y quedan
-  // sincronizados entre sí.
   fbBuzzerRef.set({ state:'countdown', winner:null, countdownStart:firebase.database.ServerValue.TIMESTAMP, countdownMs:BUZZ_COUNTDOWN_MS });
   buzzerWinner = null;
   _buzzCountdownTimer = setTimeout(()=>{
@@ -1300,8 +1188,6 @@ function fbLockBuzzer(){
   buzzerWinner = null;
 }
 
-// Le avisa al celular del que buzzeó cómo le fue. Antes su teléfono vibraba al
-// ganar el buzz, pero nunca se enteraba de si la respuesta había sido correcta.
 function fbSendVerdict(name, ok, pts){
   if(!fbBuzzerRef || !name) return;
   try{
@@ -1320,9 +1206,8 @@ function applyBuzzerState(d){
   const winner = d.winner || null;
   buzzerState = state;
   buzzerWinner = winner;
-  if(!winner) _lastPhotoPopName = null; // libera el próximo "pop" de foto cuando se reabre/cierra el buzzer
+  if(!winner) _lastPhotoPopName = null;
   renderBuzzerBanner();
-  // Si hay ganador nuevo: abrir panel de asignación con el jugador y su equipo destacados
   if(winner && winner.name){
     sfxBuzz();
     openAssignWithWinner(winner.name);
@@ -1365,12 +1250,6 @@ function renderBuzzerBanner(){
   }
 }
 
-// Muestra las fotos de perfil de TODO el equipo del ganador del buzzer en
-// grande, a pantalla completa (pensado para el TV) — no solo la del que
-// apretó, ya que cada equipo son dos personas. La foto/inicial de quien
-// ganó el buzzer se destaca más grande con una coronita.
-// Se dispara una sola vez por ganador (se resetea desde applyBuzzerState /
-// el listener de participante cuando el buzzer vuelve a null).
 let _lastPhotoPopName = null;
 function showBuzzerPhotoPop(name, team){
   if(_lastPhotoPopName === name) return;
@@ -1400,39 +1279,34 @@ function showBuzzerPhotoPop(name, team){
   ov._hideT = setTimeout(()=>{ ov.classList.remove('show'); }, 2200);
 }
 
-// Cuando llega un buzz: abrir el panel de asignación con el jugador y su equipo destacados
 let _winnerName = null;
 function openAssignWithWinner(name){
   _winnerName = name;
   _winnerTeamIdx = (typeof nickToTeamIndex[name] === 'number') ? nickToTeamIndex[name] : null;
-  openAssign(/*keepWinner=*/true);
+  openAssign(true);
 }
 
-// SFX buzz — pequeño "tin" para que suene en la compu del conductor
 let _bac = null;
 function _bactx(){ try{ if(!_bac) _bac = new (window.AudioContext||window.webkitAudioContext)(); if(_bac.state==='suspended') _bac.resume(); return _bac; }catch(e){ return null; } }
 document.addEventListener('pointerdown',()=>{ _bactx(); }, { once:true });
 function sfxBuzz(){ const ctx=_bactx(); if(!ctx) return; try{ const now=ctx.currentTime; [[880,0],[1319,0.08]].forEach(([f,t])=>{ const o=ctx.createOscillator(),g=ctx.createGain(); o.type='triangle'; o.frequency.value=f; o.connect(g); g.connect(ctx.destination); const s=now+t; g.gain.setValueAtTime(0.0001,s); g.gain.exponentialRampToValueAtTime(0.5,s+0.01); g.gain.exponentialRampToValueAtTime(0.0001,s+0.4); o.start(s); o.stop(s+0.45); }); }catch(e){} }
 
-// ── STATE ──
 let MODE = null;
 let deck = [];
 let deckMeta = { updated: 0 };
 let cardIdx = 0;
-// Arranca con el último roster real que mandó Velada (cache local). Los nombres de ejemplo
-// (DEFAULT_TEAMS) solo se usan si pasan unos segundos sin respuesta y no hay nada guardado.
 let teams = (function(){
   try{ const c = JSON.parse(localStorage.getItem(SK.TEAMS_CACHE) || 'null'); if(Array.isArray(c) && c.length) return c; }catch(e){}
   return [];
 })();
-let teamScores = {};       // { teamIndex: totalPoints }
-let teamScoresRecent = {}; // { teamIndex: msTimestamp } — para efecto "+1"
-let nickToTeamIndex = {};  // { apodo: teamIndex } — se reconstruye cada vez que llegan equipos nuevos
-let roundResult = null;    // { standings:[{teamIndex,label,score,fase2Points}], finishedAt } una vez finalizada la ronda
-let _winnerTeamIdx = null; // equipo del jugador que buzzeó primero (resuelto por apodo)
+let teamScores = {};
+let teamScoresRecent = {};
+let nickToTeamIndex = {};
+let roundResult = null;
+let _winnerTeamIdx = null;
 let revealed = false;
 let hintsShown = { 1: false, 2: false };
-let assignAmount = null;   // 0.5 | 1 | null — cuánto vale el punto a asignar
+let assignAmount = null;
 let assignKeepWinner = false;
 let _editCardId = null;
 let _edFilter = 'all';
@@ -1440,7 +1314,6 @@ let _edSearch = '';
 let _edMediaFileData = null;
 let _edRevealFileData = null;
 
-// ── STORAGE ──
 function loadState(){
   try{ const s = localStorage.getItem(SK.DECK); if(s){ deck = JSON.parse(s) || []; }}catch(e){}
   try{ const s = localStorage.getItem(SK.TEAM_SCORES); if(s){ teamScores = JSON.parse(s) || {}; }}catch(e){}
@@ -1448,10 +1321,6 @@ function loadState(){
   if(!deck.length){ _deckWasDefault = true; deck = DEFAULT_DECK(); saveDeckLocal(); }
   rebuildNickMap();
 }
-// ── ALMACÉN LOCAL DE MEDIA (IndexedDB) ──
-// Las fotos/videos/audios subidos (base64) NO viajan por Firebase ni entran en localStorage (~5MB):
-// viven en IndexedDB de este navegador. Conductor y pantalla de participantes, si están en el mismo
-// navegador (distintas pestañas), comparten ese almacén. localStorage guarda solo el mazo "liviano".
 let _deckWasDefault = false;
 const _blobUrlCache = new Map();
 function qPlayable(src){
@@ -1493,7 +1362,6 @@ async function qIdbDel(k){
   const db = await qIdbOpen(); if(!db) return false;
   return new Promise(res => { try{ const tx = db.transaction('kv','readwrite'); tx.objectStore('kv').delete(k); tx.oncomplete = () => res(true); tx.onerror = () => res(false); }catch(e){ res(false); } });
 }
-// Copia del mazo sin blobs (los más chicos entran hasta "budget" caracteres en total; budget 0 = ninguno)
 function qldStripDeck(d, budget){
   const items = [];
   (d||[]).forEach((c, ci) => {
@@ -1514,7 +1382,6 @@ function qldStripDeck(d, budget){
     return n;
   });
 }
-// Rellena con blobs locales (por id de carta) lo que la copia de la nube trae sin ellos
 function qldMergeBlobs(base, src){
   const m = {}; (src||[]).forEach(c => { if(c) m[c.id] = c; });
   return (base||[]).map(c => {
@@ -1582,7 +1449,7 @@ async function qBoot(){
       _deckWasDefault = false;
     }
     const ch = await qLoadBlobs();
-    if(MODE !== 'participant') await qPersistDeck();   // migra/siembra lo que todavía no estaba en IndexedDB
+    if(MODE !== 'participant') await qPersistDeck();
     if(ch || deck.length) qRefreshAfterBlobs();
   }catch(e){ console.warn('[QLD] boot', e); }
 }
@@ -1599,7 +1466,7 @@ function rebuildNickMap(){
   nickToTeamIndex = {};
   teams.forEach(t => { (t.members||[]).forEach(m => { nickToTeamIndex[m] = t.index; }); });
 }
-let teamsPublishedEmpty = false; // Velada confirmó que no tiene equipos cargados
+let teamsPublishedEmpty = false;
 function saveTeamsCache(){
   try{
     localStorage.setItem(SK.TEAMS_CACHE, JSON.stringify(teams));
@@ -1607,13 +1474,11 @@ function saveTeamsCache(){
     localStorage.setItem(SK.TEAM_LABELS, JSON.stringify(l));
   }catch(e){}
 }
-// Los puntajes se guardan por número de equipo. Si en Velada cambia la lista (se borra,
-// agrega o reordena un equipo), el número ya no apunta al mismo equipo: se reasignan por nombre.
 function remapTeamScores(newTeams){
   if(!newTeams.length) return;
   let oldLabels = {};
   try{ oldLabels = JSON.parse(localStorage.getItem(SK.TEAM_LABELS) || '{}') || {}; }catch(e){}
-  if(!Object.keys(oldLabels).length) return;   // todavía no sabemos a qué equipo era cada número
+  if(!Object.keys(oldLabels).length) return;
   const idxByLabel = {}, idxSet = new Set();
   newTeams.forEach(t => { idxByLabel[t.label] = t.index; idxSet.add(String(t.index)); });
   const out = {}, claimed = new Set(), pending = [];
@@ -1626,11 +1491,10 @@ function remapTeamScores(newTeams){
       if(ni !== String(k)) changed = true;
     } else pending.push(k);
   });
-  // Sin coincidencia por nombre: si ese número sigue libre se asume que el equipo se renombró.
   pending.forEach(k => {
     const pts = teamScores[k] || 0;
     if(idxSet.has(String(k)) && !claimed.has(String(k))){ out[String(k)] = (out[String(k)] || 0) + pts; claimed.add(String(k)); }
-    else if(pts) changed = true;               // equipo que ya no existe: se descarta su puntaje
+    else if(pts) changed = true;
   });
   if(changed){
     teamScores = out;
@@ -1653,28 +1517,20 @@ function applyTeams(newTeams, allowEmpty){
 
 setTimeout(function(){
   if(teams.length || teamsPublishedEmpty) return;
-  teams = DEFAULT_TEAMS.map(t => ({ ...t }));   // offline y sin roster guardado: nombres de ejemplo
+  teams = DEFAULT_TEAMS.map(t => ({ ...t }));
   rebuildNickMap(); renderScores();
   if(MODE === 'participant') renderPartScores();
 }, 4000);
 
-// ── FOTOS: llegan por Firestore (ver <script type="module"> al final del
-// archivo, mismo documento 'ndj/photos' que escribe velada.html). En vivo,
-// sin depender de que velada.html esté abierta en este momento.
 window.onQldPhotosUpdate = function(){
   renderScores();
   if(MODE === 'participant') renderPartScores();
   if(document.getElementById('pl-overlay') && document.getElementById('pl-overlay').classList.contains('open')) openPlayers();
 };
-// Avatar (foto o inicial) de un equipo/jugador. Si el equipo tiene dos
-// integrantes (equipo "Fulano / Mengano") se muestran ambas fotos
-// solapadas, igual que en velada.html.
 function teamAvatarHtml(t, size){
   const members = (t.members && t.members.length) ? t.members : [t.label];
   const membersFull = (t.membersFull && t.membersFull.length) ? t.membersFull : [];
   if(members.length > 1){
-    // Con más integrantes, cada foto se achica un poco para que el grupo
-    // completo (2, 3 o más) siga entrando en el mismo ancho aproximado.
     const s2 = Math.round(size * (members.length === 2 ? 0.86 : members.length === 3 ? 0.68 : 0.56));
     return `<div class="team-avatar-duo" style="height:${s2}px">`
       + members.map((m, i) => avatarPieceHtml(m, membersFull[i], s2)).join('')
@@ -1690,7 +1546,6 @@ function avatarPieceHtml(name, fullName, size){
   return `<div class="team-avatar-fallback" style="width:${size}px;height:${size}px;font-size:${Math.round(size*0.42)}px">${initial}</div>`;
 }
 
-// ── HELPERS ──
 function currentCard(){ return deck[cardIdx] || null; }
 function toast(msg){
   const t = document.getElementById('toast');
@@ -1712,18 +1567,14 @@ function youtubeId(input){
 }
 function nextId(){ return Date.now() + Math.floor(Math.random()*1000); }
 
-// ── SPLASH / GATE ──
 function dismissSplash(){
   const sp = document.getElementById('splash');
   sp.classList.add('fade');
   setTimeout(()=>{
     sp.style.display = 'none';
-    // El modo se recuerda POR PESTAÑA (sessionStorage), no por navegador: así podés tener conductor y
-    // participantes abiertos a la vez en el mismo navegador sin usar incógnito.
-    try{ localStorage.removeItem(SK.MODE); }catch(e){}   // limpia el valor viejo compartido entre pestañas
+    try{ localStorage.removeItem(SK.MODE); }catch(e){}
     let savedMode = null;
     try{ savedMode = sessionStorage.getItem(SK.MODE); }catch(e){}
-    // Atajo: abrir quien_lo_dijo.html#participantes (o ?modo=participante) entra directo a la pantalla de participantes
     if(/^#?participante/i.test(location.hash) || /[?&]modo=participante/i.test(location.search)) savedMode = 'participant';
     if(savedMode === 'participant' || savedMode === 'conductor'){
       applyMode(savedMode);
@@ -1742,7 +1593,6 @@ function gateCheckPass(){
   if(v === PW) applyMode('conductor');
   else toast('Contraseña incorrecta');
 }
-// Al escribir el resultado: si la base lo rechaza, avisar (antes fallaba callado)
 function qldResultWrite(p){
   Promise.resolve(p).catch(e => {
     console.warn('resultado', e);
@@ -1772,7 +1622,6 @@ function exitMode(){
   if(location.hash || location.search) location.replace(location.pathname); else location.reload();
 }
 
-// ── RENDER: SCORES ──
 function renderScores(){
   const wrap = document.getElementById('score-strip');
   if(!wrap) return;
@@ -1792,10 +1641,6 @@ function renderScores(){
   }).join('');
   if(wrap._h !== _h){ wrap.innerHTML = _h; wrap._h = _h; }
 }
-// ── AJUSTE DE LA PANTALLA DE PARTICIPANTES (evita scroll/recortes en TVs) ──
-// Mide el alto REAL que ocupan los hijos de un contenedor flex. No se puede
-// usar scrollHeight: cuando el contenido está centrado y desborda, el
-// navegador no reporta la parte que se sale por arriba.
 function _flexContentHeight(el){
   const gap = parseFloat(getComputedStyle(el).rowGap) || 0;
   let total = 0, n = 0;
@@ -1822,11 +1667,7 @@ function fitParticipantWrap(){
   if(wide){
     wrap.style.transform = 'none';
     root.style.removeProperty('--qld-k');
-    // La barra de equipos ya no necesita JS: se reparte en filas iguales por
-    // CSS y cada tarjeta dimensiona su contenido según su propio alto.
 
-    // Contenido central: se escala el bloque entero (insignia, imagen y
-    // diálogo) si no entrara en el alto disponible.
     if(main){
       main.style.transformOrigin = 'top center';
       main.style.transform = 'none';
@@ -1839,7 +1680,6 @@ function fitParticipantWrap(){
     return;
   }
 
-  // Pantalla angosta (celular): se escala todo el bloque, como antes.
   root.style.removeProperty('--qld-k');
   if(main) main.style.transform = 'none';
   const availH = root.clientHeight;
@@ -1869,7 +1709,7 @@ function renderPartScores(){
     </div>`;
   }).join('');
   wrap.classList.toggle('dense', teams.length >= 7);
-  if(wrap._h !== _h){ wrap.innerHTML = _h; wrap._h = _h; }   // no recargar fotos si no cambió
+  if(wrap._h !== _h){ wrap.innerHTML = _h; wrap._h = _h; }
   fitParticipantWrap();
 }
 function quickAssignPrompt(teamIdx){
@@ -1884,13 +1724,12 @@ function quickAssignPrompt(teamIdx){
   checkWinCondition();
 }
 
-// ── RENDER: CARD (conductor) ──
 let _lastRenderedCardId = null;
 let condYtPlayer = null;
 let condVideoEl = null;
-let videoSyncState = null; // { videoId|url, playing, t, ts } — se empuja a Firebase para sincronizar a los participantes
-let revealCueState = null; // { src, kind:'audio'|'video', ts } — dispara el clip de revelación en la pantalla de participantes
-let revealCueTimer = null; // timeout pendiente que dispara el clip de video 5s después de revelar
+let videoSyncState = null;
+let revealCueState = null;
+let revealCueTimer = null;
 
 function destroyCondPlayers(){
   if(condYtPlayer){ try{ condYtPlayer.destroy(); }catch(e){} condYtPlayer = null; }
@@ -1898,7 +1737,7 @@ function destroyCondPlayers(){
 }
 function pushVideoSync(obj){
   videoSyncState = Object.assign({}, obj, { ts: Date.now() });
-  fbPushLive(); // empuje inmediato (no esperar el intervalo de 500ms)
+  fbPushLive();
 }
 function mountCondMedia(cur){
   const mount = document.getElementById('cc-media-mount');
@@ -1911,7 +1750,6 @@ function mountCondMedia(cur){
     if(!id){ mount.innerHTML = '<div class="cc-media empty">⚠️ ID de YouTube inválido</div>'; return; }
     mount.innerHTML = '<div class="cc-media"><div id="cc-yt-el" style="width:100%;aspect-ratio:16/9"></div></div>';
     onYtApiReady(() => {
-      // Puede que el usuario ya haya navegado a otra carta mientras cargaba la API
       if(!document.getElementById('cc-yt-el')) return;
       condYtPlayer = new YT.Player('cc-yt-el', {
         videoId: id, width:'100%', height:'100%',
@@ -1934,7 +1772,6 @@ function mountCondMedia(cur){
     condVideoEl.addEventListener('pause',  () => pushVideoSync({ url:src, playing:false, t: condVideoEl.currentTime }));
     condVideoEl.addEventListener('seeked', () => pushVideoSync({ url:src, playing:!condVideoEl.paused, t: condVideoEl.currentTime }));
   } else if(cur.mediaType === 'audio-url' || cur.mediaType === 'audio-upload'){
-    // Solo audio: la carta no muestra nada, se escucha. Se sincroniza igual que un video.
     mount.innerHTML = `<div class="cc-media audio">
       <div class="media-audio-tag">🔊 Solo audio</div>
       <audio id="cc-video-el" src="${escapeHtml(qPlayable(src))}" controls preload="metadata"></audio>
@@ -1945,8 +1782,6 @@ function mountCondMedia(cur){
     condVideoEl.addEventListener('pause',  () => pushVideoSync({ url:syncSrc, audio:true, playing:false, t: condVideoEl.currentTime }));
     condVideoEl.addEventListener('seeked', () => pushVideoSync({ url:syncSrc, audio:true, playing:!condVideoEl.paused, t: condVideoEl.currentTime }));
   } else if(cur.mediaType === 'image-audio'){
-    // Imagen fija + audio de fondo: misma sincronización que "solo audio",
-    // pero mostrando la imagen en vez del cartel "Solo audio".
     const img = cur.mediaImage ? `<img src="${escapeHtml(cur.mediaImage)}" alt="">` : '';
     mount.innerHTML = `<div class="cc-media">${img}<audio id="cc-video-el" src="${escapeHtml(qPlayable(src))}" controls preload="metadata" style="width:100%;margin-top:.5rem"></audio></div>`;
     condVideoEl = document.getElementById('cc-video-el');
@@ -1955,7 +1790,6 @@ function mountCondMedia(cur){
     condVideoEl.addEventListener('pause',  () => pushVideoSync({ url:syncSrc2, audio:true, playing:false, t: condVideoEl.currentTime }));
     condVideoEl.addEventListener('seeked', () => pushVideoSync({ url:syncSrc2, audio:true, playing:!condVideoEl.paused, t: condVideoEl.currentTime }));
   } else {
-    // image / gif / image-upload
     mount.innerHTML = `<div class="cc-media"><img src="${escapeHtml(src)}" alt=""></div>`;
   }
 }
@@ -1989,7 +1823,6 @@ function renderCard(){
     mountCondMedia(cur);
     _lastRenderedCardId = cur.id;
   } else {
-    // Solo actualizamos el título/categoría por si cambiaron desde el editor
     const catRow = cont.querySelector('.cc-cat-row');
     if(catRow) catRow.innerHTML = `<span class="cc-cat">${cat.icon} ${cat.name}</span><span class="cc-idx">${cur.title ? escapeHtml(cur.title) : ''}</span>`;
   }
@@ -2029,8 +1862,6 @@ function renderCondText(cur){
 function renderPromptWithGap(prompt, isRevealed, ending){
   const p = prompt || '';
   if(isRevealed && ending){
-    // Soporta varios huecos "___": separá cada respuesta con "/" en "Cómo termina la frase"
-    // y se van completando en orden. Si hay más huecos que partes, el resto repite la última.
     const parts = ending.split('/').map(s => s.trim()).filter(Boolean);
     let i = 0;
     return escapeHtml(p).replace(/___+/g, () => {
@@ -2041,7 +1872,6 @@ function renderPromptWithGap(prompt, isRevealed, ending){
   }
   return escapeHtml(p).replace(/___+/g, `<span class="gap">_____</span>`);
 }
-// ── DIÁLOGO POR PERSONAJES ──
 const DLG_PALETTE = [
   { bg:'#d6c9ff', border:'#241438', name:'#5b3fd1', text:'#241438' },
   { bg:'#ffe69a', border:'#241438', name:'#9a6400', text:'#241438' },
@@ -2059,8 +1889,6 @@ function dialogueSpeakerMeta(dialogue){
 function renderDialogueHtml(dialogue, isRevealed, ending){
   if(!dialogue || !dialogue.length) return '';
   const meta = dialogueSpeakerMeta(dialogue);
-  // Unimos todas las líneas con un separador invisible para que los huecos "___" se completen
-  // en orden a lo largo de TODO el diálogo (respeta el mismo sistema de "Cómo termina" con "/").
   const SEP = '\u0000DLGLINE\u0000';
   const combined = dialogue.map(d => d.text || '').join(SEP);
   const combinedHtml = renderPromptWithGap(combined, isRevealed, ending);
@@ -2085,10 +1913,6 @@ function renderHints(cur){
   }
   return items.length ? `<div class="cc-hints">${items.join('')}</div>` : '';
 }
-// ── OPCIONES MÚLTIPLES (texto y/o imagen) ──
-// Formato viejo: options = ["Willy Wonka", "Shrek", …]  (array de strings)
-// Formato nuevo: options = [{text:"Willy Wonka", img:"https://…"}, …]
-// normOptions() unifica ambos para que los mazos viejos sigan funcionando.
 function normOptions(c){
   if(!c || !c.options || !c.options.length) return [];
   return c.options.map(o => (typeof o === 'string')
@@ -2117,7 +1941,6 @@ function renderOptions(cur, isRevealed){
   }).join('')}</div>`;
 }
 
-// ── NAV / DECK ──
 function navigate(delta){
   const n = cardIdx + delta;
   if(n < 0 || n >= deck.length) return;
@@ -2161,7 +1984,6 @@ function shuffleDeck(){
   toast('🔀 Mazo barajado');
 }
 
-// ── HINTS / REVEAL ──
 function toggleHint(n){
   const cur = currentCard();
   if(!cur) return;
@@ -2173,16 +1995,13 @@ function toggleHint(n){
 function toggleReveal(){
   const wasRevealed = revealed;
   revealed = !revealed;
-  // Si había un disparo de video pendiente (de una revelación anterior), lo cancelamos
   if(revealCueTimer){ clearTimeout(revealCueTimer); revealCueTimer = null; }
-  // Al revelar (no al ocultar) disparamos el clip de revelación, si la carta tiene uno cargado
   if(revealed && !wasRevealed){
     const cur = currentCard();
     if(cur && cur.revealType && cur.revealType !== 'none'){
       const src = cur.revealUrl || cur.revealData;
       if(src){
         const kind = cur.revealType.startsWith('video') ? 'video' : 'audio';
-        // Las respuestas se revelan ya (renderCard más abajo); el clip (video o audio) recién aparece a los 5s
         const cardIdAtReveal = cur.id;
         revealCueTimer = setTimeout(() => {
           revealCueTimer = null;
@@ -2206,7 +2025,6 @@ function replayRevealCue(){
   toast('▶️ Reproduciendo en pantalla de participantes');
 }
 
-// ── ASSIGN POINTS ──
 function openAssign(keepWinner){
   const cur = currentCard();
   if(!cur){ toast('No hay carta cargada'); return; }
@@ -2247,9 +2065,6 @@ function closeAssign(){
   assignKeepWinner = false;
 }
 
-// ── FESTEJO AL SUMAR PUNTO ───────────────────────────────────────────
-// Antes, asignar un punto solo cambiaba un número: en la pantalla grande no
-// pasaba nada. Ahora hay confetti, cartel y sonido, como en los otros juegos.
 let _qldCanvas = null, _qldParts = [], _qldRaf = null;
 
 function qldEnsureCanvas(){
@@ -2338,22 +2153,20 @@ function celebrateScore(label, pts){
 
 function doAssign(teamIdx){
   if(!assignAmount) return;
-  const _amt = assignAmount;   // closeAssign() lo borra: lo guardamos para el aviso al celu y el festejo
+  const _amt = assignAmount;
   const t = teams.find(x => x.index === teamIdx);
   if(!t) return;
   teamScores[teamIdx] = (teamScores[teamIdx]||0) + assignAmount;
   teamScoresRecent[teamIdx] = Date.now();
   saveTeamScores();
   renderScores();
-  // Si alguien acertó, damos por hecho que la carta se jugó
   const cur = currentCard();
   if(cur && !cur.played){ cur.played = true; saveDeckLocal(); fbPushDeck(); renderEditorList();
     const markBtn = document.getElementById('mark-played-btn'); if(markBtn) markBtn.textContent = '↺ Marcar sin jugar'; }
   fbPushLive();
   toast(`+${assignAmount} para ${t.label}`);
   closeAssign();
-  setTimeout(renderScores, 2600); // limpia el "+1" pin
-  // Después de asignar, bloqueamos el buzzer para la próxima ronda
+  setTimeout(renderScores, 2600);
   const _quienAcerto = _winnerName;
   _winnerName = null;
   _winnerTeamIdx = null;
@@ -2363,9 +2176,8 @@ function doAssign(teamIdx){
   checkWinCondition();
 }
 
-// ── FIN DE RONDA (10 pts, mazo agotado, o manual) ──
 function checkWinCondition(){
-  if(roundResult) return; // ya está cerrada
+  if(roundResult) return;
   const reached = teams.find(t => (teamScores[t.index]||0) >= WIN_TARGET);
   if(reached){
     toast(`🏆 ${reached.label} llegó a ${WIN_TARGET} puntos — ¿Finalizar la ronda?`);
@@ -2378,20 +2190,17 @@ function finalizeRound(){
   const standings = teams.map(t => ({ teamIndex: t.index, label: t.label, score: teamScores[t.index]||0 }))
     .sort((a,b) => b.score - a.score);
   const fase2Pts = [3,2,1];
-  // FIX (empates): antes el puesto salía del orden del array, así que dos equipos
-  // con el mismo puntaje podían llevarse +1 y +0. Ahora los empatados comparten
-  // puesto y se reparten en partes iguales los puntos de los lugares que ocupan.
   let i = 0;
   while(i < standings.length){
     let j = i;
     while(j + 1 < standings.length && standings[j+1].score === standings[i].score) j++;
-    const tied = j - i + 1;                       // cuántos empatan en este puesto
+    const tied = j - i + 1;
     let pool = 0;
     for(let k = i; k <= j; k++) pool += (k < 3 ? fase2Pts[k] : 0);
     const share = pool / tied;
     for(let k = i; k <= j; k++){
-      standings[k].fase2Points = Math.round(share * 2) / 2;  // medios puntos
-      standings[k].rank = i + 1;                             // puesto compartido
+      standings[k].fase2Points = Math.round(share * 2) / 2;
+      standings[k].rank = i + 1;
     }
     i = j + 1;
   }
@@ -2429,7 +2238,6 @@ function renderRoundStatus(){
   }
 }
 
-// ── PARTICIPANT VIEW ──
 let _lastLiveKey = null;
 function liveStateSnapshot(){
   const cur = currentCard();
@@ -2442,12 +2250,10 @@ function liveStateSnapshot(){
       id: cur.id, category: cur.category, prompt: cur.prompt || '',
       dialogue: cur.dialogue || null,
       mediaType: cur.mediaType || 'none',
-      // No enviamos mediaData (base64) por Firebase — solo URLs
       mediaUrl: (cur.mediaData && String(cur.mediaData).startsWith('data:')) ? null : (cur.mediaUrl || cur.mediaData || ''),
       mediaIsLocal: !!(cur.mediaData && String(cur.mediaData).startsWith('data:')),
       who: cur.who || '', ending: cur.ending || '',
       hint1: cur.hint1 || '', hint2: cur.hint2 || '',
-      // Mandamos texto + imagen, pero sin base64 (esas viajan con el mazo, no cada 500ms)
       options: normOptions(cur).map(o => ({
         text: o.text,
         img: (o.img && String(o.img).startsWith('data:')) ? '' : (o.img || '')
@@ -2464,7 +2270,7 @@ let _lastApplyKey = null;
 function applyLive(st){
   if(!st) return;
   const _k = JSON.stringify(Object.assign({}, st, { t: 0 }));
-  if(_k === _lastApplyKey){ _lastLiveState = st; return; }   // nada cambió: no tocamos el DOM mientras suena el video
+  if(_k === _lastApplyKey){ _lastLiveState = st; return; }
   _lastApplyKey = _k;
   _lastLiveState = st;
   if(st.teamScores) teamScores = st.teamScores;
@@ -2481,7 +2287,7 @@ let partVideoEl = null;
 let _lastVideoSyncTs = 0;
 let _pendingVideoSync = null;
 let _partAudioUnlocked = false;
-let _partMediaPending = false; // true si la carta usa un archivo subido que todavía no llegó con el mazo
+let _partMediaPending = false;
 let _lastRevealCueTs = 0;
 let _revealAudioEl = null;
 
@@ -2504,7 +2310,7 @@ function playRevealCue(cue){
     videoEl.style.display = 'block';
     const _ps = qPlayable(cue.src);
     videoEl.preload = 'auto';
-    if(videoEl.getAttribute('src') !== _ps) videoEl.src = _ps;   // si ya estaba precargado, no recargamos
+    if(videoEl.getAttribute('src') !== _ps) videoEl.src = _ps;
     videoEl.currentTime = 0;
     videoEl.onended = () => overlay.classList.remove('show');
     const pr = videoEl.play();
@@ -2521,7 +2327,6 @@ function playRevealCue(cue){
     if(pr && pr.catch) pr.catch(() => maybeShowAudioUnlock());
   }
 }
-// Precarga el clip de revelación apenas aparece la carta, para que a los 5s arranque sin trabarse
 function prewarmRevealClip(c){
   try{
     const full = Array.isArray(deck) ? deck.find(x => x && x.id === c.id) : null;
@@ -2550,8 +2355,6 @@ function destroyPartPlayers(){
   if(partYtPlayer){ try{ partYtPlayer.destroy(); }catch(e){} partYtPlayer = null; }
   partVideoEl = null;
 }
-// Los archivos subidos (base64) no viajan en el estado en vivo por peso — llegan con el mazo.
-// Acá buscamos la carta completa en el mazo local del participante para recuperarlos.
 function partMediaSrc(c){
   if(c.mediaUrl) return c.mediaUrl;
   if(!c.mediaIsLocal) return '';
@@ -2572,7 +2375,6 @@ function mountPartMedia(c){
   }
   _partMediaPending = false;
   if(isAudio){
-    // Solo audio: no hay nada que mirar, mostramos un ecualizador y el audio va oculto
     mount.innerHTML = `<div class="part-audio" id="part-audio-box">
       <div class="part-audio-icon">🔊</div>
       <div class="part-audio-eq"><span></span><span></span><span></span><span></span><span></span></div>
@@ -2588,7 +2390,6 @@ function mountPartMedia(c){
     return;
   }
   if(isImageAudio){
-    // Imagen fija + audio de fondo (oculto, se sincroniza igual que "solo audio")
     const img = c.mediaImage ? `<img src="${escapeHtml(c.mediaImage)}" alt="">` : '';
     mount.innerHTML = `<div class="part-media">${img}<audio id="part-video-el" src="${escapeHtml(qPlayable(src))}" playsinline preload="auto"></audio></div>`;
     partVideoEl = document.getElementById('part-video-el');
@@ -2712,10 +2513,8 @@ function renderPartText(c, st){
     ${hints.join('')}
     ${answerHtml}
   `;
-  if(mount._h !== _h){ mount.innerHTML = _h; mount._h = _h; }   // evita repetir animaciones/imágenes
+  if(mount._h !== _h){ mount.innerHTML = _h; mount._h = _h; }
 }
-// Las imágenes subidas (base64) no viajan en el estado en vivo por peso — llegan con el mazo.
-// Acá completamos las que falten buscando la carta completa en el mazo local del participante.
 function partResolveOptions(c){
   const opts = normOptions(c);
   if(!opts.length) return opts;
@@ -2750,7 +2549,6 @@ function renderPartOptions(c, isRevealed){
   }).join('')}</div>`;
 }
 
-// ── EDITOR ──
 function openEditor(){
   document.getElementById('ed-overlay').classList.add('open');
   edSwitch('list');
@@ -2765,7 +2563,6 @@ function edSwitch(which){
   if(which === 'new' && !_editCardId){ clearEditorForm(); }
 }
 function renderEditorList(){
-  // filter bar
   const filterWrap = document.getElementById('ed-filters');
   const counts = { all: deck.length, unplayed: deck.filter(c=>!c.played).length, played: deck.filter(c=>c.played).length };
   deck.forEach(c => { counts[c.category] = (counts[c.category]||0)+1; });
@@ -2851,7 +2648,6 @@ function clearEditorForm(){
   _edMediaFileData = null;
   edMediaChanged(); edOptsChanged(); edRevealChanged();
 }
-// ── EDITOR: modo diálogo por personajes ──
 function edPromptModeChanged(){
   const mode = document.querySelector('input[name="f-prompt-mode"]:checked').value;
   document.getElementById('f-prompt-simple-row').style.display = mode === 'simple' ? '' : 'none';
@@ -2888,7 +2684,6 @@ function edAddDialogueLine(){
   cur.push({who:'', text:''});
   edRenderDialogueList(cur);
 }
-// Si el usuario cambia el tipo a mano y el archivo cargado ya no sirve (audio↔imagen), lo descartamos
 function edMediaTypeSwitched(){
   const v = document.getElementById('f-media').value;
   if(v !== 'image-upload' && v !== 'audio-upload') _edMediaFileData = null;
@@ -2938,7 +2733,6 @@ function edMediaChanged(){
     url.placeholder = 'https://…/audio.mp3';
     help.textContent = 'Link directo a un archivo de audio. Abajo cargás la imagen que se ve mientras suena.';
   }
-  // preview live
   if(!v.endsWith('-upload') && url.value.trim()){ edPreviewUrl(v, url.value.trim()); }
   url.oninput = () => edPreviewUrl(v, url.value.trim());
   if(v === 'image-audio'){ edPreviewMediaImage(document.getElementById('f-media-image-url').value.trim()); }
@@ -2968,7 +2762,6 @@ function edPreviewUrl(mediaType, src){
 function edFileChosen(e){
   const f = e.target.files[0]; if(!f) return;
   const mediaType = document.getElementById('f-media').value;
-  // ── Audio: no se comprime, se guarda tal cual (por eso pedimos clips cortos) ──
   if(mediaType === 'audio-upload'){
     if(!/^audio\//.test(f.type)){ toast('Elegí un archivo de audio'); return; }
     if(f.size > 4*1024*1024){ toast('Audio muy pesado — máx 4MB para que sincronice bien'); return; }
@@ -3013,7 +2806,6 @@ function edFileChosen(e){
   r.readAsDataURL(f);
 }
 
-// ── VOZ ORIGINAL (audio que suena en la pantalla de participantes al revelar) ──
 function showRevealPreview(type, src){
   const prev = document.getElementById('f-reveal-preview');
   prev.style.display = 'flex';
@@ -3068,9 +2860,6 @@ function edOptsChanged(){
   });
   edSyncCorrectPreview();
 }
-// ── EDITOR: imágenes de las opciones ──
-// _edOptImg[0] = imagen de la respuesta correcta; [1..4] = las opciones falsas.
-// Cada valor puede ser una URL pública o un dataURL (archivo subido y comprimido).
 let _edOptImg = ['','','','',''];
 let _edOptPickIdx = null;
 function edSyncCorrectPreview(){
@@ -3090,10 +2879,6 @@ function edRenderOptThumb(i){
   if(!t) return;
   const src = _edOptImg[i];
   if(!src){ t.innerHTML = '🖼'; return; }
-  // Token por-contenedor: si mientras esta imagen carga se vuelve a llamar
-  // acá (por ej. porque el usuario tipeó/pegó de nuevo), el resultado de
-  // esta carga vieja se descarta en vez de tocar un contenedor que ya
-  // puede no ser el suyo (eso era lo que rompía con "parentElement" null).
   const token = (t._thumbToken = (t._thumbToken || 0) + 1);
   t.innerHTML = '';
   const img = new Image();
@@ -3107,12 +2892,9 @@ function edOptUrlInput(i){
   _edOptImg[i] = v;
   const kind = _detectSharePageUrl(v);
   if(!kind){ edRenderOptThumb(i); return; }
-  // Es un link de "página para ver/compartir" (ImgBB, Imgur, Postimg), no
-  // la imagen en sí — vamos a buscar la imagen real solos.
   const t = document.getElementById(`f-opt${i}-thumb`);
   if(t) t.innerHTML = '⏳';
   _resolveSharePageUrl(v).then(direct => {
-    // Si mientras tanto el usuario cambió el campo, no pisar lo nuevo
     const cur = document.getElementById(`f-opt${i}-url`);
     if(!cur || cur.value.trim() !== v) return;
     if(direct){
@@ -3124,19 +2906,12 @@ function edOptUrlInput(i){
     edRenderOptThumb(i);
   });
 }
-// Detecta links de "página para ver/compartir" en vez del archivo de imagen
-// en sí (típico al copiar el link de arriba de la barra del navegador, en
-// vez de ir a buscar el "link directo" de la imagen).
 function _detectSharePageUrl(url){
   if(/^https?:\/\/ibb\.co\/[a-zA-Z0-9]+/i.test(url)) return 'ImgBB';
   if(/^https?:\/\/(www\.)?imgur\.com\/(gallery\/|a\/)?[a-zA-Z0-9]+/i.test(url) && !/i\.imgur\.com/i.test(url)) return 'Imgur';
   if(/^https?:\/\/postimg\.cc\/[a-zA-Z0-9]+/i.test(url)) return 'Postimg';
   return null;
 }
-// El navegador no puede leer el HTML de otro sitio por CORS, así que para
-// sacarle la imagen real a esa página usamos un proxy público (allorigins).
-// Si ese servicio falla o está caído, devolvemos null y queda el aviso de
-// "pegá el link directo" como respaldo — no es 100% a prueba de balas.
 async function _resolveSharePageUrl(pageUrl){
   try{
     const res = await fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent(pageUrl));
@@ -3169,7 +2944,6 @@ function edOptFileChosen(e){
   if(!isGif && f.size > 15*1024*1024){ toast('Imagen demasiado pesada (máx 15MB)'); return; }
   const r = new FileReader();
   r.onload = () => {
-    // Un GIF no se puede comprimir con canvas sin perder la animación: lo guardamos tal cual.
     if(isGif){
       _edOptImg[i] = r.result;
       document.getElementById(`f-opt${i}-url`).value = '';
@@ -3219,7 +2993,6 @@ function edEdit(id){
   document.getElementById('f-ending').value = c.ending || '';
   document.getElementById('f-hint1').value = c.hint1 || '';
   document.getElementById('f-hint2').value = c.hint2 || '';
-  // Migración: la versión anterior solo tenía audio bajo voiceType/voiceUrl/voiceData
   let revealType = c.revealType || 'none';
   let revealUrl = c.revealUrl || '';
   let revealData = c.revealData || null;
@@ -3230,7 +3003,6 @@ function edEdit(id){
   document.getElementById('f-reveal-type').value = revealType;
   _edRevealFileData = revealType.endsWith('upload') ? revealData : null;
   document.getElementById('f-reveal-url').value = revealType.endsWith('url') ? revealUrl : '';
-  // Opciones: separamos la correcta (va en su propia fila) de las falsas
   const allOpts = normOptions(c);
   const correctText = (c.optionsFor === 'ending' ? c.ending : c.who) || '';
   const correctOpt = allOpts.find(o => optIsCorrect(o.text, correctText));
@@ -3254,7 +3026,6 @@ function edDelete(id){
   const c = deck.find(x => x.id === id); if(!c) return;
   if(!confirm(`¿Borrar la carta "${c.title || c.prompt || '(sin título)'}"?`)) return;
   deck = deck.filter(x => x.id !== id);
-  // ajustar cardIdx si es necesario
   if(cardIdx >= deck.length) cardIdx = Math.max(0, deck.length - 1);
   saveDeckLocal(); saveIdx(); fbPushDeck(); renderCard(); renderEditorList();
   toast('🗑 Carta borrada');
@@ -3272,7 +3043,7 @@ function edSave(){
     const lines = edReadDialogueFromDom().filter(l => l.who || l.text);
     if(lines.length){
       dialogue = lines;
-      prompt = lines.map(l => l.who ? `${l.who}: ${l.text}` : l.text).join(' '); // texto plano de respaldo (listado/búsqueda)
+      prompt = lines.map(l => l.who ? `${l.who}: ${l.text}` : l.text).join(' ');
     }
   }
   const who = document.getElementById('f-who').value.trim();
@@ -3291,7 +3062,6 @@ function edSave(){
     const rows = ['f-opt1','f-opt2','f-opt3','f-opt4']
       .map((id, i) => ({ text: document.getElementById(id).value.trim(), img: _edOptImg[i+1] || '' }))
       .filter(r => r.text || r.img);
-    // La correcta puede estar tipeada en alguna fila: si es así le pegamos su imagen ahí
     const idx = rows.findIndex(r => optIsCorrect(r.text, correct));
     if(idx >= 0){
       if(!rows[idx].img && _edOptImg[0]) rows[idx].img = _edOptImg[0];
@@ -3327,19 +3097,18 @@ function edSave(){
   }
   if(_editCardId){
     const i = deck.findIndex(x => x.id === _editCardId);
-    if(i >= 0){ card.played = deck[i].played || false; deck[i] = card; } // preservamos el estado "jugada"
+    if(i >= 0){ card.played = deck[i].played || false; deck[i] = card; }
   } else {
     deck.push(card);
   }
   saveDeckLocal(); fbPushDeck();
   toast(_editCardId ? '💾 Carta actualizada' : '➕ Carta agregada');
   _editCardId = null;
-  _lastRenderedCardId = null; // fuerza remount de media por si se editó la carta visible
+  _lastRenderedCardId = null;
   renderCard();
   edSwitch('list');
 }
 
-// ── PLAYERS ──
 function openPlayers(){
   const wrap = document.getElementById('pl-list-view');
   if(wrap){
@@ -3364,7 +3133,6 @@ function openPlayers(){
 }
 function closePlayers(){ document.getElementById('pl-overlay').classList.remove('open'); }
 
-// ── SETTINGS MENU ──
 function toggleSetMenu(e){
   e.stopPropagation();
   document.getElementById('set-menu').classList.toggle('open');
@@ -3374,7 +3142,6 @@ document.addEventListener('click', e => {
   if(!e.target.closest('.set-wrap')) closeSetMenu();
 });
 
-// ── EXPORT / IMPORT ──
 function exportDeck(){
   const data = JSON.stringify({ deck, exportedAt: new Date().toISOString() }, null, 2);
   const blob = new Blob([data], { type: 'application/json' });
@@ -3434,7 +3201,6 @@ function resetAll(){
   toast('🗑 Todo reiniciado');
 }
 
-// ── KEYBOARD ──
 document.addEventListener('keydown', e => {
   if(MODE !== 'conductor') return;
   const t = e.target;
@@ -3448,11 +3214,9 @@ document.addEventListener('keydown', e => {
   else if(e.key === 'r' || e.key === 'R') randomCard();
 });
 
-// ── DEFAULT DECK ──
 function DEFAULT_DECK(){
   const now = Date.now();
   const cards = [
-    // ─── Películas doblaje latino ───
     { category:'peliculas', title:'Willy Wonka — Hola estrellitas', mediaType:'none',
       prompt:'Hola estrellitas, la Tierra les dice ___',
       who:'Willy Wonka (Charlie y la Fábrica de Chocolate)', ending:'hola',
@@ -3479,7 +3243,6 @@ function DEFAULT_DECK(){
       hint1:'Tiene memoria de corto plazo',
       hint2:'Es un pez cirujano azul' },
 
-    // ─── Famosos AR / TV ───
     { category:'famosos', title:'Ricardo Fort — Como te va', mediaType:'none',
       prompt:'"¿___?" (saludo icónico con acento marcado)',
       who:'Ricardo Fort', ending:'Cómo te va, cómo te va, cómo te va',
@@ -3506,7 +3269,6 @@ function DEFAULT_DECK(){
       hint1:'Es zapatero',
       hint2:'Vive con Moni, Coqui, Paola y Dardo' },
 
-    // ─── Fútbol ───
     { category:'futbol', title:'Riquelme — Seremos menos malos', mediaType:'none',
       prompt:'"Seremos menos malos que ___"',
       who:'Juan Román Riquelme', ending:'los demás',
@@ -3538,7 +3300,6 @@ function DEFAULT_DECK(){
       hint1:'Contra un jugador neerlandés',
       hint2:'Cuartos de final, penales' },
 
-    // ─── Los Simpsons ───
     { category:'dibujos', title:'Homero — Mmm', mediaType:'none',
       prompt:'"Mmm, ___" (Homero mirando comida)',
       who:'Homero Simpson', ending:'donas / rosquillas',
@@ -3560,7 +3321,6 @@ function DEFAULT_DECK(){
       hint1:'Hijo del jefe Górgori',
       hint2:'"Soy un unicornio"' },
 
-    // ─── Series argentinas ───
     { category:'series', title:'Los Simuladores — Encienda un cigarrillo', mediaType:'none',
       prompt:'"Encienda un ___" (Santos operativo)',
       who:'Los Simuladores', ending:'cigarrillo',
@@ -3572,7 +3332,6 @@ function DEFAULT_DECK(){
       hint1:'Se peina hacia atrás',
       hint2:'San Onofre, pabellón' },
 
-    // ─── Memes / imágenes ───
     { category:'memes', title:'Hide the Pain Harold', mediaType:'image',
       mediaUrl:'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Andr%C3%A1s_Arat%C3%B3.jpg/320px-Andr%C3%A1s_Arat%C3%B3.jpg',
       prompt:'¿Quién es este meme?',
@@ -3580,7 +3339,6 @@ function DEFAULT_DECK(){
       hint1:'Sonríe pero se le nota que sufre',
       hint2:'Ingeniero húngaro real, apareció en stock photos' },
 
-    // ─── Canciones ───
     { category:'canciones', title:'Soda Stereo — De música ligera', mediaType:'none',
       prompt:'"Ella durmió al calor de las ___"',
       who:'Soda Stereo — De música ligera', ending:'masas',
@@ -3601,7 +3359,6 @@ function DEFAULT_DECK(){
 }
 
 
-// ─── MEDIA EN LOTE (carpeta → cartas) ───────────────────────────
 const _QB_STOP = new Set(['the','a','an','de','la','el','los','las','y','and','feat','ft','carta','card','reveal','revelar','revelacion','clip','respuesta','voz','original','media','imagen','foto','audio','video','img','image','sonido','sound','mp3','mp4','jpg','jpeg','png']);
 let _qbFiles = [], _qbRows = [];
 function qbKind(f){ const t = f.type || ''; if(t.indexOf('image/')===0 || /\.(jpe?g|png|gif|webp|avif|bmp)$/i.test(f.name)) return 'image'; if(t.indexOf('video/')===0 || /\.(mp4|webm|mov|m4v|ogv)$/i.test(f.name)) return 'video'; if(t.indexOf('audio/')===0 || /\.(mp3|wav|ogg|m4a|aac|flac|opus|weba)$/i.test(f.name)) return 'audio'; return null; }
@@ -3750,16 +3507,9 @@ async function qbApply(){
   toast('📂 ' + done + ' archivo(s) cargados' + (fail ? ' · ' + fail + ' con error' : ''));
 }
 
-// ── INIT ──
 loadState();
-// splash está visible por defecto; el resto se activa desde dismissSplash
 </script>
-<!-- ── FOTOS DE PERFIL: conexión directa a Firestore (mismo proyecto y documento
-     'ndj/photos' que arma velada.html). En vivo, sin depender de reabrir
-     velada.html — igual que participante.html. ── -->
 <script type="module">
-// Mismo SDK que el resto de la página (compat 10.12): antes este bloque
-// cargaba además el SDK modular, o sea dos Firebase en el mismo celular.
 const photosFbConfig = {
   apiKey: "AIzaSyB-1B426OH2ZYKHT1n8VVzmv0h_10186Zo",
   authDomain: "cumple-598e7.firebaseapp.com",
@@ -3774,7 +3524,6 @@ window.qldPhotos = window.qldPhotos || {};
   const esperar = ms => new Promise(r => setTimeout(r, ms));
   async function asegurar(listo, src) {
     if (listo()) return;
-    // Si la página ya lo está cargando (mismo src), no se inyecta otra vez
     if (!document.querySelector('script[src="' + src + '"]')) {
       const s = document.createElement('script'); s.src = src; document.head.appendChild(s);
     }
@@ -3799,10 +3548,6 @@ window.qldPhotos = window.qldPhotos || {};
   } catch (e) { console.warn('Fotos de perfil sin conexión:', e); }
 })();
 
-// ── REACCIONES DE LOS INVITADOS ──────────────────────────────────────
-// Los emojis que mandan desde el celular suben flotando por la pantalla.
-// Cada toque lanza varias copias con retardo, para que se note aunque
-// alguien lo apriete una sola vez.
 (function(){
   var _reactSeen = {};
   var _reactReady = false;
@@ -3815,7 +3560,6 @@ window.qldPhotos = window.qldPhotos || {};
       cont.className = 'react-layer';
       document.body.appendChild(cont);
     }
-    // 5 o 6 copias escalonadas por cada toque
     var copias = 5 + Math.floor(Math.random()*2);
     for(var i=0;i<copias;i++){
       (function(k){
@@ -3823,13 +3567,10 @@ window.qldPhotos = window.qldPhotos || {};
           var el = document.createElement('div');
           el.className = 'react-float';
           el.textContent = emoji;
-          // cada copia sale de un punto distinto y con tamaño distinto
           el.style.left = (6 + Math.random()*26) + '%';
           el.style.fontSize = (26 + Math.random()*22) + 'px';
           el.style.setProperty('--drift', ((Math.random()-0.5)*140).toFixed(0) + 'px');
           el.style.setProperty('--dur', (2.6 + Math.random()*1.5).toFixed(2) + 's');
-          // Sin etiqueta de autor: en los juegos por equipo mostraba
-          // "Equipo 1" y ensuciaba; el emoji solo se lee mejor.
           cont.appendChild(el);
           setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 4600);
         }, k * (90 + Math.random()*130));
@@ -3837,14 +3578,10 @@ window.qldPhotos = window.qldPhotos || {};
     }
   }
 
-  // initFirebase() puede haber corrido antes de que este módulo se definiera:
-  // en ese caso la llamada quedaba en la nada. Reintentamos al final.
   window.__reactionsPendiente = true;
 
   window.initReactions = function(){
     if(typeof fbDb === 'undefined' || !fbDb) return;
-    // Solo en la pantalla de participantes (la que va al TV). En la del
-    // conductor los emojis tapan los controles y no aportan.
     if(typeof MODE !== 'undefined' && MODE !== 'participant') return;
     try{
       var ref = fbDb.ref('velada/reactions').limitToLast(12);
@@ -3852,13 +3589,10 @@ window.qldPhotos = window.qldPhotos || {};
         var v = snap.val(); if(!v || !v.e) return;
         if(_reactSeen[snap.key]) return;
         _reactSeen[snap.key] = 1;
-        // Al abrir la pantalla ignoramos lo viejo: solo mostramos lo nuevo
         if(!_reactReady) return;
         floatReact(v.e, v.by);
       });
-      // Damos un instante para que entre el historial antes de empezar a mostrar
       setTimeout(function(){ _reactReady = true; }, 1200);
-      // Limpieza: no dejamos crecer la lista toda la noche
       setInterval(function(){
         try{
           fbDb.ref('velada/reactions').once('value', function(s){
@@ -3876,7 +3610,6 @@ window.qldPhotos = window.qldPhotos || {};
 
 </script>
 <script>
-// ─── SPLASH: GRILLA DE FICHAS DE FONDO (fondo lleno, vocabulario propio del juego) ──
 (function initSplashTileGrid(){
   const el = document.getElementById('sp-tilegrid');
   if(!el) return;
@@ -3887,7 +3620,6 @@ window.qldPhotos = window.qldPhotos || {};
     ['🎙️','ENTREVISTA'],['📖','ANÉCDOTA'],['🏆','CLÁSICO'],['❓','¿QUIÉN?'],
     ['💥','REMATE'],['📌','DIÁLOGO']
   ];
-  // [texto, borde, fondo] por variante de color — misma paleta del juego
   const VARIANTS = [
     ['rgba(192,96,232,.55)','rgba(192,96,232,.20)','rgba(192,96,232,.055)'],
     ['rgba(245,200,66,.55)','rgba(245,200,66,.20)','rgba(245,200,66,.055)'],
@@ -3918,7 +3650,6 @@ window.qldPhotos = window.qldPhotos || {};
   }
   el.appendChild(frag);
 })();
-// ─── SPLASH: DISPERSIÓN DE GLIFOS DE CITA (identidad propia, solo splash) ──
 (function initSplashScatter(){
   const el = document.getElementById('sp-scatter');
   if(!el) return;
@@ -3942,13 +3673,10 @@ window.qldPhotos = window.qldPhotos || {};
     el.appendChild(s);
   }
 })();
-// ─── FONDO: LLUVIA DE FRASES/CITAS ────────────────────────────────────
 (function initQldWordRain(){
   const container = document.getElementById('qld-word-rain');
   if(!container) return;
 
-  // Palabras/expresiones temáticas de "citas, frases y memes" — nunca frases
-  // reales ni citas textuales de nadie, solo vocabulario del universo del juego.
   const WORDS = [
     '¿QUIÉN LO DIJO?','CITA','FRASE','TEXTUAL','ICÓNICO','VIRAL','MEME',
     'ESCENA','REMATE','LEGENDARIO','CLÁSICO','¡EPA!','¡ZAS!','¡BOOM!',
@@ -3957,12 +3685,11 @@ window.qldPhotos = window.qldPhotos || {};
     '❝ ❞','"…"','🎤','💬'
   ];
 
-  // Paleta: tonos del juego (púrpura / dorado), con algo de blanco tenue
   const COLORS = [
-    'rgba(192,96,232,IDX)',   // purple — accent del juego
-    'rgba(245,200,66,IDX)',   // gold
-    'rgba(96,180,240,IDX)',   // blue
-    'rgba(240,239,232,IDX)',  // white-ish
+    'rgba(192,96,232,IDX)',
+    'rgba(245,200,66,IDX)',
+    'rgba(96,180,240,IDX)',
+    'rgba(240,239,232,IDX)',
   ];
 
   function randColor(opacity){
@@ -4034,16 +3761,10 @@ window.qldPhotos = window.qldPhotos || {};
   requestAnimationFrame(tick);
 })();
 
-// ── BARRA: SE APARTA SOLA CUANDO HAY UN OVERLAY ──────────────────────
-// La barra está en z-index 9990 y quedaba por encima de las pantallas de
-// ganador, los reveals y los emojis flotantes, cortando el momento.
-// En vez de retocar el z-index de cada overlay, la barra se esconde mientras
-// haya algo a pantalla completa visible y vuelve cuando se cierra.
 (function(){
   var body = document.body;
   if(!body) return;
 
-  // Un overlay = elemento fijo que cubre (casi) toda la pantalla y está visible
   function hayOverlay(){
     var els = document.querySelectorAll('div,section,canvas');
     for(var i=0;i<els.length;i++){
@@ -4052,14 +3773,13 @@ window.qldPhotos = window.qldPhotos || {};
          el.classList.contains('velada-bar-title') ||
          el.classList.contains('velada-bar-dot') ||
          el.classList.contains('vb-peek') ||
-         el.classList.contains('react-layer')) continue;   // capa transparente
+         el.classList.contains('react-layer')) continue;
       var cs = getComputedStyle(el);
       if(cs.position !== 'fixed') continue;
       if(cs.display === 'none' || cs.visibility === 'hidden') continue;
       if(parseFloat(cs.opacity) < 0.15) continue;
       var z = parseInt(cs.zIndex, 10);
-      if(isNaN(z) || z < 40) continue;            // fondos animados: no cuentan
-      // Una capa sin fondo propio (confetti, emojis) no tapa nada: no cuenta
+      if(isNaN(z) || z < 40) continue;
       var bg = cs.backgroundColor || '';
       var transparente = bg === 'transparent' || bg === 'rgba(0, 0, 0, 0)';
       if(transparente && !cs.backdropFilter && cs.backdropFilter !== undefined) {
@@ -4074,7 +3794,7 @@ window.qldPhotos = window.qldPhotos || {};
 
   var ultimo = null, _revT = null;
   function revisar(){
-    if(body.classList.contains('vb-clean')) return;   // el modo limpio manda
+    if(body.classList.contains('vb-clean')) return;
     var v = hayOverlay();
     if(v !== ultimo){
       ultimo = v;
@@ -4082,7 +3802,6 @@ window.qldPhotos = window.qldPhotos || {};
     }
   }
 
-  // Revisamos ante cualquier cambio del DOM y también por si algo cambia solo
   try{
     new MutationObserver(function(){ if(_revT) return; _revT = setTimeout(function(){ _revT = null; revisar(); }, 400); }).observe(document.documentElement, {
       attributes:true, childList:true, subtree:true,
@@ -4092,9 +3811,6 @@ window.qldPhotos = window.qldPhotos || {};
   setInterval(revisar, 1500);
   setTimeout(revisar, 300);
 
-  // ── MODO LIMPIO ──────────────────────────────────────────────────
-  // Para cuando se proyecta: un toque en la barra la esconde del todo.
-  // Queda una pestañita arriba al centro para traerla de vuelta.
   var peek = document.createElement('div');
   peek.className = 'vb-peek';
   peek.title = 'Mostrar la barra';
@@ -4112,7 +3828,6 @@ window.qldPhotos = window.qldPhotos || {};
     barra.style.cursor = 'pointer';
     barra.title = 'Tocá para ocultar la barra (modo proyección)';
     barra.addEventListener('click', function(e){
-      // Que no se dispare al tocar el botón de volver
       if(e.target.closest('.hub-link')) return;
       limpio(true);
     });
@@ -4120,9 +3835,6 @@ window.qldPhotos = window.qldPhotos || {};
   try{ if(localStorage.getItem('ndj_vb_clean') === '1') limpio(true); }catch(e){}
 })();
 
-// ── ESTADO DE CONEXIÓN CON TRES NIVELES ──────────────────────────────
-// Antes era verde o rojo: un parpadeo de red pintaba todo de rojo y asustaba.
-// Ahora hay un ámbar intermedio mientras intenta reconectar.
 window.veladaConn = function(estado){
   var d = document.getElementById('velada-conn-dot');
   if(!d) return;
@@ -4133,11 +3845,8 @@ window.veladaConn = function(estado){
 };
 
 
-// Arranque propio de las reacciones: initFirebase() suele correr antes de que
-// este bloque exista, así que su llamada quedaba en la nada y los emojis nunca
-// aparecían. Reintentamos hasta que la conexión y el modo estén listos.
 (function esperarReacciones(intentos){
-  if(intentos > 40) return;                        // ~20 s y abandonamos
+  if(intentos > 40) return;
   var hayDb   = (typeof fbDb !== 'undefined') && fbDb;
   var hayModo = (typeof MODE === 'undefined') || (MODE !== null);
   if(hayDb && hayModo){
@@ -4149,9 +3858,6 @@ window.veladaConn = function(estado){
 
 </script>
 <script>
-// ── Pantalla siempre encendida ─────────────────────────────────────────
-// Evita que el celular (o la notebook del TV) apague la pantalla mientras
-// la página está abierta. Si el navegador no lo soporta, no pasa nada.
 (function mantenerPantallaEncendida() {
   if (!('wakeLock' in navigator)) return;
   let lock = null;
@@ -4164,14 +3870,12 @@ window.veladaConn = function(estado){
   }
   pedir();
   document.addEventListener('visibilitychange', pedir);
-  // Algunos navegadores (Safari) solo lo dan después de un toque
   ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, pedir, { passive: true }));
 })();
 </script>
 <script src="conductor-auto.js?v=20261212b"></script>
 <script src="qld-timer.js?v=20261005d"></script>
 <script src="qld-auto.js?v=20261212b"></script><script>
-/* Sonidos unificados: delegan en velada-sfx.js (respetan el silencio propio de cada juego) */
 (function(){
 if(!window.VeladaSFX) return;
 var V=window.VeladaSFX;

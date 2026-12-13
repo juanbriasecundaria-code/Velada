@@ -1,4 +1,3 @@
-/* Digital stations publish live scores. Only the organizer freezes results. */
 (function(root){
   'use strict';
   function start(options){
@@ -34,8 +33,6 @@
         'Sin cruce pendiente. Podés usar los nombres y el marcador manualmente.';
       if(selected && options.legacyPath){
         const ref=db.ref(options.legacyPath);
-        // Assign only an empty station. A captured result never advances the game.
-        // The organizer explicitly activates the following round from the fixture.
         ref.transaction(cur=>{
           if(cur && cur.fixture)return;
           return BuzzerRounds.initial(selected.match);

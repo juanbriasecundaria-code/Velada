@@ -1,8 +1,3 @@
-/* 100 Argentinos Dicen · conductor automático.
-   Va DESPUÉS del script principal. Lleva toda la ronda solo: elige la pregunta al azar, abre el buzzer,
-   el equipo que responde escribe desde su celu, la app lo compara con el tablero (acierto → revela,
-   error/tiempo → strike), maneja duelo, juego y robo, termina la ronda y pasa a la próxima pregunta.
-   El conductor humano sigue funcionando igual. */
 (function () {
   'use strict';
   if (typeof ConductorAuto === 'undefined') return;
@@ -15,7 +10,6 @@
   function clearTimers() { timers.forEach(clearTimeout); timers = []; }
   function status(text, btn) { if (!on) { ConductorAuto.hud(null); return; } ConductorAuto.hud('🤖 ' + text, btn || null); }
 
-  // ¿Quién tiene que responder ahora?
   function turnTeam() {
     if (!round) return null;
     var p = round.phase;
@@ -31,7 +25,6 @@
   }
 
   function unrevealed() { var r = []; round.a.forEach(function (x, i) { if (!round.revealed[i]) r.push(i); }); return r; }
-  // Mejor coincidencia entre las respuestas del tablero
   function match(text, idxs) {
     var best = { i: -1, score: 0, ok: false, maybe: false };
     idxs.forEach(function (i) {
@@ -55,7 +48,6 @@
       judged.hit = m.i;
       tapSlot(m.i);
     } else if (already.ok && !m.maybe) {
-      // Repitió una respuesta que ya estaba en el tablero: no cuenta como strike, vuelve a intentar.
       showToast('Esa ya estaba · ' + nameOf(team) + ' sigue');
       status('↺ «' + a.text + '» ya estaba · repite ' + nameOf(team));
       seq++; sig = ''; handled = {};
@@ -66,11 +58,10 @@
     }
   }
 
-  // ── Debate: vale la respuesta, ¿a cuál del tablero? ────────────────────
   function openDebate() {
     if (!judged || !round) { showToast('Todavía no hay nada para debatir'); return; }
     var j = judged;
-    if (!j.strike) {   // se aceptó: el debate solo puede quitarla
+    if (!j.strike) {
       ConductorAuto.debate({
         who: nameOf(j.team) + ' respondió', given: j.text, expected: j.best >= 0 ? round.a[j.best].t : '', expectedLabel: 'La app la tomó como',
         onYes: function () {}, onNo: function () { if (round && round.phase !== 'over' && round.lastReveal === j.hit) { undoReveal(); showToast('Respuesta quitada'); } else showToast('Ya no se puede quitar'); }
@@ -92,7 +83,6 @@
       }
     });
   }
-  // Deshace el strike de esa respuesta si la ronda todavía está en el mismo punto.
   function undoStrikeFor(j) {
     if (!round || round.phase === 'over') return false;
     if (j.phaseAt === 'play' || j.phaseAt === 'steal') {
@@ -114,7 +104,6 @@
     return false;
   }
 
-  // ── Máquina: se mira el estado cada medio segundo ─────────────────────
   function openOverlays() {
     try {
       var mo = document.getElementById('member-overlay'); if (mo && mo.classList.contains('open')) confirmMemberPicker();
@@ -125,19 +114,18 @@
     if (!on || round) return;
     if (typeof winState !== 'undefined' && winState) return;
     var act = activeBank(); if (!act.length) { status('No hay preguntas activas en el banco'); return; }
-    try { pickRandomQuestion(); } catch (e) { status('Error al elegir pregunta: ' + e.message); return; }   // al azar entre las que no se usaron
+    try { pickRandomQuestion(); } catch (e) { status('Error al elegir pregunta: ' + e.message); return; }
     later(openOverlays, 400);
     status('Nueva pregunta…');
   }
   function tick() {
     if (!on || !ready()) return;
-    // Partido terminado
     if (typeof winState !== 'undefined' && winState) { status('🏆 ' + nameOf(winState.team) + ' ganó el partido'); return; }
     openOverlays();
     var now = Date.now();
     if (!round) {
       var qp = document.getElementById('qpick-overlay');
-      if (qp && qp.classList.contains('open')) { startNext(); return; }   // si se abrió el selector a mano, elige él
+      if (qp && qp.classList.contains('open')) { startNext(); return; }
       ph.roundQ = null;
       if (!ph.startAt) { ph.startAt = now + 3500; status('Próxima pregunta en unos segundos…'); }
       else if (now >= ph.startAt) { ph.startAt = 0; startNext(); }
@@ -172,7 +160,6 @@
     if (s !== sig) {
       sig = s; seq++; handled = {};
       publish(team);
-      // Si el equipo no contesta a tiempo en el duelo, cuenta como error (en el tablero ya lo hace el timer de 40 s)
       var mine = seq;
       if (team && (p === 'faceoff' || p === 'faceoff2')) later(function () { if (on && round && seq === mine && !handled['T' + mine]) { handled['T' + mine] = 1; judged = null; showToast('⏱ Sin respuesta'); doStrike(); } }, 25000);
       if (!team) status('🔔 Buzzer abierto · esperando quién toca primero');
@@ -180,7 +167,6 @@
     }
   }
 
-  // ── Encendido / apagado ────────────────────────────────────────────────
   function bind() {
     if (bound || !ready()) return;
     bound = true;

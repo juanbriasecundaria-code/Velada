@@ -1,4 +1,3 @@
-/* Round-specific name selection for the four fixture games. QLD keeps its own flow. */
 (function(){
   const oldSelect=selectGame, oldTeam=selectTeam, oldBack=goBack, oldBuzz=doBuzz;
   let ref=null, listener=null, connListener=null, match=null, player=null, connected=false, request=0,pendingBuzz=false;
@@ -11,7 +10,6 @@
     const first=(match.players||[]).find(p=>p.side===side);
     if(!connected || !first || !BuzzerRounds.allowed(match,first.name,side))return;
     const file={palabras:'palabras_a_tiempo.html',timesup:'times_up.html',erudito:'el_erudito.html',carrera:'carrera_de_mentes.html',rockola:'rockola.html'}[currentGame];
-    // Un botón por equipo: se manda el equipo y, para validar el cruce, el primer integrante.
     const query=new URLSearchParams({match:match.id,team:side});
     if(currentGame!=='carrera')query.set('player',first.name);
     location.href=file+'?'+query.toString();
@@ -44,7 +42,6 @@
     document.getElementById('connecting-dot').style.display='none';
     if(!match || !match.active || !connected) return;
     if(teamMode()){
-      // Un solo botón por equipo (ej. "Thiago / Totti"); soporta 2 a 4 equipos (cruces manuales).
       Object.keys(match.names||{a:1,b:1}).sort().forEach(side=>{
         const members=(match.players||[]).filter(p=>p.side===side);
         if(!members.length)return;
@@ -61,7 +58,6 @@
     let lastTeam=null;
     (match.players||[]).forEach(p=>{
       if(match.group && !match.individual && p.side!==lastTeam){
-        // Ronda grupal: los nombres se agrupan bajo el título de cada equipo.
         lastTeam=p.side;
         const head=document.createElement('div');
         head.style.cssText='grid-column:1/-1;margin-top:8px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left';
@@ -86,7 +82,6 @@
       location.href=file+'?'+query.toString();return;
     }
     if(match.group){
-      // Ronda grupal: bzTeam es el nombre del equipo; el buzzer arma una cola.
       bzTeam=p.side;
       document.getElementById('bz-game-tag').textContent=GAME_META[currentGame].name+' · Ronda '+match.round;
       document.getElementById('bz-team-name').textContent=p.name+' · '+p.teamLabel;
@@ -151,7 +146,6 @@
   doBuzz=function(){
     if(!managed())return oldBuzz();
     if(!connected || !ref || !player || !BuzzerRounds.allowed(match,player,bzTeam))return;
-    // Si ya pasó la hora del YA según el servidor, el toque vale aunque todavía no llegó "abierto" a este celu
     if(_bzPhase==='countdown' && _bzGoAt!=null && nowServer()>=_bzGoAt){_bzPhase='open';_openedAt=_bzGoAt;}
     if(_bzPhase==='waiting' || _bzPhase==='countdown'){showEarlyWarning();return;}
     if(_bzPhase!=='open'||pendingBuzz)return;
@@ -166,7 +160,6 @@
       if(committed){sfxTin();checkSpeedRecord(ms);if(navigator.vibrate)navigator.vibrate(60);}
     },false);
     };
-    // Camino justo: escritura propia y orden por reacción medida contra el YA del servidor (buzz-fair.js).
     if(_bzGoAt!=null){
       _bzSentKey=BuzzFair.key(who);
       BuzzFair.send(ref,{name:who,team:side,ms,goAt:_bzGoAt}).then(()=>{

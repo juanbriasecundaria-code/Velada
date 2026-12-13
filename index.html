@@ -7,7 +7,6 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>HUB — La Velada del Año</title>
-<!-- ── PWA / Agregar a pantalla de inicio ── -->
 <meta name="theme-color" content="#c8f060">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -42,11 +41,9 @@ function _onFbError(){window._fbScriptsDone=true;window._fbError='No se pudo car
 }
 html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;overscroll-behavior:none}
 
-/* ── SCREENS ── */
 .screen{display:none;min-height:100dvh;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1.5rem;gap:1.5rem;text-align:center;position:relative;z-index:1}
 .screen.active{display:flex}
 
-/* scrim oscuro que atenúa el fondo en game-select (no en splash) */
 #game-select-screen::before{
   content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
   background:
@@ -55,21 +52,15 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
     linear-gradient(to bottom,rgba(10,10,14,.7) 0%,transparent 22%,transparent 78%,rgba(10,10,14,.7) 100%);
 }
 #game-select-screen>*{position:relative;z-index:1}
-/* Deja lugar arriba para que el chip fijo "Participantes" no tape el
-   título del HUB en mobile: el padding-top del .screen genérico (2rem)
-   no alcanza a despejar la altura del chip fijo. */
 #game-select-screen{padding-top:calc(4.75rem + env(safe-area-inset-top))}
 
-/* ── BACK BUTTON ── */
 .back-btn{position:absolute;top:max(1rem,env(safe-area-inset-top));left:1rem;z-index:10;display:flex;align-items:center;gap:.4rem;padding:.5rem .85rem;border-radius:99px;border:1.5px solid var(--border2);background:var(--surface2);color:var(--muted);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:opacity .15s}
 .back-btn:active{opacity:.7}
 
-/* ── PARTICIPANTES corner link (esquina, dentro del HUB) ── */
 .participants-corner-link{position:fixed;top:max(1rem,env(safe-area-inset-top));right:max(1rem,env(safe-area-inset-right));z-index:10;display:flex;align-items:center;gap:.35rem;padding:.5rem .8rem;border-radius:99px;border:1.5px solid var(--border2);background:var(--surface2);color:var(--muted);font-family:inherit;font-size:12px;font-weight:700;text-decoration:none;transition:opacity .15s,color .15s,border-color .15s}
 .participants-corner-link:active{opacity:.7}
 .participants-corner-link:hover{color:var(--text);border-color:var(--border2)}
 
-/* ── GAME SELECT ── */
 .velada-label{font-size:11px;font-weight:700;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);opacity:.8}
 .velada-title{font-size:2.4rem;font-weight:900;letter-spacing:-.03em;line-height:1}
 .velada-sub{font-size:13px;color:var(--muted);font-weight:600}
@@ -131,7 +122,6 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 .submenu.sm-mini .submenu-head{color:var(--accent)}
 .submenu .game-arrow{margin-left:auto;font-size:18px;opacity:.55;line-height:1}
 
-/* ── TEAM SELECT ── */
 .game-header{display:flex;flex-direction:column;align-items:center;gap:.3rem}
 .game-icon{font-size:3rem;line-height:1}
 .game-name{font-size:1.4rem;font-weight:900;letter-spacing:-.02em}
@@ -149,7 +139,6 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 #team-list-individual.show{display:grid}
 @media (max-width:360px){#team-list-individual{grid-template-columns:1fr}}
 
-/* ── BUZZ SCREEN ── */
 #buzz-screen{position:relative}
 .au-debate{position:fixed;right:14px;top:14px;z-index:9100;border:1.5px solid var(--gold,#f5c842);background:rgba(20,16,4,.94);color:var(--gold,#f5c842);border-radius:99px;padding:.7rem 1.1rem;font:800 14px system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 .au-sheet{position:fixed;left:0;right:0;bottom:0;z-index:600;padding:1rem 1rem calc(1rem + env(safe-area-inset-bottom));background:rgba(15,15,19,.97);border-top:2px solid var(--accent,#c8f060);border-radius:22px 22px 0 0;box-shadow:0 -14px 44px rgba(0,0,0,.6);text-align:center}
@@ -181,7 +170,6 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 .bz-buzz-icon{font-size:56px;line-height:1;pointer-events:none}
 .bz-buzz-text{font-size:24px;font-weight:900;letter-spacing:-.02em;pointer-events:none}
 
-/* ── RESULT OVERLAY ── */
 .bz-result{position:absolute;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;gap:.7rem;padding:2rem 1.5rem;text-align:center;
   background:radial-gradient(120% 80% at 50% 35%,rgba(0,0,0,.3),transparent 70%),rgba(10,10,14,.74);
   -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
@@ -197,16 +185,13 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 .bz-result.lost .bz-result-title{color:var(--text)}
 .bz-result.lost .bz-result-icon{opacity:.7}
 
-/* ── CONNECTING ── */
 .connecting-dot{width:10px;height:10px;border-radius:50%;background:var(--gold);animation:connPulse 1s ease-in-out infinite}
 @keyframes connPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.8)}}
 .connecting-text{font-size:14px;color:var(--muted);font-weight:600}
 
-/* ── ERROR ── */
 .error-box{background:var(--red-dim);border:1.5px solid var(--red);border-radius:var(--radius);padding:1rem 1.25rem;max-width:300px;font-size:13px;color:var(--red);font-weight:700;display:none}
 .error-box.show{display:block}
 
-/* ── SPLASH ── */
 .splash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
   background:var(--bg);
   overflow:hidden;cursor:pointer;
@@ -214,7 +199,6 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
   -webkit-tap-highlight-color:transparent}
 .splash.out{opacity:0;transform:scale(1.08);filter:blur(6px);pointer-events:none}
 
-/* carrusel de fondo */
 .splash-carousel-bg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
 .splash-carousel-bg::after{
   content:'';position:absolute;inset:0;z-index:2;
@@ -228,7 +212,6 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
   opacity:0;transition:opacity .5s;border:1.5px solid}
 .bz-card.loaded{opacity:.55}
 
-/* overlay de bloom encima del carrusel */
 .splash-bloom{position:absolute;border-radius:50%;filter:blur(70px);opacity:0;z-index:1;
   animation:bz-bloomIn 1.2s ease forwards,bz-bloomBreathe 6s ease-in-out 1.2s infinite}
 .bloom-a{width:60vw;height:60vw;left:-10vw;top:-15vw;
@@ -290,7 +273,6 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
   .splash-eyebrow,.splash-icon-big,.splash-title-bz,.splash-sub-bz,
   .splash-games-row span,.splash-start-bz{opacity:1!important;transform:none!important}}
 
-/* ── PASSWORD MODAL ── */
 .pw-overlay{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:1.5rem;background:rgba(10,10,14,.85);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .pw-overlay.show{display:flex;animation:resultIn .3s cubic-bezier(.22,1,.36,1)}
 .pw-modal{background:var(--surface);border:1.5px solid var(--border2);border-radius:18px;padding:2rem 1.75rem;width:100%;max-width:300px;display:flex;flex-direction:column;align-items:center;gap:1.1rem;text-align:center}
@@ -307,7 +289,6 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 .pw-cancel{background:none;border:none;color:var(--muted);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;padding:.3rem .6rem;border-radius:99px;transition:color .15s}
 .pw-cancel:hover{color:var(--text)}
 
-/* ── Aviso de toque anticipado ── */
 .bz-early{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);
   z-index:9000;text-align:center;pointer-events:none;
   background:rgba(14,14,20,.97);border:2px solid var(--danger);border-radius:20px;
@@ -331,7 +312,6 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
   .bze-emoji,.bz-buzz-btn.shake{animation:none}
 }
 
-/* ── COUNTDOWN 3,2,1 antes de abrir el buzzer ── */
 .bz-countdown{position:absolute;inset:0;z-index:6;display:none;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;text-align:center;
   background:radial-gradient(120% 80% at 50% 35%,rgba(200,240,96,.10),transparent 70%),rgba(10,10,14,.82);
   -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
@@ -345,7 +325,6 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
   .bzc-num.tick{animation:none}
 }
 
-/* ── Veredicto tras responder ── */
 .bz-verdict{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.8);
   z-index:9200;text-align:center;pointer-events:none;opacity:0;
   padding:1.6rem 2rem;border-radius:22px;border:2px solid;
@@ -361,9 +340,6 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 .bz-verdict.no .bv-t{color:var(--danger)}
 .bv-pts{font-size:13px;color:var(--muted);margin-top:.25rem;font-weight:700}
 
-/* ── Barra de reacciones ── */
-/* Va por encima del overlay de resultado (z-index 5): justo cuando te ganan
-   de mano es cuando más ganas hay de reaccionar, y antes quedaba tapada. */
 .bz-reacts{position:relative;z-index:6;display:flex;gap:.4rem;justify-content:center;
   flex-wrap:wrap;margin-top:1.1rem;padding:0 .4rem}
 .bz-react{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--border2);
@@ -374,8 +350,6 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 .bz-react.pop{animation:bzReactPop .45s cubic-bezier(.2,1.5,.4,1)}
 @keyframes bzReactPop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
 
-/* Cuando se resuelve el buzz, los emojis pasan al frente y se agrandan:
-   es el instante de festejar o quejarse. */
 .bz-result.show ~ .bz-reacts{
   padding:.55rem .5rem;border-radius:99px;
   background:rgba(20,20,28,.72);border:1px solid rgba(255,255,255,.10);
@@ -387,7 +361,6 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 @media (prefers-reduced-motion:reduce){
   .bz-result.show ~ .bz-reacts{animation:none}}
 
-/* ── Récord de velocidad ── */
 .bz-record{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.8);
   z-index:9300;text-align:center;pointer-events:none;opacity:0;
   padding:1.5rem 2rem;border-radius:22px;border:2px solid var(--gold);
@@ -402,18 +375,12 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
   font-variant-numeric:tabular-nums}
 .br-old{font-size:12px;color:var(--muted);margin-top:.25rem}
 
-/* ── ENTRADA UNIFICADA ────────────────────────────────────────────────
-   Misma aparición en los seis juegos y en el HUB: al pasar de una pantalla
-   a otra se siente una sola app y no seis páginas sueltas.
-   Solo animamos la opacidad — un transform o un filter en <body> rompería
-   los elementos con position:fixed (overlays, barras, confetti). */
 @keyframes appEnter { from { opacity: 0 } to { opacity: 1 } }
 body { animation: appEnter .32s ease-out both; }
 @media (prefers-reduced-motion: reduce) { body { animation: none } }
 .skip-splash #splash{display:none!important}
 
 
-/* ===== v2: HUB en grilla de tarjetas ===== */
 #game-select-screen{max-width:none!important;width:100%;align-items:center}
 .submenu{max-width:920px!important;display:grid!important;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.9rem!important}
 .submenu-head{grid-column:1/-1}
@@ -428,7 +395,6 @@ body { animation: appEnter .32s ease-out both; }
 .submenu .game-btn:after{content:'';position:absolute;inset:auto -20% -40% auto;width:60%;height:60%;border-radius:50%;background:currentColor;opacity:.08;pointer-events:none}
 @media(max-width:560px){.submenu{grid-template-columns:1fr 1fr;gap:.6rem!important}.submenu .game-btn{min-height:128px}.submenu .game-btn-icon{font-size:40px!important}.submenu .game-btn-name{font-size:14px!important}.submenu .game-btn-sub{font-size:10.5px!important}}
 
-/* ===== v3: buzzer arcade ===== */
 body:has(#buzz-screen.active) #main-carousel-bg{opacity:0!important;transition:opacity .3s}
 #buzz-screen{background:radial-gradient(90% 55% at 50% 48%,var(--bz-glow,rgba(96,180,240,.20)),transparent 70%),radial-gradient(120% 60% at 50% 100%,rgba(255,255,255,.04),transparent 60%)}
 #buzz-screen:has(.team-b){--bz-glow:rgba(245,200,66,.20)}
@@ -440,7 +406,6 @@ body:has(#buzz-screen.active) #main-carousel-bg{opacity:0!important;transition:o
 .bz-status.open{background:rgba(76,219,122,.14);border-color:rgba(76,219,122,.5);color:var(--green)!important;animation:bzPill 1s ease-in-out infinite}
 .bz-status.won{background:rgba(76,219,122,.18);border-color:var(--green)}
 @keyframes bzPill{50%{box-shadow:0 0 0 6px rgba(76,219,122,.12)}}
-/* botón: domo 3D sobre base */
 .bz-buzz-btn{--c:96,180,240;--cs:var(--blue);position:relative;width:min(300px,72vw)!important;height:min(300px,72vw)!important;border:0!important;margin:1rem 0 1.6rem!important;
   background:radial-gradient(circle at 36% 28%,rgba(255,255,255,.55) 0,rgba(255,255,255,0) 22%),radial-gradient(circle at 50% 40%,rgba(var(--c),1) 0,rgba(var(--c),.78) 62%,rgba(var(--c),.55) 100%)!important;
   color:#0c0c12!important;box-shadow:0 14px 0 rgba(var(--c),.38),0 14px 0 6px #15151d,0 30px 50px -10px rgba(var(--c),.55),inset 0 -14px 24px rgba(0,0,0,.28),inset 0 8px 14px rgba(255,255,255,.35)!important;
@@ -455,7 +420,6 @@ body:has(#buzz-screen.active) #main-carousel-bg{opacity:0!important;transition:o
 .bz-buzz-btn.locked{opacity:.4!important;filter:saturate(.35)}
 .bz-buzz-icon{font-size:64px!important;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25))}
 .bz-buzz-text{font-size:30px!important;letter-spacing:.04em!important;text-shadow:0 2px 0 rgba(255,255,255,.35)}
-/* reacciones: barra de vidrio abajo */
 .bz-reacts{padding:.45rem .7rem;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid var(--border2);backdrop-filter:blur(8px);margin-bottom:max(.8rem,env(safe-area-inset-bottom))}
 .bz-react{width:44px!important;height:44px!important;background:rgba(255,255,255,.07)!important}
 @media (max-height:640px){.bz-buzz-btn{width:min(220px,58vw)!important;height:min(220px,58vw)!important;margin:.6rem 0 1rem!important}.bz-game-tag{margin-top:3.2rem}}
@@ -468,7 +432,6 @@ body:has(#buzz-screen.active) #main-carousel-bg{opacity:0!important;transition:o
 <body>
 <script>if(new URLSearchParams(location.search).get('hub')) document.documentElement.classList.add('skip-splash');</script>
 
-<!-- ── SPLASH ── -->
 <div id="splash" class="splash" onclick="dismissSplash()" role="button" tabindex="0" aria-label="Entrar al HUB">
   <div class="splash-carousel-bg" id="splash-carousel-bg"></div>
   <div class="splash-bloom bloom-a"></div>
@@ -485,17 +448,14 @@ body:has(#buzz-screen.active) #main-carousel-bg{opacity:0!important;transition:o
   </div>
 </div>
 
-<!-- fondo animado persistente -->
 <div class="splash-carousel-bg" id="main-carousel-bg" style="position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none"></div>
 
-<!-- ① SELECCIÓN DE JUEGO -->
 <div class="screen active" id="game-select-screen" style="position:relative;z-index:1">
   <a class="participants-corner-link" href="participante.html" style="position:fixed" title="Ver mis stats y ranking">👥 <span>Participantes</span></a>
   <div class="velada-label">🎮 La Velada del Año</div>
   <div class="velada-title">🕹️ HUB</div>
   <div class="velada-sub">Elegí el juego en el que estás participando</div>
 
-  <!-- Submenú BUZZER -->
   <div class="submenu sm-buzzer">
     <div class="submenu-head"><span class="sm-ic">🔔</span><span class="sm-tx">Buzzer</span><span class="sm-line"></span></div>
     <button class="game-btn game-movies" onclick="selectGame('movies')">
@@ -521,7 +481,6 @@ body:has(#buzz-screen.active) #main-carousel-bg{opacity:0!important;transition:o
     </button>
   </div>
 
-  <!-- Submenú MINIJUEGOS -->
   <div class="submenu sm-mini">
     <div class="submenu-head"><span class="sm-ic">🎲</span><span class="sm-tx">Complementos</span><span class="sm-line"></span></div>
     <button class="game-btn game-tiempo" onclick="selectGame('palabras')">
@@ -548,10 +507,6 @@ body:has(#buzz-screen.active) #main-carousel-bg{opacity:0!important;transition:o
       </div>
       <span class="game-arrow">›</span>
     </button>
-    <!-- El Impostor vive dentro de velada.html, que está protegida por
-         contraseña: pasamos por el mismo modal y después saltamos a su pestaña. -->
-    <!-- Entra directo: el Impostor se juega en grupo y no expone puntajes ni
-         configuración. Las demás pestañas quedan bloqueadas por contraseña. -->
     <a class="game-btn game-impostor" href="velada.html?solo=1#impostor">
       <span class="game-btn-icon">🕵️</span>
       <div class="game-btn-info">
@@ -633,8 +588,6 @@ body:has(#buzz-screen.active) #main-carousel-bg{opacity:0!important;transition:o
   <button onclick="location.reload(true)" style="background:none;border:none;color:var(--muted);font-family:inherit;font-size:11px;font-weight:600;cursor:pointer;padding:.4rem .8rem;border-radius:99px;transition:color .15s" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--muted)'">↺ Actualizar versión</button>
 </div>
 
-<!-- ② SELECCIÓN DE EQUIPO -->
-<!-- Rockola: primero se elige el rol -->
 <div class="screen" id="rockola-role-screen" style="position:relative">
   <button class="back-btn" onclick="show('game-select-screen')">← Volver</button>
   <div class="game-header">
@@ -754,7 +707,6 @@ body:has(#buzz-screen.active) #main-carousel-bg{opacity:0!important;transition:o
   <div class="connecting-text" id="connecting-text" style="display:none">Conectando…</div>
 </div>
 
-<!-- EDITOR DE NOMBRES (buzzer) -->
 <div class="bzn-overlay" id="bzn-overlay">
   <div class="bzn-box">
     <div class="bzn-title">✏️ Nombres de los equipos</div>
@@ -774,7 +726,6 @@ body:has(#buzz-screen.active) #main-carousel-bg{opacity:0!important;transition:o
   </div>
 </div>
 
-<!-- ③ PANTALLA DE BUZZER -->
 <div class="screen" id="buzz-screen" style="position:relative">
   <button class="back-btn" onclick="goBack('team')">← Cambiar participante</button>
   <div class="bz-game-tag" id="bz-game-tag">Guess Movies &amp; Songs</div>
@@ -793,7 +744,6 @@ body:has(#buzz-screen.active) #main-carousel-bg{opacity:0!important;transition:o
     <div class="bzc-num" id="bz-countdown-num">3</div>
     <div class="bzc-label">Preparate…</div>
   </div>
-  <!-- Conductor automático: caja de respuesta del que tiene el turno -->
   <button class="au-debate" id="au-debate" style="display:none" onclick="autoDebate()">⚖️ Debatir</button>
   <div class="au-sheet" id="au-sheet" style="display:none">
     <div class="au-k">🎤 Tu turno</div>
@@ -805,7 +755,6 @@ body:has(#buzz-screen.active) #main-carousel-bg{opacity:0!important;transition:o
     </form>
     <div class="au-done" id="au-done" style="display:none">✓ Respuesta enviada · esperando que se corrija…</div>
   </div>
-  <!-- Reacciones: aparecen flotando en la pantalla grande -->
   <div class="bz-reacts" id="bz-reacts">
     <button class="bz-react" onclick="sendReact('👏')" aria-label="Aplaudir">👏</button>
     <button class="bz-react" onclick="sendReact('😂')" aria-label="Risa">😂</button>
@@ -816,7 +765,6 @@ body:has(#buzz-screen.active) #main-carousel-bg{opacity:0!important;transition:o
   </div>
 </div>
 
-<!-- ── MODAL DE CONTRASEÑA ── -->
 <div class="pw-overlay" id="pw-overlay" onclick="if(event.target===this)closePwModal()">
   <div class="pw-modal">
     <div class="pw-modal-icon">🔒</div>
@@ -830,7 +778,6 @@ body:has(#buzz-screen.active) #main-carousel-bg{opacity:0!important;transition:o
 </div>
 
 <script>
-// ── FIREBASE CONFIG ──────────────────────────────────────────────
 const FB_CFG = {
   apiKey:"AIzaSyB37WkRQqBWVYkZ84AE2u17pAOs_9ZCgCg",
   authDomain:"guessmovie-905e2.firebaseapp.com",
@@ -841,7 +788,6 @@ const FB_CFG = {
   appId:"1:313601369235:web:f8b28a2ec187a934fa1966"
 };
 
-// Ruta en Firebase según el juego
 const GAME_PATHS = {
   palabras:   'velada/palabras',
   timesup:    'velada/timesup',
@@ -872,15 +818,13 @@ const GAME_META = {
   quien:      { icon:'🗣️', name:'¿Quién lo dijo?', individual:true }
 };
 
-// ── STATE ────────────────────────────────────────────────────────
 let fbDb = null, fbRef = null, fbInited = false;
-let currentGame = null;   // 'movies' | 'argentinos'
-let bzTeam = null;        // 'a' | 'b'
-let bzMyName = null;      // con qué nombre buzzeó este celular
+let currentGame = null;
+let bzTeam = null;
+let bzMyName = null;
 let bzListener = null;
 let namesListener = null;
-let selectGameWatchdog = null; // red de seguridad TOTAL: cubre incluso si el SDK de Firebase nunca termina de cargar
-// Aplica los nombres recibidos de Firebase a la UI de selección
+let selectGameWatchdog = null;
 function applyTeamNames(d){
   d = d || {};
   if(d.names){
@@ -888,7 +832,6 @@ function applyTeamNames(d){
     if(d.names.b){ nameB=d.names.b; const e=document.getElementById('ts-nb'); if(e) e.textContent=nameB; }
   }
 }
-// Activa el listener en vivo de nombres (se actualiza al instante en todos)
 function startNamesListener(){
   if(!fbRef) return;
   if(namesListener){ fbRef.off('value', namesListener); namesListener=null; }
@@ -901,21 +844,17 @@ function startNamesListener(){
     const txt=document.getElementById('connecting-text'); if(txt){ txt.style.display=''; txt.textContent='⚠️ Sin conexión — podés seguir igual'; }
   });
 }
-// Apaga el listener de nombres (al salir de la pantalla de selección)
 function stopNamesListener(){
   if(namesListener && fbRef){ fbRef.off('value', namesListener); namesListener=null; }
 }
 let nameA = 'Equipo 1', nameB = 'Equipo 2';
 
-// ── HELPERS ─────────────────────────────────────────────────────
 function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); document.getElementById(id).classList.add('active'); }
 function showError(msg){ const b=document.getElementById('error-box'); b.textContent=msg; b.classList.add('show'); }
 function hideError(){ document.getElementById('error-box').classList.remove('show'); }
-// Si Firebase falló antes de que showError existiera, mostrarlo ahora
 if(window._fbError) showError(window._fbError);
 
-// ── FIREBASE ─────────────────────────────────────────────────────
-let _fbServerOffsetMs = 0; // diferencia entre el reloj de este dispositivo y el del servidor
+let _fbServerOffsetMs = 0;
 function nowServer(){ return Date.now() + (_fbServerOffsetMs||0); }
 function initFirebase(cb){
   if(fbInited){ cb(); return; }
@@ -925,53 +864,37 @@ function initFirebase(cb){
     if(!firebase.apps.some(a => a.name === '[DEFAULT]')) firebase.initializeApp(FB_CFG);
     fbDb = firebase.database();
     fbInited = true;
-    // Todos los dispositivos calculan el countdown contra el reloj del
-    // servidor (no entre ellos), así el 3-2-1 queda sincronizado aunque
-    // los relojes de los celus no lo estén.
     try{
       fbDb.ref('.info/connected').on('value',s=>{window._remoteBuzzConnected=!!s.val();});
       fbDb.ref('.info/serverTimeOffset').on('value', snap=>{
         _fbServerOffsetMs = snap.val() || 0;
       });
     }catch(e){}
-    watchSpeedRecord();   // récord de reflejos, compartido por todo el grupo
+    watchSpeedRecord();
     cb();
   } catch(e){ showError('Error al conectar: '+e.message); }
 }
 
-// ── NAVIGATION ───────────────────────────────────────────────────
 function selectGame(gameId){
   hideError();
   currentGame = gameId;
   const meta = GAME_META[gameId];
 
-  // Actualizar UI de selección de equipo
   document.getElementById('ts-icon').textContent = meta.icon;
   document.getElementById('ts-name').textContent = meta.name;
   const isIndividual = !!meta.individual;
   document.getElementById('ts-section-label').textContent = isIndividual ? '¿Quién sos?' : '¿Cuál es tu equipo?';
   document.getElementById('team-list-standard').style.display   = isIndividual ? 'none' : '';
   document.getElementById('team-list-individual').classList.toggle('show', isIndividual);
-  // El div tiene un display:none puesto directo en el HTML (para que no
-  // parpadee en modo equipo). Un style inline le gana en prioridad a
-  // cualquier regla CSS por clase, así que la clase "show" sola nunca
-  // alcanzaba para mostrarlo — había que pisar el inline a mano.
   document.getElementById('team-list-individual').style.display = isIndividual ? 'grid' : 'none';
   document.getElementById('edit-names-btn').style.display       = isIndividual ? 'none' : '';
 
-  // Mostrar "conectando" mientras Firebase inicia
   document.getElementById('connecting-dot').style.display = '';
   document.getElementById('connecting-text').style.display = '';
   document.getElementById('connecting-text').textContent = 'Conectando a Firebase…';
 
   show('team-select-screen');
 
-  // Red de seguridad TOTAL: si por lo que sea el SDK de Firebase nunca
-  // termina de cargar (bloqueado por la red del lugar, un adblocker, etc.)
-  // el callback de initFirebase jamás se ejecuta, y con eso ni siquiera se
-  // llega a armar el timeout interno de startIndividualPlayerListener. Este
-  // watchdog no depende de que Firebase responda nada — solo mira si la
-  // pantalla se quedó en "Conectando…" y, si es así, fuerza el modo offline.
   if(selectGameWatchdog) clearTimeout(selectGameWatchdog);
   selectGameWatchdog = setTimeout(() => {
     const txt = document.getElementById('connecting-text');
@@ -984,7 +907,6 @@ function selectGame(gameId){
   }, 5000);
 
   initFirebase(()=>{
-    // Conectar al nodo del juego y escuchar los nombres en vivo
     if(bzListener){ fbRef && fbRef.off('value', bzListener); bzListener=null; }
     if(fbRef) BuzzFair.unwatch(fbRef);
     stopNamesListener();
@@ -997,17 +919,12 @@ function selectGame(gameId){
   });
 }
 
-// Lista de jugadores para el modo individual — se lee del roster de equipos publicado por velada.html.
 let indivListener = null;
 let indivFallbackTimer = null;
 function stopIndivListener(){
   if(indivFallbackTimer){ clearTimeout(indivFallbackTimer); indivFallbackTimer=null; }
   if(indivListener && fbDb){ try{ fbDb.ref('velada/qld/teams').off('value', indivListener); }catch(e){} indivListener=null; }
 }
-// Fotos de los participantes: llegan por Firestore (ver <script type="module">
-// más abajo, mismo documento 'ndj/photos' que escribe velada.html), no por
-// esta conexión RTDB. window.qldPhotos se actualiza solo y llama a
-// window.onQldPhotosUpdate() cuando cambia.
 let lastIndivList = [];
 window.onQldPhotosUpdate = function(){ if(lastIndivList.length) renderIndividualPlayers(lastIndivList); };
 function startIndividualPlayerListener(){
@@ -1021,9 +938,6 @@ function startIndividualPlayerListener(){
     document.getElementById('connecting-dot').style.display = 'none';
     document.getElementById('connecting-text').style.display = 'none';
   };
-  // Red de seguridad: si Firebase no contesta (ni éxito ni error) en unos
-  // segundos — por ejemplo, conexión lenta o colgada — no dejamos al
-  // participante mirando "Conectando…" para siempre.
   indivFallbackTimer = setTimeout(() => {
     if(resolved) return;
     console.warn('[QLD] Timeout esperando el roster de equipos — uso lista por defecto.');
@@ -1031,38 +945,24 @@ function startIndividualPlayerListener(){
   }, 4000);
   indivListener = ref.on('value', snap => {
     const d = snap.val() || {};
-    // Si velada ya publicó (hay `updated`), su lista manda aunque esté vacía
-    // (Firebase no guarda arrays vacíos). Los nombres de ejemplo solo se usan
-    // si velada nunca publicó nada.
     const publishedByVelada = !!d.updated;
     let list = [];
-    // El roster completo manda: incluye a los que todavía no están en un equipo.
-    // Antes se armaba juntando integrantes y esos jugadores quedaban afuera.
     if(Array.isArray(d.players) && d.players.length){
       list = d.players.slice();
     } else {
       const teams = Array.isArray(d.teams) ? d.teams : [];
       teams.forEach(t => { if(Array.isArray(t.members)) list = list.concat(t.members); });
     }
-    // Sin duplicados, por si alguien figura en dos lados
     list = list.filter((n, i) => n && list.indexOf(n) === i);
-    // Si todavía no se publicó el roster (velada.html no se abrió en esta sesión), usamos un default
     if(!list.length && !publishedByVelada) list = DEFAULT_QLD_PLAYERS;
-    // Se guarda el último roster real (o se borra si velada quedó vacía) para usarlo sin conexión.
     try{ if(publishedByVelada){ if(list.length) localStorage.setItem('qld_last_roster', JSON.stringify(list)); else localStorage.removeItem('qld_last_roster'); } }catch(e){}
     finish(list);
   }, err => {
-    // Permiso denegado, reglas de Firebase, etc.: antes esto se perdía en
-    // silencio y la pantalla se quedaba en "Conectando…" para siempre.
     console.warn('[QLD] No se pudo leer el roster de equipos:', err);
     finish(offlineQldRoster());
   });
 }
-// Genérico a propósito (ver DEFAULT_TEAMS en quien_lo_dijo.html): antes eran
-// nombres reales de invitados de una edición anterior, visibles un instante
-// mientras llega el roster real de Firebase.
 const DEFAULT_QLD_PLAYERS = ['Jugador 1','Jugador 2','Jugador 3','Jugador 4','Jugador 5','Jugador 6','Jugador 7','Jugador 8','Jugador 9','Jugador 10'];
-// Sin conexión: primero el último roster real que mandó velada; los nombres de ejemplo son el último recurso.
 function offlineQldRoster(){
   try{ const c = JSON.parse(localStorage.getItem('qld_last_roster') || 'null'); if(Array.isArray(c) && c.length) return c; }catch(e){}
   return DEFAULT_QLD_PLAYERS;
@@ -1077,8 +977,6 @@ function renderIndividualPlayers(list){
   }
   wrap.innerHTML = list.map(p => `<button class="team-btn team-indiv" onclick="selectTeam('${p.replace(/'/g,"\\'")}')">${indivAvatarHtml(p)}<span class="indiv-name">${p}</span></button>`).join('');
 }
-// Avatar circular con la foto del participante (cargada desde
-// velada.html); si todavía no tiene foto, cae a un círculo con su inicial.
 function indivAvatarHtml(name){
   const photo = (window.qldPhotos || {})[name];
   if(photo) return `<img class="indiv-avatar-img" src="${photo}" alt="">`;
@@ -1086,7 +984,6 @@ function indivAvatarHtml(name){
   return `<div class="indiv-avatar-fallback">${initial}</div>`;
 }
 
-// ── EDITOR DE NOMBRES (buzzer) ──────────────────────────────────
 function openBzNames(){
   if(!currentGame){ return; }
   document.getElementById('bzn-input-a').value = (nameA && nameA!=='Equipo 1') ? nameA : '';
@@ -1102,10 +999,8 @@ function saveBzNames(){
   const vb = (document.getElementById('bzn-input-b').value||'').trim();
   nameA = va || 'Equipo 1';
   nameB = vb || 'Equipo 2';
-  // Actualizar UI local
   document.getElementById('ts-na').textContent = nameA;
   document.getElementById('ts-nb').textContent = nameB;
-  // Guardar en Firebase para que lo vean todos
   if(fbRef){
     try { fbRef.child('names').update({ a: nameA, b: nameB }); } catch(e){ console.warn('No se pudo guardar nombres', e); }
   }
@@ -1119,14 +1014,13 @@ function selectTeam(team){
   const isIndividual = !!meta.individual;
   let tName, teamColor;
   if(isIndividual){
-    tName = team; // el team ES el nombre del jugador
+    tName = team;
     teamColor = '🎤';
   } else {
     tName = team==='a' ? nameA : nameB;
     teamColor = team==='a' ? '🔵' : '🟡';
   }
 
-  // Actualizar pantalla de buzzer
   document.getElementById('bz-game-tag').textContent = meta.name;
   document.getElementById('bz-team-name').textContent = teamColor + ' ' + tName;
 
@@ -1144,7 +1038,6 @@ function selectTeam(team){
 }
 
 function goBack(to){
-  // Detener listener activo
   if(bzListener && fbRef){ fbRef.off('value', bzListener); bzListener=null; }
   if(fbRef) BuzzFair.unwatch(fbRef);
   hideBzCountdown();
@@ -1156,19 +1049,16 @@ function goBack(to){
     show('game-select-screen');
   } else if(to==='team'){
     bzTeam=null;
-    // Restaurar nombres en selección de equipo
     document.getElementById('ts-na').textContent = nameA;
     document.getElementById('ts-nb').textContent = nameB;
     show('team-select-screen');
-    // Re-arrancar listener según el tipo de juego
     const meta = GAME_META[currentGame] || {};
     if(meta.individual) startIndividualPlayerListener();
     else startNamesListener();
   }
 }
 
-// ── RESULT OVERLAY ───────────────────────────────────────────────
-let _resultShownFor = null; // recuerda para qué winner ya animamos
+let _resultShownFor = null;
 function showResult(won, winnerName){
   const ov = document.getElementById('bz-result');
   document.getElementById('bz-result-icon').textContent  = won ? '🏆' : '⏱️';
@@ -1177,28 +1067,20 @@ function showResult(won, winnerName){
     ? 'El conductor te va a dar la palabra'
     : (winnerName || 'El otro equipo') + ' fue más rápido';
   ov.classList.remove('won','lost','show');
-  void ov.offsetWidth;                 // reinicia la animación cada vez
+  void ov.offsetWidth;
   ov.classList.add(won ? 'won' : 'lost', 'show');
 }
 function hideResult(){
   document.getElementById('bz-result').classList.remove('show');
 }
 
-// ── COUNTDOWN 3,2,1 ──────────────────────────────────────────────
-// El conductor, al habilitar el buzzer, primero escribe state:'countdown'
-// con countdownStart (timestamp resuelto por el SERVIDOR de Firebase, no
-// por el reloj del celu del conductor) y countdownMs, y recién countdownMs
-// después escribe state:'open'. Acá animamos el 3-2-1 usando nowServer()
-// (Date.now() corregido con el offset del servidor) para que todos los
-// celus muestren los números sincronizados entre sí, sin depender de que
-// los relojes de los dispositivos coincidan.
-let _bzCountdownActiveKey = null; // countdownStart que ya estamos animando (también sirve de id)
-let _bzCountdownTimer = null;      // timer local (setTimeout/interval) del tick en curso
+let _bzCountdownActiveKey = null;
+let _bzCountdownTimer = null;
 
 function showBzCountdown(startTs, durationMs){
   const key = startTs || 'countdown';
   durationMs = durationMs || 3000;
-  if(_bzCountdownActiveKey === key) return; // ya lo estamos mostrando
+  if(_bzCountdownActiveKey === key) return;
   clearBzCountdownTicks();
   _bzCountdownActiveKey = key;
 
@@ -1213,29 +1095,17 @@ function showBzCountdown(startTs, durationMs){
     if(navigator.vibrate) navigator.vibrate(25);
   };
 
-  // "Cuánto ya pasó" del countdown, medido contra el reloj del servidor
-  // (mismo para todos los dispositivos) — no contra el reloj de otro celu.
-  // Esto se calcula UNA SOLA VEZ acá, para saber en qué número "debería"
-  // estar el countdown ahora mismo (por ejemplo, si el mensaje de Firebase
-  // llegó tarde por mala señal y ya pasaron 1.4s de un countdown de 3s,
-  // arrancamos directo mostrando el "2"). A partir de este punto NO se
-  // vuelve a mirar el reloj del servidor: se cuenta hacia atrás con un
-  // timer local de 1s, así nunca se amontonan varios números en el mismo
-  // instante, sin importar cuánta demora de red haya habido.
   const elapsed = typeof startTs === 'number' ? Math.max(0, nowServer() - startTs) : 0;
   let secsLeft = totalSecs - Math.floor(elapsed / 1000);
-  if(secsLeft < 1) secsLeft = 1; // si ya se pasó de largo, mostramos igual el último número
+  if(secsLeft < 1) secsLeft = 1;
 
   renderTick(secsLeft);
 
-  // Sincronizamos el próximo tick con el instante exacto en que "debería"
-  // bajar al próximo número (en vez de esperar 1000ms fijos desde ahora),
-  // para no cortar un segundo de más o de menos.
   const msIntoCurrentSec = elapsed % 1000;
   const firstTickDelay = elapsed > 0 ? (1000 - msIntoCurrentSec) : 1000;
 
   const tick = ()=>{
-    if(_bzCountdownActiveKey !== key) return; // se canceló/reemplazó
+    if(_bzCountdownActiveKey !== key) return;
     secsLeft -= 1;
     if(secsLeft <= 0){
       clearBzCountdownTicks();
@@ -1262,9 +1132,6 @@ function hideBzCountdown(){
   document.getElementById('bz-countdown').classList.remove('show');
 }
 
-// ── BUZZER GRUPAL (cola de orden) ────────────────────────────────
-// d.queue = [{team,name,ms}] en el orden en que apretaron; d.turn = a quién
-// le toca responder ahora (lo publica el conductor). Cada equipo entra una vez.
 let _gTurnBuzzed = null;
 function applyGroupBuzz(d, btn, statusEl){
   const state = d.state || 'locked';
@@ -1278,7 +1145,7 @@ function applyGroupBuzz(d, btn, statusEl){
   hideResult(); _resultShownFor = null;
   if(state === 'countdown'){
     if(pos < 0 && bzHasMyTap(d)){ bzShowSent(btn, statusEl); return; }
-    if(_bzGoAt != null && nowServer() >= _bzGoAt){ _bzPhase = 'countdown'; bzScheduleGo(d, btn, statusEl); return; } // el YA ya pasó (mensaje tardío)
+    if(_bzGoAt != null && nowServer() >= _bzGoAt){ _bzPhase = 'countdown'; bzScheduleGo(d, btn, statusEl); return; }
     _bzPhase = 'countdown'; _earlyTaps = 0; _gTurnBuzzed = null;
     btn.classList.add('locked'); btn.classList.remove('open','won-me');
     statusEl.textContent = 'Preparate…'; statusEl.className = 'bz-status';
@@ -1302,7 +1169,6 @@ function applyGroupBuzz(d, btn, statusEl){
     return;
   }
   if(pos >= 0){
-    // Ya buzzeé: veo mi lugar en la cola y a quién le toca.
     _bzPhase = 'won';
     btn.classList.add('locked'); btn.classList.remove('open');
     if(pos === turn){
@@ -1327,8 +1193,6 @@ function applyGroupBuzz(d, btn, statusEl){
   statusEl.textContent = 'Esperando al conductor…'; statusEl.className = 'bz-status';
 }
 
-// ── BUZZER LISTENER ──────────────────────────────────────────────
-// ── CONDUCTOR AUTOMÁTICO · caja de respuesta del celu ────────────────────
 let _autoAck = null;
 let _bzLast = null, _autoInfo = {}, _autoRef = null, _autoSentKey = null, _autoKey = null;
 function autoPhoneBind(){
@@ -1350,7 +1214,6 @@ function autoDebate(){
 }
 function autoMyTurn(d){
   if(!window.ConductorAuto || !_autoInfo || !_autoInfo.on) return null;
-  // Juegos por turnos que decide el conductor (100 Argentinos): el celu responde cuando info.team es su equipo.
   if(_autoInfo.mode==='turns'){
     if(_autoInfo.team==null || _autoInfo.seq==null) return null;
     return String(bzTeam)===String(_autoInfo.team) ? {key:'T'+_autoInfo.seq, name:String(bzMyName||bzTeam), team:String(bzTeam)} : null;
@@ -1405,7 +1268,6 @@ function startBuzzListener(){
     _bzGoAt = BuzzFair.goAt(d);
     if(state !== 'countdown') clearTimeout(_bzGoTimer);
 
-    // Sync nombres en caso de que el conductor los haya cambiado
     if(d.names){
       if(d.names.a) nameA=d.names.a;
       if(d.names.b) nameB=d.names.b;
@@ -1414,22 +1276,17 @@ function startBuzzListener(){
     const btn = document.getElementById('bz-buzz-btn');
     const statusEl = document.getElementById('bz-status');
 
-    // Veredicto del conductor: le confirma al celular si su respuesta valió.
-    // Antes el teléfono solo sabía que había ganado el buzz, nunca el resultado.
     if(d.verdict && d.verdict.ts && d.verdict.ts !== _lastVerdictTs){
       _lastVerdictTs = d.verdict.ts;
-      // ¿Quién lo dijo? manda el nombre individual; Guess Movie manda el equipo
       const mine = (d.verdict.team && d.verdict.team === bzTeam) ||
                    (d.verdict.name && bzMyName && d.verdict.name === bzMyName);
       if(d.verdict.msg === 'control'){
-        // 100 Argentinos: el duelo define quién se queda el tablero
         showVerdict(mine, 0, 'control');
       } else if(mine){
         showVerdict(d.verdict.ok, d.verdict.pts);
       }
     }
 
-    // Ronda grupal (Guess): un solo buzzer para todos los equipos, con cola de orden.
     if(d.fixture && d.fixture.group){
       applyGroupBuzz(d, btn, statusEl);
       return;
@@ -1450,9 +1307,8 @@ function startBuzzListener(){
       } else {
         statusEl.textContent = winnerName + ' fue más rápido';
         statusEl.className = 'bz-status lost';
-        if(navigator.vibrate) navigator.vibrate(120); // pulso seco para el que perdió
+        if(navigator.vibrate) navigator.vibrate(120);
       }
-      // Overlay a pantalla completa — solo animamos una vez por ganador
       if(_resultShownFor !== d.winner.team){
         showResult(wonByMe, winnerName);
         _resultShownFor = d.winner.team;
@@ -1478,17 +1334,12 @@ function startBuzzListener(){
         bzShowSent(btn, statusEl);
       } else if(d.blocked && d.blocked===bzTeam){
         _bzPhase = 'blocked';
-        // Este equipo ya erró esta carta — le toca al otro
         btn.classList.add('locked');
         btn.classList.remove('open','won-me');
         const otro = bzTeam==='a' ? nameB : nameA;
         statusEl.textContent = '✗ Erraron — ahora responde ' + otro;
         statusEl.className = 'bz-status lost';
       } else {
-        // Cada apertura arranca su propia medición. Antes, si el conductor
-        // reabría el buzzer sin pasar por "bloqueado" (típico cuando el primer
-        // equipo erra), se seguía midiendo desde la apertura anterior y el
-        // tiempo salía enorme.
         var _eraOpen = (_bzPhase === 'open');
         _bzPhase = 'open';
         if(!_eraOpen) _openedAt = (_bzGoAt != null && nowServer() - _bzGoAt < 8000) ? _bzGoAt : nowServer();
@@ -1512,8 +1363,6 @@ function startBuzzListener(){
   });
 }
 
-// ── BUZZ ACTION ──────────────────────────────────────────────────
-// ── SFX: "tin" corto al ganar el buzz ──
 let _buzzAudio=null;
 function _bac(){ try{ if(!_buzzAudio) _buzzAudio=new (window.AudioContext||window.webkitAudioContext)(); if(_buzzAudio.state==='suspended') _buzzAudio.resume(); return _buzzAudio; }catch(e){ return null; } }
 document.addEventListener('pointerdown',()=>{ _bac(); },{once:true});
@@ -1521,7 +1370,6 @@ function sfxTin(){ const ctx=_bac(); if(!ctx) return; try{ const now=ctx.current
 
 
 
-// ── VEREDICTO EN EL CELULAR ──────────────────────────────────────────
 let _lastVerdictTs = 0;
 
 function showVerdict(ok, pts, kind){
@@ -1534,7 +1382,6 @@ function showVerdict(ok, pts, kind){
   }
   el.className = 'bz-verdict ' + (ok ? 'ok' : 'no');
   if(kind === 'control'){
-    // En 100 Argentinos el duelo no es "acertar", es quedarse el tablero
     el.innerHTML = ok
       ? '<div class="bv-emoji">🎯</div><div class="bv-t">¡El tablero es suyo!</div>' +
         '<div class="bv-pts">A responder</div>'
@@ -1577,7 +1424,6 @@ function sfxVerdict(ok){
   }catch(e){}
 }
 
-// Confetti liviano, pensado para no trabar celulares modestos
 let _bzCv=null,_bzP=[],_bzRaf=null;
 function bzConfetti(){
   if(!_bzCv){
@@ -1615,14 +1461,11 @@ function bzTick(){
 
 
 
-// ── REACCIONES ───────────────────────────────────────────────────────
-// Cualquiera manda un emoji desde el celular y aparece flotando en la
-// pantalla del juego. Es la forma más simple de que participen los que miran.
 let _reactCooldown = 0;
 
 function sendReact(emoji){
   const ahora = Date.now();
-  if(ahora - _reactCooldown < 700) return;   // evita el spam de dedos rápidos
+  if(ahora - _reactCooldown < 700) return;
   _reactCooldown = ahora;
   if(!fbDb) return;
   const quien = bzMyName || (bzTeam === 'a' ? nameA : (bzTeam === 'b' ? nameB : '')) || '';
@@ -1632,18 +1475,14 @@ function sendReact(emoji){
     });
   }catch(e){}
   if(navigator.vibrate) navigator.vibrate(18);
-  // Confirmación local: el emoji sube desde el propio botón
   const btns = document.querySelectorAll('.bz-react');
   btns.forEach(b => { if(b.textContent.trim() === emoji){
     b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
   }});
 }
 
-// ── RÉCORD DE VELOCIDAD ──────────────────────────────────────────────
-// Guarda el mejor tiempo de reacción de la noche y avisa a quien lo rompe.
-// El récord es compartido: vive en Firebase, así compite todo el grupo.
 let _openedAt = null;
-let _bestNight = null;   // { ms, name, ts }
+let _bestNight = null;
 
 function fmtMs(ms){
   return ms < 1000 ? ms + ' ms' : (ms/1000).toFixed(2).replace('.', ',') + ' s';
@@ -1660,15 +1499,14 @@ function watchSpeedRecord(){
 }
 
 function checkSpeedRecord(ms){
-  if(typeof ms !== 'number' || ms <= 0 || ms > 10000) return;   // dato raro: lo ignoramos
+  if(typeof ms !== 'number' || ms <= 0 || ms > 10000) return;
   const previo = _bestNight && typeof _bestNight.ms === 'number' ? _bestNight.ms : null;
   const miNombre = bzMyName || (bzTeam === 'a' ? nameA : nameB) || 'Alguien';
 
   if(previo === null || ms < previo){
-    // Transacción: si dos rompen el récord casi a la vez, gana el más rápido
     try{
       fbDb.ref('velada/record_buzz').transaction(cur=>{
-        if(cur && typeof cur.ms === 'number' && cur.ms <= ms) return;  // ya hay uno mejor
+        if(cur && typeof cur.ms === 'number' && cur.ms <= ms) return;
         return { ms: ms, name: miNombre, ts: Date.now() };
       }, (err, committed)=>{
         if(!err && committed) showRecordBanner(ms, previo);
@@ -1714,10 +1552,7 @@ function sfxRecord(){
   }catch(e){}
 }
 
-// ── TOQUE ANTICIPADO ─────────────────────────────────────────────────
-// Antes, tocar el buzzer antes de tiempo no hacía nada (el botón estaba
-// deshabilitado). Ahora se avisa, y el mensaje escala si el vivo insiste.
-let _bzPhase = 'waiting';   // waiting | open | won | blocked
+let _bzPhase = 'waiting';
 let _earlyTaps = 0;
 
 const EARLY_MSGS = [
@@ -1732,7 +1567,6 @@ function sfxEpa(){
   const ctx = _bac(); if(!ctx) return;
   try{
     const now = ctx.currentTime;
-    // Dos notas descendentes: el "no-no" clásico
     [[440,0],[330,0.13]].forEach(([f,t])=>{
       const o=ctx.createOscillator(), g=ctx.createGain();
       o.type='square'; o.frequency.value=f;
@@ -1749,9 +1583,6 @@ function sfxEpa(){
 
 function showEarlyWarning(){
   _earlyTaps++;
-  // Mientras haya mensajes "nuevos" en la lista, los mostramos en orden
-  // (progresión de la broma). Una vez agotados, en vez de quedarnos
-  // clavados siempre en el último, elegimos uno al azar entre todos.
   const idx = _earlyTaps <= EARLY_MSGS.length
     ? _earlyTaps - 1
     : Math.floor(Math.random() * EARLY_MSGS.length);
@@ -1772,7 +1603,6 @@ function showEarlyWarning(){
                  '<div class="bze-s">' + sub + '</div>';
   el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
 
-  // Sacudida del botón, vibración de reproche y sonido
   const btn = document.getElementById('bz-buzz-btn');
   if(btn){ btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake'); }
   if(navigator.vibrate) navigator.vibrate([25,45,25]);
@@ -1783,8 +1613,6 @@ function showEarlyWarning(){
 }
 
 let _legacyBuzzPending=false;
-// Buzzer justo (ver buzz-fair.js): el "YA" es countdownStart+countdownMs en hora del servidor y la reacción
-// de cada toque se mide contra ese instante, no contra cuándo le llegó el mensaje "abierto" a cada celular.
 let _bzGoAt=null,_bzGoTimer=null,_bzSentKey=null,_bzMySide=null;
 function bzHasMyTap(d){const g=BuzzFair.goAt(d),t=d&&d.taps&&_bzSentKey&&d.taps[_bzSentKey];return !!(t&&g!=null&&t.goAt===g);}
 function bzShowSent(btn,statusEl){
@@ -1808,20 +1636,16 @@ function bzScheduleGo(d,btn,statusEl){
 function doBuzz(){
   if(!fbRef || !bzTeam || _legacyBuzzPending) return;
   if(!window._remoteBuzzConnected){document.getElementById('bz-status').textContent='Sin conexión · esperá para buzzear';return;}
-  // Si ya pasó la hora del YA según el servidor, el toque vale aunque a este celu todavía no le llegó "abierto"
   if(_bzPhase === 'countdown' && _bzGoAt != null && nowServer() >= _bzGoAt){ _bzPhase='open'; _openedAt=_bzGoAt; }
-  // Todavía no abrió: avisamos en vez de ignorar el toque
   if(_bzPhase === 'waiting' || _bzPhase === 'countdown'){ showEarlyWarning(); return; }
-  if(_bzPhase === 'won' || _bzPhase === 'blocked' || _bzPhase === 'sent') return;  // ya se resolvió
+  if(_bzPhase === 'won' || _bzPhase === 'blocked' || _bzPhase === 'sent') return;
   const meta = GAME_META[currentGame] || {};
   const isIndividual = !!meta.individual;
   const tName = isIndividual ? bzTeam : (bzTeam==='a' ? nameA : nameB);
-  bzMyName = tName;   // así reconocemos después si el veredicto es para nosotros
-  // Cuánto tardó en reaccionar desde que se habilitó
+  bzMyName = tName;
   const _ms = _openedAt ? Math.max(0, nowServer() - _openedAt) : null;
   if(navigator.vibrate) navigator.vibrate(60);
 
-  // Transacción atómica — solo gana el primero en llegar
   const session=window._confirmedBuzzFixture,chosenGame=currentGame,chosenPlayer=bzTeam;
   const legacy=()=>{_legacyBuzzPending=true;
   document.getElementById('bz-status').textContent='Enviando toque…';
@@ -1829,30 +1653,25 @@ function doBuzz(){
     if(!window._remoteBuzzConnected||currentGame!==chosenGame||bzTeam!==chosenPlayer)return;
     if(currentGame==='quien' && current?.fixture?.game==='qld')return QldTurns.buzz(current,session,bzTeam,_ms,firebase.database.ServerValue.TIMESTAMP);
     if(!current) return;
-    // Movies & Songs usa { state:'open', winner:null }
-    // 100 Argentinos usa { state:'open', winner:null } también
-    // `blocked` (opcional): equipo que ya erró esta carta y no puede volver a buzzear.
-    // Si el juego no lo manda, el comportamiento es el de siempre.
-    if(current.blocked && current.blocked===bzTeam) return; // abort — te toca esperar
+    if(current.blocked && current.blocked===bzTeam) return;
     if(current.state==='open' && !current.winner){
       return Object.assign({}, current, {
         winner: { team:bzTeam, name:tName, ms:_ms },
         state: 'won'
       });
     }
-    return; // abort — ya hay ganador o está bloqueado
+    return;
   }, (err, committed,snap)=>{
     _legacyBuzzPending=false;
     if(currentGame!==chosenGame || bzTeam!==chosenPlayer || window._confirmedBuzzFixture!==session)return;
     if(err){document.getElementById('bz-status').textContent='No se pudo enviar el toque · revisá la conexión';return;}
     if(!committed&&snap&&bzListener)bzListener(snap);
     if(!err && committed){
-      sfxTin();                 // sonó solo si este celular ganó
-      checkSpeedRecord(_ms);    // ¿rompió el récord de la noche?
+      sfxTin();
+      checkSpeedRecord(_ms);
     }
   },false);
   };
-  // Camino justo: escritura propia (sin competir) y orden por reacción medida contra el YA del servidor.
   if(currentGame==='quien' && window._confirmedBuzzFixture && _bzGoAt!=null && _bzMySide!=null){
     _legacyBuzzPending=true; _bzSentKey=BuzzFair.key(tName);
     document.getElementById('bz-status').textContent='Enviando toque…';
@@ -1863,7 +1682,7 @@ function doBuzz(){
     },err=>{
       _legacyBuzzPending=false; _bzSentKey=null;
       if(currentGame!==chosenGame||bzTeam!==chosenPlayer||window._confirmedBuzzFixture!==session)return;
-      if(String(err&&err.code||err).toUpperCase().includes('PERMISSION')) legacy();   // si las reglas no dejan escribir ahí, camino anterior
+      if(String(err&&err.code||err).toUpperCase().includes('PERMISSION')) legacy();
       else document.getElementById('bz-status').textContent='No se pudo enviar el toque · revisá la conexión';
     });
     return;
@@ -1871,7 +1690,6 @@ function doBuzz(){
   legacy();
 }
 
-// ── SPLASH ───────────────────────────────────────────────────────
 function dismissSplash(){
   const s = document.getElementById('splash');
   if(!s || s.classList.contains('out')) return;
@@ -1886,8 +1704,6 @@ function dismissSplash(){
   });
   try{ s.focus({preventScroll:true}); }catch(e){}
 
-  // ── CARRUSEL DE FONDO ──
-  // Cada "card" representa un juego del hub: icono + nombre + color
   const CARDS = [
     { icon:'🎬', name:'MOVIES',   bg:'rgba(245,200,66,.12)',  border:'rgba(245,200,66,.35)', color:'#f5c842' },
     { icon:'🎵', name:'SONGS',    bg:'rgba(192,96,232,.12)',  border:'rgba(192,96,232,.35)', color:'#c060e8' },
@@ -1970,8 +1786,7 @@ function initBzCarousel(bg, CARDS){
   requestAnimationFrame(tick);
 }
 
-// ── PASSWORD MODAL ───────────────────────────────────────────────
-let _pwDestino = null;   // pestaña a abrir en velada.html después de la contraseña
+let _pwDestino = null;
 function openPwModal(e, destino){
   _pwDestino = destino || null;
   if(e) e.preventDefault();
@@ -2001,22 +1816,15 @@ function checkPw(){
   }
 }
 
-// Permite enlace directo: buzzer.html?game=movies&team=a
 (function(){
   const p = new URLSearchParams(window.location.search);
   const g = p.get('game'), t = p.get('team');
   if(g && GAME_PATHS[g]){
     window.addEventListener('load',()=>selectGame(g),{once:true});
-    // Se elige el participante del cruce activo, no un equipo por URL.
   }
 })();
 </script>
-<!-- ── FOTOS DE PERFIL: conexión directa a Firestore (mismo proyecto y documento
-     'ndj/photos' que arma velada.html). En vivo, sin depender de reabrir
-     velada.html — igual que participante.html. ── -->
 <script type="module">
-// Mismo SDK que el resto de la página (compat 10.12): antes este bloque
-// cargaba además el SDK modular, o sea dos Firebase en el mismo celular.
 const photosFbConfig = {
   apiKey: "AIzaSyB-1B426OH2ZYKHT1n8VVzmv0h_10186Zo",
   authDomain: "cumple-598e7.firebaseapp.com",
@@ -2031,7 +1839,6 @@ window.qldPhotos = window.qldPhotos || {};
   const esperar = ms => new Promise(r => setTimeout(r, ms));
   async function asegurar(listo, src) {
     if (listo()) return;
-    // Si la página ya lo está cargando (mismo src), no se inyecta otra vez
     if (!document.querySelector('script[src="' + src + '"]')) {
       const s = document.createElement('script'); s.src = src; document.head.appendChild(s);
     }
@@ -2057,9 +1864,6 @@ window.qldPhotos = window.qldPhotos || {};
 })();
 </script>
 <script>
-// ── Pantalla siempre encendida ─────────────────────────────────────────
-// Evita que el celular (o la notebook del TV) apague la pantalla mientras
-// la página está abierta. Si el navegador no lo soporta, no pasa nada.
 (function mantenerPantallaEncendida() {
   if (!('wakeLock' in navigator)) return;
   let lock = null;
@@ -2072,7 +1876,6 @@ window.qldPhotos = window.qldPhotos || {};
   }
   pedir();
   document.addEventListener('visibilitychange', pedir);
-  // Algunos navegadores (Safari) solo lo dan después de un toque
   ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, pedir, { passive: true }));
 })();
 </script>
@@ -2085,7 +1888,6 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 }
 </script>
 <script>
-/* Sonidos unificados: delegan en velada-sfx.js (respetan el silencio propio de cada juego) */
 (function(){
 if(!window.VeladaSFX) return;
 var V=window.VeladaSFX;

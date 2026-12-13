@@ -3,7 +3,7 @@ const root=path.resolve(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f
 const html=read('velada.html');
 const ctx={console,Math,Set,Array,state:{f2:{}},saveState:()=>{},GAMES_F2:['Mario Party',"Time's Up",'Beer Pong','Guess Movie/Song','El Erudito','Jenga','Curling','100 Argentinos Dicen','Palabras a Tiempo','Carrera de Mentes']};ctx.window=ctx;vm.createContext(ctx);
 vm.runInContext(read('puntos.js'),ctx);vm.runInContext(read('common-rounds.js'),ctx);
-vm.runInContext(html.slice(html.indexOf('function shuffleArr'),html.indexOf('// Al cargar la página, si en algún momento')),ctx);
+vm.runInContext(html.slice(html.indexOf('function shuffleArr'),html.indexOf('function restoreRosterAndFixtures() {')),ctx);
 for(let n=2;n<=20;n++)for(let attempt=0;attempt<10;attempt++){
  const {fixture,byes}=ctx.generateF2Fixture(n),mario=fixture.filter(m=>m[3]===0);
  assert.equal(mario.length,Math.ceil(n/2));assert.equal(new Set(mario.map(m=>m[0])).size,1);
@@ -17,7 +17,6 @@ for(let n=2;n<=20;n++)for(let attempt=0;attempt<10;attempt++){
 assert.deepEqual(ctx.generateF2Fixture(1).fixture,[]);
 assert(!ctx.marioPartyFixtureIsValid([[1,0,1,0],[2,2,3,0]],4));
 assert(!ctx.marioPartyFixtureIsValid([[1,0,1,0],[1,2,3,0],[1,0,2,1]],4));
-// Real rendering and activation of the sequential block.
 ctx.TEAMS=Array.from({length:6},(_,i)=>'Equipo '+i);const generated=ctx.generateF2Fixture(6);ctx.F2_FIXTURE=generated.fixture;ctx.F2_BYES=generated.byes;ctx.state={f2:{},roundOrder:[]};
 const elements={};ctx.document={getElementById:id=>elements[id]||(elements[id]={innerHTML:''})};
 Object.assign(ctx,{ensureF2Fixture:()=>false,_fixtureEditMode:{f2:true},GAME_COLORS_F2:[],getF2StationStatus:()=>({missingNames:[]}),_whoFilter:{f2:''},buzzerRoundButton:()=>'',buzzerMatchButton:()=>''});

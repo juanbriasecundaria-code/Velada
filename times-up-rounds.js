@@ -1,11 +1,3 @@
-/* Time's Up es un juego sin buzzer: solo se sincronizan nombres y ronda.
-   Mismo patrón que palabras-rounds.js.
-   La asignación inicial se guarda en velada/timesup. Al capturar un resultado
-   se mantiene ese cruce y su marcador. El conductor activa la ronda siguiente
-   desde velada.html cuando decide empezar otra partida.
-   Si Firebase no responde o no hay ningún cruce disponible, un botón de
-   respaldo deja jugar en modo manual/offline (solo scoreboard local, sin
-   escribir a velada/resultados). */
 (function(){
   const query=new URLSearchParams(location.search);
   let match=null, connected=false, started=false, enabled=false, manualOffline=false;
@@ -14,9 +6,6 @@
   const banner=roundHostBanner(null,'#now-playing');
   const gate=document.createElement('div');gate.id='round-entry';gate.style.cssText='padding:16px;text-align:center';banner.after(gate);
 
-  // Aplica un cambio de cruce reseteando el marcador y la partida en curso
-  // solo cuando el id realmente cambió respecto de la última vez.
-  // Las tarjetas ya usadas se conservan: el mazo es de toda la velada.
   function applyMatchIfNew(m){
     if(!m||!m.active)return;
     let last;try{last=localStorage.getItem('timesup_fixture_match');}catch(e){}
@@ -28,11 +17,9 @@
     teamNames={a:m.names.a,b:m.names.b};saveTeamNames();syncScoreUI();syncUI();
   }
 
-  // El cruce activado queda en pantalla aunque ya se haya capturado su resultado.
-  // Solo lo cambia una nueva activación explícita desde el fixture.
   function recompute(){
     match=manualRaw;
-    if(match&&match.active&&connected)manualOffline=false; // se sale del modo manual al recibir un cruce real conectado
+    if(match&&match.active&&connected)manualOffline=false;
     window._timesupCurrentMatch=match;
     applyMatchIfNew(match);
     render();
@@ -59,7 +46,6 @@
       b.onclick=function(){manualOffline=true;render();};
       gate.append(b);
     }
-    // Un enlace viejo no puede seguir operando el duelo siguiente.
     enabled=!!((valid&&!stale&&connected)||(manualOffline&&!visitor));
     const namesButton=document.querySelector('#main-screen .sb-controls button');
     if(namesButton){
@@ -68,8 +54,6 @@
       namesButton.title=namesButton.disabled?'Los nombres vienen del cruce activado. Cambialos desde el fixture del conductor.':'';
     }
     document.querySelectorAll('#main-screen .footer-links button').forEach(b=>{b.disabled=!!stale;});
-    // Solo las acciones de partida necesitan un cruce. Los ajustes, el
-    // reinicio y el propio acceso al modo manual tienen que seguir activos.
     document.querySelectorAll('#scoreboard button,#tu-start-btn').forEach(b=>{
       if(!enabled){if(!disabledByGate.has(b))disabledByGate.set(b,b.disabled);b.disabled=true;}
       else if(disabledByGate.has(b)){b.disabled=disabledByGate.get(b);disabledByGate.delete(b);}

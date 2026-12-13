@@ -1,4 +1,3 @@
-/* Marcador de todos los equipos: el roster no depende de que llegue una carta. */
 (function(root){
   const model={teams:[],players:[],fullNames:{},photos:{},last:null,bound:false};
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -28,10 +27,9 @@
     const enabled=model.teams.length>0||!!d?.group;
     if(typeof document==='undefined')return;
     document.body.classList.toggle('guess-all-teams',enabled);
-    // El marcador de dos equipos se usa solo para una partida manual sin roster.
     if(typeof MODE!=='undefined'&&MODE==='participant')document.body.classList.toggle('guess-group',enabled);
     const el=document.getElementById('p-gboard');
-    if(el){el.classList.toggle('dense',enabled&&teamsOf(d).length>=7);const h=enabled?html(d):'';if(el._h!==h){el.innerHTML=h;el._h=h;}} // no reconstruir (ni recargar fotos) si no cambió
+    if(el){el.classList.toggle('dense',enabled&&teamsOf(d).length>=7);const h=enabled?html(d):'';if(el._h!==h){el.innerHTML=h;el._h=h;}}
   }
   function bind(db){
     if(model.bound||!db)return;model.bound=true;

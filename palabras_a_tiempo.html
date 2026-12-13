@@ -7,7 +7,6 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Palabras a Tiempo</title>
-<!-- ── PWA / Agregar a pantalla de inicio ── -->
 <meta name="theme-color" content="#c8f060">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -49,7 +48,6 @@
   }
   body { background: transparent; }
 
-  /* ── MAIN SCREEN ── */
   .main-screen {
     min-height: 100dvh;
     position: relative; z-index: 1;
@@ -63,7 +61,6 @@
   }
   body.started .main-screen { display: flex; }
 
-  /* ── HEADER / IDENTIDAD ── */
   .pat-header { display: flex; flex-direction: column; align-items: center; gap: 0.45rem; margin-bottom: 0.5rem; }
   .pat-eyebrow {
     font-size: 11px; font-weight: 700; letter-spacing: 0.34em; text-transform: uppercase;
@@ -124,7 +121,6 @@
     to   { opacity: 1; transform: scale(1); }
   }
 
-  /* ── REVEAL BUTTON ── */
   .reveal-btn {
     width: 100%;
     max-width: 340px;
@@ -146,7 +142,6 @@
   .reveal-btn:active { opacity: 0.85; transform: scale(0.97); }
   .reveal-btn:disabled { opacity: 0.35; cursor: default; transform: none; }
 
-  /* ── SECONDARY BUTTONS ── */
   .btn-row {
     display: flex;
     gap: 0.6rem;
@@ -155,7 +150,6 @@
   }
 
 
-  /* ── RESET LINK ── */
   .reset-link {
     font-size: 11px;
     color: var(--text);
@@ -172,7 +166,6 @@
   .reset-link:active { opacity: 1; }
   .reset-link:disabled { opacity: .5; cursor: not-allowed; text-decoration: none; }
 
-  /* ── COVER OVERLAY (roulette) ── */
   .cover-overlay {
     position: fixed;
     inset: 0;
@@ -192,7 +185,6 @@
   .cover-title { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 0.5rem; }
   .cover-sub { font-size: 14px; color: var(--muted); margin-bottom: 1.25rem; }
 
-  /* ── ROULETTE ── */
   .roulette-strip-wrap {
     width: 100%;
     max-width: 340px;
@@ -284,7 +276,6 @@
     margin-bottom: 1.75rem;
     min-height: 20px;
   }
-  /* Flash radial al clavar la categoría */
   .reveal-flash {
     position: fixed; inset: 0; z-index: 290; pointer-events: none; opacity: 0;
     background: radial-gradient(circle at 50% 42%, rgba(200,240,96,0.30), transparent 55%);
@@ -307,7 +298,6 @@
   .btn-primary:active { opacity: 0.85; transform: scale(0.97); }
   .btn-primary:disabled { opacity: 0; cursor: default; }
 
-  /* ── COMODÍN SHEET ── */
   .sheet-overlay {
     position: fixed;
     inset: 0;
@@ -379,7 +369,6 @@
     text-align: center;
   }
 
-  /* ── TEAM COMODÍN BUTTONS ── */
   .comodin-section {
     display: none;
     flex-direction: column;
@@ -458,7 +447,6 @@
     color: var(--muted);
     background: transparent;
   }
-  /* Comodín compartido (1 uso, en el medio) */
   .team-comodin-btn.shared {
     border-color: var(--gold);
     background: rgba(245,200,66,0.18);
@@ -492,7 +480,6 @@
   @media (prefers-reduced-motion: reduce) {
   }
 
-  /* ── MARCADOR ── */
   .scoreboard {
     display: flex; align-items: stretch; justify-content: center; gap: 0.5rem;
     width: 100%; max-width: 360px;
@@ -543,20 +530,16 @@
     background: rgba(10,10,14,0.62); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
     border: 1px solid var(--border); border-radius: 99px; padding: 0.3rem 0.85rem; }
 
-  /* ── EDITOR DE NOMBRES ── */
   #names-overlay { z-index: 480; }
   .name-edit-row { display: flex; flex-direction: column; gap: 0.5rem; }
 
-  /* ── FOOTER LINKS ── */
   .footer-links { display: flex; align-items: center; gap: 0.5rem;
     background: rgba(10,10,14,0.62); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
     border: 1px solid var(--border); border-radius: 99px; padding: 0.35rem 0.95rem; }
   .footer-sep { color: var(--muted); opacity: 0.7; text-shadow: 0 1px 4px rgba(0,0,0,0.9); }
 
-  /* ── COVER ACTIONS (Listo) ── */
   .cover-actions { display: flex; gap: 0.6rem; align-items: center; justify-content: center; }
 
-  /* ── DECK EDITOR ── */
   .deck-add-row { display: flex; gap: 0.5rem; }
   .deck-add-input {
     flex: 1; padding: 0.7rem 0.85rem; border-radius: 10px;
@@ -595,10 +578,8 @@
   .deck-restore { flex: 1; }
   .deck-done { flex: 0 0 auto; padding: 0.8rem 1.6rem; }
 
-  /* ── CONFETI ── */
   #pat-confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 310; }
 
-  /* ── SPLASH ── */
   .pat-splash {
     position: fixed; inset: 0; z-index: 500; display: flex; align-items: center; justify-content: center;
     background: radial-gradient(120% 80% at 50% 0%, rgba(245,200,66,0.10), transparent 60%), transparent;
@@ -639,7 +620,6 @@
     .pat-splash *, .pat-splash-bloom { animation: none !important; opacity: 1 !important; transform: none !important; }
   }
 
-  /* ── WORD RAIN ── */
   .pat-word-rain {
     position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; opacity: .22;
   }
@@ -660,7 +640,6 @@
   }
   .wrain-word.vis { opacity: 1; }
 
-/* ── CUSTOM CONFIRM MODAL ── */
 #custom-confirm-overlay {
   display: none; position: fixed; inset: 0; z-index: 9999;
   background: rgba(0,0,0,0.7); align-items: center; justify-content: center;
@@ -682,7 +661,6 @@
 #custom-confirm-box .cc-cancel { background: rgba(255,255,255,0.1); color: #ccc; }
 #custom-confirm-box .cc-ok { background: #c0392b; color: #fff; }
 
-/* ── PIN OVERLAY ── */
 #pin-overlay {
   display: none; position: fixed; inset: 0; z-index: 8000;
   background: rgba(0,0,0,0.88);
@@ -746,7 +724,6 @@
   80%{ transform: translateX(4px); }
 }
 
-/* ── Categoría a pantalla completa ── */
 .cat-fs{position:fixed;inset:0;z-index:9600;display:flex;flex-direction:column;
   align-items:center;justify-content:center;text-align:center;cursor:pointer;
   padding:calc(2rem + env(safe-area-inset-top)) 1.4rem calc(2rem + env(safe-area-inset-bottom));
@@ -764,16 +741,10 @@
   font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);opacity:.5}
 @media (prefers-reduced-motion:reduce){.cfs-name{animation:none}}
 
-/* ── ENTRADA UNIFICADA ────────────────────────────────────────────────
-   Misma aparición en los seis juegos y en el HUB: al pasar de una pantalla
-   a otra se siente una sola app y no seis páginas sueltas.
-   Solo animamos la opacidad — un transform o un filter en <body> rompería
-   los elementos con position:fixed (overlays, barras, confetti). */
 @keyframes appEnter { from { opacity: 0 } to { opacity: 1 } }
 body { animation: appEnter .32s ease-out both; }
 @media (prefers-reduced-motion: reduce) { body { animation: none } }
 
-/* ── BARRA SUPERIOR UNIFICADA (La Velada del Año) ── */
 body { padding-top: 44px; padding-top: calc(44px + env(safe-area-inset-top)); }
 .velada-bar{position:fixed;top:0;left:0;right:0;height:44px;height:calc(44px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);background:rgba(10,10,14,.85);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.06);z-index:9990;box-sizing:border-box}
 .velada-bar-title{position:fixed;top:0;left:0;right:0;height:44px;margin-top:env(safe-area-inset-top);display:flex;align-items:center;justify-content:center;gap:.4rem;font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#f0efe8;z-index:9991;pointer-events:none;white-space:nowrap}
@@ -784,10 +755,6 @@ body { padding-top: 44px; padding-top: calc(44px + env(safe-area-inset-top)); }
 .velada-bar-dot span.err{background:var(--red,#ff5f5f);box-shadow:0 0 6px rgba(255,95,95,.5)}
 @media (prefers-reduced-motion: reduce){.velada-bar-dot span{transition:none}}
 
-/* ── BARRA: AUTO-OCULTADO Y MODO LIMPIO ────────────────────────────── */
-/* La barra vive en z-index 9990, por encima de casi todos los overlays.
-   En vez de subirle el z-index a treinta overlays uno por uno, la barra se
-   aparta sola cuando hay algo a pantalla completa abierto. */
 .velada-bar, .velada-bar-title, .velada-bar-dot, .hub-link {
   transition: opacity .25s ease, transform .25s ease;
 }
@@ -799,7 +766,6 @@ body.vb-hide .hub-link {
   transform: translateY(-8px);
   pointer-events: none;
 }
-/* Modo limpio: para proyectar sin la barra encima */
 body.vb-clean .velada-bar,
 body.vb-clean .velada-bar-title,
 body.vb-clean .velada-bar-dot,
@@ -807,7 +773,6 @@ body.vb-clean .hub-link {
   opacity: 0;
   pointer-events: none;
 }
-/* Pestañita para recuperar la barra en modo limpio */
 .vb-peek {
   position: fixed; top: 0; left: 50%;
   transform: translateX(-50%);
@@ -825,7 +790,6 @@ body.vb-clean .hub-link {
   background: rgba(240,239,232,.45);
 }
 body.vb-clean .vb-peek { display: flex; }
-/* El punto de conexión suma un estado intermedio: reconectando */
 .velada-bar-dot span.warn {
   background: var(--gold, #f5c842);
   box-shadow: 0 0 6px rgba(245,200,66,.6);
@@ -838,7 +802,6 @@ body.vb-clean .vb-peek { display: flex; }
 }
 
 
-/* ── Quién está jugando ── */
 .now-playing{display:flex;flex-direction:column;align-items:center;gap:.15rem;
   width:100%;max-width:360px;margin:0 auto .6rem;padding:.55rem .7rem;
   border-radius:14px;background:rgba(255,255,255,.035);
@@ -846,9 +809,6 @@ body.vb-clean .vb-peek { display: flex; }
 .np-lbl{font-size:9px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;
   color:var(--muted)}
 .np-names{display:block;text-align:center;line-height:1.25;max-width:100%}
-/* Tamaño en px primero: si el navegador no entiende clamp, igual se lee grande */
-/* Sin recorte: los nombres son cortos y es preferible que bajen de línea
-   antes que aparecer cortados, que es justo lo que no queremos acá. */
 .np-names b{display:inline-block;vertical-align:middle;font-size:19px;
   font-size:clamp(15px,4.4vw,21px);font-weight:900;color:var(--text);
   letter-spacing:-.01em}
@@ -857,7 +817,6 @@ body.vb-clean .vb-peek { display: flex; }
   text-transform:uppercase;margin:0 .5rem}
 </style>
 <style>.hub-link{position:fixed;top:0;left:max(.6rem,env(safe-area-inset-left));height:44px;margin-top:env(safe-area-inset-top);display:inline-flex;align-items:center;z-index:9992;font-size:11px;font-weight:700;color:rgba(240,239,232,0.7);background:transparent;border:none;padding:0 .3rem;text-decoration:none;letter-spacing:0.04em;transition:color 0.15s;white-space:nowrap}.hub-link:hover{color:#f0efe8}
-/* ===== v2 · Fichas de letras ===== */
 .pat-word-rain{opacity:.08!important}
 .pat-title .pt-1,.pat-title .pt-2{display:flex;flex-wrap:nowrap;justify-content:center;gap:.14em;background:none;-webkit-text-fill-color:initial;-webkit-text-stroke:0;color:inherit;text-shadow:none;letter-spacing:0}
 .pat-title{line-height:1.25;margin-bottom:.9rem}
@@ -874,7 +833,6 @@ body.vb-clean .vb-peek { display: flex; }
 @media (min-width:900px){.pat-title .pt-1{font-size:clamp(3rem,5vw,4.4rem)}.pat-title .pt-2{font-size:clamp(2rem,3.4vw,3rem)}}
 @media (prefers-reduced-motion:reduce){.pat-title .tl{animation:none}}
 
-/* ===== v3: categoría en fichas de Scrabble ===== */
 .cfs-name.cfs-tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:.5em 1.1em;font-size:clamp(1.05rem,3.4vw,2.4rem)!important;color:inherit!important;text-shadow:none!important;max-width:94vw;animation:none!important}
 .cfs-w{display:inline-flex;gap:.12em}
 .cfs-t{position:relative;font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:1.25em;height:1.4em;border-radius:.16em;font-weight:900;color:#3b2a10;
@@ -896,7 +854,6 @@ body.vb-clean .vb-peek { display: flex; }
 <div class="velada-bar-dot"><span id="velada-conn-dot"></span></div>
 <a class="hub-link" href="index.html?hub=1">← Volver</a>
 
-<!-- ── CUSTOM CONFIRM MODAL ── -->
 <div id="custom-confirm-overlay">
   <div id="custom-confirm-box">
     <div class="cc-msg" id="cc-msg-text"></div>
@@ -907,7 +864,6 @@ body.vb-clean .vb-peek { display: flex; }
   </div>
 </div>
 
-<!-- ── PIN OVERLAY ── -->
 <div id="pin-overlay">
   <div class="pin-box">
     <div class="pin-title">🔒 Código árbitro</div>
@@ -936,10 +892,8 @@ body.vb-clean .vb-peek { display: flex; }
   </div>
 </div>
 
-<!-- ── FONDO ANIMADO (persiste en splash y juego) ── -->
 <div class="pat-word-rain" id="pat-word-rain" style="position:fixed;z-index:0"></div>
 
-<!-- ── SPLASH ── -->
 <div id="pat-splash" class="pat-splash" onclick="dismissSplash()" role="button" tabindex="0" aria-label="Entrar">
   <div class="pat-splash-bloom"></div>
   <div class="pat-splash-inner">
@@ -954,7 +908,6 @@ body.vb-clean .vb-peek { display: flex; }
 <canvas id="pat-confetti"></canvas>
 <div class="reveal-flash" id="reveal-flash"></div>
 
-<!-- ── MAIN SCREEN ── -->
 <div class="main-screen" id="main-screen">
   <div class="pat-header">
     <div class="pat-eyebrow">🎯 La Velada del Año</div>
@@ -965,9 +918,6 @@ body.vb-clean .vb-peek { display: flex; }
     </div>
   </div>
 
-  <!-- Marcador de equipos (de este juego) -->
-  <!-- Quién está jugando: en los juegos físicos la pantalla es de apoyo,
-       así que conviene que se lea de lejos quién está en la mesa. -->
   <div class="now-playing" id="now-playing">
     <span class="np-lbl">Ahora juegan</span>
     <span class="np-names">
@@ -997,13 +947,11 @@ body.vb-clean .vb-peek { display: flex; }
     <button class="reset-link" onclick="openNameEditor()">✏️ nombres</button>
   </div>
 
-  <!-- Last category picked -->
   <div class="last-cat-display" id="last-cat-display">
     <div class="last-cat-label">Categoría actual</div>
     <div class="last-cat-name" id="last-cat-name">—</div>
   </div>
 
-  <!-- Reveal button -->
   <button class="reveal-btn" id="reveal-btn" onclick="revealCategory()">
     🎲 Revelar categoría
   </button>
@@ -1015,7 +963,6 @@ body.vb-clean .vb-peek { display: flex; }
   </div>
 </div>
 
-<!-- ── ROULETTE COVER ── -->
 <div class="cover-overlay" id="roulette-cover">
   <div class="cover-icon">🎲</div>
   <div class="cover-title">Sorteando categoría…</div>
@@ -1027,7 +974,6 @@ body.vb-clean .vb-peek { display: flex; }
   <div class="roulette-result" id="roulette-result"></div>
   <div class="roulette-sub" id="roulette-sub"></div>
 
-  <!-- Botones comodín por equipo (aparecen cuando termina el sorteo) -->
   <div class="comodin-section" id="team-comodin-row">
     <div class="comodin-section-label">🃏 Cambiar categoría antes de jugar</div>
     <div class="team-comodin-row-inner">
@@ -1054,7 +1000,6 @@ body.vb-clean .vb-peek { display: flex; }
   </div>
 </div>
 
-<!-- ── EDITOR DE MAZO ── -->
 <div class="sheet-overlay" id="deck-overlay">
   <div class="comodin-sheet">
     <div class="sheet-title">✏️ Editar mazo</div>
@@ -1072,7 +1017,6 @@ body.vb-clean .vb-peek { display: flex; }
   </div>
 </div>
 
-<!-- ── COMODÍN SHEET ── -->
 <div class="sheet-overlay" id="comodin-overlay">
   <div class="comodin-sheet">
     <div class="sheet-title">🃏 Comodín</div>
@@ -1082,7 +1026,6 @@ body.vb-clean .vb-peek { display: flex; }
   </div>
 </div>
 
-<!-- ── EDITOR DE NOMBRES ── -->
 <div class="sheet-overlay" id="names-overlay">
   <div class="comodin-sheet">
     <div class="sheet-title">✏️ Nombres de los equipos</div>
@@ -1119,20 +1062,19 @@ const SK_COMODIN  = 'pat_comodin';
 const SK_DECK     = 'pat_deck';
 const SK_SCORE    = 'pat_score';
 const SK_NAMES    = 'pat_names';
-const SK_ROUNDS     = 'pat_rounds';      // historial de categorías jugadas (para el bonus)
-const SK_ROUND_BASE = 'pat_round_base';  // puntaje al momento de revelar la categoría actual
+const SK_ROUNDS     = 'pat_rounds';
+const SK_ROUND_BASE = 'pat_round_base';
 
 let usedCats    = new Set();
 let selectedCat = null;
 let comodinUsed = { a: false, b: false, shared: false };
 let isSpinning  = false;
-let deck        = []; // mazo editable: [{ name, enabled }]
+let deck        = [];
 let score       = { a: 0, b: 0 };
 let teamNames   = { a: 'Equipo 1', b: 'Equipo 2' };
-let roundsLog     = []; // [{cat, deltaA, deltaB, winner:'a'|'b'|'empate'}] — 1 entrada por categoría jugada
-let roundBaseline = null; // {a,b}: puntaje al momento de revelar la categoría en curso
+let roundsLog     = [];
+let roundBaseline = null;
 
-// ── MAZO ─────────────────────────────────────
 function loadDeck() {
   try {
     const d = localStorage.getItem(SK_DECK);
@@ -1149,7 +1091,6 @@ function loadDeck() {
 function saveDeck() { try { localStorage.setItem(SK_DECK, JSON.stringify(deck)); } catch (e) {} }
 function activeCategories() { return deck.filter(c => c.enabled).map(c => c.name); }
 
-// ── PERSISTENCE ──────────────────────────────
 function loadState() {
   loadDeck();
   try {
@@ -1181,10 +1122,6 @@ function saveState() {
     : localStorage.removeItem(SK_ROUND_BASE);
 }
 
-// ── TRACKING DE RONDAS (categoría = "ronda", para el bonus de "ganó sin
-// perder ninguna") ───────────────────────────────────────────────────
-// Cierra la categoría en curso comparando el puntaje contra el que había
-// cuando se reveló. Si nadie sumó nada, no cuenta como ronda jugada.
 function closeCurrentRound() {
   if (!selectedCat || !roundBaseline) return;
   const deltaA = (score.a || 0) - roundBaseline.a;
@@ -1195,7 +1132,6 @@ function closeCurrentRound() {
   roundsLog.push({ cat: selectedCat, deltaA, deltaB, winner });
 }
 
-// ── MARCADOR / NOMBRES ───────────────────────
 function saveScore()     { try { localStorage.setItem(SK_SCORE, JSON.stringify(score)); } catch (e) {} }
 function saveTeamNames() { try { localStorage.setItem(SK_NAMES, JSON.stringify(teamNames)); } catch (e) {} }
 function _setText(id, v) { const el = document.getElementById(id); if (el) el.textContent = v; }
@@ -1203,7 +1139,6 @@ function _setText(id, v) { const el = document.getElementById(id); if (el) el.te
 function syncScoreUI() {
   const a = teamNames.a || 'Equipo 1';
   const b = teamNames.b || 'Equipo 2';
-  // Marcador principal
   _setText('sb-name-a', a);  _setText('sb-name-b', b);
   _setText('sb-score-a', score.a); _setText('sb-score-b', score.b);
 }
@@ -1236,9 +1171,7 @@ function saveNames() {
   if (navigator.vibrate) navigator.vibrate(30);
 }
 
-// ── UI SYNC ──────────────────────────────────
 function syncUI() {
-  // Last cat card
   const card = document.getElementById('last-cat-display');
   const name = document.getElementById('last-cat-name');
   if (selectedCat) {
@@ -1248,19 +1181,16 @@ function syncUI() {
     card.classList.remove('visible');
   }
 
-  // Equipo A button
   const btnA = document.getElementById('comodin-a-btn');
   const statusA = document.getElementById('comodin-a-status');
   btnA.disabled = comodinUsed.a;
   statusA.textContent = comodinUsed.a ? '✓ Usado' : 'Comodín';
 
-  // Equipo B button
   const btnB = document.getElementById('comodin-b-btn');
   const statusB = document.getElementById('comodin-b-status');
   btnB.disabled = comodinUsed.b;
   statusB.textContent = comodinUsed.b ? '✓ Usado' : 'Comodín';
 
-  // Comodín compartido (1 uso)
   const btnS = document.getElementById('comodin-shared-btn');
   const statusS = document.getElementById('comodin-shared-status');
   if (btnS && statusS) {
@@ -1268,7 +1198,6 @@ function syncUI() {
     statusS.textContent = comodinUsed.shared ? '✓ Usado' : 'Re-sortear';
   }
 
-  // Progreso del mazo (solo categorías activas)
   const active = activeCategories();
   const total = active.length;
   const used  = active.filter(c => usedCats.has(c)).length;
@@ -1281,7 +1210,6 @@ function syncUI() {
     : (remaining > 0 ? `Quedan ${remaining} de ${total} en el mazo` : 'Mazo completo — reiniciá o editá');
 }
 
-// ── REVEAL (roulette) ─────────────────────────
 function revealCategory() {
   if (isSpinning) return;
 
@@ -1289,7 +1217,7 @@ function revealCategory() {
   if (cats.length === 0) { alert('No hay categorías activas. Editá el mazo para habilitar algunas.'); return; }
 
   const available = cats.filter(c => !usedCats.has(c));
-  const pool = available.length > 0 ? available : [...cats]; // if all used, reset silently
+  const pool = available.length > 0 ? available : [...cats];
 
   const winnerIdx = Math.floor(Math.random() * pool.length);
   const winner    = pool[winnerIdx];
@@ -1299,9 +1227,6 @@ function revealCategory() {
 }
 
 
-// ── LA CATEGORÍA A PANTALLA COMPLETA ─────────────────────────────────
-// La ruleta es el único momento visual del juego, así que el resultado se
-// queda unos segundos ocupando todo antes de volver al tablero.
 function showCatFullscreen(cat) {
   let el = document.getElementById('cat-fullscreen');
   if (!el) {
@@ -1382,12 +1307,10 @@ function launchRoulette(pool, winnerIdx, winner) {
 
     strip.style.transform = 'translateX(' + startX + 'px)';
 
-    const duration = 5200;   // antes 3400: se frena más lento, se hace desear
+    const duration = 5200;
     let startTime  = null;
     let lastTickIdx = -1;
 
-    // Quintic: arranca igual de rápido pero la cola final es mucho más larga,
-    // así los últimos cuatro o cinco nombres pasan de a uno.
     function easeOutQuart(t) { return 1 - Math.pow(1 - t, 5); }
 
     function tick(ts) {
@@ -1408,7 +1331,6 @@ function launchRoulette(pool, winnerIdx, winner) {
         const d = Math.abs(c - centerAbs);
         if (d < closestDist) { closestDist = d; closestIdx = idx; }
       });
-      // Tic cada vez que un item nuevo cruza el centro (desacelera solo con el easing)
       if (closestIdx !== lastTickIdx) {
         lastTickIdx = closestIdx;
         if (progress < 0.985) playTick(progress);
@@ -1417,7 +1339,6 @@ function launchRoulette(pool, winnerIdx, winner) {
       if (progress < 1) {
         requestAnimationFrame(tick);
       } else {
-        // Find the item exactly under the pointer
         const wrapL = wrap.getBoundingClientRect().left;
         const cAbs  = wrapL + wrapCenter;
         let centeredEl = null, minDist = Infinity;
@@ -1427,8 +1348,7 @@ function launchRoulette(pool, winnerIdx, winner) {
           if (dist < minDist) { minDist = dist; centeredEl = el; }
         });
 
-        // Commit the result
-        closeCurrentRound(); // cierra la categoría anterior (si había) antes de pisarla
+        closeCurrentRound();
         selectedCat = winner;
         roundBaseline = { a: score.a || 0, b: score.b || 0 };
         usedCats.add(winner);
@@ -1438,13 +1358,13 @@ function launchRoulette(pool, winnerIdx, winner) {
         resultEl.textContent = winner;
         fitRouletteResult(resultEl);
         resultEl.classList.remove('revealed');
-        void resultEl.offsetWidth; // reiniciar animación
+        void resultEl.offsetWidth;
         resultEl.classList.add('revealed');
         document.getElementById('roulette-sub').textContent = '¡Esa es la categoría!';
         fireRevealFlash();
         playDing();
         launchConfetti();
-        showCatFullscreen(winner);   // la categoría toma la pantalla un momento
+        showCatFullscreen(winner);
         document.getElementById('team-comodin-row').classList.add('visible');
         closeBtn.style.transition = 'opacity 0.4s';
         closeBtn.style.opacity = '1';
@@ -1464,7 +1384,6 @@ function closeCover() {
   syncUI();
 }
 
-// ── COMODÍN ──────────────────────────────────
 function teamKey(team) {
   return team === 'A' ? 'a' : team === 'B' ? 'b' : 'shared';
 }
@@ -1506,8 +1425,6 @@ function closeComodin() {
   document.getElementById('comodin-overlay').classList.remove('open');
 }
 
-// ── AUDIO (Web Audio API — todo sintetizado, sin archivos) ──
-// AudioContext lazy: se instancia solo en el primer gesto (obligatorio en iOS/WKWebView)
 let _audioCtx = null;
 function getAudioCtx() {
   if (!_audioCtx) {
@@ -1516,7 +1433,6 @@ function getAudioCtx() {
   
   return _audioCtx;
 }
-// Desbloqueo preventivo en el primer toque (iOS requiere touchstart, no solo pointerdown)
 function _unlockAudio() {
   getAudioCtx();
   document.removeEventListener('touchstart', _unlockAudio);
@@ -1525,7 +1441,6 @@ function _unlockAudio() {
 document.addEventListener('touchstart', _unlockAudio, { once: true, passive: true });
 document.addEventListener('pointerdown', _unlockAudio, { once: true, passive: true });
 
-// Silbato de árbitro sintetizado: tonos agudos detuneados + warble (el balín) + chiff de aire
 function playWhistle() {
   try {
     const ctx = getAudioCtx();
@@ -1535,12 +1450,11 @@ function playWhistle() {
 
     const out = ctx.createGain();
     out.gain.setValueAtTime(0.0001, now);
-    out.gain.exponentialRampToValueAtTime(0.7, now + 0.012);   // ataque rápido y seco
+    out.gain.exponentialRampToValueAtTime(0.7, now + 0.012);
     out.gain.setValueAtTime(0.7, now + dur - 0.12);
     out.gain.exponentialRampToValueAtTime(0.0001, now + dur);
     out.connect(ctx.destination);
 
-    // LFO: el "warble" del balín dando vueltas (trino)
     const lfo = ctx.createOscillator();
     const lfoGain = ctx.createGain();
     lfo.type = 'sine';
@@ -1548,7 +1462,6 @@ function playWhistle() {
     lfoGain.gain.value = 170;
     lfo.connect(lfoGain);
 
-    // Tonos agudos detuneados (silbato pealess ~3–3.3 kHz) + brillo arriba
     [[3050, 0.55, 'sine'], [3250, 0.4, 'sine'], [4650, 0.12, 'triangle']].forEach(([f, gain, type]) => {
       const osc = ctx.createOscillator();
       osc.type = type;
@@ -1560,7 +1473,6 @@ function playWhistle() {
       osc.start(now); osc.stop(now + dur + 0.02);
     });
 
-    // Aire: chiff fuerte al inicio que cae a un susurro de fondo
     const noise = ctx.createBufferSource();
     const nb = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
     const nd = nb.getChannelData(0);
@@ -1580,35 +1492,26 @@ function playWhistle() {
   } catch (e) {}
 }
 
-// Tic de la ruleta tipo casino (clac de ruido filtrado) — se dispara por cada item
-// que cruza el centro. progress (0→1) controla cuánto se apaga/agrava el clac a
-// medida que la ruleta frena, imitando el sonido físico de una rueda real.
 function playTick(progress = 0) {
   try {
     const ctx = getAudioCtx();
     const now = ctx.currentTime;
     const p = Math.min(1, Math.max(0, progress));
 
-    // Un tic de ruleta es un GOLPE, no un tono. La versión anterior deslizaba
-    // la frecuencia de 1250 a 620 Hz dentro de cada clic, lo que sonaba a
-    // "piu piu". Acá el tono se mantiene fijo y todo dura ~30 ms: se percibe
-    // como madera golpeada. Al frenar baja de tono, pero sin barrido.
-    const jitter = 1 + (Math.random() - 0.5) * 0.07;  // que no suene a loop
+    const jitter = 1 + (Math.random() - 0.5) * 0.07;
     const f = (1450 - p * 230) * jitter;
     const vol = 0.17 - p * 0.03;
 
-    // Dos modos resonantes de la madera, ambos con caída muy rápida
     [[1, 1, 0.0075], [1.61, 0.36, 0.0045]].forEach(([mult, amp, dec]) => {
       const o = ctx.createOscillator(), g = ctx.createGain();
       o.type = 'sine';
-      o.frequency.setValueAtTime(f * mult, now);   // fijo: sin glissando
+      o.frequency.setValueAtTime(f * mult, now);
       g.gain.setValueAtTime(vol * amp, now);
       g.gain.exponentialRampToValueAtTime(0.0001, now + dec * 4);
       o.connect(g); g.connect(ctx.destination);
       o.start(now); o.stop(now + 0.035);
     });
 
-    // Impacto: chasquido muy corto, sin el siseo agudo que tenía antes
     const nb = Math.floor(ctx.sampleRate * 0.0035);
     const buf = ctx.createBuffer(1, nb, ctx.sampleRate);
     const d = buf.getChannelData(0);
@@ -1624,13 +1527,12 @@ function playTick(progress = 0) {
   } catch (e) {}
 }
 
-// Ding de "clavado" al revelar la categoría (sintetizado, sin archivo)
 function playDing() {
   try {
     const ctx = getAudioCtx();
     
     const now = ctx.currentTime;
-    [[988, 0], [1319, 0.09]].forEach(([freq, t]) => { // B5 → E6 (quinta ascendente)
+    [[988, 0], [1319, 0.09]].forEach(([freq, t]) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'triangle';
@@ -1646,7 +1548,6 @@ function playDing() {
   } catch (e) {}
 }
 
-// Flash radial al clavar la categoría
 function fireRevealFlash() {
   const f = document.getElementById('reveal-flash');
   if (!f) return;
@@ -1655,8 +1556,6 @@ function fireRevealFlash() {
   f.classList.add('fire');
 }
 
-// Ajusta el tamaño del nombre de categoría para que la palabra más larga
-// entre siempre, en PC y en celular, sin cortarse ni desbordar.
 function fitRouletteResult(el) {
   if (!el) return;
   const text = (el.textContent || '').trim();
@@ -1668,12 +1567,10 @@ function fitRouletteResult(el) {
   const avail = el.clientWidth - padL - padR;
   if (avail <= 0) return;
 
-  // Tamaño base = lo que daría el clamp del CSS: clamp(1.7rem, 8vw, 3rem)
   const clampMid = 0.08 * window.innerWidth;
-  let size = Math.max(27.2, Math.min(clampMid, 48)); // px
+  let size = Math.max(27.2, Math.min(clampMid, 48));
   const minSize = 17;
 
-  // Medimos la palabra más ancha con un span oculto
   const meas = document.createElement('span');
   meas.style.cssText =
     'position:absolute;visibility:hidden;white-space:nowrap;left:-9999px;' +
@@ -1696,13 +1593,11 @@ function fitRouletteResult(el) {
   el.style.fontSize = size + 'px';
 }
 
-// Re-ajustar al rotar / cambiar tamaño de ventana (PC ↔ celular)
 window.addEventListener('resize', () => {
   const el = document.getElementById('roulette-result');
   if (el && (el.textContent || '').trim()) fitRouletteResult(el);
 });
 
-// ── CONFETI (reveal) ─────────────────────────
 let _patConfettiAF = null;
 function launchConfetti() {
   const canvas = document.getElementById('pat-confetti');
@@ -1742,19 +1637,17 @@ function launchConfetti() {
   draw();
 }
 
-// ── COMODÍN COMPARTIDO (re-sorteo de 1 uso) ──
 function rerollShared() {
   if (isSpinning) return;
   if (comodinUsed.shared) return;
   comodinUsed.shared = true;
-  if (selectedCat) usedCats.delete(selectedCat); // la rechazada vuelve al mazo
+  if (selectedCat) usedCats.delete(selectedCat);
   selectedCat = null;
   saveState();
-  syncUI();          // marca el comodín compartido como usado
-  revealCategory();  // re-sortea
+  syncUI();
+  revealCategory();
 }
 
-// ── EDITOR DE MAZO ───────────────────────────
 function escapeHtml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
 function openDeckEditor() { renderDeckList(); document.getElementById('deck-overlay').classList.add('open'); }
@@ -1788,7 +1681,6 @@ function restoreDeck() {
   });
 }
 
-// ── SPLASH ───────────────────────────────────
 
 function catTiles(cat){
   const V={A:1,E:1,O:1,I:1,S:1,N:1,R:1,L:1,U:1,T:1,D:2,G:2,C:3,B:3,M:3,P:3,H:4,F:4,V:4,Y:4,Q:5,J:8,X:8,Z:10,Ñ:8};
@@ -1803,10 +1695,9 @@ function dismissSplash() {
   if (!s || s.classList.contains('out')) return;
   s.classList.add('out');
   setTimeout(() => { if (s) s.style.display = 'none'; }, 650);
-  setTimeout(() => document.body.classList.add('started'), 600); // mostrar juego al terminar el fade
+  setTimeout(() => document.body.classList.add('started'), 600);
 }
 
-// ── RESET ────────────────────────────────────
 function resetAll() {
   customConfirm('¿Reiniciar todo? Se vuelven a habilitar todas las categorías, los comodines y se restaura el puntaje a 0 – 0.', () => {
   usedCats    = new Set();
@@ -1825,7 +1716,6 @@ function resetAll() {
   });
 }
 
-// El organizador captura el marcador desde velada.html; cada cambio se publica en vivo.
 function computeBonusInfo() {
   const log = roundsLog.slice();
   if (selectedCat && roundBaseline) {
@@ -1846,7 +1736,6 @@ function startPalabrasLive(){
 window.addEventListener('palabras-db-ready',startPalabrasLive);
 startPalabrasLive();
 
-// ── INIT ─────────────────────────────────────
 loadState();
 syncUI();
 syncScoreUI();
@@ -1859,7 +1748,6 @@ syncScoreUI();
   try { s.focus({ preventScroll: true }); } catch (e) {}
 })();
 
-// ── CUSTOM CONFIRM (reemplaza window.confirm para iOS) ──
 let _ccCallback = null;
 function customConfirm(msg, onOk) {
   _ccCallback = onOk;
@@ -1873,7 +1761,6 @@ function customConfirmAnswer(ok) {
 }
 
 
-// ── PIN SYSTEM ──────────────────────────────────
 const PIN_KEY_PAT = 'pat_pin_v1';
 let _pinBuffer = '';
 let _pinPendingTeam = null;
@@ -1946,7 +1833,6 @@ function pinDel() {
 function savePinConfig() {
   setStoredPin(_pinBuffer);
   closePinOverlay();
-  // Pequeño feedback
   if (navigator.vibrate) navigator.vibrate([20, 20, 40]);
 }
 
@@ -1970,7 +1856,6 @@ function checkPin() {
   }
 }
 
-// ── TECLADO FÍSICO PARA EL PIN ──────────────────
 document.addEventListener('keydown', function(e) {
   const overlay = document.getElementById('pin-overlay');
   if (!overlay || !overlay.classList.contains('open')) return;
@@ -1986,41 +1871,28 @@ document.addEventListener('keydown', function(e) {
   }
 });
 
-// ── WORD RAIN (splash background) ───────────────
 (function initWordRain() {
   const container = document.getElementById('pat-word-rain');
   if (!container) return;
 
-  // Palabras temáticas — ejemplos de cada categoría, nunca los nombres de categorías
   const WORDS = [
-    // animales
     'PERRO','DELFÍN','CÓNDOR','JAGUAR','PINGÜINO','TORTUGA','MURCIÉLAGO','FLAMENCO',
-    // países / lugares
     'TOKIO','BRASIL','SAHARA','VENECIA','PATAGONIA','DUBLÍN','MONTREAL','PRAGA',
-    // comida
     'EMPANADA','SUSHI','PAELLA','FONDUE','CEVICHE','BROWNIE','CROISSANT','RAVIOLES',
-    // deportes / deportistas
     'MESSI','NADAL','MARATÓN','ESGRIMA','REMO','PATINAJE','TRIATLÓN','ESCALADA',
-    // música / cantantes
     'BEYONCÉ','VIOLÍN','CUMBIA','REGGAETÓN','BACH','OBOE','FOLKLORE','FLAMENCO',
-    // películas / personajes
     'BATMAN','MATRIX','TITANIC','AVATAR','JOKER','ODISEA','INCEPTION','GATSBY',
-    // verbos / acciones
     'CORRER','SUSURRAR','TREPAR','FLOTAR','ESCONDER','BRILLAR','SILBAR','VOLAR',
-    // colores / adjetivos
     'TURQUESA','CARMESÍ','ÁMBAR','ÍNDIGO','ESCARLATA','MAGENTA','MARFIL','COBALTO',
-    // marcas / objetos
     'VELERO','TELESCOPIO','BRÚJULA','ACORDEÓN','CALEIDOSCOPIO','TAMBOR','PRISMA',
-    // misceláneas argentinas
     'QUILOMBO','ASADO','MATE','FERNET','PORTEÑO','CUMBIA','BOCETO','TANGÓ',
   ];
 
-  // Paleta: mayormente tenues, con alguno más brillante
   const COLORS = [
-    'rgba(200,240,96,IDX)',   // lima — accent
-    'rgba(245,200,66,IDX)',   // gold
-    'rgba(96,180,240,IDX)',   // blue
-    'rgba(240,239,232,IDX)',  // white-ish
+    'rgba(200,240,96,IDX)',
+    'rgba(245,200,66,IDX)',
+    'rgba(96,180,240,IDX)',
+    'rgba(240,239,232,IDX)',
   ];
 
   function randColor(opacity) {
@@ -2037,8 +1909,8 @@ document.addEventListener('keydown', function(e) {
     return a;
   }
 
-  const COL_W   = 110;  // px per column
-  const ROW_H   = 36;   // px between words
+  const COL_W   = 110;
+  const ROW_H   = 36;
   const screenW = window.innerWidth;
   const screenH = window.innerHeight;
   const cols    = Math.ceil(screenW / COL_W) + 1;
@@ -2061,26 +1933,22 @@ document.addEventListener('keydown', function(e) {
     col.style.left  = x + 'px';
     col.style.width = COL_W + 'px';
 
-    // collect this col's words
     const colWords = [];
     for (let r = 0; r < halfRows; r++) {
       colWords.push(pool[pi % pool.length]);
       pi++;
     }
 
-    // build 2 identical halves for seamless loop
     for (let half = 0; half < 2; half++) {
       for (let r = 0; r < halfRows; r++) {
         const span = document.createElement('span');
         span.className = 'wrain-word';
         span.textContent = colWords[r];
-        // vary size and opacity per word
-        const sz  = 10 + Math.floor(Math.random() * 7);   // 10–16px
-        const op  = 0.08 + Math.random() * 0.30;          // 0.08–0.38
+        const sz  = 10 + Math.floor(Math.random() * 7);
+        const op  = 0.08 + Math.random() * 0.30;
         span.style.fontSize = sz + 'px';
         span.style.color    = randColor(op);
         col.appendChild(span);
-        // fade in slightly staggered
         setTimeout(() => span.classList.add('vis'), 100 + Math.random() * 600);
       }
     }
@@ -2115,11 +1983,7 @@ document.addEventListener('keydown', function(e) {
 })();
 
 </script>
-<!-- ── FOTOS DE PERFIL: conexión directa a Firestore (mismo proyecto y documento
-     'ndj/photos' que arma velada.html), igual que en quien_lo_dijo.html/participante.html. ── -->
 <script type="module">
-// Mismo SDK que el resto de la página (compat 10.12): antes este bloque
-// cargaba además el SDK modular, o sea dos Firebase en el mismo celular.
 const photosFbConfig = {
   apiKey: "AIzaSyB-1B426OH2ZYKHT1n8VVzmv0h_10186Zo",
   authDomain: "cumple-598e7.firebaseapp.com",
@@ -2134,7 +1998,6 @@ window.qldPhotos = window.qldPhotos || {};
   const esperar = ms => new Promise(r => setTimeout(r, ms));
   async function asegurar(listo, src) {
     if (listo()) return;
-    // Si la página ya lo está cargando (mismo src), no se inyecta otra vez
     if (!document.querySelector('script[src="' + src + '"]')) {
       const s = document.createElement('script'); s.src = src; document.head.appendChild(s);
     }
@@ -2174,8 +2037,6 @@ window.qldPhotos = window.qldPhotos || {};
 })();
 </script>
 <script>
-// Avatar reutilizable: foto real si está cargada en Firestore, si no un círculo con la inicial.
-// Independiente del resto del archivo (no depende de ningún escapeHtml propio del juego).
 function qldAvatar(name, size){
   size = size || 30;
   var photos = window.qldPhotos || {};
@@ -2188,7 +2049,6 @@ function qldAvatar(name, size){
   return '<div style="width:'+size+'px;height:'+size+'px;border-radius:50%;background:#1e1e2a;border:1.5px solid rgba(255,255,255,.13);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:'+Math.round(size*0.42)+'px;flex-shrink:0;color:#c8f060" title="'+safe+'">'+initial+'</div>';
 }
 
-// Mantiene sincronizado el cartel de "ahora juegan" con los nombres del marcador
 function syncNowPlaying(){
   var np = document.getElementById('now-playing');
   if(!np) return;
@@ -2199,7 +2059,6 @@ function syncNowPlaying(){
   if(a && na) na.textContent = a.textContent || '—';
   if(b && nb) nb.textContent = b.textContent || '—';
 }
-// Se actualiza solo cuando cambian los nombres del marcador
 (function(){
   function arrancar(){
     syncNowPlaying();
@@ -2214,16 +2073,10 @@ function syncNowPlaying(){
 })();
 
 
-// ── BARRA: SE APARTA SOLA CUANDO HAY UN OVERLAY ──────────────────────
-// La barra está en z-index 9990 y quedaba por encima de las pantallas de
-// ganador, los reveals y los emojis flotantes, cortando el momento.
-// En vez de retocar el z-index de cada overlay, la barra se esconde mientras
-// haya algo a pantalla completa visible y vuelve cuando se cierra.
 (function(){
   var body = document.body;
   if(!body) return;
 
-  // Un overlay = elemento fijo que cubre (casi) toda la pantalla y está visible
   function hayOverlay(){
     var els = document.querySelectorAll('div,section,canvas');
     for(var i=0;i<els.length;i++){
@@ -2232,14 +2085,13 @@ function syncNowPlaying(){
          el.classList.contains('velada-bar-title') ||
          el.classList.contains('velada-bar-dot') ||
          el.classList.contains('vb-peek') ||
-         el.classList.contains('react-layer')) continue;   // capa transparente
+         el.classList.contains('react-layer')) continue;
       var cs = getComputedStyle(el);
       if(cs.position !== 'fixed') continue;
       if(cs.display === 'none' || cs.visibility === 'hidden') continue;
       if(parseFloat(cs.opacity) < 0.15) continue;
       var z = parseInt(cs.zIndex, 10);
-      if(isNaN(z) || z < 40) continue;            // fondos animados: no cuentan
-      // Una capa sin fondo propio (confetti, emojis) no tapa nada: no cuenta
+      if(isNaN(z) || z < 40) continue;
       var bg = cs.backgroundColor || '';
       var transparente = bg === 'transparent' || bg === 'rgba(0, 0, 0, 0)';
       if(transparente && !cs.backdropFilter && cs.backdropFilter !== undefined) {
@@ -2254,7 +2106,7 @@ function syncNowPlaying(){
 
   var ultimo = null;
   function revisar(){
-    if(body.classList.contains('vb-clean')) return;   // el modo limpio manda
+    if(body.classList.contains('vb-clean')) return;
     var v = hayOverlay();
     if(v !== ultimo){
       ultimo = v;
@@ -2262,7 +2114,6 @@ function syncNowPlaying(){
     }
   }
 
-  // Revisamos ante cualquier cambio del DOM y también por si algo cambia solo
   try{
     new MutationObserver(revisar).observe(document.documentElement, {
       attributes:true, childList:true, subtree:true,
@@ -2272,9 +2123,6 @@ function syncNowPlaying(){
   setInterval(revisar, 700);
   setTimeout(revisar, 300);
 
-  // ── MODO LIMPIO ──────────────────────────────────────────────────
-  // Para cuando se proyecta: un toque en la barra la esconde del todo.
-  // Queda una pestañita arriba al centro para traerla de vuelta.
   var peek = document.createElement('div');
   peek.className = 'vb-peek';
   peek.title = 'Mostrar la barra';
@@ -2292,7 +2140,6 @@ function syncNowPlaying(){
     barra.style.cursor = 'pointer';
     barra.title = 'Tocá para ocultar la barra (modo proyección)';
     barra.addEventListener('click', function(e){
-      // Que no se dispare al tocar el botón de volver
       if(e.target.closest('.hub-link')) return;
       limpio(true);
     });
@@ -2300,9 +2147,6 @@ function syncNowPlaying(){
   try{ if(localStorage.getItem('ndj_vb_clean') === '1') limpio(true); }catch(e){}
 })();
 
-// ── ESTADO DE CONEXIÓN CON TRES NIVELES ──────────────────────────────
-// Antes era verde o rojo: un parpadeo de red pintaba todo de rojo y asustaba.
-// Ahora hay un ámbar intermedio mientras intenta reconectar.
 window.veladaConn = function(estado){
   var d = document.getElementById('velada-conn-dot');
   if(!d) return;
@@ -2314,9 +2158,6 @@ window.veladaConn = function(estado){
 
 </script>
 <script>
-// ── Pantalla siempre encendida ─────────────────────────────────────────
-// Evita que el celular (o la notebook del TV) apague la pantalla mientras
-// la página está abierta. Si el navegador no lo soporta, no pasa nada.
 (function mantenerPantallaEncendida() {
   if (!('wakeLock' in navigator)) return;
   let lock = null;
@@ -2329,7 +2170,6 @@ window.veladaConn = function(estado){
   }
   pedir();
   document.addEventListener('visibilitychange', pedir);
-  // Algunos navegadores (Safari) solo lo dan después de un toque
   ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, pedir, { passive: true }));
 })();
 </script>
@@ -2359,7 +2199,6 @@ BuzzerAutoLive.watchReset('palabras',()=>window._palabrasDb,()=>{
 })();
 </script>
 <script>
-/* Sonidos unificados: delegan en velada-sfx.js (respetan el silencio propio de cada juego) */
 (function(){
 if(!window.VeladaSFX) return;
 var V=window.VeladaSFX;

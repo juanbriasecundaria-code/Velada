@@ -1,23 +1,7 @@
-/* Buzzer justo.
- *
- * Problema que resuelve: antes ganaba el celular cuyo toque llegaba primero a Firebase, así que
- * la señal pesaba más que los reflejos, y los toques de celulares con señal lenta se descartaban
- * como "muy temprano" porque su pantalla se abría tarde.
- *
- * Cómo funciona (todo automático, nadie elige nada):
- *  1. GO sincronizado: el "YA" es countdownStart + countdownMs, en hora del servidor. Cada celular
- *     abre su botón en ese instante sin esperar el mensaje "open" de Firebase.
- *  2. Cada toque mide su reacción contra ese GO: ms = nowServer() - goAt. Se escribe como un hijo
- *     propio (taps/<jugador>), sin transacción: no hay competencia ni reintentos entre celulares.
- *  3. Cuando el toque más viejo cumple WINDOW_MS en el servidor, cualquier celular o conductor
- *     conectado cierra la ventana con una transacción idempotente y ordena la cola por reacción.
- *  4. Anti-trampa: la reacción no puede ser mayor que (llegada - GO) ni menor que
- *     (llegada - GO - MAX_UPLINK_MS), así un celular no puede declarar un tiempo imposible.
- */
 (function (root) {
   'use strict';
-  const WINDOW_MS = 350;      // cuánto se espera, desde el primer toque, para juntar los que viajan más lento
-  const MAX_UPLINK_MS = 300;  // ventaja máxima que se le tolera a un tiempo declarado
+  const WINDOW_MS = 350;
+  const MAX_UPLINK_MS = 300;
   const finite = Number.isFinite;
   const TS = () => root.firebase.database.ServerValue.TIMESTAMP;
 
@@ -29,7 +13,6 @@
     return Math.min(Math.max(m, lim - MAX_UPLINK_MS), lim);
   }
 
-  // Toques válidos todavía no ubicados en la cola, ya ordenados por reacción (uno por equipo, el mejor).
   function pending(cur) {
     const go = goAt(cur); if (!cur || go == null || !cur.fixture) return [];
     const inQueue = new Set((Array.isArray(cur.queue) ? cur.queue : []).filter(Boolean).map(q => q.team));
@@ -47,7 +30,6 @@
   }
   const dueAt = p => Math.min(...p.map(x => x.at)) + WINDOW_MS;
 
-  // Función pura para transacción: cierra la ventana y ubica los toques en la cola.
   function settle(cur, now, stamp) {
     if (!cur || !cur.fixture || !cur.fixture.active) return;
     if (cur.state !== 'open' && cur.state !== 'countdown') return;
@@ -55,31 +37,27 @@
     const next = Object.assign({}, cur, { taps: null });
     if (cur.fixture.group) {
       next.queue = (Array.isArray(cur.queue) ? cur.queue.filter(Boolean) : []).concat(p.map(x => ({ name: x.name, team: x.team, ms: x.ms })));
-      if (cur.fixture.game === 'qld') {   // ¿Quién lo dijo?: turnos de 30 s para cada equipo
+      if (cur.fixture.game === 'qld') {
         const turn = Number.isInteger(cur.turn) ? cur.turn : 0;
         if (!cur.winner && next.queue[turn]) { next.winner = next.queue[turn]; next.turnStartedAt = stamp; next.turnMs = (root.QldTurns && root.QldTurns.duration) || 25000; }
       }
       return next;
     }
-    const w = p[0];   // cruce de dos equipos: un solo ganador
+    const w = p[0];
     next.state = 'won'; next.winner = { team: w.team, name: w.name, ms: w.ms, matchId: cur.fixture.id };
     return next;
   }
 
-  // Envía un toque como hijo propio del nodo del buzzer (sin competir con nadie).
   function send(ref, tap) {
     return ref.child('taps').child(key(tap.name)).set({ name: tap.name, team: tap.team, ms: tap.ms, goAt: tap.goAt, at: TS() });
   }
 
-  // Reloj del servidor para páginas que no tienen el suyo.
   function clockFor(ref) {
     let off = 0;
     try { ref.root.child('.info/serverTimeOffset').on('value', s => { off = Number(s.val() || 0); }); } catch (e) { }
     return () => Date.now() + off;
   }
 
-  // Mira el nodo y, cuando corresponde, cierra la ventana. Lo usan celulares y conductores: el primero
-  // que llega la cierra y el resto ve que ya está cerrada (la transacción es idempotente).
   const watchers = new Map();
   function unwatch(ref) { const w = watchers.get(ref.toString()); if (w) { clearTimeout(w.timer); ref.off('value', w.listener); watchers.delete(ref.toString()); } }
   function watch(ref, opts) {

@@ -1,4 +1,3 @@
-/* Los nombres son etiquetas visibles. RTDB necesita claves sin . # $ / [ ]. */
 (function(root){
   const mapFields=new Set(['scores','byTeam','byGroup','byMember']);
   const key=name=>encodeURIComponent(name).replace(/\./g,'%2E');

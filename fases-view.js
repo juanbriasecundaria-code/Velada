@@ -1,18 +1,13 @@
-/* Vista compartida de las fases adicionales (TV y celulares). Solo lee: recibe el estado y devuelve HTML. */
 (function (root) {
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var key = function (m) { return m[0] + '-' + m[1] + '-' + m[2]; };
   function extras(state) { return (state && Array.isArray(state.phases) ? state.phases : []).filter(function (p) { return p && p.id !== 'f1' && p.id !== 'f2'; }); }
-  // Participantes de una fase: salen de la lista de jugadores del Panel de control (PL).
-  // Fase individual: todos menos los que se sacaron de esa fase (p.out). Fase grupal: los grupos armados en la
-  // fase (p.groups) o, si no armó los suyos, los equipos de la Fase grupal (TM).
   function roster(p, PL, TM) {
     if (p.tipo === 'individual') { var out = Array.isArray(p.out) ? p.out : []; return (PL || []).filter(function (n) { return out.indexOf(n) < 0; }); }
     return Array.isArray(p.groups) ? p.groups : (TM || []);
   }
   function names(p, PL, TM) { return roster(p, PL, TM) || []; }
   function pts(p) { var d = p.pts || {}; return { win: d.win != null ? +d.win : 3, draw: d.draw != null ? +d.draw : 1 }; }
-  // Puntos de un participante en una ronda: null = sin cargar, 'bye' = descansa.
   function roundPts(p, i, r, res, P) {
     var mine = (p.fixture || []).filter(function (m) { return m[0] === r && (m[1] === i || m[2] === i); });
     if (!mine.length) return 'bye';
@@ -24,7 +19,6 @@
     return t;
   }
   function roundList(p) { var rs = []; (p.fixture || []).forEach(function (m) { if (rs.indexOf(m[0]) < 0) rs.push(m[0]); }); return rs.sort(function (a, b) { return a - b; }); }
-  // Corrección manual de una celda (ronda): state.cellPts[idFase]["nombre||indiceRonda"], igual que en la Fase grupal.
   function cellOv(state, id, name, n) { var m = (state && state.cellPts && state.cellPts[id]) || {}, k = name + '||' + n; return Object.prototype.hasOwnProperty.call(m, k) && typeof m[k] === 'number' ? m[k] : null; }
   function ownerIdx(rows, who, indiv) {
     var w = String(who || '').trim().toLowerCase(), f = w.split(' ')[0], i;
@@ -34,8 +28,6 @@
     }
     return -1;
   }
-  // Puntos de apuestas por apostador en una fase: { nombre: { idx, net, lost, hits, misses } }.
-  // Los empates no suman ni restan. Perder tu propio duelo anula solo los puntos de esa ronda.
   function betStats(p, state, PL, TM) {
     var res = (state && state[p.id]) || {}, rows = names(p, PL, TM).map(function (n) { return { n: n }; });
     var bx = (state && state.betsX && state.betsX[p.id]) || {}, indiv = p.tipo === 'individual', bs = {}, out = {};
@@ -66,7 +58,6 @@
       else if (r.winner === m[1]) { A.g++; B.p++; A.pts += P.win + (r.bonus ? (+r.bp || 1) : 0); }
       else if (r.winner === m[2]) { B.g++; A.p++; B.pts += P.win + (r.bonus ? (+r.bp || 1) : 0); }
     });
-    // Correcciones manuales por celda: reemplazan los puntos calculados de esa ronda.
     var rl = roundList(p);
     rows.forEach(function (row, i) {
       rl.forEach(function (r, n) {
@@ -74,11 +65,8 @@
         var calc = roundPts(p, i, r, res, P); row.pts += ov - (typeof calc === 'number' ? calc : 0);
       });
     });
-    // Apuestas: cada acierto suma 1 al equipo del apostador (o a él mismo en fases individuales).
-    // Si apuesta a un duelo propio y lo pierde, se anulan solo los puntos de apuestas de esa ronda.
     var bsx = betStats(p, state, PL, TM);
     Object.keys(bsx).forEach(function (who) { var t = bsx[who]; if (t.net) { rows[t.idx].pts += t.net; rows[t.idx].bets += t.net; } });
-    // Comodines de la ruleta (ya resueltos)
     ((state && state['comodines_' + p.id]) || []).forEach(function (c) {
       if (!c || c.status !== 'done' || !c.delta) return;
       var r = rows.filter(function (x) { return x.n === c.player; })[0]; if (r) { r.pts += +c.delta; r.como += +c.delta; }
@@ -93,7 +81,6 @@
     if (!o || !o.me) return false; var f = String(o.me).split(' ')[0];
     return n === o.me || (o.team && n === o.team) || String(n).split(/\s*\/\s*/).some(function (x) { return x === o.me || x === f; });
   }
-  // opt: { me, tv }
   function html(p, state, PL, TM, opt) {
     opt = opt || {}; var big = !!opt.tv, fs = big ? 26 : 14, rows = rank(p, state, PL, TM), pr = progress(p, state), q = +(p.clasifican && p.clasifican.cantidad) || 0, medals = ['🥇', '🥈', '🥉'];
     var h = '<div style="color:var(--text,#f0efe8);font-size:' + fs + 'px"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.6em"><b style="font-size:1.15em">' + esc(p.nombre) + '</b><span style="opacity:.65;font-size:.8em">' + pr.done + '/' + pr.total + ' partidos' + (q ? ' · clasifican ' + q : '') + '</span></div>';
@@ -105,7 +92,6 @@
     }).join('');
     return h + '</div>';
   }
-  // Tarjetas para el celular: una por fase nueva
   function cards(state, PL, TM, opt) {
     var ex = extras(state); if (!ex.length) return '';
     return ex.map(function (p) { return '<div class="gh-card" style="margin-top:1rem;padding:.9rem;border-radius:14px;background:var(--surface,rgba(255,255,255,.04));border:1px solid var(--border2,rgba(255,255,255,.12))">' + html(p, state, PL, TM, opt) + '</div>'; }).join('');

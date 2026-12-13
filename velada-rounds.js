@@ -1,13 +1,11 @@
-/* Explicit activation: opening or re-rendering the fixture never changes a game. */
 (function(){
   let busy=false;
   window.buzzerMatchButton=function(phase,index,game){
-    return ''; // Se activa todo desde "Activar ronda N"; el botón por cruce quedó sin uso.
+    return '';
   };
   window.buzzerRoundButton=function(phase,round){
     return '<button class="fixture-edit-toggle" style="margin-left:10px" onclick="activateBuzzerRound(\''+phase+'\','+round+',this)">▶ Activar ronda '+(typeof commonRoundNumber==='function'?commonRoundNumber('duel:'+round):round)+'</button>';
   };
-  // Datos de cada fase con cruces: la Fase grupal (f2) y las fases nuevas (f3, f4…).
   function phaseData(phase){
     if(phase==='f2') return {fixture:F2_FIXTURE,ctx:{players:PLAYERS,teams:TEAMS,fullNames:FULL_NAMES,games:GAMES_F2},label:r=>commonRoundNumber('duel:'+r)};
     const p=(typeof phaseById==='function')?phaseById(phase):null;
@@ -33,7 +31,6 @@
         match.round=pd.label(m[0]);
         updates[BuzzerRounds.paths[match.game]]=BuzzerRounds.initial(match);
       });
-      // A full round closes stations with no match. Other stations stay independent on single activation.
       if(wholeRound) Object.keys(BuzzerRounds.paths).forEach(game=>{
         if(games.includes(game)) return;
         const p=BuzzerRounds.paths[game];
@@ -41,8 +38,6 @@
         if(game==='movies' || game==='argentinos'){updates[p+'/state']='locked';updates[p+'/winner']=null;}
       });
       await db.ref().update(updates);
-      // El panel del participante solo avisa «te toca ahora» por cruces
-      // realmente activados por el conductor, no por inferencia del fixture.
       state.activeCommonRound = null;
       state.activeMatches = filtered.map(m => ({ phase, key: m[0]+'-'+m[1]+'-'+m[2] }));
       saveState();
@@ -61,7 +56,6 @@
   };
 })();
 
-/* 100 Argentinos Dicen: ronda propia, todos juntos, sin otros juegos. */
 (function(){
   const NAME='100 Argentinos Dicen', LABEL='100 Argentinos';
   const cargado=()=>!!(state.argentinosRound&&state.argentinosRound.byTeam&&Object.keys(state.argentinosRound.byTeam).length)||!!(state.individualRounds&&state.individualRounds.argentinos);
@@ -118,7 +112,6 @@
   };
 })();
 
-/* Guess Movies & Songs: ronda propia, todos los equipos juntos, un solo buzzer con cola. */
 (function(){
   const NAME='Guess Movie/Song';
   window.guessRoundNumber=function(){
