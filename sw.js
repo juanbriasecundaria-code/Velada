@@ -1,7 +1,7 @@
 const CACHE = 'velada-hub-v5';
 const SHELL = ['./manifest.json', './icons/icon-192.png', './icons/icon-512.png', './index.html', './aviso.js', './participante.html',
   './puntos.js', './velada-sfx.js', './team-maps.js', './duplas-fotos.js', './fases-extra.js', './fases-view.js', './hub-rounds.js',
-  './buzzer-rounds.js', './buzz-fair.js', './auto-live.js', './round-host.js', './common-rounds.js', './velada-fotos.js', './ruleta-fx.js', './impostor.js'];
+  './buzzer-rounds.js', './buzz-fair.js', './auto-live.js', './round-host.js', './common-rounds.js', './velada-fotos.js', './ruleta-fx.js', './impostor.js', './reglas.js', './fixture.js'];
 const CDN_OK = /^https:\/\/(www\.gstatic\.com\/firebasejs|cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net)\//;
 
 self.addEventListener('install', e => {
