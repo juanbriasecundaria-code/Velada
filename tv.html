@@ -2091,9 +2091,49 @@ function renderFxTV() {
   if (/^fx-/.test(_tvBothView)) {
     const cur = ex.find(p => 'fx-' + p.id === _tvBothView);
     if (!cur) { setTVBothView('f2'); return; }
-    const el = document.getElementById('tv-fx'), h = FasesView.html(cur, st, PL, TM, { tv: true });
-    if (el && el._h !== h) { el.innerHTML = h; el._h = h; }
+    renderFxPodium(cur, st, PL, TM);
   }
+}
+
+function renderFxPodium(p, state, PL, TM) {
+  const el = document.getElementById('tv-fx');
+  if (!el) return;
+  let photos = {};
+  try { const ph = localStorage.getItem('ndj_photos'); if (ph) photos = JSON.parse(ph); } catch (e) {}
+  const rows = FasesView.rank(p, state, PL, TM);
+  const sorted = rows.map(r => ({ n: r.n, i: r.i, pts: { total: r.pts, wins: r.g, losses: r.p } }));
+
+  const skeleton = '<div class="tv-phase-label"><span class="dot" style="background:var(--accent)"></span>' + _tvEsc(p.nombre) + '</div>'
+    + '<div class="podium-wrap" id="tv-podium-fx-inner"></div>'
+    + '<div class="tv-rank-list" id="tv-rank-fx-inner"></div>';
+  if (el._skelH !== skeleton) { el.innerHTML = skeleton; el._skelH = skeleton; }
+
+  const podiumEl = document.getElementById('tv-podium-fx-inner');
+  const slots = ORDER.map((pos, slotIdx) => {
+    const entry = sorted[pos];
+    const name = entry ? entry.n.split(' ')[0] : null;
+    const pts = entry ? entry.pts.total : 0;
+    const color = entry ? tvEntityColor(entry.n, entry.i) : COLORS[slotIdx];
+    const sz = figSize(slotIdx);
+    const fig = entry ? tvFigureHtml(entry.n, color, sz, POSES[slotIdx], photos) : '';
+    const crown = slotIdx === 1 && entry ? '<div class="podium-crown">👑</div>' : '';
+    const figHtml = entry ? '<div class="podium-glow"></div>' + fig : '<div style="height:' + sz + 'px;opacity:0.15;display:flex;align-items:center;justify-content:center;font-size:' + (sz * 0.5) + 'px">?</div>';
+    let badge = '';
+    if (entry) { const w = entry.pts.wins || 0, l = entry.pts.losses || 0; if (w >= 3 && w >= l) badge = ' 🔥'; else if (l >= 3) badge = ' 🤡'; }
+    const nameHtml = entry ? '<div class="podium-name">' + _tvEsc(name) + badge + '</div>' : '<div class="podium-empty-name">' + POS_LABELS[slotIdx] + '</div>';
+    const ptsHtml = entry ? '<div class="podium-pts">' + pts + ' pts</div>' : '';
+    return '<div class="podium-slot slot-' + slotIdx + '"><div class="podium-avatar-wrap">' + crown + '<div style="position:relative;z-index:1">' + figHtml + '</div></div>' + nameHtml + ptsHtml + '<div class="podium-block"><span class="podium-block-num">' + POS_LABELS[slotIdx] + '</span></div></div>';
+  });
+  const podHtml = slots.join('');
+  if (podiumEl && podiumEl._h !== podHtml) { podiumEl.innerHTML = podHtml; podiumEl._h = podHtml; }
+
+  const rankEl = document.getElementById('tv-rank-fx-inner');
+  const rest = sorted.slice(3);
+  const rankHtml = rest.length ? rest.map((e, i) => {
+    const av = tvAvatarHtml(e.n, e.i, photos);
+    return '<div class="tv-rank-row" data-ent="' + _tvEsc(e.n) + '"><span class="tv-rank-pos">' + (i + 4) + '°</span><span class="tv-rank-name">' + av + '<span>' + _tvEsc(e.n) + '</span></span><span class="tv-rank-pts">' + e.pts.total + ' pts</span></div>';
+  }).join('') : '';
+  if (rankEl && rankEl._h !== rankHtml) { rankEl.innerHTML = rankHtml; rankEl._h = rankHtml; }
 }
 let _tvBetRevealTs = 0, _tvBetRevealTimer = null, _tvEmpateTs = 0, _tvNoticeTimer = null;
 function _tvEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
