@@ -1533,6 +1533,7 @@ function mostrarTurno(a) {
 }
 
 function sfxTurno() {
+  if (!ghPref('snd', true)) return;
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return;
   if (!window._ghAC) window._ghAC = new AC();
@@ -1732,7 +1733,7 @@ function avisoApuestas() {
     };
   }
   const key = (ab.ts || 0) + '-' + (ab.round || 0) + (ab.common || '');
-  if (_apAviso !== key) { _apAviso = key; buzz([120, 80, 120]); try { sfxTurno(); } catch (e) {} }
+  if (_apAviso !== key) { _apAviso = key; ghFx('apuesta'); }
   const sec = ab.closesAt ? Math.max(0, Math.ceil((ab.closesAt - Date.now()) / 1000)) : null;
   const s = el.querySelector('#gh-apsec'); if (s) { s.textContent = sec == null ? '—' : sec; s.style.color = sec != null && sec <= 10 ? '#c0182a' : ''; }
 }
@@ -2471,6 +2472,66 @@ document.addEventListener('change', async ev => {
   if (ready) render();
 });
 
+
+// ===== Impostor en el celu =====
+let _impR = null, _impSeen = null, _impOpen = false, _impTimer = null;
+function impChip() {
+  let chip = document.getElementById('gh-imp-chip');
+  const who = (() => { try { return localStorage.getItem('ndj_guest_who'); } catch (e) { return null; } })();
+  const mine = _impR && _impR.estado === 'activa' && _impR.roles && who && _impR.roles[who];
+  if (!mine) { if (chip) chip.remove(); const o = document.getElementById('gh-imp-ov'); if (o) o.remove(); _impOpen = false; return; }
+  if (!chip) {
+    chip = document.createElement('button'); chip.id = 'gh-imp-chip'; chip.type = 'button';
+    chip.style.cssText = 'position:fixed;left:.7rem;bottom:.9rem;z-index:9600;padding:.8rem 1.1rem;border-radius:99px;border:0;background:#c060e8;color:#fff;font:900 .95rem system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.45)';
+    chip.textContent = '🕵️ Mi carta'; chip.onclick = () => impOpenCard();
+    document.body.appendChild(chip);
+  }
+  if (_impSeen !== _impR.id) { _impSeen = _impR.id; ghFx('carta'); impOpenCard(); }
+}
+function impOpenCard() {
+  const who = localStorage.getItem('ndj_guest_who'); const me = _impR && _impR.roles && _impR.roles[who];
+  if (!me) return;
+  let ov = document.getElementById('gh-imp-ov'); if (ov) ov.remove();
+  ov = document.createElement('div'); ov.id = 'gh-imp-ov'; _impOpen = true;
+  ov.style.cssText = 'position:fixed;inset:0;z-index:9800;background:#0a0a0e;color:#f0efe8;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem;text-align:center;font-family:system-ui,sans-serif';
+  const hint = _impR.hint ? `<div style="margin-bottom:1rem;padding:.3rem .9rem;border-radius:99px;background:rgba(255,255,255,.1);font-size:.85rem">Categoría: ${escapeHtml(_impR.hint)}</div>` : '';
+  ov.innerHTML = `${hint}<div style="font-size:.85rem;opacity:.7;margin-bottom:1rem">🔒 Que nadie vea tu pantalla</div>
+    <div id="gh-imp-card" style="width:min(320px,86vw);min-height:260px;border-radius:26px;border:2px solid rgba(255,255,255,.25);background:linear-gradient(160deg,#1e1e2a,#14141c);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.4rem;cursor:pointer">
+      <div style="font-size:3.5rem">🕵️</div><div style="font-weight:900;font-size:1.2rem;margin-top:.6rem">Tocá para ver tu carta</div><div style="opacity:.6;font-size:.85rem;margin-top:.3rem">Se oculta sola a los 8 segundos</div></div>
+    <button id="gh-imp-x" style="margin-top:1.4rem;padding:.7rem 1.6rem;border-radius:99px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35);font-weight:800">Cerrar</button>`;
+  document.body.appendChild(ov);
+  const card = ov.querySelector('#gh-imp-card');
+  const hide = () => { clearTimeout(_impTimer); card.style.borderColor = 'rgba(255,255,255,.25)'; card.innerHTML = '<div style="font-size:3.5rem">🕵️</div><div style="font-weight:900;font-size:1.2rem;margin-top:.6rem">Tocá para ver tu carta</div>'; };
+  card.onclick = () => {
+    const imp = me.r === 'i';
+    card.style.borderColor = imp ? '#ff4d5e' : '#c8f060';
+    card.innerHTML = imp
+      ? `<div style="font-size:3.2rem">🕵️</div><div style="font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;opacity:.7;margin:.5rem 0">Tu rol</div><div style="font-size:2rem;font-weight:900;color:#ff4d5e">IMPOSTOR</div><div style="opacity:.75;font-size:.85rem;margin-top:.7rem">${me.d ? 'Sos uno de los 2 impostores. No sabés la palabra ni quién es el otro.' : 'No sabés la palabra. Escuchá, camuflate y no te descubran.'}</div>`
+      : `<div style="font-size:3.2rem">🔎</div><div style="font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;opacity:.7;margin:.5rem 0">Palabra secreta</div><div style="font-size:2rem;font-weight:900;color:#c8f060;word-break:break-word">${escapeHtml(me.w)}</div><div style="opacity:.75;font-size:.85rem;margin-top:.7rem">Dá pistas sin decirla directamente.</div>`;
+    clearTimeout(_impTimer); _impTimer = setTimeout(hide, 8000);
+    try { buzz([30]); } catch (e) {}
+    impAck(who);
+  };
+  ov.querySelector('#gh-imp-x').onclick = () => { clearTimeout(_impTimer); ov.remove(); _impOpen = false; };
+}
+async function impAck(who) {
+  try {
+    if (!_impR) return;
+    await runTransaction(db, async tx => {
+      const ref = doc(db, 'ndj', 'impAck'); const sn = await tx.get(ref);
+      const o = sn.exists() ? JSON.parse(sn.data().data || '{}') : {};
+      if (o.id !== _impR.id) { o.id = _impR.id; o.vistos = {}; }
+      o.vistos = o.vistos || {}; o.vistos[who] = Date.now();
+      tx.set(ref, { data: JSON.stringify(o), ts: Date.now() });
+    });
+  } catch (e) {}
+}
+onSnapshot(doc(db, 'ndj', 'impRonda'), (snap) => {
+  if (!snap.exists()) { _impR = null; impChip(); return; }
+  try { _impR = JSON.parse(snap.data().data); } catch (e) { _impR = null; }
+  impChip();
+}, () => {});
+
 onSnapshot(doc(db, 'ndj', 'betsL'), (snap) => {
   if (!snap.exists()) return;
   try { const o = JSON.parse(snap.data().data); if (o && typeof o === 'object') { latestState.betsL = o; if (ready) render(); } } catch (e) {}
@@ -2858,9 +2919,56 @@ function pickAndUploadPhotos(myName) {
 
 let _seenF1 = null, _seenF2 = null, _hapticArmed = false;
 
+function ghPref(k, d) { try { const v = localStorage.getItem('ndj_fx_' + k); return v === null ? d : v === '1'; } catch (e) { return d; } }
+function ghSetPref(k, v) { try { localStorage.setItem('ndj_fx_' + k, v ? '1' : '0'); } catch (e) {} }
 function buzz(pattern) {
+  if (!ghPref('vib', true)) return;
   try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {}
 }
+function ghTones(seq, type, vol) {
+  if (!ghPref('snd', true)) return;
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+  if (!window._ghAC) window._ghAC = new AC();
+  const ctx = window._ghAC; if (ctx.state === 'suspended') ctx.resume();
+  const t = ctx.currentTime;
+  seq.forEach(([f, at, dur]) => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || 'triangle'; o.frequency.setValueAtTime(f, t + at);
+    g.gain.setValueAtTime(0.0001, t + at);
+    g.gain.exponentialRampToValueAtTime(vol || 0.2, t + at + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + at + dur);
+    o.connect(g); g.connect(ctx.destination); o.start(t + at); o.stop(t + at + dur + 0.05);
+  });
+}
+// Sonidos con significado: cada evento suena distinto (se oyen con el celu en el bolsillo)
+function ghFx(kind) {
+  switch (kind) {
+    case 'gane':   buzz([60, 50, 60, 50, 140]); ghTones([[523.25, 0, .18], [659.25, .12, .18], [783.99, .24, .18], [1046.5, .36, .45]], 'triangle', .22); break;
+    case 'perdi':  buzz([220]); ghTones([[392, 0, .25], [311.13, .22, .45]], 'sine', .18); break;
+    case 'empate': buzz([50, 60, 50]); ghTones([[523.25, 0, .2], [523.25, .22, .25]], 'sine', .15); break;
+    case 'apuesta': buzz([120, 80, 120, 80, 120]); ghTones([[880, 0, .12], [880, .16, .12], [1318.5, .32, .35]], 'square', .09); break;
+    case 'carta':  buzz([150, 80, 150]); ghTones([[329.63, 0, .15], [493.88, .13, .3]], 'sawtooth', .07); break;
+  }
+}
+function ghFxButton() {
+  if (document.getElementById('gh-fxbtn')) return;
+  const b = document.createElement('button'); b.id = 'gh-fxbtn'; b.type = 'button'; b.textContent = '🔔';
+  b.style.cssText = 'position:fixed;right:.6rem;top:.6rem;z-index:9500;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(10,10,14,.7);color:#fff;font-size:1rem;opacity:.75';
+  b.onclick = () => {
+    let m = document.getElementById('gh-fxmenu'); if (m) { m.remove(); return; }
+    m = document.createElement('div'); m.id = 'gh-fxmenu';
+    m.style.cssText = 'position:fixed;right:.6rem;top:3.4rem;z-index:9501;padding:.9rem 1rem;border-radius:16px;background:#14141c;color:#f0efe8;border:1px solid rgba(255,255,255,.2);font:700 .9rem system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.5);min-width:210px';
+    m.innerHTML = `<label style="display:flex;gap:.6rem;align-items:center;margin-bottom:.6rem"><input type="checkbox" id="fx-snd" ${ghPref('snd', true) ? 'checked' : ''}> 🔊 Sonidos</label>
+      <label style="display:flex;gap:.6rem;align-items:center;margin-bottom:.8rem"><input type="checkbox" id="fx-vib" ${ghPref('vib', true) ? 'checked' : ''}> 📳 Vibración</label>
+      <button id="fx-test" style="width:100%;padding:.5rem;border-radius:99px;border:1px solid rgba(255,255,255,.3);background:transparent;color:inherit;font-weight:800">Probar avisos</button>`;
+    document.body.appendChild(m);
+    m.querySelector('#fx-snd').onchange = e => ghSetPref('snd', e.target.checked);
+    m.querySelector('#fx-vib').onchange = e => ghSetPref('vib', e.target.checked);
+    m.querySelector('#fx-test').onclick = () => { ghFx('apuesta'); setTimeout(() => ghFx('gane'), 900); setTimeout(() => ghFx('perdi'), 2100); };
+  };
+  document.body.appendChild(b);
+}
+window.addEventListener('load', () => setTimeout(ghFxButton, 600));
 
 function resultKeys(store) { return new Set(Object.keys(store || {})); }
 
@@ -2876,18 +2984,18 @@ function checkMyNews(myName) {
     if (_seenF1.has(k)) return;
     const res = latestState.f1[k], p = k.split('-').map(Number);
     if (myIdx < 0 || (p[1] !== myIdx && p[2] !== myIdx)) return;
-    if (res.winner === 'empate')      { buzz([40, 60, 40]);            toast.push('🤝 Empataste tu duelo'); }
-    else if (res.winner === myIdx)    { buzz(res.bonus ? [70,50,70,50,110] : [60,50,110]); toast.push(res.bonus ? '⭐ ¡Ganaste con bonus!' : '🏆 ¡Ganaste tu duelo!'); }
-    else                              { buzz(140);                     toast.push('😕 Perdiste tu duelo'); }
+    if (res.winner === 'empate')      { ghFx('empate');            toast.push('🤝 Empataste tu duelo'); }
+    else if (res.winner === myIdx)    { ghFx('gane'); toast.push(res.bonus ? '⭐ ¡Ganaste con bonus!' : '🏆 ¡Ganaste tu duelo!'); }
+    else                              { ghFx('perdi');                     toast.push('😕 Perdiste tu duelo'); }
   });
 
   f2.forEach(k => {
     if (_seenF2.has(k)) return;
     const res = latestState.f2[k], p = k.split('-').map(Number);
     if (myTeam < 0 || (p[1] !== myTeam && p[2] !== myTeam)) return;
-    if (res.winner === 'empate')      { buzz([40, 60, 40]);            toast.push('🤝 Tu equipo empató'); }
-    else if (res.winner === myTeam)   { buzz(res.bonus ? [70,50,70,50,110] : [60,50,110]); toast.push(res.bonus ? '⭐ ¡Tu equipo ganó con bonus!' : '🏆 ¡Ganó tu equipo!'); }
-    else                              { buzz(140);                     toast.push('😕 Perdió tu equipo'); }
+    if (res.winner === 'empate')      { ghFx('empate');            toast.push('🤝 Tu equipo empató'); }
+    else if (res.winner === myTeam)   { ghFx('gane'); toast.push(res.bonus ? '⭐ ¡Tu equipo ganó con bonus!' : '🏆 ¡Ganó tu equipo!'); }
+    else                              { ghFx('perdi');                     toast.push('😕 Perdió tu equipo'); }
   });
 
   _seenF1 = f1; _seenF2 = f2;

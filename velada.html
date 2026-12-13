@@ -7654,6 +7654,60 @@ function renderFixtureF2() {
 }
 
 
+
+// ===== Barra "Ahora / Siguiente" del conductor =====
+function nsRoundInfo(id) {
+  const lbl = { guess: 'Guess Movies/Songs', argentinos: '100 Argentinos Dicen', qld: '¿Quién lo dijo?', impostor: 'Impostor' };
+  if (id.indexOf('duel:') === 0) {
+    const r = Number(id.slice(5));
+    const ms = F2_FIXTURE.filter(m => m[0] === r);
+    const done = ms.filter(m => state.f2 && state.f2[m[0] + '-' + m[1] + '-' + m[2]]).length;
+    const playing = new Set(); ms.forEach(m => { playing.add(m[1]); playing.add(m[2]); });
+    const rest = TEAMS.map((t, i) => i).filter(i => !playing.has(i)).map(i => String(TEAMS[i]).split('/')[0].trim());
+    return { id, n: r, done: done === ms.length && ms.length > 0, pct: ms.length ? done + '/' + ms.length : '',
+      lines: ms.map(m => ({ ok: !!(state.f2 && state.f2[m[0] + '-' + m[1] + '-' + m[2]]), tv: f2UsesTV(GAMES_F2[m[3]]), g: GAMES_F2[m[3]], a: TEAMS[m[1]], b: TEAMS[m[2]] })), rest };
+  }
+  let done = false;
+  if (id === 'guess' || id === 'argentinos') { const bt = ((state[id + 'Round'] || {}).byTeam) || {}; done = TEAMS.length > 0 && TEAMS.every(t => typeof bt[t] === 'number'); }
+  else if (id === 'qld') done = Object.keys(state.qldTeamPoints || {}).length >= TEAMS.length && TEAMS.length > 0;
+  else if (id === 'impostor') { try { done = !!impPhaseClosed('f2'); } catch (e) {} }
+  return { id, common: true, done, lines: [{ ok: done, tv: f2UsesTV(lbl[id] || id), g: lbl[id] || id, all: true }], rest: [] };
+}
+function nsRender() {
+  let bar = document.getElementById('ns-bar');
+  try {
+    if (!TEAMS || TEAMS.length < 2 || !F2_FIXTURE.length) { if (bar) bar.style.display = 'none'; return; }
+    const order = ensureCommonRoundOrder();
+    const infos = order.map(nsRoundInfo);
+    const iNow = infos.findIndex(x => !x.done);
+    if (!bar) {
+      bar = document.createElement('div'); bar.id = 'ns-bar';
+      bar.style.cssText = 'position:fixed;left:.6rem;bottom:.6rem;z-index:900;max-width:min(560px,calc(100vw - 1.2rem));font-family:system-ui,sans-serif;font-size:12.5px;color:var(--text,#f0efe8)';
+      document.body.appendChild(bar);
+    }
+    bar.style.display = '';
+    const open = localStorage.getItem('ndj_ns_open') !== '0';
+    const fmt = x => {
+      const title = x.common ? 'Todos juntos' : 'Ronda ' + x.n + (x.pct ? ' · ' + x.pct : '');
+      const ls = x.lines.map(l => `<div style="display:flex;gap:.4rem;align-items:baseline;opacity:${l.ok ? .5 : 1}"><span>${l.ok ? '✅' : (l.tv ? '📺' : '🎲')}</span><b>${l.g}</b>${l.all ? '' : `<span style="opacity:.85">${String(l.a).split('/')[0].trim()} vs ${String(l.b).split('/')[0].trim()}</span>`}</div>`).join('');
+      return `<div style="font-weight:800;margin-bottom:.15rem">${title}</div>${ls}${x.rest && x.rest.length ? `<div style="opacity:.7;margin-top:.15rem">😴 Descansan: ${x.rest.join(', ')}</div>` : ''}`;
+    };
+    if (iNow < 0) {
+      bar.innerHTML = `<div style="padding:.6rem .9rem;border-radius:14px;background:#14141cee;border:1px solid var(--border,#333)">🏁 Fase grupal completa</div>`;
+      return;
+    }
+    const cur = infos[iNow], nxt = infos.slice(iNow + 1).find(x => !x.done);
+    bar.innerHTML = `<div style="border-radius:16px;background:#14141cf2;border:1px solid var(--border,#333);box-shadow:0 10px 30px rgba(0,0,0,.45);overflow:hidden">
+      <button onclick="localStorage.setItem('ndj_ns_open','${open ? '0' : '1'}');nsRender()" style="all:unset;display:flex;width:100%;box-sizing:border-box;cursor:pointer;padding:.45rem .9rem;gap:.6rem;align-items:center;background:rgba(200,240,96,.12);font-weight:900;letter-spacing:.04em">
+        <span>▶ AHORA</span><span style="font-weight:700;opacity:.85;flex:1">${cur.common ? cur.lines[0].g : 'Ronda ' + cur.n}</span><span>${open ? '▾' : '▴'}</span></button>
+      ${open ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:.2rem 1rem;padding:.6rem .9rem">
+        <div>${fmt(cur)}</div><div style="border-left:1px solid var(--border,#333);padding-left:.8rem"><div style="font-weight:900;color:var(--gold,#f5c842);margin-bottom:.2rem">⏭ SIGUE</div>${nxt ? fmt(nxt) : '<span style="opacity:.7">No quedan más rondas</span>'}</div></div>` : ''}
+    </div>`;
+  } catch (e) { if (bar) bar.style.display = 'none'; }
+}
+setInterval(nsRender, 3000);
+setTimeout(nsRender, 1500);
+
 function openFixtureCfg() {
   const locked = Object.keys(state.f2 || {}).length || (typeof hasCommonRoundResults === 'function' && hasCommonRoundResults());
   const old = document.getElementById('fxcfg-ov'); if (old) old.remove();
@@ -9876,6 +9930,7 @@ function defaultImpGame() {
     currentCardStep: 0,
     accusedIdx: null,
     failedVotes: 0,
+    phoneMode: false,
   };
 }
 
@@ -9904,6 +9959,7 @@ function saveImpGame() {
     currentCardStep: impGame.currentCardStep,
     accusedIdx: impGame.accusedIdx,
     failedVotes: impGame.failedVotes || 0,
+    phoneMode: !!impGame.phoneMode,
   };
   saveState();
   if (window._fbReady) {
@@ -10179,6 +10235,15 @@ function renderImpSetup() {
     </div>
   `;
 
+  const phonesToggleHtml = `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;padding:0.85rem 1rem;background:var(--surface2);border-radius:var(--radius);margin-bottom:1.5rem">
+      <div>
+        <div style="font-size:13px;font-weight:600">📱 Cartas en los celulares</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px">Cada jugador ve su carta en su propio celu (los nombres tienen que coincidir con los de la lista). Sin pasar el dispositivo.</div>
+      </div>
+      <button onclick="toggleImpPhones()" class="switch-track ${impGame.phoneMode ? 'on' : ''}"><span class="switch-thumb"></span></button>
+    </div>`;
+
   const pastImpostors = getPastImpostors();
   const pastImpostorsHtml = pastImpostors.length ? `
     <div style="font-size:11.5px;color:var(--muted);margin-bottom:1.25rem;display:flex;flex-wrap:wrap;align-items:center;gap:0.4rem 0.5rem">
@@ -10261,6 +10326,7 @@ function renderImpSetup() {
       <div style="font-size:12px;color:var(--muted);margin-bottom:1.5rem">${impGame.players.length} jugadores (mínimo 3)</div>
 
       ${doubleToggleHtml}
+      ${phonesToggleHtml}
 
       <button class="btn btn-primary" style="width:100%;padding:0.875rem;font-size:15px" onclick="startImpGame()" ${canStart?'':'disabled'}>
         ${canStart
@@ -10574,12 +10640,70 @@ function beginWordCycle() {
   return true;
 }
 
+let _impRondaId = null, _impAckTimer = null;
+function toggleImpPhones() { impGame.phoneMode = !impGame.phoneMode; saveImpGame(); renderImpSetup(); }
+
+function impPublishRound() {
+  if (typeof window._fbWrite !== 'function') return false;
+  const roles = {};
+  impGame.roundPlayers.forEach((n, i) => {
+    roles[n] = impGame.impostorIdxs.includes(i)
+      ? { r: 'i', d: impGame.impostorIdxs.length > 1 }
+      : { r: 'p', w: impGame.selectedWord };
+  });
+  _impRondaId = Date.now();
+  let hint = null; try { hint = getImpCategoryHint(); } catch (e) {}
+  window._fbWrite('impRonda', JSON.stringify({ id: _impRondaId, estado: 'activa', hint: hint, roles: roles }));
+  window._fbWrite('impAck', JSON.stringify({ id: _impRondaId, vistos: {} }));
+  return true;
+}
+
+function impClearRound() {
+  clearInterval(_impAckTimer); _impAckTimer = null;
+  if (_impRondaId && typeof window._fbWrite === 'function') {
+    window._fbWrite('impRonda', JSON.stringify({ id: _impRondaId, estado: 'cerrada' }));
+  }
+  _impRondaId = null;
+}
+
+function renderImpPhones() {
+  const total = impGame.roundPlayers.length;
+  const draw = (vistos) => {
+    const root = document.getElementById('imp-phones-list'); if (!root) return;
+    root.innerHTML = impGame.roundPlayers.map(n => `<div style="display:flex;align-items:center;gap:.6rem;padding:.55rem .8rem;border-radius:12px;background:var(--surface2)">${impAvatar(n, 28)}<span style="flex:1;font-weight:600">${n}</span><span>${vistos[n] ? '✅ la vio' : '⏳'}</span></div>`).join('');
+    const c = document.getElementById('imp-phones-count'); if (c) c.textContent = Object.keys(vistos).filter(k => impGame.roundPlayers.includes(k)).length + ' de ' + total + ' vieron su carta';
+  };
+  impRoot(`
+    <div style="max-width:460px;margin:0 auto;padding:.5rem 0;text-align:center">
+      <div style="font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:.5rem">📱 Cartas en los celulares</div>
+      ${(() => { const h = getImpCategoryHint(); return h ? `<div style="margin:.6rem 0"><span class="score-pill draw">Categoría: ${h}</span></div>` : ''; })()}
+      <p style="color:var(--muted);font-size:13px;margin:.6rem 0 1rem">Cada jugador abre <b>La Velada</b> en su celu y toca "Mi carta". Cuando todos la vieron, arrancá.</p>
+      <div id="imp-phones-count" style="font-weight:800;margin-bottom:.8rem">0 de ${total} vieron su carta</div>
+      <div id="imp-phones-list" style="display:flex;flex-direction:column;gap:.4rem;margin-bottom:1.2rem"></div>
+      <button class="btn btn-primary" style="width:100%;padding:.875rem;font-size:14px;background:var(--gold);border-color:var(--gold);color:#111" onclick="impPhonesGo()">🎉 ¡Arrancar el juego!</button>
+      <button class="btn" style="width:100%;margin-top:.6rem" onclick="impPhonesFallback()">Mostrar las cartas en este dispositivo (pasarlo)</button>
+    </div>`);
+  draw({});
+  clearInterval(_impAckTimer);
+  _impAckTimer = setInterval(() => {
+    if (impGame.phase !== 'cards' || !document.getElementById('imp-phones-list')) { clearInterval(_impAckTimer); return; }
+    Promise.resolve(window._fbRead('impAck')).then(d => { if (!d) return; const o = JSON.parse(d); if (o && o.id === _impRondaId) draw(o.vistos || {}); }).catch(() => {});
+  }, 2500);
+}
+function impPhonesGo() {
+  const el = document.getElementById('imp-phones-count');
+  if (el && /^(\d+) de (\d+)/.test(el.textContent)) { const m = el.textContent.match(/^(\d+) de (\d+)/); if (+m[1] < +m[2] && !confirm('Faltan jugadores por ver su carta. ¿Arrancar igual?')) return; }
+  clearInterval(_impAckTimer); goToVoting();
+}
+function impPhonesFallback() { impClearRound(); impGame.phoneMode = false; saveImpGame(); impGame._tmpPhone = true; renderImpCards(); }
+
 function startImpGame() {
   if (impGame.players.length < 3) return;
   const result = beginWordCycle();
   if (!result) return;
   if (result === 'exhausted') { renderImpSetup(); return; }
   saveImpGame();
+  if (impGame.phoneMode && impPublishRound()) { renderImpPhones(); return; }
   renderImpCards();
 }
 
@@ -10691,7 +10815,7 @@ function closeImpostorInPhase(pid) {
   if (!played) { showToast('⚠️', 'Todavía no se jugó ninguna ronda de Impostor en esa fase', false); return; }
   if (impGame.phase === 'cards' || impGame.phase === 'result') {
     if (!confirm('Hay una ronda en curso que todavía no se registró. Si seguís, esa ronda NO cuenta. ¿Terminar igual?')) return;
-    impGame.phase = 'setup'; impGame.accusedIdx = null; saveImpGame();
+    impGame.phase = 'setup'; impGame.accusedIdx = null; try { impClearRound(); } catch (e) {} saveImpGame();
   }
   const lab = impPhaseLabel(pid);
   impClosedMap()[pid] = { ts: Date.now(), rounds: played };
@@ -10709,6 +10833,7 @@ function reopenImpostor(pid) {
 }
 
 function goToImpSetup() {
+  try { impClearRound(); } catch (e) {}
   document.querySelectorAll('.cover-overlay').forEach(e => e.remove());
   impGame.phase = 'setup';
   saveImpGame();
@@ -11108,6 +11233,7 @@ function finalizeImpGame(legacyMode) {
       phase: impPlayingPhase() || undefined,
     };
   }
+  try { impClearRound(); } catch (e) {}
   state.impostor.rounds.push(rd);
   saveState();
   saveImpGame();

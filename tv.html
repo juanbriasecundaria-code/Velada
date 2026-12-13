@@ -3515,6 +3515,30 @@ function renderTicker(state, PLAYERS, TEAMS) {
   setTimeout(refrescar, 800);
 })();
 </script>
+<button id="tv-hc-btn" type="button" title="Alto contraste (C)" onclick="tvContraste()">◐ Contraste</button>
+<style>
+#tv-hc-btn{position:fixed;right:.9rem;bottom:7.6rem;z-index:99990;padding:.4rem .8rem;border-radius:99px;border:1.5px solid rgba(255,255,255,.4);background:rgba(10,10,14,.85);color:#fff;font:800 .8rem system-ui,sans-serif;opacity:.6;cursor:pointer}
+#tv-hc-btn:hover{opacity:1}
+html.tv-hc{font-size:112.5%}
+html.tv-hc body{background:#000!important;color:#fff!important}
+html.tv-hc body *{text-shadow:none!important;text-rendering:optimizeLegibility}
+html.tv-hc body :is(h1,h2,h3,h4,b,strong,th,td,span,div,p,li,small,label,button){color:#fff}
+html.tv-hc body :is(small,.muted,[class*="sub"],[class*="lbl"],[class*="label"]){color:#e8e8e8!important;opacity:1!important}
+html.tv-hc body :is(td,th,div,section,article,span)[class]{border-color:rgba(255,255,255,.6)}
+html.tv-hc .card,html.tv-hc [class*="card"],html.tv-hc [class*="panel"],html.tv-hc table{background:#000!important;border:2px solid #fff!important}
+html.tv-hc body :is(.accent,[class*="accent"],[class*="gold"],[class*="pts"],[class*="total"]){color:#ffe14d!important;font-weight:900}
+html.tv-hc body :is(td,th,.tv-row){font-weight:800}
+html.tv-hc #tvj,html.tv-hc #tv-resumen,html.tv-hc #tvj-rules{background:#000!important}
+html.tv-hc #tvj .tvj-side,html.tv-hc #tvj .tva-row,html.tv-hc #tvj .tva-card{background:#111!important;border:2px solid #fff}
+</style>
+<script>
+(function(){
+  function apply(on){document.documentElement.classList.toggle('tv-hc',!!on);}
+  try{apply(localStorage.getItem('ndj_tv_hc')==='1');}catch(e){}
+  window.tvContraste=function(){var on=!document.documentElement.classList.contains('tv-hc');apply(on);try{localStorage.setItem('ndj_tv_hc',on?'1':'0');}catch(e){}};
+  document.addEventListener('keydown',function(e){if(e.target&&/input|textarea/i.test(e.target.tagName))return;if(e.key==='c'||e.key==='C')tvContraste();});
+})();
+</script>
 <button id="tv-resumen-btn" type="button" title="Resumen final (R)" onclick="tvResumen()">🏆 Resumen</button>
 <div id="tv-resumen" class="tv-resumen" onclick="tvResumenCerrar()">
   <canvas id="tv-res-confetti"></canvas>
@@ -3577,7 +3601,7 @@ function renderTicker(state, PLAYERS, TEAMS) {
     (function t(){ctx.clearRect(0,0,cv.width,cv.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=p.va;if(p.y>cv.height+20){p.y=-20;p.x=Math.random()*cv.width;}ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.fillStyle=p.c;ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.6);ctx.restore();});
       if(document.getElementById('tv-resumen').classList.contains('open'))raf=requestAnimationFrame(t);})();
   }
-  window.tvResumen=function(){
+  function sceneData(){
     const {state,PL,TM}=loadState();
     const phases=[['f1','Individual',PL],['f2','Por equipos',TM]];
     const champs=[],cols=[];
@@ -3591,13 +3615,67 @@ function renderTicker(state, PLAYERS, TEAMS) {
     });
     let mo='';
     try{const l=computeLogros(state,PL,TM).found.slice(0,6);mo=l.map(x=>'<div class="trs-mo"><b>'+esc(x.emoji)+' '+esc(x.title)+'</b>'+(x.who?esc(x.who)+' · ':'')+'<i>'+esc(x.desc||'')+'</i></div>').join('');}catch(e){}
-    document.getElementById('trs-champs').innerHTML=champs.join('')||'<div class="trs-champ"><div class="n">Todavía no hay resultados</div></div>';
-    document.getElementById('trs-cols').innerHTML=cols.join('');
-    document.getElementById('trs-moments').innerHTML=mo?('<div style="width:100%;font-weight:900;letter-spacing:.2em;font-size:12px;text-transform:uppercase;color:#c8f060">Mejores momentos</div>'+mo):'';
+    let ap=[];
+    try{ap=Puntos.apostadores({state:state,players:PL,teams:TM,qldTeamPoints:state.qldTeamPoints||{},fullNames:(typeof FULL_NAMES_TV!=='undefined'?FULL_NAMES_TV:{})});}catch(e){}
+    return {state,PL,TM,champs,cols,mo,ap};
+  }
+  function setScene(k,d){
+    const T=document.querySelector('#tv-resumen .trs-title');
+    let champs='',cols='',mo='',title='🏆 ¡Gracias por jugar!';
+    if(k===0){champs=d.champs.join('')||'<div class="trs-champ"><div class="n">Todavía no hay resultados</div></div>';cols=d.cols.join('');}
+    else if(k===1){
+      title='🔮 Los que mejor apostaron';
+      if(d.ap.length){
+        const top=d.ap[0];
+        champs='<div class="trs-champ"><div class="k">Mejor apostador</div><div class="crown">🔮</div><div class="n">'+esc(String(top.name).split('/')[0])+'</div><div class="p">+'+top.net+' pts · '+top.hits+' aciertos'+(top.mejor>=2?' · racha de '+top.mejor+' 🔥':'')+'</div></div>';
+        cols='<div class="trs-col"><h4>Ranking de apostadores</h4>'+d.ap.slice(0,6).map((s,i)=>'<div class="trs-row"><span>'+(i+1)+'° '+esc(String(s.name).split('/')[0])+(s.racha>=2?' 🔥'+s.racha:'')+'</span><b>'+(s.net>0?'+':'')+s.net+'</b></div>').join('')+'</div>';
+      } else champs='<div class="trs-champ"><div class="n">Sin apuestas resueltas</div></div>';
+      const E=(d.state.largas||{}).res||{},L=d.state.betsL||{},who=(f)=>Object.keys(((L.largas||{})[f])||{}).filter(n=>L.largas[f][n]===E[f]);
+      const rows=[];
+      if(E.campeon!==undefined)rows.push('🏆 Campeón: '+esc(String(d.TM[E.campeon]||'?'))+' → acertaron: '+(who('campeon').map(esc).join(', ')||'nadie'));
+      if(E.mvp!==undefined&&E.mvp!=='')rows.push('⭐ MVP: '+esc(E.mvp)+' → acertaron: '+(who('mvp').map(esc).join(', ')||'nadie'));
+      if(E.topPts!==undefined)rows.push('📈 Más puntos: '+esc(String(d.TM[E.topPts]||'?'))+' → acertaron: '+(who('topPts').map(esc).join(', ')||'nadie'));
+      if(rows.length)cols+='<div class="trs-col"><h4>Apuestas especiales</h4>'+rows.map(r=>'<div class="trs-row"><span>'+r+'</span></div>').join('')+'</div>';
+    } else {
+      title='⭐ Mejores momentos';
+      const mv=((d.state.largas||{}).res||{}).mvp;
+      if(mv)champs='<div class="trs-champ"><div class="k">MVP de la noche</div><div class="crown">⭐</div><div class="n">'+esc(mv)+'</div></div>';
+      mo=d.mo?('<div style="width:100%;font-weight:900;letter-spacing:.2em;font-size:12px;text-transform:uppercase;color:#c8f060">Momentos destacados</div>'+d.mo):'';
+      if(!champs&&!mo)champs='<div class="trs-champ"><div class="n">¡Gracias por jugar!</div></div>';
+    }
+    if(T)T.textContent=title;
+    document.getElementById('trs-champs').innerHTML=champs;
+    document.getElementById('trs-cols').innerHTML=cols;
+    document.getElementById('trs-moments').innerHTML=mo;
+  }
+  let autoTimer=0;
+  window.tvResumen=function(){
+    clearInterval(autoTimer);
+    const d=sceneData();
+    setScene(0,d);
+    document.getElementById('trs-moments').innerHTML=d.mo?('<div style="width:100%;font-weight:900;letter-spacing:.2em;font-size:12px;text-transform:uppercase;color:#c8f060">Mejores momentos</div>'+d.mo):'';
     document.getElementById('tv-resumen').classList.add('open');
     confetti();
   };
-  window.tvResumenCerrar=function(){document.getElementById('tv-resumen').classList.remove('open');cancelAnimationFrame(raf);};
+  window.tvResumenAuto=function(){
+    clearInterval(autoTimer);
+    let k=0; const run=()=>{const d=sceneData();setScene(k%3,d);k++;};
+    run(); document.getElementById('tv-resumen').classList.add('open'); confetti();
+    autoTimer=setInterval(()=>{run();confetti();},14000);
+  };
+  // Cuando la final ya tiene ganador, la TV arranca sola el resumen (una vez por ganador)
+  setInterval(()=>{
+    try{
+      const {state}=loadState(); const f=state.finalPublic&&state.finalPublic.final;
+      if(!f||!f.ganador)return;
+      const key='ndj_tv_res_auto_'+f.ganador;
+      if(sessionStorage.getItem(key))return;
+      if(!window._tvFinalSeen||window._tvFinalSeen.k!==key){window._tvFinalSeen={k:key,t:Date.now()};return;}
+      if(Date.now()-window._tvFinalSeen.t<25000)return;
+      sessionStorage.setItem(key,'1'); tvResumenAuto();
+    }catch(e){}
+  },3000);
+  window.tvResumenCerrar=function(){clearInterval(autoTimer);document.getElementById('tv-resumen').classList.remove('open');cancelAnimationFrame(raf);};
   document.addEventListener('keydown',e=>{
     if(e.target&&/input|textarea/i.test(e.target.tagName))return;
     if(e.key==='Escape')tvResumenCerrar();
