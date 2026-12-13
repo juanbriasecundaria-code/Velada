@@ -597,6 +597,21 @@ body.vb-clean .vb-peek { display: flex; }
 .bk-chip{font-size:10.5px;font-weight:800;white-space:nowrap;color:var(--muted)}
 .bk-sel{width:100%;background:var(--surface);border:1.5px solid var(--border2);border-radius:8px;color:var(--text);font-family:inherit;font-size:12px;padding:.4rem .5rem}
 .bk-confirm{display:flex;align-items:center;gap:.4rem;font-size:12px;font-weight:700;color:var(--text)}
+.tmdb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:.5rem}
+.tmdb-card{position:relative;display:flex;flex-direction:column;gap:.2rem;border:2px solid var(--border2);border-radius:10px;padding:.3rem;background:var(--surface2);cursor:pointer}
+.tmdb-card.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.tmdb-card img,.tmdb-noimg{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:6px;background:#000}
+.tmdb-noimg{display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted)}
+.tmdb-t{font-size:11px;font-weight:800;line-height:1.2}.tmdb-y{font-size:10px;color:var(--muted)}
+.tmdb-revlist{display:flex;flex-direction:column;gap:.75rem}
+.tmdb-rt{font-size:13px;font-weight:800;margin-bottom:.3rem}.tmdb-rt span{color:var(--muted);font-weight:700}
+.tmdb-warn{color:#ffb347;font-size:11px;margin-left:.4rem}
+.tmdb-thumbs{display:flex;gap:.4rem;overflow-x:auto;padding-bottom:.3rem}
+.tmdb-th{position:relative;flex:0 0 auto;border:2px solid var(--border2);border-radius:8px;overflow:hidden;cursor:pointer;opacity:.6}
+.tmdb-th img{display:block;height:110px;width:auto}
+.tmdb-th.on{border-color:var(--accent);opacity:1}
+.tmdb-th b{position:absolute;left:3px;bottom:3px;font-size:9px;background:rgba(0,0,0,.75);color:#9be28f;padding:1px 4px;border-radius:4px}
+.tmdb-attr{font-size:10px;color:var(--muted);line-height:1.4}
 </style>
 <style>.hub-link{position:fixed;top:0;left:max(.6rem,env(safe-area-inset-left));height:44px;margin-top:env(safe-area-inset-top);display:inline-flex;align-items:center;z-index:9992;font-size:11px;font-weight:700;color:rgba(240,239,232,0.7);background:transparent;border:none;padding:0 .3rem;text-decoration:none;letter-spacing:0.04em;transition:color 0.15s;white-space:nowrap}.hub-link:hover{color:#f0efe8}
 @media (min-width:900px){
@@ -977,6 +992,9 @@ body.guess-all-teams .part-gscore{font-size:clamp(28px,3.6vw,46px);line-height:1
       <button class="deck-action-btn" style="border-color:var(--purple);color:var(--purple)" onclick="randomizeMovieModes()">🎲 Modos pelis</button>
       <button class="deck-action-btn" style="border-color:var(--purple);color:var(--purple)" onclick="randomizeSongModes()">🎲 Modos canciones</button>
     </div>
+        <div class="deck-actions-row">
+      <button class="deck-action-btn" style="border-color:var(--accent);color:var(--accent)" onclick="openTmdbImport()">🎞 Importar películas de TMDB</button>
+    </div>
     <div class="deck-actions-row">
       <button class="deck-action-btn" style="border-color:var(--purple);color:var(--purple)" onclick="openBulkAudio()">📂 Cargar audios en lote (carpeta)</button>
     </div>
@@ -1157,6 +1175,13 @@ body.guess-all-teams .part-gscore{font-size:clamp(28px,3.6vw,46px);line-height:1
   </div>
 </div>
 
+<div class="sheet-ov" id="tmdb-ov" style="z-index:660">
+  <div class="sheet-panel" style="max-width:760px">
+    <div class="add-form-head"><div class="sheet-title">🎞 Importar películas de TMDB</div><button class="add-form-close" onclick="closeTmdbImport()" aria-label="Cerrar" title="Cerrar">✕</button></div>
+    <div id="tmdb-body" style="display:flex;flex-direction:column;gap:.7rem"></div>
+    <div class="tmdb-attr">This product uses the TMDB API but is not endorsed or certified by TMDB. Datos e imágenes: The Movie Database (TMDB). <a href="#" onclick="tmdbChangeKey();return false" style="color:var(--muted)">Cambiar clave</a></div>
+  </div>
+</div>
 <div class="sheet-ov" id="bulk-ov" style="z-index:650">
   <div class="sheet-panel" style="max-width:720px">
     <div class="add-form-head"><div class="sheet-title">📂 Cargar audios en lote</div><button class="add-form-close" onclick="closeBulkAudio()" aria-label="Cerrar" title="Cerrar">✕</button></div>
@@ -3837,5 +3862,6 @@ window.sfxBuzz=function(){try{if(_sfxMutedGeneral)return}catch(e){}V.buzz()};win
 </script>
 <script src="conductor-auto.js?v=20261212b"></script>
 <script src="guess-auto.js?v=20261212b"></script>
+<script src="tmdb-import.js?v=20261213a"></script>
 </body>
 </html>
