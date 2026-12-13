@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script src="dialogo.js?v=20261213"></script>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -1356,8 +1357,8 @@ function timerSetPreset(secs) {
   event.target.classList.add('active');
 }
 
-function timerAskCustom() {
-  const raw = prompt('Tiempo personalizado (minutos):');
+async function timerAskCustom() {
+  const raw = await pedirTexto('Tiempo personalizado (minutos):');
   if (!raw) return;
   const mins = parseFloat(raw.replace(',','.'));
   if (!isFinite(mins) || mins <= 0) return;

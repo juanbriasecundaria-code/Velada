@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
+<script src="dialogo.js?v=20261213"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d0a1f">
@@ -766,13 +767,13 @@ function bucleHost(){
 $('sig').onclick = () => { if(S.fase === 'ronda-fin' && S.ronda < S.rondas){ nuevaRonda(); } else if(S.fase === 'ronda-fin') terminarJuego(); };
 $('pasar').onclick = () => { if(S.fase === 'jugando' && S.turno != null){ const t = siguienteTurno(S.turno); turnoHasta = Date.now() + S.seg * 1000; publicar({turno:t == null ? S.turno : t}); } };
 $('anular').onclick = () => { if(S.fase !== 'jugando' && S.fase !== 'palabra') return; const w = elegirPalabraBanco(); empezarRonda({ronda:S.ronda, errores:Array(S.equipos.length).fill(0), vivos:Array(S.equipos.length).fill(true), usadas:[], autor:S.autor, ganadorRonda:null, motivo:'', palabra:''}, w.w, w.cat); };
-$('fin-btn').onclick = () => {
+$('fin-btn').onclick = async () => {
   if(S.fase === 'fin'){
     $('envio').hidden = true; $('envio-msg').textContent = ''; $('fin-btn').textContent = 'Terminar'; cruceJugado = cruce ? cruce.id : null; procesados = new Set();
     const n = S.equipos.length; usadasBanco = new Set();
     publicar({fase:'jugando', ronda:0, puntos:Array(n).fill(0), msg:''}); nuevaRonda(); return;
   }
-  if(confirm('¿Terminar el juego ahora?')) terminarJuego();
+  if(await confirmar('¿Terminar el juego ahora?')) terminarJuego();
 };
 $('enviar-pts').onclick = () => {
   const rk = S.equipos.map((n, i) => ({name:n, pts:S.puntos[i] || 0})).filter(r => r.pts > 0).sort((a, b) => b.pts - a.pts);

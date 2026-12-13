@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
+<script src="dialogo.js?v=20261213"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0e">
@@ -710,11 +711,11 @@ function cruceScore(){
   const val = n => ((S.ents || []).find(e => norm(e.nombre) === norm(n)) || {}).pts || 0;
   return {a:val(cruce.names.a), b:val(cruce.names.b), bonusInfo:{}};
 }
-function enviarPuntos(){
+async function enviarPuntos(){
   if(!S || S.fase !== 'fin') return;
   if(!S.ctx || !S.ctx.fase){ $('cond-msg').textContent = 'No hay una fase activa en la Velada para cargar los puntos.'; return; }
   const filas = repartoPuntos().filter(x => x.pts > 0).map(x => ({name:x.name, pts:x.pts}));
-  if(!confirm('¿Enviar los puntos a la Velada?\n\n' + repartoPuntos().map(x => x.name + ' (' + x.puntos + ') → +' + x.pts + ' pts').join('\n'))) return;
+  if(!await confirmar('¿Enviar los puntos a la Velada?\n\n' + repartoPuntos().map(x => x.name + ' (' + x.puntos + ') → +' + x.pts + ' pts').join('\n'))) return;
   rt.set(rf(RAIZ + '/resultado'), {token:Date.now().toString(36), juego:'Blockbuster', fase:S.ctx.fase, nombre:S.ctx.nombre, filas, t:Date.now()})
     .then(() => { $('cond-msg').textContent = 'Enviado. En la Velada aparece un cartel para confirmar: ' + filas.map(f => f.name + ' +' + f.pts).join(', '); })
     .catch(e => { $('cond-msg').textContent = 'No se pudo enviar: ' + e.message; });
@@ -763,7 +764,7 @@ $('cond-saltar').onclick = pasarRonda;
 $('cond-enviar').onclick = enviarPuntos;
 const reiniciar = () => { limpiarTimers(); procesados = new Set(); hostCartas = {}; opcionesElegir = null; escribirManos(); $('lobby').hidden = false; $('cond-msg').textContent = ''; publicar(Object.assign(vacio(), {fase:'espera', paso:S.paso + 1})); pintarLobby(); };
 $('cond-nueva').onclick = reiniciar;
-$('cond-anular').onclick = () => { if(!confirm('¿Anular el juego? Se pierde lo jugado.')) return; reiniciar(); };
+$('cond-anular').onclick = async () => { if(!await confirmar('¿Anular el juego? Se pierde lo jugado.')) return; reiniciar(); };
 
 async function iniciarTV(){
   document.body.classList.add('tvmode'); $('volver').hidden = true;

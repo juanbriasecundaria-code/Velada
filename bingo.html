@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
+<script src="dialogo.js?v=20261213"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1a0b2e">
@@ -855,7 +856,7 @@ function pintarEnvio(){
   const libre = S && S.ctx && S.ctx.tipo !== 'cruce' && S.ctx.fase && (S.ganadores || []).length;
   e.hidden = !(S && S.fase === 'fin' && libre);
 }
-$('fin-btn').onclick = () => {
+$('fin-btn').onclick = async () => {
   if(S.fase === 'fin'){
     prevLen = 0; prevGan = 0; procesados = new Set();
     Object.keys(jugOk).forEach(id => { if(jugOk[id]) nuevoLoteHost(id); });
@@ -865,7 +866,7 @@ $('fin-btn').onclick = () => {
     $('sacar').disabled = false; $('envio').hidden = true; $('envio-msg').textContent = '';
     return;
   }
-  if(confirm('¿Terminar el bingo?')){ finalizar(); }
+  if(await confirmar('¿Terminar el bingo?')){ finalizar(); }
 };
 $('enviar-pts').onclick = () => {
   const rk = filasRanking(S).filter(r => r.pts > 0);

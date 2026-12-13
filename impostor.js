@@ -1111,9 +1111,9 @@ function renderImpPhones() {
     Promise.resolve(window._fbRead('impAck')).then(d => { if (!d) return; const o = JSON.parse(d); if (o && o.id === _impRondaId) draw(o.vistos || {}); }).catch(() => {});
   }, 2500);
 }
-function impPhonesGo() {
+async function impPhonesGo() {
   const el = document.getElementById('imp-phones-count');
-  if (el && /^(\d+) de (\d+)/.test(el.textContent)) { const m = el.textContent.match(/^(\d+) de (\d+)/); if (+m[1] < +m[2] && !confirm('Faltan jugadores por ver su carta. ¿Arrancar igual?')) return; }
+  if (el && /^(\d+) de (\d+)/.test(el.textContent)) { const m = el.textContent.match(/^(\d+) de (\d+)/); if (+m[1] < +m[2] && !await confirmar('Faltan jugadores por ver su carta. ¿Arrancar igual?')) return; }
   clearInterval(_impAckTimer); goToVoting();
 }
 function impPhonesFallback() { impClearRound(); impGame.phoneMode = false; saveImpGame(); impGame._tmpPhone = true; renderImpCards(); }
@@ -1210,10 +1210,10 @@ function impCloseCardHtml() {
     ${rows || '<div style="font-size:12px;color:var(--muted)">No hay fases.</div>'}
   </div>`;
 }
-function setImpostorInPhase(id, on) {
+async function setImpostorInPhase(id, on) {
   const ph = phaseById(id); if (!ph) return;
   if (!on && (impPhaseRounds(id) > 0 || RoundPlan.impostorClosed(state, id))) {
-    if (!confirm('Esta fase ya tiene rondas de Impostor jugadas. Si la sacás, deja de aparecer el Impostor en su fixture (los puntos ya jugados se mantienen en el ranking individual). ¿Seguir?')) { renderImpostor(); return; }
+    if (!await confirmar('Esta fase ya tiene rondas de Impostor jugadas. Si la sacás, deja de aparecer el Impostor en su fixture (los puntos ya jugados se mantienen en el ranking individual). ¿Seguir?')) { renderImpostor(); return; }
   }
   ph.impostor = !!on;
   if (!on) {
@@ -1228,14 +1228,14 @@ function setImpostorInPhase(id, on) {
 function setImpostorPlayingPhase(id) {
   state.impostorPhase = id; saveState(); renderImpostor();
 }
-function closeImpostorInPhase(pid) {
+async function closeImpostorInPhase(pid) {
   document.querySelectorAll('.cover-overlay').forEach(e => e.remove());
   pid = (typeof pid === 'string' && pid) ? pid : impPlayingPhase();
   if (!pid) { showToast('⚠️', 'Ninguna fase incluye el Impostor. Tildá una en la pantalla del Impostor.', false); return; }
   const played = impPhaseRounds(pid);
   if (!played) { showToast('⚠️', 'Todavía no se jugó ninguna ronda de Impostor en esa fase', false); return; }
   if (impGame.phase === 'cards' || impGame.phase === 'result') {
-    if (!confirm('Hay una ronda en curso que todavía no se registró. Si seguís, esa ronda NO cuenta. ¿Terminar igual?')) return;
+    if (!await confirmar('Hay una ronda en curso que todavía no se registró. Si seguís, esa ronda NO cuenta. ¿Terminar igual?')) return;
     impGame.phase = 'setup'; impGame.accusedIdx = null; try { impClearRound(); } catch (e) {} saveImpGame();
   }
   const lab = impPhaseLabel(pid);

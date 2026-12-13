@@ -2093,6 +2093,20 @@ function renderDashboard(myName) {
 function safeBlock(fn) { try { return fn() || ''; } catch (e) { console.warn('bloque omitido:', e); return ''; } }
 
 const betFeedback = { f1: '', f2: '' };
+
+/* Apuestas que se están guardando. Mientras el guardado viaja a Firebase puede
+   llegar una actualización del conductor que redibuja la pantalla y borra la
+   opción recién tocada. Guardándola acá, el redibujado la respeta. */
+const betEnVuelo = Object.create(null);
+function pickMostrado(key, guardado) {
+  return Object.prototype.hasOwnProperty.call(betEnVuelo, key) ? betEnVuelo[key] : guardado;
+}
+/* Redibuja sin que la página salte de lugar. */
+function renderSinSalto() {
+  const y = window.scrollY;
+  render();
+  try { window.scrollTo(0, y); } catch (e) {}
+}
 function myBetTally(myName) {
   const bets = latestState.bets || {};
   const myIdx = PLAYERS.indexOf(myName);
@@ -2120,7 +2134,7 @@ function renderBetCard(myName, myIdx) {
     const key = m[0] + '-' + m[1] + '-' + m[2];
     const res = (latestState.f1 || {})[key];
     const own = (m[1] === myIdx || m[2] === myIdx);
-    const mine = (bets[key] || {})[myName];
+    const mine = pickMostrado(key, (bets[key] || {})[myName]);
     const nA = String(PLAYERS[m[1]] || '?').split(' ')[0];
     const nB = String(PLAYERS[m[2]] || '?').split(' ')[0];
     const game = gameNameF1(m[3]);
@@ -2228,15 +2242,18 @@ function wireBetCard(myName, myIdx) {
       }
       if (row) row.querySelectorAll('.gh-b-opt').forEach(x => x.classList.remove('picked'));
       betFeedback.f1 = '';
+      betEnVuelo[key] = pick;
       b.classList.add('picked');
       b.disabled = true;
       if (status) status.textContent = 'Guardando…';
       try {
         const all = await saveBetAtomically('f1', key, myName, pick);
+        delete betEnVuelo[key];
         latestState.bets = all;
         betFeedback.f1 = '✓ Apuesta guardada: ' + (PLAYERS[pick] || 'equipo elegido').split(' ')[0];
-        render();
+        renderSinSalto();
       } catch (e) {
+        delete betEnVuelo[key];
         betFeedback.f1 = e.message === 'La apuesta ya está cerrada para este duelo' ?
           '🔒 La ronda se cerró antes de guardar. Esta apuesta no cuenta.' : 'No se pudo guardar. Probá de nuevo.';
         if (status) status.textContent = betFeedback.f1;
@@ -2284,7 +2301,7 @@ function renderBetCardF2(myName, myTeamIdx) {
     const key = m[0] + '-' + m[1] + '-' + m[2];
     const res = (latestState.f2 || {})[key];
     const own = (m[1] === myTeamIdx || m[2] === myTeamIdx);
-    const mine = (bets[key] || {})[myName];
+    const mine = pickMostrado(key, (bets[key] || {})[myName]);
     const nA = String(TEAMS[m[1]] || '?').split('/')[0].trim();
     const nB = String(TEAMS[m[2]] || '?').split('/')[0].trim();
     const game = gameNameF2(m[3]);
@@ -2326,7 +2343,7 @@ function renderBetCardF2(myName, myTeamIdx) {
 
   const shortT = t => String(t || '?').split('/')[0].trim();
   const buildGroupRow = id => {
-    const key = 'g:' + id, mine = (bets[key] || {})[myName];
+    const key = 'g:' + id, mine = pickMostrado(key, (bets[key] || {})[myName]);
     const w = Puntos.ganadoresRondaGrupal(latestState, id, TEAMS);
     const bettable = betIsOpen(bw) && bw.common === id && !w;
     const name = BET_GROUP_NAMES[id] || id, nr = guestCommonRoundNumber(id);
@@ -2566,15 +2583,18 @@ function wireBetCardF2(myName) {
       }
       if (row) row.querySelectorAll('.gh-b-opt-f2').forEach(x => x.classList.remove('picked'));
       betFeedback.f2 = '';
+      betEnVuelo[key] = pick;
       b.classList.add('picked');
       b.disabled = true;
       if (status) status.textContent = 'Guardando…';
       try {
         const all = await saveBetAtomically('f2', key, myName, pick);
+        delete betEnVuelo[key];
         latestState.betsF2 = all;
         betFeedback.f2 = '✓ Apuesta guardada: ' + (TEAMS[pick] || 'equipo elegido');
-        render();
+        renderSinSalto();
       } catch (e) {
+        delete betEnVuelo[key];
         betFeedback.f2 = e.message === 'La apuesta ya está cerrada para este duelo' ?
           '🔒 La ronda se cerró antes de guardar. Esta apuesta no cuenta.' : 'No se pudo guardar. Probá de nuevo.';
         if (status) status.textContent = betFeedback.f2;
@@ -2634,7 +2654,7 @@ function renderBetCardsX(myName, mode) {
     const t = myBetTallyX(ph, myName), fb = betFeedback['x' + ph.id] || '';
     const short = i => String(names[i] || '?').split('/')[0].trim();
     const row = m => {
-      const key = m[0] + '-' + m[1] + '-' + m[2], r = res[key], own = (m[1] === me || m[2] === me), mine = (bets[key] || {})[myName];
+      const key = m[0] + '-' + m[1] + '-' + m[2], r = res[key], own = (m[1] === me || m[2] === me), mine = pickMostrado(ph.id + '|' + key, (bets[key] || {})[myName]);
       const game = (ph.games || [])[m[3]] || '';
       const info = `<div class="gh-b-info"><span class="gh-b-vs">${escapeHtml(short(m[1]))} vs ${escapeHtml(short(m[2]))}</span><span class="gh-b-game">R${m[0]} · ${escapeHtml(game)}${own ? (indiv ? ' · <b>tu duelo</b>' : ' · <b>tu equipo</b>') : ''}${r ? ' · ganó ' + escapeHtml(r.winner === 'empate' ? 'Empate' : short(r.winner)) : ''}</span></div>`;
       if (r) {
@@ -2669,17 +2689,23 @@ function wireBetCardsX(myName) {
       const pid = b.getAttribute('data-ph'), key = b.getAttribute('data-key'), pick = Number(b.getAttribute('data-bet'));
       const bw = (latestState.betWindowX || {})[pid] || { open: false, round: 0 };
       if (!betIsOpen(bw) || Number(String(key).split('-')[0]) !== bw.round) { betFeedback['x' + pid] = '🔒 Las apuestas de esa ronda están cerradas.'; render(); return; }
+      const row = b.closest('.gh-b-row');
+      if (row) row.querySelectorAll('.gh-b-opt-x').forEach(x => x.classList.remove('picked'));
+      b.classList.add('picked');
+      betEnVuelo[pid + '|' + key] = pick;
       b.disabled = true;
       try {
         const all = await saveBetX(pid, key, myName, pick);
+        delete betEnVuelo[pid + '|' + key];
         latestState.betsX = all;
         const ph = FasesView.extras(latestState).filter(p => p.id === pid)[0];
         betFeedback['x' + pid] = '✓ Apuesta guardada: ' + String((ph ? betRosterX(ph) : [])[pick] || 'elegido').split('/')[0].trim();
       } catch (e) {
+        delete betEnVuelo[pid + '|' + key];
         betFeedback['x' + pid] = e.message === 'La apuesta ya está cerrada para este duelo' ? '🔒 La ronda se cerró antes de guardar. Esta apuesta no cuenta.' : 'No se pudo guardar. Probá de nuevo.';
         b.disabled = false;
       }
-      render();
+      renderSinSalto();
     });
   });
 }

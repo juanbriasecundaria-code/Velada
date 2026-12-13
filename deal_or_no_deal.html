@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
+<script src="dialogo.js?v=20261213"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#071433">
@@ -1082,13 +1083,13 @@ $('cond-revelar').onclick = revelarTodo;
 $('cond-toco').onchange = () => { if(S) pintarEscena(); };
 $('cond-voz').onchange = () => { vozOn = $('cond-voz').checked; limpiarCola(); if(vozOn){ try{ speechSynthesis.getVoices(); }catch(e){} decir('pres', () => '¡Hola! Acá estoy, listo para jugar.'); } };
 $('cond-nueva').onclick = () => { limpiarTimers(); $('lobby').hidden = false; publicar(Object.assign(vacio(), {fase:'espera', lista:S.lista, ctx:S.ctx, sesion:S.sesion})); pintarLista(); };
-$('cond-anular').onclick = () => { if(!confirm('¿Anular el juego? Se pierde lo jugado.')) return; limpiarTimers(); $('lobby').hidden = false; publicar(Object.assign(vacio(), {fase:'espera', lista:S.lista, ctx:S.ctx, sesion:S.sesion})); pintarLista(); };
-function cerrarPartida(){
+$('cond-anular').onclick = async () => { if(!await confirmar('¿Anular el juego? Se pierde lo jugado.')) return; limpiarTimers(); $('lobby').hidden = false; publicar(Object.assign(vacio(), {fase:'espera', lista:S.lista, ctx:S.ctx, sesion:S.sesion})); pintarLista(); };
+async function cerrarPartida(){
   if(!S || !(S.sesion || []).length) return;
   const msg = $('fase-info');
   if(!S.ctx || !S.ctx.fase){ const t = 'No hay una fase activa en la Velada para cargar los puntos. Abrí la Velada y elegí la fase.'; $('cond-msg').textContent = t; $('lobby-msg').textContent = t; return; }
   const pts = puntosSesion(S.sesion), filas = pts.filter(x => x.pts > 0).map(x => ({name:x.name, pts:x.pts}));
-  if(!confirm('¿Cerrar la partida y dar los puntos?\n\n' + pts.map(x => x.puesto + '. ' + x.name + ' ' + fmt(x.premio) + ' → +' + x.pts + ' pts').join('\n'))) return;
+  if(!await confirmar('¿Cerrar la partida y dar los puntos?\n\n' + pts.map(x => x.puesto + '. ' + x.name + ' ' + fmt(x.premio) + ' → +' + x.pts + ' pts').join('\n'))) return;
   rt.set(rf(RAIZ + '/resultado'), {token:Date.now().toString(36), juego:'Deal or No Deal', fase:S.ctx.fase, nombre:S.ctx.nombre, filas, t:Date.now()})
     .then(() => {
       const t = 'Enviado. En la Velada aparece un cartel para confirmar: ' + filas.map(f => f.name + ' +' + f.pts).join(', ');

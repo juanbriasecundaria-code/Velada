@@ -23,10 +23,10 @@
     try{if(typeof updateNavProgress==='function')updateNavProgress();}catch(e){}
     if(typeof showToast==='function')showToast('↕️','Ronda movida a la posición '+(j+1),false);
   };
-  window.moveCommonRoundTo=function(id){
+  window.moveCommonRoundTo=async function(id){
     const order=ensureCommonRoundOrder().slice(), i=order.indexOf(id);
     if(i<0)return;
-    const v=prompt('¿A qué posición querés mover esta ronda? (1 a '+order.length+')',String(i+1));
+    const v=await pedirTexto('¿A qué posición querés mover esta ronda? (1 a '+order.length+')',String(i+1));
     if(v===null)return;
     const n=Math.round(Number(v));
     if(!(n>=1&&n<=order.length)){if(typeof showToast==='function')showToast('⚠️','Poné un número entre 1 y '+order.length,false);return;}
@@ -62,9 +62,9 @@
     if(typeof rerenderPhase==='function')rerenderPhase(phase);
     if(typeof showToast==='function')showToast('↕️','Ronda movida a la posición '+(j+1),false);
   };
-  window.movePhaseRoundTo=function(phase,round){
+  window.movePhaseRoundTo=async function(phase,round){
     const nums=Array.from(new Set(phaseCtx(phase).fixture.map(m=>m[0]))).sort((a,b)=>a-b);
-    const v=prompt('¿A qué posición querés mover esta ronda? (1 a '+nums.length+')',String(nums.indexOf(round)+1));
+    const v=await pedirTexto('¿A qué posición querés mover esta ronda? (1 a '+nums.length+')',String(nums.indexOf(round)+1));
     if(v===null)return;
     const n=Math.round(Number(v));
     if(!(n>=1&&n<=nums.length)){if(typeof showToast==='function')showToast('⚠️','Poné un número entre 1 y '+nums.length,false);return;}
@@ -119,7 +119,7 @@
     };
   };
   window.setBetSecs=function(v){try{localStorage.setItem('ndj_bet_secs',String(parseInt(v,10)||60));}catch(e){}if(typeof showToast==='function')showToast('⏱','Las apuestas durarán '+(parseInt(v,10)||60)+' s',true);};
-  window.betSecsSelect=function(){var cur=BET_WINDOW_MS/1000;return '<span style="display:inline-block;margin:.3rem 0">⏱ Duran <select onchange="setBetSecs(this.value)" style="background:var(--surface2,#222);color:inherit;border:1px solid var(--border,#444);border-radius:8px;padding:2px 6px">'+[30,45,60,90,120,180].map(function(n){return '<option value="'+n+'"'+(n===cur?' selected':'')+'>'+n+' s</option>';}).join('')+'</select> <button type="button" onclick="openEspeciales()" style="margin-left:.4rem;padding:2px 10px;border-radius:99px;border:1px solid var(--border,#444);background:transparent;color:inherit;cursor:pointer">🔮 Especiales</button> <label style="margin-left:.6rem;cursor:pointer"><input type="checkbox" '+(localStorage.getItem('ndj_bet_auto')==='1'?'checked ':'')+'onchange="localStorage.setItem(\'ndj_bet_auto\',this.checked?\'1\':\'0\');showToast(\'🤖\',this.checked?\'Apuestas automáticas: se abren al mostrar la ronda y se cierran al empezar\':\'Apuestas manuales\',true)"> abrir/cerrar solas</label></span><br>';};
+  window.betSecsSelect=function(){var cur=BET_WINDOW_MS/1000;return '<span style="display:inline-block;margin:.3rem 0">⏱ Duran <select onchange="setBetSecs(this.value)" style="background:var(--surface2,#222);color:inherit;border:1px solid var(--border,#444);border-radius:8px;padding:2px 6px">'+[30,45,60,90,120,180].map(function(n){return '<option value="'+n+'"'+(n===cur?' selected':'')+'>'+n+' s</option>';}).join('')+'</select> <button type="button" onclick="openEspeciales()" style="margin-left:.4rem;padding:2px 10px;border-radius:99px;border:1px solid var(--border,#444);background:transparent;color:inherit;cursor:pointer">🔮 Especiales</button> <label style="margin-left:.6rem;cursor:pointer"><input type="checkbox" '+(localStorage.getItem('ndj_bet_auto')==='1'?'checked ':'')+'onchange="localStorage.setItem(\'ndj_bet_auto\',this.checked?\'1\':\'0\');showToast(\'🤖\',this.checked?\'Apuestas automáticas: se abren al mostrar la ronda y se cierran al empezar\':\'Apuestas manuales\',true)"> abrir/cerrar solas</label> <label style="margin-left:.6rem;cursor:pointer"><input type="checkbox" '+(localStorage.getItem('ndj_ronda_auto')==='0'?'':'checked ')+'onchange="localStorage.setItem(\'ndj_ronda_auto\',this.checked?\'1\':\'0\');showToast(\'⏭\',this.checked?\'Al cargar el último resultado se activa sola la ronda siguiente\':\'Las rondas se activan a mano\',true)"> la siguiente se activa sola</label></span><br>';};
   window.BET_GROUP_NAMES={guess:'Guess Movies/Songs',argentinos:'100 Argentinos Dicen',qld:'¿Quién lo dijo?'};
   window.betCountdownSpan=function(bw){
     return bw&&bw.open&&bw.closesAt?' <b data-bet-countdown="'+bw.closesAt+'" style="color:var(--gold)">⏱ '+Math.max(0,Math.ceil((bw.closesAt-Date.now())/1000))+' s</b>':'';
@@ -247,8 +247,9 @@
     return '<div class="fixture-round"><div class="round-label">Ronda '+n+' <span class="bye-tag">'+names[id]+' · '+(id==='impostor'?'individual · no suma al ranking grupal':isIndividualRound(id)?'todos juntos · individual · ranking aparte':'todos los equipos juntos')+'</span><button class="fixture-edit-toggle" onclick="'+activate+'">▶ Activar ronda '+n+'</button>'+roundMoveButtons(id)+'</div><div class="match-row '+(commonRoundDone(id)?'done':'')+'" onclick="openCommonResultModal(\''+id+'\')"><span class="match-game-badge" style="color:'+colors[id]+';background:'+colors[id]+'22">'+names[id]+'</span><span class="match-players">'+roster+'</span><span class="match-result">'+(commonRoundDone(id)?'✓ Cargado':(window._commonResults||{})[id]?'Resultado disponible':'Abrir / cargar')+'</span></div></div>';
   };
   window.activateCommonRound=async function(id,round,button){
+    /* button puede venir vacío cuando la ronda se activa sola */
     if(!window._rtdb){showToast('⚠️','Esperá la conexión con Firebase',false);return;}
-    button.disabled=true;
+    if(button)button.disabled=true;
     try{
       const updates={},token=Date.now().toString(36);
       Object.entries(BuzzerRounds.paths).forEach(([game,path])=>{
@@ -261,7 +262,7 @@
       if(id.startsWith('duel:'))openBetsForRound('f2',Number(id.slice(5)));
       else if(BET_GROUP_NAMES[id])openBetsForCommon(id);
       else closeAllBetWindows(true);
-    }catch(e){showToast('⚠️',e.message,false);}finally{button.disabled=false;}
+    }catch(e){showToast('⚠️',e.message,false);}finally{if(button)button.disabled=false;}
   };
   window.commonAutoRows=function(){
     const order=ensureCommonRoundOrder(),limit=order.findIndex(id=>!commonRoundDone(id));
@@ -296,11 +297,11 @@
     state.autoResultadosAplicados=state.autoResultadosAplicados||{};state.autoResultadosAplicados[row.matchId]=row.firma;return true;
   };
 })();
-window.editCommonCellPts=function(name,id){
+window.editCommonCellPts=async function(name,id){
   if(id==='impostor')return;
   state.commonCellPts=state.commonCellPts||{};
   const key=name+'||'+id,old=state.commonCellPts[key];
-  const v=prompt('Puntos de '+name+' en R'+commonRoundNumber(id)+' ('+id+'). Vacío restaura el resultado del juego.',old===undefined?'':String(old));
+  const v=await pedirTexto('Puntos de '+name+' en R'+commonRoundNumber(id)+' ('+id+'). Vacío restaura el resultado del juego.',old===undefined?'':String(old));
   if(v===null)return;
   if(!v.trim())delete state.commonCellPts[key];
   else if(Number.isFinite(Number(v)))state.commonCellPts[key]=Number(v);

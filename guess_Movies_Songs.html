@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <script src="aviso.js?v=20261213"></script>
+<script src="dialogo.js?v=20261213"></script>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -2221,7 +2222,7 @@ async function gFinishRound(){
     byTeam[t]=place===0?3:place===1&&ranked.length>2?1:0;
     if(place===0&&ranked.length>1&&ranked.filter(other=>top-(gScores[other]||0)>=5).length===ranked.length-1)byTeam[t]+=1;
   });
-  if(!confirm('¿Finalizar Guess?\n\n'+ranked.map(t=>t+': '+gScores[t]+' aciertos → '+byTeam[t]+' pts').join('\n')+'\n\nDespués confirmá la carga en el hub.'))return;
+  if(!await confirmar('¿Finalizar Guess?\n\n'+ranked.map(t=>t+': '+gScores[t]+' aciertos → '+byTeam[t]+' pts').join('\n')+'\n\nDespués confirmá la carga en el hub.'))return;
   const result={game:'guess',byTeam,scores:Object.assign({},gScores),fixtureId:gFixtureId,individual:gIndividual,ts:Date.now()};
   try{
     if(!fbDb)throw new Error('Sin conexión con Firebase');
@@ -2812,7 +2813,7 @@ function syncRevealUI(){
     label.textContent='Oculto · buzzer bloqueado';
   }
 }
-function resetGame(){if(!confirm('¿Reiniciar puntaje y cartas?'))return;scoreA=0;scoreB=0;if(GROUP){gTeams.forEach(t=>{gScores[t]=0;});gSave();gResetQueue();gLastCorrect=null;}cardIdx=0;phase='idle';activeBuzzer=null;revealed=false;stopTimer();timerLeft=timerDefault;const idxs=deck.map((_,i)=>i).filter(i=>deckFilter==='all'||deck[i].type===deckFilter);order=idxs.length?idxs:deck.map((_,i)=>i);saveScore();saveOrder();syncScoreUI();syncTimerUI();syncRevealUI();renderCondCard();updateCount();syncPhaseUI();sendState();fbLock();showToast('↺ Juego reiniciado');}
+async function resetGame(){if(!await confirmar('¿Reiniciar puntaje y cartas?'))return;scoreA=0;scoreB=0;if(GROUP){gTeams.forEach(t=>{gScores[t]=0;});gSave();gResetQueue();gLastCorrect=null;}cardIdx=0;phase='idle';activeBuzzer=null;revealed=false;stopTimer();timerLeft=timerDefault;const idxs=deck.map((_,i)=>i).filter(i=>deckFilter==='all'||deck[i].type===deckFilter);order=idxs.length?idxs:deck.map((_,i)=>i);saveScore();saveOrder();syncScoreUI();syncTimerUI();syncRevealUI();renderCondCard();updateCount();syncPhaseUI();sendState();fbLock();showToast('↺ Juego reiniciado');}
 
 function saveDeckNow(){
   if(!fbDeckRef){ showToast('⚠️ Firebase no conectado',2500); return; }
@@ -3174,7 +3175,7 @@ function renderDeckList(){
     return `<div class="deck-item">${th}<div class="deck-info"><div class="deck-title">${esc(c.title)}</div><div class="deck-meta">${esc(meta)}</div></div><div class="deck-btns"><button class="deck-btn" onclick="editCard(${i})">✏️</button><button class="deck-btn del" onclick="deleteCard(${i})">✕</button></div></div>`;
   }).join('');
 }
-function deleteCard(i){if(!confirm(`¿Eliminar "${deck[i].title}"?`))return;deck.splice(i,1);saveDeck();order=deck.map((_,j)=>j);cardIdx=0;saveOrder();renderDeckList();renderCondCard();updateCount();showToast('Eliminado');}
+async function deleteCard(i){if(!await confirmar(`¿Eliminar "${deck[i].title}"?`))return;deck.splice(i,1);saveDeck();order=deck.map((_,j)=>j);cardIdx=0;saveOrder();renderDeckList();renderCondCard();updateCount();showToast('Eliminado');}
 function editCard(i){
   const c=deck[i];
   if(c.type==='movie'){

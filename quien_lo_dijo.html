@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <script src="aviso.js?v=20261213"></script>
+<script src="dialogo.js?v=20261213"></script>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -1713,10 +1714,10 @@ function renderPartScores(){
   if(wrap._h !== _h){ wrap.innerHTML = _h; wrap._h = _h; }
   fitParticipantWrap();
 }
-function quickAssignPrompt(teamIdx){
+async function quickAssignPrompt(teamIdx){
   const t = teams.find(x => x.index === teamIdx);
   if(!t) return;
-  const delta = prompt(`Ajustar puntaje de ${t.label}\n(actual: ${teamScores[teamIdx]||0})\n\nEscribí +N o -N (ej: +1, -0.5):`, '+1');
+  const delta = await pedirTexto(`Ajustar puntaje de ${t.label}\n(actual: ${teamScores[teamIdx]||0})\n\nEscribí +N o -N (ej: +1, -0.5):`, '+1');
   if(!delta) return;
   const n = parseFloat(delta);
   if(isNaN(n)) return;
@@ -1976,9 +1977,9 @@ function toggleCurrentPlayed(){
   renderEditorList();
   toast(cur.played ? '✅ Marcada como jugada' : '🔲 Marcada como sin jugar');
 }
-function shuffleDeck(){
+async function shuffleDeck(){
   if(!deck.length) return;
-  if(!confirm('¿Barajar todo el mazo?\n(Se pierde el orden actual pero no las cartas ni los puntajes.)')) return;
+  if(!await confirmar('¿Barajar todo el mazo?\n(Se pierde el orden actual pero no las cartas ni los puntajes.)')) return;
   deck = shuffleArr(deck);
   cardIdx = 0; revealed = false; hintsShown = {1:false,2:false};
   saveDeckLocal(); saveIdx(); fbPushDeck(); renderCard();
@@ -2186,7 +2187,7 @@ function checkWinCondition(){
     toast('🏁 Se jugaron todas las cartas — ¿Finalizar la ronda?');
   }
 }
-function finalizeRound(){
+async function finalizeRound(){
   if(!teams.length){ toast('No hay equipos cargados todavía'); return; }
   const standings = teams.map(t => ({ teamIndex: t.index, label: t.label, score: teamScores[t.index]||0 }))
     .sort((a,b) => b.score - a.score);
@@ -2206,15 +2207,15 @@ function finalizeRound(){
     i = j + 1;
   }
   const preview = standings.map(s => `${s.rank}°. ${s.label} — ${s.score}pt${s.score===1?'':'s'} → +${s.fase2Points} en el ranking`).join('\n');
-  if(!confirm(`¿Cerrar la ronda con este resultado?\n\n${preview}`)) return;
+  if(!await confirmar(`¿Cerrar la ronda con este resultado?\n\n${preview}`)) return;
   roundResult = { standings, finishedAt: Date.now() };
   if(fbResultRef) qldResultWrite(fbResultRef.set(roundResult));
   toast('🏁 Ronda finalizada — puntos aplicados al ranking de Fase grupal');
   renderRoundStatus();
 }
-function reopenRound(){
+async function reopenRound(){
   if(!roundResult){ toast('La ronda no está finalizada'); return; }
-  if(!confirm('¿Reabrir la ronda?\nEsto borra el resultado ya aplicado al ranking de Fase grupal (los puntos del mazo/buzzer no se tocan, podés seguir jugando).')) return;
+  if(!await confirmar('¿Reabrir la ronda?\nEsto borra el resultado ya aplicado al ranking de Fase grupal (los puntos del mazo/buzzer no se tocan, podés seguir jugando).')) return;
   roundResult = null;
   if(fbResultRef) qldResultWrite(fbResultRef.remove());
   toast('↺ Ronda reabierta');
@@ -3023,9 +3024,9 @@ function edEdit(id){
   document.querySelectorAll('input[name="f-opt-for"]').forEach(r => r.checked = r.value === (c.optionsFor || 'none'));
   edMediaChanged(); edOptsChanged(); edRevealChanged();
 }
-function edDelete(id){
+async function edDelete(id){
   const c = deck.find(x => x.id === id); if(!c) return;
-  if(!confirm(`¿Borrar la carta "${c.title || c.prompt || '(sin título)'}"?`)) return;
+  if(!await confirmar(`¿Borrar la carta "${c.title || c.prompt || '(sin título)'}"?`)) return;
   deck = deck.filter(x => x.id !== id);
   if(cardIdx >= deck.length) cardIdx = Math.max(0, deck.length - 1);
   saveDeckLocal(); saveIdx(); fbPushDeck(); renderCard(); renderEditorList();
@@ -3159,13 +3160,13 @@ function importDeck(){
   inp.onchange = e => {
     const f = e.target.files[0]; if(!f) return;
     const r = new FileReader();
-    r.onload = () => {
+    r.onload = async () => {
       try{
         const parsed = JSON.parse(r.result);
         const arr = Array.isArray(parsed) ? parsed : (parsed.deck || []);
         if(!Array.isArray(arr)) throw new Error('Formato inválido');
-        if(!confirm(`¿Importar ${arr.length} cartas?\n\nElegí OK para AGREGAR al mazo actual, o Cancel y decidí si querés reemplazarlo.`)){
-          if(!confirm('¿Querés REEMPLAZAR el mazo actual con las cartas importadas?')) return;
+        if(!await confirmar(`¿Importar ${arr.length} cartas?\n\nElegí OK para AGREGAR al mazo actual, o Cancel y decidí si querés reemplazarlo.`)){
+          if(!await confirmar('¿Querés REEMPLAZAR el mazo actual con las cartas importadas?')) return;
           deck = arr.map(c => ({ ...c, id: c.id || nextId() }));
         } else {
           deck = deck.concat(arr.map(c => ({ ...c, id: c.id || nextId() })));
@@ -3178,23 +3179,23 @@ function importDeck(){
   };
   inp.click();
 }
-function resetScores(){
-  if(!confirm('¿Reiniciar los puntajes de todos los equipos?\n(Esto no toca el resultado ya finalizado, si lo hay — usá "Reabrir ronda" para eso.)')) return;
+async function resetScores(){
+  if(!await confirmar('¿Reiniciar los puntajes de todos los equipos?\n(Esto no toca el resultado ya finalizado, si lo hay — usá "Reabrir ronda" para eso.)')) return;
   Object.keys(teamScores).forEach(k => teamScores[k] = 0);
   saveTeamScores(); renderScores(); fbPushLive();
   toast('↺ Puntajes reiniciados');
 }
-function resetPlayedFlags(){
-  if(!confirm('¿Marcar todas las cartas del mazo como "sin jugar"?\n(Útil para arrancar una nueva ronda con el mismo mazo.)')) return;
+async function resetPlayedFlags(){
+  if(!await confirmar('¿Marcar todas las cartas del mazo como "sin jugar"?\n(Útil para arrancar una nueva ronda con el mismo mazo.)')) return;
   deck.forEach(c => { c.played = false; });
   saveDeckLocal(); fbPushDeck();
   renderEditorList();
   const cur = currentCard(); if(cur) renderCondText(cur);
   toast('🔲 Cartas reiniciadas — todas sin jugar');
 }
-function resetAll(){
-  if(!confirm('⚠️ Esto borra TODO: mazo, puntajes y cartas.\n¿Seguro?')) return;
-  if(!confirm('Última chance. ¿Realmente borrar todo?')) return;
+async function resetAll(){
+  if(!await confirmar('⚠️ Esto borra TODO: mazo, puntajes y cartas.\n¿Seguro?')) return;
+  if(!await confirmar('Última chance. ¿Realmente borrar todo?')) return;
   deck = DEFAULT_DECK(); cardIdx = 0; revealed = false; hintsShown = {1:false,2:false};
   Object.keys(teamScores).forEach(k => teamScores[k] = 0);
   saveDeckLocal(); saveTeamScores(); saveIdx(); fbPushDeck(); fbPushLive();

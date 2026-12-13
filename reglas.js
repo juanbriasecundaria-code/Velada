@@ -277,8 +277,8 @@ function addTiebreakItem() {
   container.appendChild(row);
 }
 
-function resetRulesConfig() {
-  if (!confirm('¿Restaurar todas las reglas a los valores originales? (Los puntajes y cambios se perderán)')) return;
+async function resetRulesConfig() {
+  if (!await confirmar('¿Restaurar todas las reglas a los valores originales? (Los puntajes y cambios se perderán)')) return;
   localStorage.removeItem('ndj_rules');
   RULES_CONFIG = JSON.parse(JSON.stringify(RULES_DEFAULT));
   syncRulestoRuntime();

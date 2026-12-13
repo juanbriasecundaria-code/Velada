@@ -369,11 +369,11 @@
     },
     toggleGame: function (id, g) { var p = phaseById(id); if (!p || hasResults(p)) return; p.games = p.games || []; var i = p.games.indexOf(g); if (i < 0) p.games.push(g); else p.games.splice(i, 1); p.fixture = []; commit(); },
     copyGames: function (id) { var p = phaseById(id), s = document.getElementById('fx-copy-' + id).value; if (!p || !s || hasResults(p)) return; p.games = gamesOf(s); p.fixture = []; commit('Juegos copiados'); },
-    generate: function (id) {
+    generate: async function (id) {
       var p = phaseById(id); if (!p) return;
       if (!(p.games || []).length) { showToast('⚠️', 'Elegí al menos un juego'); return; }
       if (roster(p).length < 2) { showToast('⚠️', 'Hacen falta al menos 2 participantes'); return; }
-      if (hasResults(p) && !confirm('Regenerar el fixture borra los resultados cargados de esta fase. ¿Seguir?')) return;
+      if (hasResults(p) && !await confirmar('Regenerar el fixture borra los resultados cargados de esta fase. ¿Seguir?')) return;
       state[p.id] = {}; p.byes = {};
       var fx = null;
       if (p.modo !== 'todos' && typeof generateCoverageFixture === 'function') {
@@ -412,9 +412,9 @@
     },
     setPts: function (id, f, v) { var p = phaseById(id); if (!p) return; p.pts = Object.assign({ win: 3, draw: 1 }, p.pts); p.pts[f] = Math.max(0, parseInt(v, 10) || 0); commit(); },
     setQual: function (id, field, v) { var p = phaseById(id); if (!p) return; p.clasifican[field] = Math.max(field === 'tamanoGrupo' ? 1 : 0, parseInt(v, 10) || 0); commit(); },
-    rename: function (id) { var p = phaseById(id), n = p && prompt('Nombre de la fase', p.nombre); if (n && n.trim()) { p.nombre = n.trim(); saveState(); ensureDom(); render(); goTab('fx-' + id); } },
-    remove: function (id) {
-      var p = phaseById(id); if (!p || !confirm('¿Eliminar "' + p.nombre + '" con todos sus resultados?')) return;
+    rename: async function (id) { var p = phaseById(id), n = p && await pedirTexto('Nombre de la fase', p.nombre); if (n && n.trim()) { p.nombre = n.trim(); saveState(); ensureDom(); render(); goTab('fx-' + id); } },
+    remove: async function (id) {
+      var p = phaseById(id); if (!p || !await confirmar('¿Eliminar "' + p.nombre + '" con todos sus resultados?')) return;
       state.phases = state.phases.filter(function (q) { return q.id !== id; }); delete state[id]; delete state.adjust[id]; delete state.cellPts[id]; delete state['comodines_' + id]; if (state.betsX) delete state.betsX[id]; if (state.betWindowX) delete state.betWindowX[id];
       saveState(); ensureDom(); render(); goTab('reglas');
     }

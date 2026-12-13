@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <script src="aviso.js?v=20261213"></script>
+<script src="dialogo.js?v=20261213"></script>
 <script>
 /* Si alguno de los archivos del panel no llegó al servidor, avisa en pantalla
    en vez de dejar la página en blanco. */
@@ -4870,15 +4871,15 @@ function saveComodinesConfig() {
   }
   tryFbSave();
 }
-function deleteComodinCatalog(key) {
-  if (!confirm('¿Eliminar este comodín de la ruleta? Ya no podrá volver a salir.')) return;
+async function deleteComodinCatalog(key) {
+  if (!await confirmar('¿Eliminar este comodín de la ruleta? Ya no podrá volver a salir.')) return;
   COMODINES = COMODINES.filter(c => c.key !== key);
   saveComodinesConfig();
   renderReglas();
   showToast('✓', 'Comodín eliminado', false);
 }
-function resetComodinesConfig() {
-  if (!confirm('¿Restaurar el listado original de comodines? Se perderán los que hayas agregado o borrado.')) return;
+async function resetComodinesConfig() {
+  if (!await confirmar('¿Restaurar el listado original de comodines? Se perderán los que hayas agregado o borrado.')) return;
   COMODINES = JSON.parse(JSON.stringify(COMODINES_DEFAULT));
   localStorage.removeItem('ndj_comodines');
   if (window._fbReady && window._fbWrite) window._fbWrite('comodines', JSON.stringify(COMODINES_DEFAULT));
@@ -5172,10 +5173,10 @@ function markLocalTs(key, ts) {
   }).catch(e => console.warn('No se pudo conectar a los buzzers', e));
 })();
 
-function resetBuzzers(){
+async function resetBuzzers(){
   const db = window._qldDb;
   if(!db){ showToast('⚠️', 'Todavía no hay conexión con los buzzers — probá en unos segundos', false); return; }
-  if(!confirm('¿Restablecer los buzzers?\n\n· Se desactiva el cruce actual (hay que activarlo de nuevo desde el fixture)\n· Puntajes → 0\n\nAfecta a Guess Movies & Songs y 100 Argentinos Dicen.\nNo toca ¿Quién lo dijo? ni el ranking de la velada.')) return;
+  if(!await confirmar('¿Restablecer los buzzers?\n\n· Se desactiva el cruce actual (hay que activarlo de nuevo desde el fixture)\n· Puntajes → 0\n\nAfecta a Guess Movies & Songs y 100 Argentinos Dicen.\nNo toca ¿Quién lo dijo? ni el ranking de la velada.')) return;
   const ts = Date.now();
   const payload = { state:'locked', winner:null, blocked:null, names:{ a:'Equipo 1', b:'Equipo 2' }, reset: ts };
   let ok = 0, fail = 0;
@@ -5282,7 +5283,7 @@ function activateTab(tab) {
   saveState();
 }
 
-function importarBingoLibre(res) {
+async function importarBingoLibre(res) {
   try {
     if (!res || !res.token || !res.fase || !Array.isArray(res.filas) || !res.filas.length) return;
     let visto = null; try { visto = localStorage.getItem('ndj_bingo_visto'); } catch (e) {}
@@ -5293,7 +5294,7 @@ function importarBingoLibre(res) {
     if (!state.adjust[phase]) state.adjust[phase] = [];
     const filas = res.filas.filter(f => f && f.name && Number.isFinite(+f.pts) && +f.pts !== 0);
     if (!filas.length) return;
-    if (!confirm('🎱 Llegaron los puntos de ' + (res.juego || 'Bingo') + ' (' + (res.nombre || phase) + '):\n\n' + filas.map(f => f.name + ': +' + f.pts).join('\n') + '\n\n¿Cargarlos al ranking?')) return;
+    if (!await confirmar('🎱 Llegaron los puntos de ' + (res.juego || 'Bingo') + ' (' + (res.nombre || phase) + '):\n\n' + filas.map(f => f.name + ': +' + f.pts).join('\n') + '\n\n¿Cargarlos al ranking?')) return;
     filas.forEach(f => {
       const id = (res.juego ? 'jg' + res.juego : 'bingo') + '_' + res.token + '_' + f.name;
       if (!state.adjust[phase].some(x => x.id === id)) state.adjust[phase].push({ id, name: f.name, pts: +f.pts, label: res.juego || 'Bingo', ts: Date.now() });
@@ -5808,7 +5809,7 @@ function openSuddenDeathModal(sdKey, game, nameA, nameB, idxA, idxB) {
   const existing = state.sd[sdKey] || null;
 
   modalCtx = { phase: 'sd', key: sdKey, game, nameA, nameB, idxA, idxB };
-  document.querySelector('.modal').classList.remove('f2');
+  document.querySelector('#modal-bg .modal').classList.remove('f2');
 
   document.getElementById('modal-title').textContent = '⚡ ' + game;
   document.getElementById('modal-sub').textContent = `Sudden Death · ${nameA.split(' ')[0]} vs ${nameB.split(' ')[0]}`;
@@ -5830,7 +5831,7 @@ function openSuddenDeathModal(sdKey, game, nameA, nameB, idxA, idxB) {
     </div>
   `;
 
-  const actions = document.querySelector('.modal-actions');
+  const actions = document.querySelector('#modal-bg .modal-actions');
   const existingDel = document.getElementById('delete-btn');
   if (existingDel) existingDel.remove();
   if (existing) {
@@ -5964,7 +5965,7 @@ function openSuddenDeathModalF2(sdKey, game, nameA, nameB, idxA, idxB) {
   const existing = state.sd2[sdKey] || null;
 
   modalCtx = { phase: 'sd2', key: sdKey, game, nameA, nameB, idxA, idxB };
-  document.querySelector('.modal').classList.add('f2');
+  document.querySelector('#modal-bg .modal').classList.add('f2');
 
   document.getElementById('modal-title').textContent = '⚡ ' + game;
   document.getElementById('modal-sub').textContent = `Sudden Death · ${nameA.split('/')[0].trim()} vs ${nameB.split('/')[0].trim()}`;
@@ -5986,7 +5987,7 @@ function openSuddenDeathModalF2(sdKey, game, nameA, nameB, idxA, idxB) {
     </div>
   `;
 
-  const actions = document.querySelector('.modal-actions');
+  const actions = document.querySelector('#modal-bg .modal-actions');
   const existingDel = document.getElementById('delete-btn');
   if (existingDel) existingDel.remove();
   if (existing) {
@@ -6382,7 +6383,7 @@ function openModal(phase, key, game, nameA, nameB, idxA, idxB) {
   modalCtx = { phase, key, game, nameA, nameB, idxA, idxB };
   const existing = phaseCtx(phase).store[key];
 
-  document.querySelector('.modal').classList.toggle('f2', phase !== 'f1');
+  document.querySelector('#modal-bg .modal').classList.toggle('f2', phase !== 'f1');
 
   document.getElementById('modal-title').textContent = game;
   document.getElementById('modal-sub').textContent = `${nameA.split('/')[0].trim()} vs ${nameB.split('/')[0].trim()}`;
@@ -6416,7 +6417,7 @@ function openModal(phase, key, game, nameA, nameB, idxA, idxB) {
     </div>
   `;
 
-  const actions = document.querySelector('.modal-actions');
+  const actions = document.querySelector('#modal-bg .modal-actions');
   const existing_del = document.getElementById('delete-btn');
   if (existing_del) existing_del.remove();
   if (existing) {
@@ -6546,6 +6547,7 @@ function saveResult() {
     if (hits.length) setTimeout(() => showToast('🃏', 'Acertaron: ' + hits.map(n => n.split(' ')[0]).join(', ') + ' (+1)', false), dly);
     if (blown.length) setTimeout(() => showToast('💥', blown.map(n => n.split(' ')[0]).join(', ') + ': apostó al suyo y perdió — se anulan sus puntos de apuestas de esa ronda', false), dly + 1400);
   }
+  try { autoActivarSiguienteRonda(modalCtx.phase, modalCtx.key); } catch (e) {}
   updateNavProgress();
 }
 
@@ -6863,8 +6865,8 @@ function toggleAutoManualBonus(matchId) {
   renderAutoResultadosModal();
 }
 
-function limpiarResultadoAuto(matchId) {
-  if (!confirm('¿Limpiar este resultado?\n\nEl juego digital lo vuelve a detectar como próximo cruce pendiente. Si ya lo habías confirmado en la tabla, sacalo a mano desde el fixture.')) return;
+async function limpiarResultadoAuto(matchId) {
+  if (!await confirmar('¿Limpiar este resultado?\n\nEl juego digital lo vuelve a detectar como próximo cruce pendiente. Si ya lo habías confirmado en la tabla, sacalo a mano desde el fixture.')) return;
   if (!window._rtdb) { showToast('⚠️', 'Sin conexión con Firebase todavía — probá en unos segundos', false); return; }
   try {
     window._rtdb.ref('velada/resultados/' + matchId).set(null);
@@ -6877,6 +6879,7 @@ function limpiarResultadoAuto(matchId) {
 function confirmAutoResultados() {
   if (!_autoModalState) return;
   if (_autoModalState.bracket) { bracketConfirmarAuto(); return; }
+  let ultimaClaveF2 = null;
   let aplicados = 0;
   const comoMsgsAll = [];
   const adjustsToAdd = [];
@@ -6897,6 +6900,7 @@ function confirmAutoResultados() {
       bonus = !!m.bonus;
     }
     const msgs = applyResultadoSilencioso(row.phase, row.key, winner, bonus);
+    if (row.phase === 'f2') ultimaClaveF2 = row.key;
     if (msgs && msgs.length) comoMsgsAll.push.apply(comoMsgsAll, msgs);
     if (row.status === 'auto') state.autoResultadosAplicados[row.matchId] = row.firma;
     aplicados++;
@@ -6923,6 +6927,7 @@ function confirmAutoResultados() {
   renderFase1(); renderFase2();
   try { if (typeof FasesExtra !== 'undefined') FasesExtra.render(); } catch (e) {}
   updateNavProgress();
+  if (ultimaClaveF2) { try { autoActivarSiguienteRonda('f2', ultimaClaveF2); } catch (e) {} }
 }
 
 document.getElementById('auto-modal-bg').addEventListener('click', function(e) {
@@ -6974,13 +6979,13 @@ function cellIsOverridden(phase, name, ri) {
   const m = (state.cellPts && state.cellPts[phase]) || {};
   return Object.prototype.hasOwnProperty.call(m, cellKey(name, ri));
 }
-function editCellPts(phase, name, ri) {
+async function editCellPts(phase, name, ri) {
   state.cellPts = state.cellPts || { f1: {}, f2: {} };
   state.cellPts[phase] = state.cellPts[phase] || {};
   const k = cellKey(name, ri);
   const cur = state.cellPts[phase][k];
   const who = String(name).split('/')[0].trim().split(' ')[0];
-  const val = prompt(
+  const val = await pedirTexto(
     `Puntos de ${who} en la Ronda ${ri + 1}\n\n` +
     `Escribí un número para fijarlo a mano.\n` +
     `Dejalo vacío para volver al valor calculado por el resultado.`,
@@ -6998,11 +7003,11 @@ function editCellPts(phase, name, ri) {
   rerenderPhase(phase);
 }
 
-function editBonusManualPts(name) {
+async function editBonusManualPts(name) {
   state.bonusManual = state.bonusManual || {};
   const cur = state.bonusManual[name] && state.bonusManual[name].pts;
   const who = String(name).split(' ')[0];
-  const val = prompt(
+  const val = await pedirTexto(
     `Puntos de bonus previo (Kahoot) para ${who}\n\n` +
     `Escribí un número para fijarlo.\n` +
     `Dejalo vacío para borrarlo.`,
@@ -7020,11 +7025,11 @@ function editBonusManualPts(name) {
   renderFase1();
 }
 
-function editBetsPts(name) {
+async function editBetsPts(name) {
   state.betsOverride = state.betsOverride || {};
   const cur = state.betsOverride[name];
   const who = String(name).split(' ')[0];
-  const val = prompt(
+  const val = await pedirTexto(
     `Puntos de apuestas para ${who}\n\n` +
     `Escribí un número para fijarlo a mano.\n` +
     `Dejalo vacío para volver al valor calculado automáticamente.`,
@@ -7042,11 +7047,11 @@ function editBetsPts(name) {
   renderFase1();
 }
 
-function editBetsPtsF2(name) {
+async function editBetsPtsF2(name) {
   state.betsOverrideF2 = state.betsOverrideF2 || {};
   const cur = state.betsOverrideF2[name];
   const who = String(name).split('/')[0].trim();
-  const val = prompt(
+  const val = await pedirTexto(
     `Puntos de apuestas para ${who}\n\n` +
     `Escribí un número para fijarlo a mano.\n` +
     `Dejalo vacío para volver al valor calculado automáticamente.`,
@@ -7064,12 +7069,12 @@ function editBetsPtsF2(name) {
   renderFase2();
 }
 
-function editQldPts(teamIdx) {
+async function editQldPts(teamIdx) {
   state.qldOverride = state.qldOverride || {};
   const teamName = (TEAMS[teamIdx] || '').split('/')[0].trim();
   const auto = (window._qldTeamPoints && window._qldTeamPoints[teamIdx]) || 0;
   const cur = state.qldOverride[teamIdx];
-  const val = prompt(
+  const val = await pedirTexto(
     `Puntos de ¿Quién lo dijo? para ${teamName}\n\n` +
     `Valor sincronizado automáticamente: ${auto}\n\n` +
     `Escribí un número para fijarlo a mano.\n` +
@@ -7088,7 +7093,7 @@ function editQldPts(teamIdx) {
   renderFase2();
 }
 
-function editSpecialPtsF1(idx) {
+async function editSpecialPtsF1(idx) {
   state.specialOverride = state.specialOverride || {};
   const playerName = PLAYERS[idx] || '';
   const cur = state.specialOverride[idx];
@@ -7099,7 +7104,7 @@ function editSpecialPtsF1(idx) {
     if (hadOverride) state.specialOverride[idx] = cur;
     return recalculated[idx].special || 0;
   })();
-  const val = prompt(
+  const val = await pedirTexto(
     `Puntos de la ronda especial (Impostor) para ${playerName}\n\n` +
     `Valor calculado automáticamente: ${auto}\n\n` +
     `Escribí un número para fijarlo a mano.\n` +
@@ -7411,9 +7416,9 @@ function renderComodinesPanel(phase) {
       ${list.length ? `<div style="margin-top:0.9rem">${rows}</div>` : ''}
     </div>`;
 }
-function deleteComodin(id, phase) {
+async function deleteComodin(id, phase) {
   phase = phase || 'f1';
-  if (!confirm('¿Borrar este comodín? Si ya sumó/restó puntos, se revierte.')) return;
+  if (!await confirmar('¿Borrar este comodín? Si ya sumó/restó puntos, se revierte.')) return;
   const comosArr = comosArrName(phase);
   state[comosArr] = (state[comosArr] || []).filter(c => c.id !== id);
   saveState();
@@ -7780,7 +7785,7 @@ function cancelConfirmModal() {
 }
 
 function restoreModalHTML() {
-  const modal = document.querySelector('.modal');
+  const modal = document.querySelector('#modal-bg .modal');
   if (modal && modal._savedHTML !== undefined) {
     modal.innerHTML = modal._savedHTML;
     delete modal._savedHTML;
@@ -10166,12 +10171,12 @@ function usarRitmoReal(min) {
   if (inp) { inp.value = min; updatePanicPreview(); }
 }
 
-function applyPanic() {
+async function applyPanic() {
   const p = panicPlan();
   if (p.caben <= 0) { showToast('⚠️', 'Poné más minutos', false); return; }
   const corta = (p.f1.pendientes - p.k1) + (p.f2.pendientes - p.k2) + p.extra.reduce((a, x) => a + x.info.pendientes - x.k, 0);
   if (corta <= 0) { showToast('✓', 'Ya entra todo en ese tiempo', false); return; }
-  if (!confirm('Se van a eliminar ' + corta + ' ronda(s) del fixture.\n\nLo ya jugado no se toca y podés deshacerlo después.\n\n¿Seguimos?')) return;
+  if (!await confirmar('Se van a eliminar ' + corta + ' ronda(s) del fixture.\n\nLo ya jugado no se toca y podés deshacerlo después.\n\n¿Seguimos?')) return;
 
   try {
     localStorage.setItem(PANIC_BACKUP, JSON.stringify({
@@ -10995,7 +11000,7 @@ async function bracketActivar(id) {
   if (!db || !db.ref().update) { showToast('⚠️', 'Todavía no hay conexión. Probá de nuevo en unos segundos.', false); return; }
   const ia = TEAMS.indexOf(m.a.name), ib = TEAMS.indexOf(m.b.name);
   if (ia < 0 || ib < 0) { showToast('⚠️', 'No se encontró uno de los equipos en el roster', false); return; }
-  if (!confirm('¿Activar este cruce en los celulares?\n\n' + bkCorto(m.a.name) + ' vs ' + bkCorto(m.b.name) + ' · ' + juego +
+  if (!await confirmar('¿Activar este cruce en los celulares?\n\n' + bkCorto(m.a.name) + ' vs ' + bkCorto(m.b.name) + ' · ' + juego +
       '\n\nSe cambia la selección de participantes y se reinicia el marcador de ese juego. Los resultados del cuadro no se modifican.')) return;
   _bracketBusy = true;
   try {
@@ -11125,8 +11130,8 @@ function bracketAutoElegir(liveId, side) {
   row.choice = side;
   renderBracketAutoModal();
 }
-function bracketLimpiarAuto(liveId) {
-  if (!confirm('¿Limpiar este resultado?\n\nEl juego digital lo vuelve a detectar como cruce pendiente y se puede jugar de nuevo.')) return;
+async function bracketLimpiarAuto(liveId) {
+  if (!await confirmar('¿Limpiar este resultado?\n\nEl juego digital lo vuelve a detectar como cruce pendiente y se puede jugar de nuevo.')) return;
   if (!window._rtdb) { showToast('⚠️', 'Sin conexión con Firebase todavía — probá en unos segundos', false); return; }
   try {
     window._rtdb.ref('velada/resultados/' + liveId).set(null);
@@ -11810,7 +11815,7 @@ const CREDITS_ROLL_SECONDS = 93;
 const CEREMONY_MUSIC = {
   apertura: {
     enabled: true,
-    src: 'musica-apertura.mp3',
+    src: 'musica-apertura.m4a',
     startAt: 0,
     volume: 0.7,
     fadeInMs: 0,
@@ -13491,12 +13496,12 @@ function grandFinale() {
   );
 }
 
-function openCierreWindow() {
+async function openCierreWindow() {
   const url = new URL(location.href);
   url.searchParams.set('cierre', '1');
   const win = window.open(url.href, '_blank', 'width=1280,height=720');
   if (!win) {
-    if (confirm('El navegador bloqueó la ventana emergente.\n\n¿Abrir el cierre en esta misma pestaña?')) location.href = url.href;
+    if (await confirmar('El navegador bloqueó la ventana emergente.\n\n¿Abrir el cierre en esta misma pestaña?')) location.href = url.href;
     return;
   }
   window._cierreWin = win;
@@ -15332,7 +15337,7 @@ document.addEventListener('keydown', function(e) {
   if (modalOpen) {
     if (e.key === 'Escape') {
       e.preventDefault();
-      const modal = document.querySelector('.modal');
+      const modal = document.querySelector('#modal-bg .modal');
       if (modal && modal._savedHTML) {
         cancelConfirmModal();
       } else {
@@ -15340,7 +15345,7 @@ document.addEventListener('keydown', function(e) {
       }
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      const modal = document.querySelector('.modal');
+      const modal = document.querySelector('#modal-bg .modal');
       if (modal && modal._savedHTML) {
         doConfirmModal();
       } else {

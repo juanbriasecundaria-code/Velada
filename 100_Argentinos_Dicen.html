@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <script src="aviso.js?v=20261213"></script>
+<script src="dialogo.js?v=20261213"></script>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -1497,7 +1498,7 @@ function addPoint(team, delta) {
   bumpEl('sb-score-' + team); bumpEl('rs-score-' + team);
   if (navigator.vibrate) navigator.vibrate(delta > 0 ? 35 : 18);
 }
-function resetScore() { if (!confirm('¿Reiniciar el puntaje a 0 – 0?')) return; score = { a: 0, b: 0 }; saveScore(); syncScoreUI(); gmResetScores(); if (navigator.vibrate) navigator.vibrate(25); }
+async function resetScore() { if (!await confirmar('¿Reiniciar el puntaje a 0 – 0?')) return; score = { a: 0, b: 0 }; saveScore(); syncScoreUI(); gmResetScores(); if (navigator.vibrate) navigator.vibrate(25); }
 function openNameEditor() {
   document.getElementById('name-input-a').value = teamNames.a || '';
   document.getElementById('name-input-b').value = teamNames.b || '';
@@ -1658,12 +1659,12 @@ function gmRenderPreview() {
   });
   box.innerHTML = h;
 }
-function gmAccept() {
+async function gmAccept() {
   const d = gmDraft;
   if (!d) { showToast('Primero calculá los grupos'); return; }
   const totals = gmTotals(d);
   if (totals.some(t => t === 0)) { showToast('Hay un equipo sin grupos: movelos o recalculá'); return; }
-  if (gm && gm.scores.some(x => x > 0) && !confirm('Ya hay puntajes cargados. Armar los grupos de nuevo los pone en 0. ¿Seguir?')) return;
+  if (gm && gm.scores.some(x => x > 0) && !await confirmar('Ya hay puntajes cargados. Armar los grupos de nuevo los pone en 0. ¿Seguir?')) return;
   gm = {
     active: true, fixtureId: window.currentFixtureMatch?.()?.id || null, maxTeams: parseInt(document.getElementById('gm-max').value, 10) || 3,
     origs: d.origs.map(o => ({ label: o.label, members: o.members, size: o.size })),
@@ -1675,8 +1676,8 @@ function gmAccept() {
   gmCloseSetup();
   showToast('🧩 ' + gm.teams.length + ' equipos: ' + totals.join(' · '));
 }
-function gmDisable() {
-  if (!confirm('¿Volver al juego normal 1 vs 1? Se pierden los puntajes de los grupos.')) return;
+async function gmDisable() {
+  if (!await confirmar('¿Volver al juego normal 1 vs 1? Se pierden los puntajes de los grupos.')) return;
   gm = null; gmDraft = null; gmSave(); gmRender(); gmCloseSetup();
   teamNames = { a: 'Equipo 1', b: 'Equipo 2' }; teamSizes = { a: 1, b: 1 }; score = { a: 0, b: 0 };
   _saveTeamNames(); _saveTeamSizes(); saveScore(); syncScoreUI();
@@ -2579,16 +2580,16 @@ function cascadeBoard(winner, done) {
   setTimeout(() => { done && done(); }, total * delay + 450);
 }
 
-function surrender() {
+async function surrender() {
   if (!round || round.phase !== 'play') return;
   const giver = round.controlTeam;
   if (isDuel()) {
     const rival = other(giver);
-    if (!confirm(`¿${nameOf(giver)} se rinde? La ronda la gana ${nameOf(rival)}.`)) return;
+    if (!await confirmar(`¿${nameOf(giver)} se rinde? La ronda la gana ${nameOf(rival)}.`)) return;
     finishRound(rival, 'rinde');
     return;
   }
-  if (!confirm(`¿${nameOf(giver)} se rinde? Pasa al siguiente equipo.`)) return;
+  if (!await confirmar(`¿${nameOf(giver)} se rinde? Pasa al siguiente equipo.`)) return;
   stopRoundTimer();
   nextTurn();
 }
@@ -2782,8 +2783,8 @@ function qformSubmit(){
   if (qInput) qInput.focus();
 }
 qformReset();
-function restoreBank(){
-  if(!confirm('¿Vaciar el banco de preguntas importadas?'))return;bank=[];saveBank();renderDeckList();syncUI();
+async function restoreBank(){
+  if(!await confirmar('¿Vaciar el banco de preguntas importadas?'))return;bank=[];saveBank();renderDeckList();syncUI();
 }
 
 function exportBank() {
@@ -2809,7 +2810,7 @@ function importBankFile(event) {
   event.target.value = '';
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = () => {
+  reader.onload = async () => {
     let arr;
     try {
       arr = JSON.parse(reader.result);
@@ -2827,7 +2828,7 @@ function importBankFile(event) {
     }
     if (!imported.length) { alert('No se encontraron preguntas válidas en el archivo.'); return; }
 
-    const replace = confirm(
+    const replace = await confirmar(
       `Se encontraron ${imported.length} preguntas en el archivo.\n\n` +
       `Aceptar = REEMPLAZAR todo el banco actual por el importado.\n` +
       `Cancelar = AGREGAR solo las preguntas nuevas (sin borrar las que ya tenés).`
@@ -2856,8 +2857,8 @@ function dismissSplash() {
   setTimeout(() => { if (s) s.style.display = 'none'; }, 650);
   setTimeout(() => maybeShowGate(), 600);
 }
-function resetUsed() {
-  if (!confirm('¿Reiniciar el mazo? Vuelven a estar disponibles todas las preguntas.')) return;
+async function resetUsed() {
+  if (!await confirmar('¿Reiniciar el mazo? Vuelven a estar disponibles todas las preguntas.')) return;
   usedQ = new Set(); saveUsed(); syncUI();
   if (navigator.vibrate) navigator.vibrate(25);
 }

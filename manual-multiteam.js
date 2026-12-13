@@ -62,7 +62,7 @@
   async function activateManualCarrera(labels, phase){
     const db = window._rtdb;
     if (!db || !db.ref().update) { showToast('⚠️','Todavía no hay conexión. Probá de nuevo en unos segundos.',false); return; }
-    if (!confirm('¿Activar una partida manual de Carrera de Mentes entre '+labels.map(shortName).join(', ')+'?\n\nSe reinicia el marcador de Carrera de Mentes en los celulares (hojas y configuración). No afecta el fixture normal ni sus resultados ya cargados.')) return;
+    if (!await confirmar('¿Activar una partida manual de Carrera de Mentes entre '+labels.map(shortName).join(', ')+'?\n\nSe reinicia el marcador de Carrera de Mentes en los celulares (hojas y configuración). No afecta el fixture normal ni sus resultados ya cargados.')) return;
     try {
       const token = Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
       const match = BuzzerRounds.buildManual('carrera', labels, {players:PLAYERS, fullNames:FULL_NAMES}, token);
@@ -125,8 +125,8 @@
     const bg=document.getElementById('manual-carrera-result-modal'); if (bg) bg.classList.remove('open');
     showToast('✅','Resultado cargado: '+m.teams.map(t=>shortName(t)+' +'+points[t]).join(' · '),false);
   };
-  window.deleteManualCarreraMatch = function(matchId){
-    if (!confirm('¿Borrar esta partida manual? Si ya tenía un resultado cargado, se le quitan los puntos.')) return;
+  window.deleteManualCarreraMatch = async function(matchId){
+    if (!await confirmar('¿Borrar esta partida manual? Si ya tenía un resultado cargado, se le quitan los puntos.')) return;
     const mm = (state.manualMatches||[]).find(x=>x.id===matchId), ph = (mm && mm.phase) || 'f2';
     state.manualMatches = (state.manualMatches||[]).filter(x=>x.id!==matchId);
     if (state.adjust && state.adjust[ph]) state.adjust[ph] = state.adjust[ph].filter(a=>a.label!=='carrera-manual-'+matchId);

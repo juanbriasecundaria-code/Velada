@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
+<script src="dialogo.js?v=20261213"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#2a1210">
@@ -1533,8 +1534,8 @@ function onAccion(v){
       f.append(sp, yi, b); return f;
     }));
   };
-  $('rev-reset').onclick = () => {
-    if(!confirm('¿Deshacer todas las correcciones de años? Se recarga la página.')) return;
+  $('rev-reset').onclick = async () => {
+    if(!await confirmar('¿Deshacer todas las correcciones de años? Se recarga la página.')) return;
     lsSet('rk_fixy', {}); location.reload();
   };
 })();

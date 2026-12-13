@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
+<script src="dialogo.js?v=20261213"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
@@ -888,9 +889,9 @@ function renderDealerSetup(){
   const nr = document.getElementById('norep');
   nr.checked = !!clima.norep;
   nr.onchange = ()=>{ clima.norep = nr.checked; lsS(CLIMA_KEY, clima); renderPacks(); };
-  document.getElementById('bForget').onclick = ()=>{
+  document.getElementById('bForget').onclick = async ()=>{
     if(!vistos.size) return note('El historial ya está vacío.');
-    if(!confirm('¿Olvidar las '+vistos.size+' cartas ya vistas?')) return;
+    if(!await confirmar('¿Olvidar las '+vistos.size+' cartas ya vistas?')) return;
     vistos = new Set(); lsS(VISTOS_KEY, []); renderPacks(); note('Historial borrado: vuelven a salir todas.');
   };
   document.getElementById('bGo').onclick = ()=>{
@@ -913,9 +914,9 @@ function renderDealerSetup(){
     document.getElementById('ncN').value = ''; document.getElementById('ncE').value = ''; libCat = id; addCatSel = id;
     saveDeck(); renderCardList(); note('Categoría creada: ' + e + ' ' + n);
   };
-  document.getElementById('bRestore').onclick = ()=>{
+  document.getElementById('bRestore').onclick = async ()=>{
     if(!meta.hide.length && !meta.rm.length && !Object.keys(meta.ren).length && !meta.map.some(x=>isBuiltinKey(x.t))) return note('Los mazos originales ya están completos.');
-    if(!confirm('¿Restaurar los mazos originales? Vuelven las categorías y cartas que borraste y se deshacen los cambios de nombre y de categoría de las cartas originales. Tus cartas y categorías propias no se tocan.')) return;
+    if(!await confirmar('¿Restaurar los mazos originales? Vuelven las categorías y cartas que borraste y se deshacen los cambios de nombre y de categoría de las cartas originales. Tus cartas y categorías propias no se tocan.')) return;
     meta.hide = []; meta.rm = []; meta.ren = {}; meta.map = meta.map.filter(x=>!isBuiltinKey(x.t));
     saveDeck(); renderCardList(); note('Mazos originales restaurados.');
   };
@@ -965,14 +966,14 @@ function renderCardList(){
     if(act){
       act.innerHTML = cur ? `<button class="ghost small" data-ca="ren">Renombrar</button>` + (cur.grupo ? '' : `<button class="ghost small" data-ca="del">Eliminar categoría</button>`) : '';
       act.querySelectorAll('[data-ca]').forEach(b=>{
-        b.onclick = ()=>{
+        b.onclick = async ()=>{
           if(b.dataset.ca==='ren'){
-            const n = prompt('Nombre de la categoría', cur.n); if(n===null) return; const nn = n.trim().slice(0,24); if(!nn) return;
-            const e = prompt('Emoji de la categoría', cur.e); const ee = e===null ? cur.e : (e.trim().slice(0,4) || cur.e);
+            const n = await pedirTexto('Nombre de la categoría', cur.n); if(n===null) return; const nn = n.trim().slice(0,24); if(!nn) return;
+            const e = await pedirTexto('Emoji de la categoría', cur.e); const ee = e===null ? cur.e : (e.trim().slice(0,4) || cur.e);
             if(cur.custom){ const c = meta.cats.find(x=>x.id===cur.id); if(c){ c.n = nn; c.e = ee; } } else meta.ren[cur.id] = {n:nn, e:ee};
           } else {
             const nc = cur.c.length;
-            if(!confirm('¿Eliminar la categoría "' + cur.n + '"?' + (nc ? (cur.custom ? ' Sus ' + nc + ' cartas pasan a "Del grupo".' : ' Sus ' + nc + ' cartas dejan de usarse (podés recuperarlas con "Restaurar mazos originales").') : ''))) return;
+            if(!await confirmar('¿Eliminar la categoría "' + cur.n + '"?' + (nc ? (cur.custom ? ' Sus ' + nc + ' cartas pasan a "Del grupo".' : ' Sus ' + nc + ' cartas dejan de usarse (podés recuperarlas con "Restaurar mazos originales").') : ''))) return;
             if(cur.custom){ meta.map = meta.map.map(x=> x.c===cur.id ? {t:x.t, c:'grupo'} : x); meta.cats = meta.cats.filter(c=>c.id!==cur.id); delete meta.ren[cur.id]; }
             else { if(!meta.hide.includes(cur.id)) meta.hide.push(cur.id); }
             clima.packs = clima.packs.filter(id=>id!==cur.id); lsS(CLIMA_KEY, clima); libCat = 'todas';
@@ -1107,8 +1108,8 @@ function renderDealerGame(){
       <p class="note" id="endMsg" style="display:none"></p>
     </div>`);
   wireCopy();
-  document.getElementById('bBackCards').onclick = ()=>{
-    if(!confirm('¿Volver a la lista de cartas? La sala sigue abierta.')) return;
+  document.getElementById('bBackCards').onclick = async ()=>{
+    if(!await confirmar('¿Volver a la lista de cartas? La sala sigue abierta.')) return;
     renderDealerSetup();
   };
   document.getElementById('bPhase').onclick = advancePhase;
@@ -1116,8 +1117,8 @@ function renderDealerGame(){
   document.getElementById('mvFavor').onclick = ()=>castVote('favor');
   document.getElementById('mvContra').onclick = ()=>castVote('contra');
   document.getElementById('mvDep').onclick = ()=>castVote('depende');
-  document.getElementById('bEnd').onclick = ()=>{
-    if(!confirm('¿Terminar la partida y ver el resumen?')) return;
+  document.getElementById('bEnd').onclick = async ()=>{
+    if(!await confirmar('¿Terminar la partida y ver el resumen?')) return;
     startAward();
   };
 }
@@ -1448,9 +1449,9 @@ function renderPaddle(){
       <div class="paddleNote">${retoTxt}${note}</div>
       <button class="ghost backbtn" id="bBack" style="position:absolute;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:6;margin:0;width:auto">&larr; Salir</button>
     </div>`);
-  document.getElementById('bBack').onclick = e=>{
+  document.getElementById('bBack').onclick = async e=>{
     e.stopPropagation();
-    if(confirm('¿Salir de la sala?')) goBack();
+    if(await confirmar('¿Salir de la sala?')) goBack();
   };
   if(phase==='vote'){
     document.getElementById('paddle').onclick = ()=> renderChoose();

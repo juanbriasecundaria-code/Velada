@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <script src="aviso.js?v=20261213"></script>
+<script src="dialogo.js?v=20261213"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Carrera de Mentes</title>
@@ -211,7 +212,7 @@ document.addEventListener('click',e=>{
 });
 $('undo').onclick=()=>act(()=>L.undo(S));
 $('tbtn').onclick=()=>act(()=>{S.endAt=Date.now()+S.mins*60000;});
-function restart(){if(S.hist.length&&!S.over&&!confirm('¿Reiniciar la hoja?'))return;act(()=>{S=L.restart(S);});}
+async function restart(){if(S.hist.length&&!S.over&&!await confirmar('¿Reiniciar la hoja?'))return;act(()=>{S=L.restart(S);});}
 $('rst').onclick=restart;$('ov-r').onclick=()=>act(()=>{S=L.restart(S);});$('ov-c').onclick=()=>{dismissed=true;render();};
 
 (function(){
