@@ -59,7 +59,19 @@ button:disabled{opacity:.35;cursor:default}
 .addrow{display:flex;gap:8px;width:100%;max-width:380px}
 .addrow input{flex:1}
 .addrow button{width:52px;flex:0 0 52px;padding:0;font-size:1.5rem;line-height:1}
-.cardlist{width:100%;max-width:380px;max-height:30vh;overflow:auto;display:flex;flex-direction:column;gap:7px}
+.catbar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:100%;max-width:380px}
+.catbar .chip{width:auto;padding:6px 10px;font-size:.78rem}
+.screen.stage .catbar .chip.on{background:#fff;color:#000;border-color:#000}
+.catact{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.catact button{width:auto;padding:6px 12px}
+.newcat{display:flex;gap:6px;width:100%;max-width:380px}
+.newcat input{min-width:0}.newcat input:first-child{flex:0 0 52px;text-align:center}.newcat input:nth-child(2){flex:1}
+.newcat button{width:auto;flex:0 0 auto;padding:0 14px}
+.catsel{width:100%;max-width:380px;padding:9px 10px;border-radius:10px;border:2px solid #000;font:inherit;font-size:.9rem;background:#fff;color:#000}
+.cardlist .row{flex-wrap:wrap}
+.cardlist .row .txt{flex:1 1 100%}
+.cardlist .row .catsel.mv{flex:1;width:auto;padding:5px 6px;font-size:.78rem;border:1px solid #cfc7b6}
+.cardlist{width:100%;max-width:380px;max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:7px}
 .cardlist .row{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #e4ddd0;
   border-radius:10px;padding:7px 9px;text-align:left}
 .cardlist .row .txt{flex:1;font-size:.88rem;cursor:text}
@@ -226,7 +238,7 @@ const DEALER_PASSWORD = '100';
 let room = null, game = null, role = null, name = '', roomCode = '', pendingCode = '';
 let listenersAttached = false, cardListenerAttached = false;
 let pendingCards = [], deck = [], deckPtr = 0, round = 0, cardsShown = 0, currentText = '';
-let myVote = null, editingIndex = -1, showResult = false;
+let myVote = null, editingKey = '', showResult = false;
 let phase = 'vote', lockVotes = {}, roundLog = [], lastSnapRound = 0, myBy = null, myLock = null;
 let endStage = null, lastEndNonce = null, awardNonce = 0, myAward = null, phaseMsg = null, lastSummary = null, namesKey = '';
 let peers = {};
@@ -425,9 +437,65 @@ let clima = (function(){ const c = lsJ(CLIMA_KEY, null); return c && Array.isArr
 let vistos = new Set(lsJ(VISTOS_KEY, []));
 let catOf = {}, currentCat = '';
 const PRESETS = {tranqui:['suaves','laburo','grupo'], picante:['polemicas','picantes','pareja','grupo'], todo:['suaves','polemicas','picantes','laburo','pareja','grupo']};
-function packInfo(id){
-  if(id==='grupo') return {id:'grupo', n:'Del grupo', e:'🎙️', lvl:0, d:'Las cartas que cargó el grupo', c:pendingCards};
-  return PACKS.find(p=>p.id===id);
+const META0 = ()=>({cats:[], map:[], rm:[], hide:[], ren:{}});
+function cleanMeta(m){
+  const o = META0(); if(!m || typeof m!=='object') return o;
+  const arr = x=> Array.isArray(x) ? x : (x && typeof x==='object' ? Object.values(x) : []);
+  o.cats = arr(m.cats).filter(c=>c && c.id && c.n).map(c=>({id:String(c.id), n:String(c.n).slice(0,24), e:String(c.e||'📌').slice(0,4), d:String(c.d||'Categoría propia').slice(0,60)}));
+  o.map = arr(m.map).filter(x=>x && typeof x.t==='string' && x.c).map(x=>({t:x.t, c:String(x.c)}));
+  o.rm = arr(m.rm).filter(x=>typeof x==='string'); o.hide = arr(m.hide).filter(x=>typeof x==='string');
+  if(m.ren && typeof m.ren==='object') Object.keys(m.ren).forEach(k=>{ const r = m.ren[k]; if(r && r.n) o.ren[k] = {n:String(r.n).slice(0,24), e:String(r.e||'').slice(0,4)}; });
+  return o;
+}
+let meta = cleanMeta(lsJ('biriMeta', null));
+function metaHasData(){ return !!(meta.cats.length || meta.map.length || meta.rm.length || meta.hide.length || Object.keys(meta.ren).length); }
+const BKEY = new Map();
+function naturalCat(key){ if(!BKEY.size) PACKS.forEach(p=>p.c.forEach(t=>BKEY.set(normCard(t), p.id))); return BKEY.get(key) || 'grupo'; }
+function isBuiltinKey(key){ naturalCat(key); return BKEY.has(key); }
+function libPacks(all){
+  const mp = new Map(meta.map.map(x=>[x.t, x.c])), rm = new Set(meta.rm), hid = new Set(meta.hide);
+  const defs = [];
+  PACKS.forEach(p=>defs.push({id:p.id, n:p.n, e:p.e, lvl:p.lvl, d:p.d, builtin:1}));
+  meta.cats.forEach(c=>defs.push({id:c.id, n:c.n, e:c.e, lvl:0, d:c.d, custom:1}));
+  defs.push({id:'grupo', n:'Del grupo', e:'🎙️', lvl:0, d:'Las cartas que cargó el grupo', grupo:1});
+  defs.forEach(d=>{ const r = meta.ren[d.id]; if(r){ if(r.n) d.n = r.n; if(r.e) d.e = r.e; } d.c = []; d.items = []; d.hidden = hid.has(d.id); });
+  const by = new Map(defs.map(d=>[d.id, d])), seen = new Set();
+  const put = (t, fromBuiltin)=>{
+    const key = normCard(t); if(seen.has(key) || (fromBuiltin && rm.has(key))) return; seen.add(key);
+    let cid = mp.get(key) || naturalCat(key); if(!by.has(cid)) cid = 'grupo';
+    const d = by.get(cid); d.c.push(t); d.items.push({t, key, builtin:fromBuiltin});
+  };
+  PACKS.forEach(p=>p.c.forEach(t=>put(t, true)));
+  pendingCards.forEach(t=>put(t, false));
+  return all ? defs : defs.filter(d=>!d.hidden);
+}
+function packInfo(id){ return libPacks(true).find(d=>d.id===id); }
+function findItem(key){ for(const d of libPacks(true)){ const it = d.items.find(x=>x.key===key); if(it) return {it, cat:d.id}; } return null; }
+function setCat(key, cat){ meta.map = meta.map.filter(x=>x.t!==key); if(cat !== naturalCat(key)) meta.map.push({t:key, c:cat}); }
+function libAdd(t, cat){
+  const key = normCard(t); if(findItem(key)) return false;
+  if(isBuiltinKey(key)) meta.rm = meta.rm.filter(x=>x!==key); else pendingCards.push(t);
+  setCat(key, cat); return true;
+}
+function libDel(key){
+  const f = findItem(key); if(!f) return;
+  if(f.it.builtin){ if(!meta.rm.includes(key)) meta.rm.push(key); } else pendingCards = pendingCards.filter(x=>normCard(x)!==key);
+  meta.map = meta.map.filter(x=>x.t!==key);
+}
+function libEdit(key, nt){
+  const f = findItem(key); if(!f) return '';
+  const nk = normCard(nt);
+  if(nk === key){ if(!f.it.builtin){ const i = pendingCards.findIndex(x=>normCard(x)===key); if(i>=0) pendingCards[i] = nt; } return ''; }
+  if(findItem(nk)) return 'dup';
+  const cat = f.cat; libDel(key); libAdd(nt, cat); return '';
+}
+function mergeMetaIn(m){
+  const o = cleanMeta(m);
+  o.cats.forEach(c=>{ if(!meta.cats.some(x=>x.id===c.id)) meta.cats.push(c); });
+  o.map.forEach(x=>{ if(!meta.map.some(y=>y.t===x.t)) meta.map.push(x); });
+  o.rm.forEach(x=>{ if(!meta.rm.includes(x)) meta.rm.push(x); });
+  o.hide.forEach(x=>{ if(!meta.hide.includes(x)) meta.hide.push(x); });
+  Object.keys(o.ren).forEach(k=>{ if(!meta.ren[k]) meta.ren[k] = o.ren[k]; });
 }
 function catName(id){ const p = packInfo(id); return p ? p.n : ''; }
 function catLabel(id){ const p = packInfo(id); return p ? p.e+' '+p.n : ''; }
@@ -511,12 +579,12 @@ function cleanCards(arr){
   if(arr && !Array.isArray(arr) && typeof arr==='object') arr = Object.values(arr);
   return Array.isArray(arr) ? arr.filter(x=>typeof x==='string' && x.trim()) : [];
 }
-function saveLocal(){ try{ localStorage.setItem('biriBiriDeck', JSON.stringify(pendingCards)); }catch(e){} }
+function saveLocal(){ try{ localStorage.setItem('biriBiriDeck', JSON.stringify(pendingCards)); localStorage.setItem('biriMeta', JSON.stringify(meta)); }catch(e){} }
 function saveDeck(){
   saveLocal();
   if(!fbDb){ syncNote('Sin conexión a la nube: las cartas quedan solo en este dispositivo.', true); return; }
   syncNote('Guardando en la nube…');
-  fbDb.ref(DECK_PATH).set({cards:pendingCards, updated:Date.now()})
+  fbDb.ref(DECK_PATH).set({cards:pendingCards, meta, updated:Date.now()})
     .then(()=>{ try{ localStorage.setItem('biriDeckSynced','1'); }catch(e){} syncNote(`Sincronizado en la nube · ${pendingCards.length} cartas`); })
     .catch(e=>{ console.error(e); syncNote('No se pudo guardar en la nube: ' + (e && e.message || e), true); });
 }
@@ -528,9 +596,11 @@ function syncDeckFromCloud(){
     fbDb.ref(DECK_PATH).on('value', snap=>{
       const v = snap.val();
       const remote = cleanCards(v && v.cards);
+      const rmeta = v && v.meta ? cleanMeta(v.meta) : null;
       let synced = false; try{ synced = localStorage.getItem('biriDeckSynced')==='1'; }catch(e){}
       if(deckFirst){
         deckFirst = false;
+        if(rmeta) meta = rmeta;
         if(!synced && pendingCards.length){
           // primera vez en este dispositivo: unir lo local con lo de la nube sin perder nada
           const have = new Set(remote.map(normCard)), merged = remote.slice();
@@ -540,8 +610,9 @@ function syncDeckFromCloud(){
         } else if(remote.length || synced){
           pendingCards = remote; saveLocal();
         } else if(pendingCards.length){ saveDeck(); }
-      } else if(editingIndex<0 && JSON.stringify(remote)!==JSON.stringify(pendingCards)){
-        pendingCards = remote; saveLocal();
+        if(!rmeta && metaHasData()) saveDeck();
+      } else if(!editingKey && (JSON.stringify(remote)!==JSON.stringify(pendingCards) || (rmeta && JSON.stringify(rmeta)!==JSON.stringify(meta)))){
+        pendingCards = remote; if(rmeta) meta = rmeta; saveLocal();
       }
       if(document.getElementById('cardList')){ renderCardList(); syncNote(`Sincronizado en la nube · ${pendingCards.length} cartas`); }
       res();
@@ -760,17 +831,26 @@ function renderDealerSetup(){
       <div class="packs" id="packs"></div>
       <label class="norep"><input type="checkbox" id="norep"> <span>No repetir cartas de partidas anteriores <span id="norepN"></span></span></label>
       <button class="ghost small" id="bForget">Olvidar historial</button>
-      <h2 class="seccion">Cartas del grupo</h2>
-      <p class="sub">Agregá consignas propias con el +. Tocá una para editarla. Se guardan en la nube.</p>
+      <h2 class="seccion">Biblioteca de cartas</h2>
+      <p class="sub">Agregá cartas, cambialas de categoría, editalas o borralas. Se guardan en la nube.</p>
+      <div class="catbar" id="catBar"></div>
+      <div class="catact" id="catAct"></div>
+      <div class="newcat">
+        <input id="ncE" maxlength="2" placeholder="🙂" aria-label="Emoji">
+        <input id="ncN" maxlength="24" placeholder="Nueva categoría">
+        <button id="bNewCat" class="ghost small">Crear</button>
+      </div>
       <div class="addrow">
         <input id="cardInput" placeholder="Ej: Hay mentiras piadosas que está bien decir" maxlength="140">
         <button id="bAdd">+</button>
       </div>
+      <select id="addCat" class="catsel" aria-label="Categoría de la carta nueva"></select>
       <div class="cardlist" id="cardList"></div>
       <div class="rowbtns">
         <button class="ghost small" id="bExport">${ic('download',14)} Exportar</button>
         <button class="ghost small" id="bImport">${ic('upload',14)} Importar</button>
       </div>
+      <button class="ghost small" id="bRestore">Restaurar mazos originales</button>
       <p class="note" id="syncNote">Conectando con la nube…</p>
       <p class="note" id="deckNote">Exportá las cartas del grupo a un archivo para tener respaldo o pasarlas a otro celular.</p>
       <input type="file" id="fileInp" accept=".json,.txt,text/plain,application/json" style="display:none">
@@ -782,7 +862,9 @@ function renderDealerSetup(){
   const addIt = ()=>{
     const v = inp.value.trim();
     if(!v) return;
-    pendingCards.push(v); saveDeck();
+    const sel = document.getElementById('addCat');
+    if(!libAdd(v.slice(0,140), sel ? sel.value : 'grupo')){ note('Esa carta ya existe.'); return; }
+    saveDeck();
     inp.value='';
     renderCardList();
     inp.focus();
@@ -791,7 +873,7 @@ function renderDealerSetup(){
   inp.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); addIt(); } });
   document.getElementById('bExport').onclick = ()=>{
     if(!pendingCards.length){ note('No hay cartas para exportar todavía.'); return; }
-    const data = JSON.stringify({app:'biri-biri', version:1, exported:new Date().toISOString(), cards:pendingCards}, null, 2);
+    const data = JSON.stringify({app:'biri-biri', version:2, exported:new Date().toISOString(), cards:pendingCards, meta}, null, 2);
     const url = URL.createObjectURL(new Blob([data], {type:'application/json'}));
     const a = document.createElement('a');
     a.href = url; a.download = 'biri-biri-cartas.json';
@@ -806,10 +888,12 @@ function renderDealerSetup(){
     if(!f) return;
     const rd = new FileReader();
     rd.onload = ()=>{
-      const items = parseDeck(String(rd.result||''));
-      const have = new Set(pendingCards.map(normCard));
+      const txt = String(rd.result||'');
+      try{ const j = JSON.parse(txt); if(j && j.meta) mergeMetaIn(j.meta); }catch(e){}
+      const items = parseDeck(txt);
+      const tgt = libCat!=='todas' ? libCat : 'grupo';
       let added = 0, dup = 0;
-      items.forEach(t=>{ const k = normCard(t); if(have.has(k)){ dup++; } else { have.add(k); pendingCards.push(t); added++; } });
+      items.forEach(t=>{ if(libAdd(t, tgt)) added++; else dup++; });
       saveDeck(); renderCardList();
       note(items.length ? `Importadas ${added} cartas` + (dup ? ` · ${dup} repetidas omitidas` : '') : 'El archivo no tenía cartas.');
     };
@@ -818,7 +902,7 @@ function renderDealerSetup(){
     e.target.value = '';
   };
   document.querySelectorAll('[data-pre]').forEach(b=>{
-    b.onclick = ()=>{ clima.packs = PRESETS[b.dataset.pre].slice(); lsS(CLIMA_KEY, clima); renderPacks(); };
+    b.onclick = ()=>{ const vis = libPacks().map(d=>d.id); clima.packs = b.dataset.pre==='todo' ? vis : PRESETS[b.dataset.pre].filter(id=>vis.includes(id)); lsS(CLIMA_KEY, clima); renderPacks(); };
   });
   const nr = document.getElementById('norep');
   nr.checked = !!clima.norep;
@@ -840,6 +924,20 @@ function renderDealerSetup(){
     renderDealerGame();
     nextCard();
   };
+  document.getElementById('bNewCat').onclick = ()=>{
+    const n = document.getElementById('ncN').value.trim().slice(0,24); if(!n) return note('Escribí un nombre para la categoría.');
+    if(libPacks(true).some(d=>normCard(d.n)===normCard(n))) return note('Ya hay una categoría con ese nombre.');
+    const e = document.getElementById('ncE').value.trim() || '📌', id = 'c' + Date.now().toString(36);
+    meta.cats.push({id, n, e, d:'Categoría propia'}); clima.packs.push(id); lsS(CLIMA_KEY, clima);
+    document.getElementById('ncN').value = ''; document.getElementById('ncE').value = ''; libCat = id; addCatSel = id;
+    saveDeck(); renderCardList(); note('Categoría creada: ' + e + ' ' + n);
+  };
+  document.getElementById('bRestore').onclick = ()=>{
+    if(!meta.hide.length && !meta.rm.length && !Object.keys(meta.ren).length && !meta.map.some(x=>isBuiltinKey(x.t))) return note('Los mazos originales ya están completos.');
+    if(!confirm('¿Restaurar los mazos originales? Vuelven las categorías y cartas que borraste y se deshacen los cambios de nombre y de categoría de las cartas originales. Tus cartas y categorías propias no se tocan.')) return;
+    meta.hide = []; meta.rm = []; meta.ren = {}; meta.map = meta.map.filter(x=>!isBuiltinKey(x.t));
+    saveDeck(); renderCardList(); note('Mazos originales restaurados.');
+  };
   renderCardList();
   if(deckListening) syncNote(`Sincronizado en la nube · ${pendingCards.length} cartas`);
   syncDeckFromCloud();
@@ -847,7 +945,7 @@ function renderDealerSetup(){
 function renderPacks(){
   const box = document.getElementById('packs'), go = document.getElementById('bGo');
   if(!box) return;
-  const ids = PACKS.map(p=>p.id).concat('grupo');
+  const ids = libPacks().map(d=>d.id);
   box.innerHTML = ids.map(id=>{
     const p = packInfo(id), on = clima.packs.includes(id), n = p.c.length;
     const lv = p.lvl ? '🔥'.repeat(p.lvl) : '';
@@ -869,37 +967,71 @@ function renderPacks(){
     go.textContent = n ? `Empezar a repartir → (${n} cartas)` : 'Sin cartas: elegí mazos';
   }
 }
+let libCat = 'todas', addCatSel = '';
 function renderCardList(){
   const list = document.getElementById('cardList');
-  const go = document.getElementById('bGo');
   if(list){
-    list.innerHTML = pendingCards.map((c,i)=>{
-      if(i===editingIndex) return `<div class="row"><input class="editInp" data-i="${i}" value="${esc(c)}"></div>`;
+    const packs = libPacks();
+    if(libCat!=='todas' && !packs.some(p=>p.id===libCat)) libCat = 'todas';
+    const total = packs.reduce((a,p)=>a+p.c.length, 0);
+    const bar = document.getElementById('catBar');
+    if(bar){
+      bar.innerHTML = `<button class="ghost small chip ${libCat==='todas'?'on':''}" data-cat="todas">Todas · ${total}</button>` +
+        packs.map(p=>`<button class="ghost small chip ${libCat===p.id?'on':''}" data-cat="${esc(p.id)}">${esc(p.e)} ${esc(p.n)} · ${p.c.length}</button>`).join('');
+      bar.querySelectorAll('[data-cat]').forEach(b=>{ b.onclick = ()=>{ libCat = b.dataset.cat; addCatSel = ''; renderCardList(); }; });
+    }
+    const act = document.getElementById('catAct'), cur = packs.find(p=>p.id===libCat);
+    if(act){
+      act.innerHTML = cur ? `<button class="ghost small" data-ca="ren">Renombrar</button>` + (cur.grupo ? '' : `<button class="ghost small" data-ca="del">Eliminar categoría</button>`) : '';
+      act.querySelectorAll('[data-ca]').forEach(b=>{
+        b.onclick = ()=>{
+          if(b.dataset.ca==='ren'){
+            const n = prompt('Nombre de la categoría', cur.n); if(n===null) return; const nn = n.trim().slice(0,24); if(!nn) return;
+            const e = prompt('Emoji de la categoría', cur.e); const ee = e===null ? cur.e : (e.trim().slice(0,4) || cur.e);
+            if(cur.custom){ const c = meta.cats.find(x=>x.id===cur.id); if(c){ c.n = nn; c.e = ee; } } else meta.ren[cur.id] = {n:nn, e:ee};
+          } else {
+            const nc = cur.c.length;
+            if(!confirm('¿Eliminar la categoría "' + cur.n + '"?' + (nc ? (cur.custom ? ' Sus ' + nc + ' cartas pasan a "Del grupo".' : ' Sus ' + nc + ' cartas dejan de usarse (podés recuperarlas con "Restaurar mazos originales").') : ''))) return;
+            if(cur.custom){ meta.map = meta.map.map(x=> x.c===cur.id ? {t:x.t, c:'grupo'} : x); meta.cats = meta.cats.filter(c=>c.id!==cur.id); delete meta.ren[cur.id]; }
+            else { if(!meta.hide.includes(cur.id)) meta.hide.push(cur.id); }
+            clima.packs = clima.packs.filter(id=>id!==cur.id); lsS(CLIMA_KEY, clima); libCat = 'todas';
+          }
+          saveDeck(); renderCardList();
+        };
+      });
+    }
+    const sel = document.getElementById('addCat');
+    if(sel){
+      const want = addCatSel && packs.some(p=>p.id===addCatSel) ? addCatSel : (libCat!=='todas' ? libCat : 'grupo');
+      sel.innerHTML = packs.map(p=>`<option value="${esc(p.id)}" ${p.id===want?'selected':''}>${esc(p.e)} ${esc(p.n)}</option>`).join('');
+      sel.onchange = ()=>{ addCatSel = sel.value; };
+    }
+    const optsFor = cid => packs.map(p=>`<option value="${esc(p.id)}" ${p.id===cid?'selected':''}>${esc(p.e)} ${esc(p.n)}</option>`).join('');
+    const rows = []; packs.forEach(p=>{ if(libCat==='todas' || libCat===p.id) p.items.forEach(it=>rows.push({it, cid:p.id})); });
+    list.innerHTML = rows.map((r,i)=>{
+      if(r.it.key===editingKey) return `<div class="row"><input class="editInp" data-i="${i}" value="${esc(r.it.t)}" maxlength="140"></div>`;
       return `<div class="row">
-        <div class="reorder">
-          <button class="mini" data-act="up" data-i="${i}">${ic('chevup',14)}</button>
-          <button class="mini" data-act="down" data-i="${i}">${ic('chevdown',14)}</button>
-        </div>
-        <div class="txt" data-act="edit" data-i="${i}">${esc(c)}</div>
-        <button class="rm" data-act="rm" data-i="${i}">×</button>
+        <div class="txt" data-act="edit" data-i="${i}">${esc(r.it.t)}</div>
+        <select class="catsel mv" data-act="mv" data-i="${i}">${optsFor(r.cid)}</select>
+        <button class="rm" data-act="rm" data-i="${i}" aria-label="Borrar carta">×</button>
       </div>`;
-    }).join('') || `<div class="row" style="color:var(--muted);justify-content:center">Todavía no agregaste ninguna</div>`;
-    if(editingIndex>=0){
+    }).join('') || `<div class="row" style="color:var(--muted);justify-content:center">No hay cartas en esta categoría</div>`;
+    if(editingKey){
       const ei = list.querySelector('.editInp');
       if(ei){
-        ei.focus(); ei.select();
-        const commit = ()=>{ const v=ei.value.trim(); if(v) pendingCards[editingIndex]=v; editingIndex=-1; saveDeck(); renderCardList(); };
+        const r = rows[+ei.dataset.i]; ei.focus(); ei.select();
+        let done = false;
+        const commit = ()=>{ if(done) return; done = true; const v = ei.value.trim().slice(0,140); const k = editingKey; editingKey = ''; if(v && r) libEdit(k, v); saveDeck(); renderCardList(); };
         ei.addEventListener('blur', commit);
-        ei.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); commit(); } });
+        ei.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); commit(); } else if(e.key==='Escape'){ done = true; editingKey = ''; renderCardList(); } });
       }
     } else {
       list.querySelectorAll('[data-act]').forEach(b=>{
-        b.onclick = ()=>{
-          const i = +b.dataset.i, act = b.dataset.act;
-          if(act==='rm'){ pendingCards.splice(i,1); saveDeck(); }
-          else if(act==='up' && i>0){ [pendingCards[i-1],pendingCards[i]]=[pendingCards[i],pendingCards[i-1]]; saveDeck(); }
-          else if(act==='down' && i<pendingCards.length-1){ [pendingCards[i+1],pendingCards[i]]=[pendingCards[i],pendingCards[i+1]]; saveDeck(); }
-          else if(act==='edit'){ editingIndex=i; }
+        const r = rows[+b.dataset.i], act = b.dataset.act;
+        if(act==='mv') b.onchange = ()=>{ setCat(r.it.key, b.value); saveDeck(); renderCardList(); };
+        else b.onclick = ()=>{
+          if(act==='rm'){ libDel(r.it.key); saveDeck(); }
+          else if(act==='edit'){ editingKey = r.it.key; }
           renderCardList();
         };
       });
