@@ -1,6 +1,6 @@
 (function(root){
   'use strict';
-  const paths = { palabras:'velada/palabras', timesup:'velada/timesup', argentinos:'argentinos/buzzer', movies:'velada/buzzer', erudito:'velada/erudito', carrera:'velada/carrera', rockola:'velada/rockola', bingo:'velada/bingoCruce', ahorcado:'velada/ahorcadoCruce', deal:'velada/dealCruce', reflejos:'velada/reflejosCruce' };
+  const paths = { palabras:'velada/palabras', timesup:'velada/timesup', argentinos:'argentinos/buzzer', movies:'velada/buzzer', erudito:'velada/erudito', carrera:'velada/carrera', rockola:'velada/rockola', bingo:'velada/bingoCruce', ahorcado:'velada/ahorcadoCruce', deal:'velada/dealCruce', reflejos:'velada/reflejosCruce', blockbuster:'velada/blockbusterCruce' };
   function gameId(name){
     const s=String(name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
     if(s.includes('palabras')) return 'palabras';
@@ -10,6 +10,7 @@
     if(s.includes('bingo')) return 'bingo';
     if(s.includes('ahorcado')) return 'ahorcado';
     if(s.includes('reflejos')) return 'reflejos';
+    if(s.includes('blockbuster')) return 'blockbuster';
     if(s.includes('deal or no deal') || s.includes('dealornodeal')) return 'deal';
     if(s.includes('argentinos')) return 'argentinos';
     if(s.includes('erudito')) return 'erudito';
@@ -72,7 +73,7 @@
     return Object.assign({},current,{state:'won',winner:{team:side,name:player,ms,matchId}});
   }
   function initial(match){
-    if(match.game==='palabras' || match.game==='timesup' || match.game==='carrera' || match.game==='rockola' || match.game==='bingo' || match.game==='ahorcado' || match.game==='deal' || match.game==='reflejos') return {fixture:match,names:match.names};
+    if(match.game==='palabras' || match.game==='timesup' || match.game==='carrera' || match.game==='rockola' || match.game==='bingo' || match.game==='ahorcado' || match.game==='deal' || match.game==='reflejos' || match.game==='blockbuster') return {fixture:match,names:match.names};
     if(match.game==='erudito') return {fixture:match,phase:'answering',round:1,limit:7,teams:{
       a:{name:match.names.a,answer:null,ready:false,score:0,next:false},
       b:{name:match.names.b,answer:null,ready:false,score:0,next:false}

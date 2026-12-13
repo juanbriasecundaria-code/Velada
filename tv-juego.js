@@ -118,7 +118,7 @@
     if (!menuOpen) return;
     var rules = rulesF2();
     var items = [{ k: null, t: '📊 Marcador general', s: 'La TV de siempre' }, { k: 'auto', t: '🔄 Automático', s: 'Sigue al juego que está sumando puntos' }];
-    rules.forEach(function (r) { items.push({ k: r.name, t: (r.icon || '🎲') + ' ' + r.name, s: /rockola|bingo|ahorcado|deal or no deal|reflejos/i.test(r.name) ? 'Abre su pantalla propia' : '' }); });
+    rules.forEach(function (r) { items.push({ k: r.name, t: (r.icon || '🎲') + ' ' + r.name, s: /rockola|bingo|ahorcado|deal or no deal|reflejos|blockbuster/i.test(r.name) ? 'Abre su pantalla propia' : '' }); });
     m.innerHTML = '<div class="tvj-mh">Qué proyecta esta pantalla</div>' + items.map(function (it, i) {
       var on = (it.k == null && !sel) || (it.k != null && sel && norm(sel) === norm(it.k));
       return '<button type="button" data-i="' + i + '" class="' + (on ? 'on' : '') + '">' + esc(it.t) + (it.s ? '<small>' + esc(it.s) + '</small>' : '') + '</button>';
@@ -131,6 +131,7 @@
         if (it.k && /ahorcado/i.test(it.k)) { location.href = 'ahorcado.html?tv'; return; }
         if (it.k && /deal or no deal/i.test(it.k)) { location.href = 'deal_or_no_deal.html?tv'; return; }
         if (it.k && /reflejos/i.test(it.k)) { location.href = 'reflejos_tv.html?tv'; return; }
+        if (it.k && /blockbuster/i.test(it.k)) { location.href = 'blockbuster.html?tv'; return; }
         sel = it.k; ls(KEY, it.k); menuOpen = false; drawMenu(); last.sig = ''; render();
         try { var u = new URL(location.href); u.searchParams.delete('juego'); history.replaceState(null, '', u); } catch (e) {}
       };

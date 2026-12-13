@@ -4163,11 +4163,15 @@ const RULES_DEFAULT = {
       desc: 'Minijuegos de reflejos entre la tele y el celu: tocar el color que aparece, la tinta de una palabra, la señal verde sin adelantarse, parar el cronómetro en el tiempo justo, encontrar el distinto o resolver una cuenta rápida.',
       format: 'El primero en llegar a 8 puntos gana (cada minijuego suma 1 punto al más rápido)',
       rules: ['En cada ronda sale un minijuego distinto; el más rápido en acertar suma 1 punto para su equipo.','Si te equivocás o te adelantás, quedás afuera de esa ronda.','En Parar a tiempo gana quien se quede más cerca del tiempo pedido.','Gana el primero en llegar a 8 puntos (el conductor puede elegir 5 o 10).','En un cruce: 3 pts para el ganador y 1 pt para el otro equipo. Jugando libre con varios: 1.º 3 pts, 2.º 1 pt, resto 0 (los empates se reparten).'] },
+    { name: 'Blockbuster', icon: '🎬', file: 'blockbuster.html', pts_win: 3, pts_bonus: 0, pts_draw: 1.5, pts_lose: 1, allow_draw: false, since: 10,
+      desc: 'Dos equipos se enfrentan con películas: primero un cara a cara por turnos diciendo películas de una categoría; el ganador elige 3 de 6 películas y le da 3 al rival; después cada equipo tiene 30 segundos para que sus compañeros adivinen sus películas con pistas (una palabra, una frase o mímica).',
+      format: 'Gana quien llegue primero a 10 películas adivinadas (el conductor puede elegir 6 o 15)',
+      rules: ['Cara a cara: los equipos se turnan para decir una película de la categoría; tienen 15 segundos por turno y pierde quien se queda sin tiempo o repite.','El que gana el cara a cara ve 6 películas, se queda con 3 y le da las otras 3 al rival.','Cada película tiene un tipo de pista: una sola palabra, una frase o cita, o mímica.','Cada equipo juega un turno de 30 segundos; quien da la pista toca ✓ cuando sus compañeros aciertan.','Si un equipo adivina todas las suyas antes de tiempo, puede robarle las que el rival no adivinó.','Cada película adivinada suma 1 punto. En un cruce: 3 pts para el ganador y 1 pt para el otro equipo.'] },
     { name: 'Ahorcado', icon: '🪢', desc: 'Cada equipo tiene su muñeco y todos adivinan la misma palabra por turnos desde el celular; el equipo que acierta una letra sigue jugando hasta que falla. Cada error lo asusta un poco más y a los 7 queda ahorcado.', format: 'Mejor de 3 rondas (gana quien primero completa la palabra)', pts_win: 3, pts_bonus: 1, pts_draw: 1, pts_lose: 0, bonus_label: 'Ganar sin perder ninguna ronda', allow_draw: true, since: 6, file: 'ahorcado.html', rules: ['Los equipos se turnan para elegir una letra; las letras ya dichas valen para todos.','Cada error suma una parte de miedo al muñeco del equipo; con 7 errores queda ahorcado y sale de la ronda.','Se puede arriesgar la palabra entera: si falla, suma 2 errores de golpe.','Gana la ronda el equipo que completa la palabra; en el modo «palabra del rival», si todos se ahorcan suma el que la escribió.'] },
   ]
 };
 
-const RULES_SEQ = 9;
+const RULES_SEQ = 10;
 RULES_DEFAULT.extras = [
   { name: 'Biri Biri', icon: '🗳️', file: 'biri_biri.html', since: 5,
     desc: 'Juego social de debate para toda la mesa. Quien reparte lee una carta con una frase polémica y cada jugador vota desde su celular: A favor, En contra o Depende. Al final se vota la "Mejor defensa" de la noche.',
@@ -6557,7 +6561,7 @@ function importarBingoLibre(res) {
 (function esperarBingoLibre() {
   let n = 0;
   const h = setInterval(() => {
-    if (window._rtdb) { clearInterval(h); try { window._rtdb.ref('velada/bingo/resultado').on('value', sn => importarBingoLibre(sn.val())); } catch (e) {} try { window._rtdb.ref('velada/ahorcado/resultado').on('value', sn => importarBingoLibre(sn.val())); } catch (e) {} try { window._rtdb.ref('velada/deal/resultado').on('value', sn => importarBingoLibre(sn.val())); } catch (e) {} try { window._rtdb.ref('velada/reflejos/resultado').on('value', sn => importarBingoLibre(sn.val())); } catch (e) {} }
+    if (window._rtdb) { clearInterval(h); try { window._rtdb.ref('velada/bingo/resultado').on('value', sn => importarBingoLibre(sn.val())); } catch (e) {} try { window._rtdb.ref('velada/ahorcado/resultado').on('value', sn => importarBingoLibre(sn.val())); } catch (e) {} try { window._rtdb.ref('velada/deal/resultado').on('value', sn => importarBingoLibre(sn.val())); } catch (e) {} try { window._rtdb.ref('velada/reflejos/resultado').on('value', sn => importarBingoLibre(sn.val())); } catch (e) {} try { window._rtdb.ref('velada/blockbuster/resultado').on('value', sn => importarBingoLibre(sn.val())); } catch (e) {} }
     else if (++n > 120) clearInterval(h);
   }, 1000);
 })();
@@ -6582,6 +6586,7 @@ function publicarFaseBingo(tab) {
   Promise.resolve(window._rtdb.ref('velada/ahorcado/fase').set(payload)).catch(() => {});
   Promise.resolve(window._rtdb.ref('velada/deal/fase').set(payload)).catch(() => {});
   Promise.resolve(window._rtdb.ref('velada/reflejos/fase').set(payload)).catch(() => {});
+  Promise.resolve(window._rtdb.ref('velada/blockbuster/fase').set(payload)).catch(() => {});
 }
 
 let _miniOn = true;
@@ -18110,6 +18115,7 @@ document.addEventListener('keydown', function(e) {
     { emoji: '🪢', name: 'Ahorcado'         },
     { emoji: '💼', name: 'Deal or No Deal'  },
     { emoji: '⚡', name: 'Reflejos de la TV' },
+    { emoji: '🎬', name: 'Blockbuster' },
     { emoji: '🗳️', name: 'Biri Biri'        },
     { emoji: '💣', name: 'Keep Talking'     },
     { emoji: '🏆', name: 'La Velada'        },

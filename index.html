@@ -90,6 +90,8 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 .game-ahorcado .game-arrow{margin-left:auto;font-size:18px;opacity:.55;line-height:1}
 .game-reflejos{background:rgba(0,229,255,.12);border-color:#00e5ff;color:#00e5ff}
 .game-reflejos .game-arrow{margin-left:auto;font-size:18px;opacity:.55;line-height:1}
+.game-blockbuster{background:rgba(255,193,7,.12);border-color:#ffc107;color:#ffc107}
+.game-blockbuster .game-arrow{margin-left:auto;font-size:18px;opacity:.55;line-height:1}
 .game-deal{background:rgba(255,207,74,.13);border-color:#ffcf4a;color:#ffcf4a}
 .game-deal .game-arrow{margin-left:auto;font-size:18px;opacity:.55;line-height:1}
 .game-bingo .game-arrow{margin-left:auto;font-size:18px;opacity:.55;line-height:1}
@@ -563,6 +565,14 @@ body:has(#buzz-screen.active) #main-carousel-bg{opacity:0!important;transition:o
       </div>
       <span class="game-arrow">›</span>
     </button>
+    <button class="game-btn game-blockbuster" onclick="show('blockbuster-role-screen')">
+      <span class="game-btn-icon">🎬</span>
+      <div class="game-btn-info">
+        <span class="game-btn-name">Blockbuster</span>
+        <span class="game-btn-sub">Cara a cara de películas, reparto y pistas contrarreloj</span>
+      </div>
+      <span class="game-arrow">›</span>
+    </button>
     <button class="game-btn game-timesup" onclick="selectGame('timesup')">
       <span class="game-btn-icon">🎭</span>
       <div class="game-btn-info">
@@ -689,6 +699,17 @@ body:has(#buzz-screen.active) #main-carousel-bg{opacity:0!important;transition:o
     <a class="game-btn game-reflejos" href="reflejos_tv.html?celu"><span class="game-btn-icon">🎉</span><div class="game-btn-info"><span class="game-btn-name">Jugar libre</span><span class="game-btn-sub">Sin cruce: entrá con tu nombre</span></div><span class="game-arrow">›</span></a>
   </div>
 </div>
+<div class="screen" id="blockbuster-role-screen" style="position:relative">
+  <button class="back-btn" onclick="show('game-select-screen')">← Volver</button>
+  <div class="game-header"><div class="game-icon">🎬</div><div class="game-name">Blockbuster</div></div>
+  <div class="section-label">¿Cómo vas a entrar?</div>
+  <div class="submenu" style="margin-top:0">
+    <a class="game-btn game-blockbuster" href="blockbuster.html"><span class="game-btn-icon">🎛️</span><div class="game-btn-info"><span class="game-btn-name">Conductor</span><span class="game-btn-sub">Arma la partida · 🔒 con contraseña</span></div><span class="game-arrow">›</span></a>
+    <a class="game-btn game-blockbuster" href="blockbuster.html?tv"><span class="game-btn-icon">📺</span><div class="game-btn-info"><span class="game-btn-name">TV</span><span class="game-btn-sub">Pantalla grande: la categoría, las cartas y el reloj</span></div><span class="game-arrow">›</span></a>
+    <button class="game-btn game-blockbuster" onclick="selectGame('blockbuster')"><span class="game-btn-icon">📱</span><div class="game-btn-info"><span class="game-btn-name">Participantes</span><span class="game-btn-sub">Los jugadores de la ronda activa entran con su nombre</span></div><span class="game-arrow">›</span></button>
+    <a class="game-btn game-blockbuster" href="blockbuster.html?celu"><span class="game-btn-icon">🎉</span><div class="game-btn-info"><span class="game-btn-name">Jugar libre</span><span class="game-btn-sub">Sin cruce: entrá con tu nombre</span></div><span class="game-arrow">›</span></a>
+  </div>
+</div>
 
 <div class="screen" id="team-select-screen" style="position:relative">
   <button class="back-btn" onclick="goBack('game')">← Volver</button>
@@ -798,6 +819,7 @@ const GAME_PATHS = {
   ahorcado:   'velada/ahorcadoCruce',
   deal:       'velada/dealCruce',
   reflejos:   'velada/reflejosCruce',
+  blockbuster:'velada/blockbusterCruce',
   movies:     'velada/buzzer',
   argentinos: 'argentinos/buzzer',
   quien:      'velada/qld/buzzer'
@@ -813,6 +835,7 @@ const GAME_META = {
   ahorcado:   { icon:'🪢', name:'Ahorcado' },
   deal:       { icon:'💼', name:'Deal or No Deal' },
   reflejos:   { icon:'⚡', name:'Reflejos de la TV' },
+  blockbuster:{ icon:'🎬', name:'Blockbuster' },
   movies:     { icon:'🎬', name:'Guess Movies & Songs' },
   argentinos: { icon:'🎤', name:'100 Argentinos Dicen' },
   quien:      { icon:'🗣️', name:'¿Quién lo dijo?', individual:true }
