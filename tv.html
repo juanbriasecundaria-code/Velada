@@ -884,32 +884,47 @@
   .qld .tv-estado-pct { color: var(--gold); }
   .tv-estado-pct.done { color: var(--success) !important; }
 
-  .round-intro{position:fixed;inset:0;z-index:9700;display:flex;flex-direction:column;
-    align-items:center;justify-content:center;gap:clamp(1rem,3vh,2rem);
-    padding:calc(2rem + env(safe-area-inset-top)) 1.25rem calc(2rem + env(safe-area-inset-bottom));
-    background:rgba(8,8,12,.97);backdrop-filter:blur(14px);
-    opacity:0;transition:opacity .35s ease;overflow-y:auto}
-  .round-intro.show{opacity:1}
-  .ri-head{text-align:center;flex-shrink:0}
-  .ri-eyebrow{font-size:clamp(9px,1.6vw,12px);font-weight:900;letter-spacing:.26em;
-    text-transform:uppercase;color:var(--muted)}
-  .ri-title{font-size:clamp(2rem,7vw,3.6rem);font-weight:900;letter-spacing:-.02em;
-    color:var(--accent);line-height:1.05;margin-top:.2rem}
-  .ri-sub{font-size:clamp(11px,2vw,15px);color:var(--muted);margin-top:.25rem}
-  .ri-grid{display:flex;flex-wrap:wrap;gap:.7rem;justify-content:center;
-    max-width:960px;width:100%}
-  .ri-card{flex:1 1 200px;max-width:260px;background:var(--surface);
-    border:1.5px solid var(--border2);border-radius:16px;padding:.9rem .8rem;text-align:center;
-    animation:riIn .5s cubic-bezier(.2,1.1,.35,1) both}
-  @keyframes riIn{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
-  .ri-card.done{opacity:.42}
-  .ri-station{font-size:9px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
-  .ri-game{font-size:clamp(13px,2.2vw,17px);font-weight:800;color:var(--text);margin:.3rem 0 .5rem;line-height:1.15}
-  .ri-vs{display:flex;flex-direction:column;gap:.1rem;font-size:clamp(12px,2vw,15px);font-weight:700}
-  .ri-vs em{font-style:normal;font-size:10px;color:var(--muted);letter-spacing:.1em}
-  .ri-done{font-size:10px;color:var(--success);margin-top:.4rem;font-weight:700}
-  .ri-rest{font-size:12px;color:var(--muted);text-align:center}
-  .ri-rest b{color:var(--text)}
+  /* ===== Anuncio de ronda (pensado para TV 4K: todo escala con --u, que sigue al tamaño de la pantalla) ===== */
+  .tvri{--fit:.9;--u:calc(min(1vw,1.75vh)*var(--fit));--pc:var(--accent);--k:1;position:fixed;inset:0;z-index:9700;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:calc(var(--u)*2);padding:calc(var(--u)*2.4) calc(var(--u)*4);cursor:pointer;overflow:hidden;
+    background:radial-gradient(ellipse 70% 55% at 50% 12%,color-mix(in srgb,var(--pc) 22%,transparent),transparent 70%),
+      radial-gradient(ellipse 60% 50% at 12% 100%,rgba(96,180,240,.13),transparent 70%),
+      radial-gradient(ellipse 60% 50% at 92% 95%,rgba(200,120,240,.12),transparent 70%),rgba(5,5,9,.988);
+    opacity:0;transition:opacity .55s ease}
+  .tvri.show{opacity:1}
+  .tvri-head{text-align:center;flex-shrink:0;animation:tvriDown .7s cubic-bezier(.2,1,.3,1) both}
+  .tvri-eyebrow{display:inline-flex;align-items:center;gap:calc(var(--u)*.9);padding:calc(var(--u)*.7) calc(var(--u)*2.2);
+    border:calc(var(--u)*.12) solid color-mix(in srgb,var(--pc) 70%,transparent);border-radius:99px;
+    background:color-mix(in srgb,var(--pc) 12%,transparent);color:var(--pc);
+    font-size:calc(var(--u)*1.55);font-weight:900;letter-spacing:.34em;text-transform:uppercase}
+  .tvri-eyebrow i{width:calc(var(--u)*.9);height:calc(var(--u)*.9);border-radius:50%;background:var(--pc);box-shadow:0 0 calc(var(--u)*1.2) var(--pc)}
+  .tvri-title{font-size:calc(var(--u)*7.4);font-weight:900;letter-spacing:-.025em;line-height:1;margin-top:calc(var(--u)*1.1);
+    background:linear-gradient(180deg,#fff 30%,color-mix(in srgb,var(--pc) 75%,#fff));-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 calc(var(--u)*2.2) color-mix(in srgb,var(--pc) 45%,transparent))}
+  .tvri-sub{font-size:calc(var(--u)*1.9);color:rgba(240,239,232,.62);margin-top:calc(var(--u)*.9);letter-spacing:.04em}
+  .tvri-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--u)*1.8);width:min(100%,calc(var(--u)*96))}
+  .tvri-card{--g:calc(var(--u)*1.8);position:relative;flex:0 0 calc((100% - (var(--cols) - 1)*var(--g))/var(--cols));box-sizing:border-box;text-align:center;
+    padding:calc(var(--u)*var(--k)*1.7) calc(var(--u)*var(--k)*1.3) calc(var(--u)*var(--k)*1.6);border-radius:calc(var(--u)*2);overflow:hidden;
+    background:linear-gradient(165deg,rgba(255,255,255,.09),rgba(255,255,255,.025));border:calc(var(--u)*.1) solid rgba(255,255,255,.14);
+    box-shadow:0 calc(var(--u)*1.2) calc(var(--u)*3.5) rgba(0,0,0,.5);animation:tvriUp .7s cubic-bezier(.2,1.1,.3,1) both}
+  .tvri-card::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(var(--u)*.35);background:linear-gradient(90deg,transparent,var(--pc),transparent)}
+  .tvri-card.done{opacity:.4}
+  .tvri-st{font-size:calc(var(--u)*var(--k)*1.2);font-weight:900;letter-spacing:.3em;text-transform:uppercase;color:var(--pc)}
+  .tvri-game{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*var(--k)*.8);margin:calc(var(--u)*var(--k)*.7) 0 calc(var(--u)*var(--k)*1.1);
+    font-size:calc(var(--u)*var(--k)*2.3);font-weight:800;line-height:1.1;color:#fff}
+  .tvri-game .ic{font-size:calc(var(--u)*var(--k)*3);line-height:1;display:inline-flex}
+  .tvri-game .ic img,.tvri-game .ic svg{width:1em;height:1em}
+  .tvri-vs{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*var(--k)*.45)}
+  .tvri-vs b{font-size:calc(var(--u)*var(--k)*2.7);font-weight:900;line-height:1.1;color:#fff;overflow-wrap:anywhere}
+  .tvri-vs em{font-style:normal;font-size:calc(var(--u)*var(--k)*1.05);font-weight:900;letter-spacing:.3em;color:#0a0a0e;background:var(--pc);
+    padding:calc(var(--u)*var(--k)*.2) calc(var(--u)*var(--k)*1.1);border-radius:99px}
+  .tvri-done{font-size:calc(var(--u)*var(--k)*1.2);color:var(--success);margin-top:calc(var(--u)*var(--k)*.7);font-weight:800}
+  .tvri-rest{font-size:calc(var(--u)*1.7);color:rgba(240,239,232,.6);text-align:center;animation:tvriUp .7s .5s both}
+  .tvri-rest b{color:#fff}
+  .tvri-bar{position:absolute;left:0;bottom:0;height:calc(var(--u)*.4);width:100%;background:var(--pc);transform-origin:left;opacity:.8;animation:tvriBar linear forwards}
+  @keyframes tvriUp{from{opacity:0;transform:translateY(calc(var(--u)*3)) scale(.94)}to{opacity:1;transform:none}}
+  @keyframes tvriDown{from{opacity:0;transform:translateY(calc(var(--u)*-3)) scale(.96)}to{opacity:1;transform:none}}
+  @keyframes tvriBar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 
 #tv-guest-qr{height:auto!important;min-height:0!important;width:fit-content!important;max-width:200px;align-self:flex-start;overflow:hidden}
 #tv-guest-qr[style*="top"]{bottom:auto!important}
@@ -3046,35 +3061,53 @@ function tvShowRoundIntro(payload) {
     if (!ov) {
       ov = document.createElement('div');
       ov.id = 'tv-round-intro';
-      ov.className = 'round-intro';
+      ov.onclick = tvCloseRoundIntro;   // un toque en la TV lo cierra
       document.body.appendChild(ov);
     }
-    var cardsHtml = (payload.cards || []).map(function(c, k) {
-      return '<div class="ri-card' + (c.done ? ' done' : '') + '" style="animation-delay:' + (k * 90) + 'ms">' +
-        '<div class="ri-station">' + c.station + '</div>' +
-        '<div class="ri-game">' + c.gameIcon + ' ' + c.gameName + '</div>' +
-        '<div class="ri-vs"><span>' + c.nameA + '</span><em>vs</em><span>' + c.nameB + '</span></div>' +
-        (c.done ? '<div class="ri-done">✓ ya jugado</div>' : '') +
+    var cards = payload.cards || [], n = cards.length;
+    var cols = n <= 4 ? Math.max(1, n) : n <= 6 ? 3 : n <= 8 ? 4 : n <= 9 ? 3 : 5;
+    var rows = Math.ceil(n / cols);
+    var k = rows <= 1 ? 1.2 : rows === 2 ? 1 : rows === 3 ? .8 : .65;
+    var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+    var pc = payload.phase === 'f1' ? 'var(--accent)' : payload.phase === 'f2' ? 'var(--info)' : '#c084fc';
+    var cardsHtml = cards.map(function (c, i) {
+      return '<div class="tvri-card' + (c.done ? ' done' : '') + '" style="animation-delay:' + (0.25 + i * 0.1) + 's">' +
+        '<div class="tvri-st">' + c.station + '</div>' +
+        '<div class="tvri-game"><span class="ic">' + c.gameIcon + '</span><span>' + c.gameName + '</span></div>' +
+        '<div class="tvri-vs"><b>' + c.nameA + '</b><em>VS</em><b>' + c.nameB + '</b></div>' +
+        (c.done ? '<div class="tvri-done">✓ ya jugado</div>' : '') +
       '</div>';
     }).join('');
     var restHtml = (payload.resting && payload.resting.length)
-      ? '<div class="ri-rest">😴 Descansa: <b>' + payload.resting.join(', ') + '</b></div>'
-      : '';
+      ? '<div class="tvri-rest">😴 Descansa: <b>' + payload.resting.join(', ') + '</b></div>' : '';
+    var ms = Math.max(5000, Number(payload.ms) || 25000);
+    ov.className = 'tvri';
+    ov.style.setProperty('--pc', pc); ov.style.setProperty('--k', k); ov.style.setProperty('--cols', cols);
     ov.innerHTML =
-      '<div class="ri-head">' +
-        '<div class="ri-eyebrow">' + (payload.label || (payload.phase === 'f1' ? 'Impostor' : 'Fase grupal')) + '</div>' +
-        '<div class="ri-title">Ronda ' + payload.round + '</div>' +
-        '<div class="ri-sub">Cada uno a su mesa</div>' +
+      '<div class="tvri-head">' +
+        '<div class="tvri-eyebrow"><i></i>' + esc(payload.label || (payload.phase === 'f1' ? 'Impostor' : 'Fase grupal')) + '</div>' +
+        '<div class="tvri-title">Ronda ' + esc(payload.round) + '</div>' +
+        '<div class="tvri-sub">' + (payload.phase === 'f2' ? 'Cada equipo a su mesa' : 'Cada uno a su mesa') + '</div>' +
       '</div>' +
-      '<div class="ri-grid">' + cardsHtml + '</div>' +
-      restHtml;
+      '<div class="tvri-grid">' + cardsHtml + '</div>' + restHtml +
+      '<div class="tvri-bar" style="animation-duration:' + ms + 'ms"></div>';
     ov.classList.remove('show');
-    requestAnimationFrame(function() { ov.classList.add('show'); });
+    // Ajuste automático: si con muchas mesas el contenido no entra en la pantalla, se achica todo proporcionalmente
+    ov.style.setProperty('--fit', '.9');
+    for (var it = 0; it < 4; it++) {
+      if (ov.scrollHeight <= ov.clientHeight + 1) break;
+      var f = parseFloat(ov.style.getPropertyValue('--fit')) * (ov.clientHeight / ov.scrollHeight) * 0.97;
+      ov.style.setProperty('--fit', f.toFixed(3));
+    }
+    requestAnimationFrame(function () { ov.classList.add('show'); });
+    clearTimeout(window._tvRiTimer);
+    window._tvRiTimer = setTimeout(tvCloseRoundIntro, ms);
   } catch (e) { console.warn('tvShowRoundIntro:', e); }
 }
 function tvCloseRoundIntro() {
+  clearTimeout(window._tvRiTimer);
   var ov = document.getElementById('tv-round-intro');
-  if (ov) { ov.classList.remove('show'); setTimeout(function() { if (ov.parentNode) ov.remove(); }, 350); }
+  if (ov) { ov.classList.remove('show'); setTimeout(function () { if (ov.parentNode && !ov.classList.contains('show')) ov.remove(); }, 600); }
 }
 
 

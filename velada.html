@@ -6436,34 +6436,21 @@ function showRoundIntro(phase, round) {
   const resting = ents.map((n, i) => i).filter(i => !playing.has(i)).map(i => ents[i]);
   const restingNames = resting.map(n => _escC(String(n).split('/')[0].trim()));
 
-  const ov = document.createElement('div');
-  ov.className = 'round-intro';
-  ov.innerHTML = `
-    <div class="ri-head">
-      <div class="ri-eyebrow">${_escC(phaseLabel)}</div>
-      <div class="ri-title">Ronda ${roundNum}</div>
-      <div class="ri-sub">Cada uno a su mesa</div>
-    </div>
-    <div class="ri-grid">${cards}</div>
-    ${resting.length ? `<div class="ri-rest">😴 Descansa: <b>${restingNames.join(', ')}</b></div>` : ''}
-    <button class="ri-close">Empezar la ronda →</button>`;
-  document.body.appendChild(ov);
-  requestAnimationFrame(() => ov.classList.add('show'));
-
-  broadcastRoundIntro({ type: 'show', phase: phase, round: roundNum, label: phaseLabel, cards: cardsData, resting: restingNames });
+  // El anuncio se muestra SOLO en el Modo TV (en el panel no aparece nada).
+  // La TV lo cierra sola a los RONDA_ANUNCIO_MS o con un toque; el panel cierra las apuestas automáticas en ese mismo momento.
+  broadcastRoundIntro({ type: 'show', phase: phase, round: roundNum, label: phaseLabel, cards: cardsData, resting: restingNames, ms: RONDA_ANUNCIO_MS });
   try {
     if (localStorage.getItem('ndj_bet_auto') === '1' && (phase === 'f1' || phase === 'f2') && typeof openBetsForRound === 'function') openBetsForRound(phase, roundNum);
   } catch (e) {}
-
-  const close = () => {
-    ov.classList.remove('show'); setTimeout(() => ov.remove(), 350);
+  try { showToast('📺', phaseLabel + ' · Ronda ' + roundNum + ' anunciada en el Modo TV', false); } catch (e) {}
+  clearTimeout(window._riCloseTimer);
+  window._riCloseTimer = setTimeout(() => {
     broadcastRoundIntro({ type: 'close' });
     try { if (localStorage.getItem('ndj_bet_auto') === '1' && typeof closeAllBetWindows === 'function') closeAllBetWindows(true); } catch (e) {}
-  };
-  ov.querySelector('.ri-close').onclick = close;
-  ov.onclick = (e) => { if (e.target === ov) close(); };
+  }, RONDA_ANUNCIO_MS);
   try { _resumeAudio(); if (typeof cerSndImpact === 'function') cerSndImpact(); } catch (e) {}
 }
+const RONDA_ANUNCIO_MS = 25000;
 
 function broadcastRoundIntro(payload) {
   if (window._tvWin && !window._tvWin.closed) {
