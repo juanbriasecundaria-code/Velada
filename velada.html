@@ -7226,6 +7226,7 @@ function resetEverything() {
       state.comodinesF2 = [];
       Object.keys(state).forEach(k => { if (k.indexOf('comodines_') === 0) state[k] = []; });
       state.betsX = {}; state.betWindowX = {};
+      state.betsL = {}; state.largas = { abiertas: false, res: {} };
       state.bonusManual = {};
       state.vsJC = {};
       state.bets = {};
@@ -7275,6 +7276,7 @@ function resetEverything() {
         window._fbWrite('bets', '{}');
         window._fbWrite('betsF2', '{}');
         window._fbWrite('betsX', '{}');
+        window._fbWrite('betsL', '{}');
       }
       closeModal();
       activateTab('reglas');
@@ -7293,6 +7295,7 @@ function resetBets() {
       state.betsF2 = {};
       state.betsOverrideF2 = {};
       state.betsX = {}; state.betWindowX = {};
+      state.betsL = {};   // especiales: campeón / MVP / más puntos / doble o nada (también suman puntos de apuestas)
       state.betWindow = { open: false, round: 0 };
       state.betWindowF2 = { open: false, round: 0 };
       state.betReveal = null; state.empateAviso = null;
@@ -7301,6 +7304,7 @@ function resetBets() {
         window._fbWrite('bets', '{}');
         window._fbWrite('betsF2', '{}');
         window._fbWrite('betsX', '{}');
+        window._fbWrite('betsL', '{}');
       }
       closeModal();
       renderReglas();
