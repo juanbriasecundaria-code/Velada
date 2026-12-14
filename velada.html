@@ -10186,6 +10186,7 @@ function bracketState(key) {
   if (!b.auto || typeof b.auto !== 'object') b.auto = {};
   if (!b.games || typeof b.games !== 'object') b.games = {};
   if (b.qualifiers === undefined) b.qualifiers = null;
+  if (!b.parejas || typeof b.parejas !== 'object') b.parejas = {};
   if (typeof b.finalBo3 !== 'boolean') b.finalBo3 = false;
   if (typeof b.muerteSubita !== 'string') b.muerteSubita = '';
   if (!Array.isArray(b.seeds) || !b.seeds.length) b.seeds = null;
@@ -10240,7 +10241,20 @@ function bracketCtx(key) {
   const empates = bracketEmpates(ranking, q);
   const empSeeds = {};
   empates.forEach(g => { for (let p = g.desde; p <= Math.min(g.hasta, q); p++) empSeeds[p] = true; });
-  return { b: b, ranking: ranking, nTeams: nTeams, q: q, seeds: seeds, pts: pts,
+  let indiv = [], etiqueta = null;
+  if (key === 'mix') {
+    if (!b.comp || typeof b.comp !== 'object') b.comp = {};
+    // parejas elegidas con la versión anterior de este selector
+    Object.keys(b.parejas || {}).forEach(k => { if (b.parejas[k] && !b.comp[k]) b.comp[k] = b.parejas[k]; });
+    b.parejas = {};
+    indiv = seeds.filter(n => PLAYERS.indexOf(n) >= 0 && TEAMS.indexOf(n) < 0);
+    try {
+      FasesView.extras(state).filter(p => p.tipo === 'individual' && (p.fixture || []).length).forEach(p =>
+        FasesView.rank(p, state, PLAYERS, TEAMS).forEach(r => { if (indiv.indexOf(r.n) >= 0 && pts[r.n] == null) pts[r.n] = r.pts; }));
+    } catch (e) {}
+    etiqueta = n => indiv.indexOf(n) >= 0 ? n + ' / ' + (b.comp[n] || '¿compañero?') : n;
+  }
+  return { b: b, ranking: ranking, nTeams: nTeams, q: q, seeds: seeds, pts: pts, indiv: indiv, etiqueta: etiqueta,
     res: buildBracket(seeds, q, b.winners), f2Fin: bracketGrupalTerminada(key), key: key,
     congelado: !!b.seeds, empates: empates, empSeeds: empSeeds };
 }
@@ -10309,6 +10323,8 @@ function bracketPick(id, side) {
   if (!ctx.f2Fin) { bracketAvisoGrupal(); return; }
   const m = bracketBuscar(ctx.res, id);
   if (!m || !m.a || !m.a.name || !m.b || !m.b.name) return;
+  const sinComp = ctx.key === 'mix' ? [m.a.name, m.b.name].filter(n => ctx.indiv.indexOf(n) >= 0 && !ctx.b.comp[n]) : [];
+  if (sinComp.length) { showToast('🤝', 'Primero elegí el compañero de ' + sinComp.join(' y ')); return; }
   const b = ctx.b;
   if (!b.seeds) b.seeds = ctx.seeds.slice();
   const name = (side === 0 ? m.a : m.b).name;
@@ -10603,6 +10619,42 @@ function bracketConfirmarAuto() {
 }
 
 function bkCorto(n) { return String(n || '').split('/').map(x => x.trim().split(' ')[0]).join(' / '); }
+function bkNom(ctx, n) { return bkCorto(ctx && ctx.etiqueta ? ctx.etiqueta(n) : n); }
+// Cuadro mezclado: a quién NO puede elegir como compañero el clasificado individual `quien` (y por qué)
+function bracketCompProhibidos(ctx, quien) {
+  const no = {};
+  ctx.seeds.forEach(s => { if (ctx.indiv.indexOf(s) < 0) String(s).split('/').forEach(x => { no[x.trim()] = 'clasificó por la fase grupal'; }); });
+  ctx.indiv.forEach(s => { if (s !== quien) no[s] = 'también clasificó individual'; });
+  Object.keys(ctx.b.comp || {}).forEach(k => { if (k !== quien && ctx.b.comp[k]) no[ctx.b.comp[k]] = 'ya lo eligió ' + k; });
+  no[quien] = 'no puede elegirse a sí mismo';
+  return no;
+}
+function bracketSetComp(quien, comp) {
+  const ctx = bracketCtx();
+  if (ctx.key !== 'mix') return;
+  if (Object.keys(ctx.b.winners).length) { showToast('🔒', 'Ya hay resultados: los compañeros quedaron fijos'); renderFinal(); return; }
+  const no = bracketCompProhibidos(ctx, quien);
+  if (comp && no[comp]) { showToast('⛔', comp + ': ' + no[comp]); renderFinal(); return; }
+  if (comp) ctx.b.comp[quien] = comp; else delete ctx.b.comp[quien];
+  saveState(); renderFinal();
+}
+function bracketCompHtml(ctx) {
+  if (ctx.key !== 'mix' || !ctx.indiv.length) return '';
+  const fijo = Object.keys(ctx.b.winners).length > 0;
+  const filas = ctx.indiv.map(q => {
+    const no = bracketCompProhibidos(ctx, q), act = ctx.b.comp[q] || '';
+    const ops = PLAYERS.filter(p => !no[p] || p === act).map(p => `<option value="${_escT(p)}"${p === act ? ' selected' : ''}>${_escC(p)}</option>`).join('');
+    return `<label class="bk2-f" style="display:flex;flex-direction:row;align-items:center;gap:.6rem;margin:.3rem 0"><span style="min-width:7rem;font-weight:700;color:var(--text)">${_escC(q)} +</span>
+      <select onchange="bracketSetComp('${_escT(q)}', this.value)"${fijo ? ' disabled' : ''} style="flex:1"><option value="">Elegí compañero…</option>${ops}</select></label>`;
+  }).join('');
+  const faltan = ctx.indiv.filter(q => !ctx.b.comp[q]).length;
+  return `<div class="bk2-comp" style="padding:.8rem;margin:0 0 .9rem;border:1px solid var(--border2);border-radius:12px">
+    <div style="font-weight:800;margin-bottom:.3rem">🤝 Compañeros de los clasificados individuales</div>
+    <div class="bk-nota" style="margin:0 0 .4rem">Cada uno elige con quién juega. No se puede elegir a nadie que ya clasificó por la fase grupal${fijo ? '. Quedaron fijos porque ya hay resultados.' : '.'}</div>
+    ${filas}
+    ${faltan ? `<div class="bk2-aviso" style="margin-top:.5rem">⚠️ Falta${faltan === 1 ? '' : 'n'} elegir ${faltan} compañero${faltan === 1 ? '' : 's'}: no se pueden marcar ganadores hasta completarlos.</div>` : ''}
+  </div>`;
+}
 function bracketFuenteTxt(s) {
   const p = String(s.from).split('-');
   const nom = { octavos: 'Octavos', cuartos: 'Cuartos', semis: 'Semi', final: 'Final' }[p[0]] || p[0];
@@ -10625,11 +10677,11 @@ function bracketMatchHtml(m, ctx, titulo) {
     const perdio = m.winner && m.winner !== s.name;
     const emp = s.seed && ctx.empSeeds[s.seed] ? '<span class="bk2-emp" title="Empató en puntos en la fase">=</span>' : '';
     const serie = (bo3 && listo)
-      ? `<span class="bk2-ser"><button type="button" aria-label="Restar una partida a ${_escT(bkCorto(s.name))}" onclick="bracketScore('${m.id}',${side},-1)">−</button><b>${sc[side]}</b><button type="button" aria-label="Sumar una partida a ${_escT(bkCorto(s.name))}" onclick="bracketScore('${m.id}',${side},1)">+</button></span>`
+      ? `<span class="bk2-ser"><button type="button" aria-label="Restar una partida a ${_escT(bkNom(ctx, s.name))}" onclick="bracketScore('${m.id}',${side},-1)">−</button><b>${sc[side]}</b><button type="button" aria-label="Sumar una partida a ${_escT(bkNom(ctx, s.name))}" onclick="bracketScore('${m.id}',${side},1)">+</button></span>`
       : '';
     return `<div class="bk2-team${gano ? ' gano' : ''}${perdio ? ' perdio' : ''}">
       <button type="button" class="bk2-pick" onclick="bracketPick('${m.id}',${side})"${(!ctx.f2Fin || !listo) ? ' disabled' : ''} aria-pressed="${gano ? 'true' : 'false'}">
-        <span class="bk2-seed">${seed}</span><span class="bk2-nom">${_escC(bkCorto(s.name))}</span>${emp}<span class="bk2-pts">${ctx.pts[s.name] != null ? ctx.pts[s.name] + ' pts' : ''}</span>${gano ? '<span class="bk2-ok">✓</span>' : ''}
+        <span class="bk2-seed">${seed}</span><span class="bk2-nom">${_escC(bkNom(ctx, s.name))}</span>${emp}<span class="bk2-pts">${ctx.pts[s.name] != null ? ctx.pts[s.name] + ' pts' : ''}</span>${gano ? '<span class="bk2-ok">✓</span>' : ''}
       </button>${serie}
     </div>`;
   };
@@ -10705,7 +10757,7 @@ function renderBracket() {
   const avisoEmpates = ctx.empates.length ? `<div class="bk2-aviso">⚠️ Empate de puntos en la fase grupal: ${ctx.empates.map(g =>
       `${g.desde}° a ${g.hasta}° (${g.names.map(n => _escC(bkCorto(n))).join(', ')}, ${g.pts} pts)${g.corte ? ' · el empate cruza la línea de clasificación' : ''}`).join('; ')}. Hoy el orden de los cruces sale del orden de carga de los equipos: resolvelo antes de marcar el primer resultado.</div>` : '';
 
-  const final = res.champion ? `<div class="bk-res campeon">👑 ${_escC(bkCorto(res.champion))}${res.runnerUp ? ` · 2° ${_escC(bkCorto(res.runnerUp))}` : ''}${res.third ? ` · 🥉 ${_escC(bkCorto(res.third))}` : ''}${res.fourth ? ` · 4° ${_escC(bkCorto(res.fourth))}` : ''}</div>` : '';
+  const final = res.champion ? `<div class="bk-res campeon">👑 ${_escC(bkNom(ctx, res.champion))}${res.runnerUp ? ` · 2° ${_escC(bkNom(ctx, res.runnerUp))}` : ''}${res.third ? ` · 🥉 ${_escC(bkNom(ctx, res.third))}` : ''}${res.fourth ? ` · 4° ${_escC(bkNom(ctx, res.fourth))}` : ''}</div>` : '';
 
   root.innerHTML = `
     <div class="section-header">
@@ -10716,12 +10768,12 @@ function renderBracket() {
       ${chips}
       ${esMain ? '' : '<div class="bk-nota" style="margin:0 0 .7rem">' + (ctx.key === 'mix' ? 'Este cuadro mezcla a los mejores de la fase grupal y de las demás fases: corona a su propio campeón y no cambia el podio de la noche.' : ctx.key === 'f2' ? 'Este cuadro es solo de la fase grupal: corona a su propio campeón y no cambia el podio de la noche.' : 'Este cuadro es solo de esta fase: corona a su propio campeón y no cambia el podio de la noche.') + '</div>'}
       <div class="bk2-cfg">
-        <label class="bk2-f"><span>Clasifican</span>
+        ${ctx.key === 'mix' ? `<div class="bk2-f"><span>Clasifican</span><div style="padding:.55rem 0;font-weight:700">${ctx.seeds.length - ctx.indiv.length} equipos de la fase grupal + ${ctx.indiv.length} individuales</div><div class="bk-nota" style="margin:0">La cantidad se cambia en "Clasifican a la Final" de cada fase.</div></div>` : `<label class="bk2-f"><span>Clasifican</span>
           <select onchange="bracketSetQ(this.value)"${ctx.congelado ? ' disabled' : ''}>
             <option value=""${b.qualifiers ? '' : ' selected'}>Automático (${def})</option>
             ${opciones}
           </select>
-        </label>
+        </label>`}
         <label class="bk2-f bk2-chk"><input type="checkbox"${b.finalBo3 ? ' checked' : ''} onchange="bracketSetBo3(this.checked)"><span>Final al mejor de 3</span></label>
         <label class="bk2-f bk2-full"><span>Juego de muerte súbita (si hay empate)</span>
           <input type="text" placeholder="ej: Beer Pong, piedra papel o tijera…" value="${_escT(b.muerteSubita)}" onchange="bracketSetMS(this.value)">
@@ -10729,6 +10781,7 @@ function renderBracket() {
       </div>
       <datalist id="bk2-juegos">${nombresJuego.map(n => `<option value="${_escT(n)}">`).join('')}</datalist>
       ${avisoEmpates}
+      ${bracketCompHtml(ctx)}
       ${ctx.f2Fin && esMain ? '<div class="bk2-top"><button type="button" class="fixture-edit-toggle" onclick="bracketCargarAuto()">🔄 Cargar resultados automáticamente</button></div>' : ''}
       <div class="bk2-cols" role="group" aria-label="Cuadro de eliminación">${cols}</div>
       ${bronce}
@@ -15181,5 +15234,5 @@ document.addEventListener('keydown', function(e) {
 })();
 </script>
 <script src="ensayo-guiado.js?v=20261211r"></script>
-<script src="duplas-fotos.js?v=20261005d"></script><script src="fases-view.js?v=20261211r"></script><script src="fases-extra.js?v=20261213c"></script>
+<script src="duplas-fotos.js?v=20261005d"></script><script src="fases-view.js?v=20261211r"></script><script src="fases-extra.js?v=20261213d"></script>
 <script src="manual-multiteam.js?v=20261130a"></script>
