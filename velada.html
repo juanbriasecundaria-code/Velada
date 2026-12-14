@@ -9740,7 +9740,7 @@ function armarDiario() {
     });
   });
 
-  return { titular, bajada, notas: notas.slice(0, 3), candidatas: notas, fechaTxt, campeon,
+  return { titular, bajada, notas: notas.slice(0, 3), candidatas: notas, fechaTxt, campeon, segundo, tercero,
            franja: franja.slice(0, 5) };
 }
 
@@ -9898,11 +9898,22 @@ function renderDiario() {
   let d;
   try { d = armarDiario(); } catch (e) { root.innerHTML = ''; return; }
   if (!d) { root.innerHTML = ''; return; }
+  // Firma del podio: si cambió (apareció el campeón, se corrigió el 2°…) y el borrador no se tocó a mano, se rearma solo.
+  const firmaPodio = [d.campeon, d.segundo, d.tercero].map(x => x || '').join('|');
+  const huella = x => JSON.stringify([x.titular, x.bajada, (x.notas || []).map(n => [n.vol, n.tit, n.txt])]);
+  let avisoPodio = false;
+  if (_diarioBorrador && Array.isArray(_diarioBorrador.notas) && _diarioBorrador.firmaPodio !== firmaPodio) {
+    const sinTocar = _diarioBorrador.huella && _diarioBorrador.huella === huella(_diarioBorrador);
+    if (sinTocar) { _diarioBorrador = null; try { localStorage.removeItem(DIARIO_BORRADOR_KEY); } catch (e) {} }
+    else avisoPodio = true;
+  }
   if (!_diarioBorrador || !Array.isArray(_diarioBorrador.notas)) {
     _diarioBorrador = {
       titular: d.titular, bajada: d.bajada,
-      notas: d.notas.map((n, i) => ({ fuente: String(i), ...n }))
+      notas: d.notas.map((n, i) => ({ fuente: String(i), ...n })),
+      firmaPodio: firmaPodio
     };
+    _diarioBorrador.huella = huella(_diarioBorrador);
     guardarBorradorDiario();
   }
   while (_diarioBorrador.notas.length < 3)
@@ -9931,6 +9942,7 @@ function renderDiario() {
       <span class="section-title"><span class="dot-indicator final"></span>La Velada · portada</span>
       <button class="dia-dl" onclick="descargarDiario()">⬇️ Descargar</button>
     </div>
+    ${avisoPodio ? '<div class="dia-aviso">🏆 El podio de la noche cambió desde que armaste el diario. Como editaste el texto, no lo toqué: usá <b>↺ Generar nuevo borrador</b> si querés que lo refleje.</div>' : ''}
     ${avisoFotos}
     <details class="dia-ed-wrap" ${window._diaEdOpen ? 'open' : ''} ontoggle="window._diaEdOpen=this.open"><summary>✏️ Editar titular y notas</summary>
     <div class="dia-editor">
@@ -10233,7 +10245,7 @@ function bracketCtx(key) {
   const b = bracketState(key);
   const ranking = bracketRanking(key);
   const nTeams = ranking.length;
-  const fxSeeds = ((key === 'main' || key === 'mix') && typeof FasesExtra !== 'undefined') ? FasesExtra.finalSeeds(ranking, key === 'mix') : null;
+  const fxSeeds = ((key === 'main' || key === 'mix') && typeof FasesExtra !== 'undefined') ? FasesExtra.finalSeeds(ranking, key === 'mix', key === 'mix' ? { q2: b.mixQ2, qInd: b.mixQInd } : null) : null;
   const q = fxSeeds ? (b.seeds ? b.seeds.length : fxSeeds.length) : bracketQEfectivo(b, nTeams);
   const seeds = b.seeds ? b.seeds.slice() : (fxSeeds || ranking.slice(0, q).map(x => x.n));
   const pts = {};
@@ -10311,11 +10323,32 @@ function bracketCommit() {
   if (ctx.key === 'main' && (Object.keys(w).some(k => w[k]) || b.syncedPodio.length)) {
     bracketEscribirPodio(w);
     b.syncedPodio = Object.keys(w).filter(k => w[k]);
+    state.podioDeCuadro = 'main';
   }
   saveState();
   renderFinal();
   if (typeof autoAssignPodioFotos === 'function') { try { Promise.resolve(autoAssignPodioFotos()).catch(() => {}); } catch (e) {} }
   return antes - Object.keys(b.winners).length;
+}
+// Usa el campeón de un cuadro "aparte" (mezclado, solo grupal, de una fase) como podio de la noche:
+// es lo que leen el diario, el Modo TV, participante y los créditos.
+async function bracketUsarComoPodio() {
+  const ctx = bracketCtx();
+  if (ctx.key === 'main' || !ctx.res.champion) return;
+  const nom = n => n ? (ctx.etiqueta ? ctx.etiqueta(n) : n) : '';
+  const w = { final: nom(ctx.res.champion), segundo: nom(ctx.res.runnerUp) };
+  if (ctx.res.bronce) { w.tercero = nom(ctx.res.third); w.cuarto = nom(ctx.res.fourth); }
+  const ya = typeof FINAL_CONFIG !== 'undefined' && FINAL_CONFIG && FINAL_CONFIG.ganador;
+  const fu = bracketFuente(ctx.key);
+  if (!await confirmar('¿Usar el cuadro "' + fu.label + '" como podio de la noche?\n\n👑 ' + w.final + (w.segundo ? '\n🥈 ' + w.segundo : '') + (w.tercero ? '\n🥉 ' + w.tercero : '') +
+    (ya ? '\n\nHoy el campeón cargado es ' + FINAL_CONFIG.ganador + ': se va a reemplazar.' : '') + '\n\nEl diario, el Modo TV y los créditos van a mostrar este podio.')) return;
+  bracketEscribirPodio(w);
+  state.podioDeCuadro = ctx.key;
+  saveState();
+  renderFinal();
+  try { if (typeof renderFinalHero === 'function') renderFinalHero(); } catch (e) {}
+  if (typeof autoAssignPodioFotos === 'function') { try { Promise.resolve(autoAssignPodioFotos()).catch(() => {}); } catch (e) {} }
+  showToast('👑', 'Podio de la noche actualizado desde este cuadro', true);
 }
 function bracketAvisoGrupal() { const k = bracketKeyActual(); showToast('⏳', k === 'main' || k === 'f2' ? 'Se habilita al terminar la fase grupal' : k === 'mix' ? 'Se habilita al terminar la fase grupal y las demás fases' : 'Se habilita al terminar ' + bracketFuente(k).label, false); }
 function bracketPick(id, side) {
@@ -10660,6 +10693,29 @@ function bracketSetComp(quien, comp) {
   if (comp) ctx.b.comp[quien] = comp; else delete ctx.b.comp[quien];
   saveState(); renderFinal();
 }
+function bracketSetMixQ(cual, v) {
+  const b = bracketState('mix');
+  if (b.seeds) { showToast('🔒', 'Los cruces ya quedaron fijos: reiniciá el cuadro para cambiar cuántos clasifican'); renderFinal(); return; }
+  const n = v === '' ? null : Math.max(0, parseInt(v, 10) || 0);
+  if (cual === 'q2') b.mixQ2 = n; else b.mixQInd = n;
+  saveState(); renderFinal();
+}
+function bracketMixQHtml(ctx) {
+  const b = ctx.b, dis = ctx.congelado ? ' disabled' : '';
+  const nEq = ctx.seeds.length - ctx.indiv.length, nInd = ctx.indiv.length;
+  let maxInd = 0;
+  try { FasesView.extras(state).filter(p => p.tipo === 'individual' && (p.fixture || []).length).forEach(p => { maxInd += FasesView.rank(p, state, PLAYERS, TEAMS).length; }); } catch (e) {}
+  const opts = (max, sel, min) => { let o = ''; for (let i = min; i <= max; i++) o += `<option value="${i}"${sel === i ? ' selected' : ''}>${i}</option>`; return o; };
+  return `<div class="bk2-f bk2-full"><span>Clasifican a este cuadro</span>
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:center">
+      <select onchange="bracketSetMixQ('q2', this.value)"${dis} style="width:auto"><option value=""${b.mixQ2 == null ? ' selected' : ''}>Automático</option>${opts(TEAMS.length, b.mixQ2, 1)}</select>
+      <span>equipos de la fase grupal${b.mixQ2 == null ? ' (' + nEq + ')' : ''} +</span>
+      <select onchange="bracketSetMixQ('qInd', this.value)"${dis} style="width:auto"><option value=""${b.mixQInd == null ? ' selected' : ''}>Automático</option>${opts(maxInd, b.mixQInd, 0)}</select>
+      <span>individuales${b.mixQInd == null ? ' (' + nInd + ')' : ''}</span>
+    </div>
+    <div class="bk-nota" style="margin:.3rem 0 0">Solo cambia este cuadro. Los individuales que ya clasificaron con su equipo se saltean y entra el siguiente.</div>
+  </div>`;
+}
 function bracketCompHtml(ctx) {
   if (ctx.key !== 'mix' || !ctx.indiv.length) return '';
   const fijo = Object.keys(ctx.b.winners).length > 0;
@@ -10796,9 +10852,9 @@ function renderBracket() {
     </div>
     <div class="card bk-card">
       ${chips}
-      ${esMain ? '' : '<div class="bk-nota" style="margin:0 0 .7rem">' + (ctx.key === 'mix' ? 'Este cuadro mezcla a los mejores de la fase grupal y de las demás fases: corona a su propio campeón y no cambia el podio de la noche.' : ctx.key === 'f2' ? 'Este cuadro es solo de la fase grupal: corona a su propio campeón y no cambia el podio de la noche.' : 'Este cuadro es solo de esta fase: corona a su propio campeón y no cambia el podio de la noche.') + '</div>'}
+      ${esMain ? '' : '<div class="bk-nota" style="margin:0 0 .7rem">' + (ctx.key === 'mix' ? 'Este cuadro mezcla a los mejores de la fase grupal y de las demás fases: corona a su propio campeón. Si querés que sea el podio de la noche, usá el botón de abajo cuando termine.' : ctx.key === 'f2' ? 'Este cuadro es solo de la fase grupal: corona a su propio campeón. Si querés que sea el podio de la noche, usá el botón de abajo cuando termine.' : 'Este cuadro es solo de esta fase: corona a su propio campeón. Si querés que sea el podio de la noche, usá el botón de abajo cuando termine.') + '</div>'}
       <div class="bk2-cfg">
-        ${ctx.key === 'mix' ? `<div class="bk2-f"><span>Clasifican</span><div style="padding:.55rem 0;font-weight:700">${ctx.seeds.length - ctx.indiv.length} equipos de la fase grupal + ${ctx.indiv.length} individuales</div><div class="bk-nota" style="margin:0">La cantidad se cambia en "Clasifican a la Final" de cada fase.</div></div>` : `<label class="bk2-f"><span>Clasifican</span>
+        ${ctx.key === 'mix' ? bracketMixQHtml(ctx) : `<label class="bk2-f"><span>Clasifican</span>
           <select onchange="bracketSetQ(this.value)"${ctx.congelado ? ' disabled' : ''}>
             <option value=""${b.qualifiers ? '' : ' selected'}>Automático (${def})</option>
             ${opciones}
@@ -10816,6 +10872,7 @@ function renderBracket() {
       <div class="bk2-cols" role="group" aria-label="Cuadro de eliminación">${cols}</div>
       ${bronce}
       ${final}
+      ${!esMain && res.champion ? `<div class="bk2-top" style="margin-top:.6rem"><button type="button" class="fixture-edit-toggle" onclick="bracketUsarComoPodio()">👑 Usar este cuadro como podio de la noche</button>${state.podioDeCuadro === ctx.key ? '<span class="bk-nota" style="margin-left:.5rem">✓ Es el podio actual</span>' : ''}</div><div class="bk-nota" style="margin-top:.3rem">Así el campeón aparece en el diario, el Modo TV y los créditos.</div>` : ''}
       ${ctx.congelado ? `<div class="bk2-congelado">🔒 Los cruces quedaron fijos desde el primer resultado. <button type="button" class="bk2-link" onclick="bracketReset()">Reiniciar cuadro</button></div>` : ''}
       ${!ctx.f2Fin ? `<div class="bk-nota">Los clasificados se van actualizando con cada resultado. Los ganadores se marcan cuando termina ${esMain || fuente.tipo === 'f2' ? 'la fase grupal' : fuente.tipo === 'mix' ? 'la fase grupal y las demás fases' : _escC(fuente.label)}.</div>` : ''}
     </div>`;
@@ -15264,5 +15321,5 @@ document.addEventListener('keydown', function(e) {
 })();
 </script>
 <script src="ensayo-guiado.js?v=20261211r"></script>
-<script src="duplas-fotos.js?v=20261005d"></script><script src="fases-view.js?v=20261211r"></script><script src="fases-extra.js?v=20261213d"></script>
+<script src="duplas-fotos.js?v=20261005d"></script><script src="fases-view.js?v=20261211r"></script><script src="fases-extra.js?v=20261213e"></script>
 <script src="manual-multiteam.js?v=20261130a"></script>

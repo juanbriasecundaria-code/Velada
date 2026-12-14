@@ -287,18 +287,20 @@
     var host = document.getElementById('fx-new-host'); if (host) host.innerHTML = newHtml();
   }
 
-  function finalSeeds(rankF2, todas) {
+  function finalSeeds(rankF2, todas, op) {
+    op = op || {};
     var activas = extras().filter(function (p) { return (p.fixture || []).length && (todas || (+p.clasifican.cantidad || 0) > 0); });
     if (!activas.length) return null;
     var cant = function (p) { var n = +p.clasifican.cantidad || 0; return n > 0 ? n : (todas ? bracketQDefault(ranking(p).length) : 0); };
-    var f2 = phaseById('f2'), q2 = (+f2.clasifican.cantidad > 0) ? +f2.clasifican.cantidad : bracketQDefault(TEAMS.length);
+    var f2 = phaseById('f2'), q2 = (+op.q2 > 0) ? +op.q2 : (+f2.clasifican.cantidad > 0) ? +f2.clasifican.cantidad : bracketQDefault(TEAMS.length);
     var listas = [(rankF2 || []).slice(0, q2).map(function (x) { return x.n; })];
     activas.forEach(function (p) {
       var ocupados = {};
       if (todas && p.tipo === 'individual') listas[0].forEach(function (eq) { String(eq).split('/').forEach(function (x) { ocupados[x.trim()] = 1; }); });
       // en el cuadro mezclado, quien ya clasificó con su equipo no ocupa además un lugar individual: pasa el siguiente
       var cuantos = cant(p);
-      if (todas && p.tipo === 'individual' && !(+p.clasifican.cantidad > 0)) {
+      if (todas && p.tipo === 'individual' && op.qInd != null && op.qInd !== '') cuantos = Math.max(0, +op.qInd || 0);
+      else if (todas && p.tipo === 'individual' && !(+p.clasifican.cantidad > 0)) {
         // automático: cada individual necesita un compañero libre (que no haya clasificado), así que como mucho la mitad de los libres
         var libres = (typeof PLAYERS !== 'undefined' ? PLAYERS : []).filter(function (n) { return !ocupados[n]; }).length;
         cuantos = Math.min(cuantos, Math.floor(libres / 2));
