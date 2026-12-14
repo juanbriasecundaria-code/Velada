@@ -248,6 +248,7 @@ body.celu main{max-width:520px;padding-top:3.6rem}
       <button id="anular" class="tecla sec">🗑 Cambiar palabra</button>
       <button id="fin-btn" class="tecla rojo">Terminar</button>
     </div>
+    <div id="ay-host"></div>
     <div class="consola" id="envio" hidden><button id="enviar-pts" class="tecla">📤 Enviar puntos a la Velada</button></div>
     <p class="msg" id="envio-msg"></p>
     <div class="qr-tv" id="qr-tv" hidden><div id="qr-tv-q"></div><div id="qr-tv-c"></div></div>
@@ -290,6 +291,7 @@ body.celu main{max-width:520px;padding-top:3.6rem}
           </div>
         </div>
       </div>
+      <div id="ay-celu" style="text-align:center;margin:.7rem 0"></div>
       <p class="msg" id="celu-msg"></p>
     </div>
   </section>
@@ -297,6 +299,7 @@ body.celu main{max-width:520px;padding-top:3.6rem}
 <div id="fx" aria-live="assertive"><div><div class="grande" id="fx-t"></div><div class="quien" id="fx-q"></div><div class="pal" id="fx-p"></div></div></div>
 <script src="buzzer-rounds.js"></script>
 <script src="auto-live.js"></script>
+<script src="ayuda.js"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -948,6 +951,34 @@ function probarClave(){
 }
 $('puerta-ok').onclick = probarClave;
 $('puerta-pw').addEventListener('keydown', e => { if(e.key === 'Enter') probarClave(); });
+/* ===== Comodín: ayuda del público (una vez por equipo y por partida) ===== */
+Ayuda.init({role: MODO === 'tv' ? 'tv' : MODO === 'celu' ? 'celu' : 'host', theme:{acc:'#fdf3c4', bg:'rgba(20,14,50,.97)', fg:'#fff', font:'var(--texto)'}});
+let ayBar = null, ayCelu = null;
+function ayudaPublico(por){
+  const i = +String(por.key).slice(2);
+  if(!S || S.fase !== 'jugando' || S.turno !== i) return 'El público solo ayuda en el turno de ese equipo.';
+  const usadas = new Set((S.usadas || []).map(u => u.l));
+  const letras = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'.split('').filter(l => !usadas.has(l));
+  const excluir = [];
+  (S.equipos || []).forEach(n => String(n).split('/').forEach(x => excluir.push(x.trim())));
+  Object.values(jug || {}).forEach(j => { if(j && j.n) excluir.push(j.n); });
+  ((cruce && cruce.players) || []).forEach(p => excluir.push(p.name));
+  ((S.ctx && S.ctx.jugadores) || []).forEach(j => excluir.push(typeof j === 'string' ? j : j.name));
+  const segs = 15;
+  if(turnoHasta) turnoHasta += (segs + 1) * 1000;   // el reloj del turno espera mientras vota el público
+  publicar({});
+  Ayuda.abrirPublico({game:'ahorcado', titulo:'¿Qué letra le conviene a ' + por.label + '?', opciones:letras.map(l => ({k:l, label:l})), por:{label:por.label, key:por.key}, excluir, segs, grid:true, top:5}).catch(() => {});
+  return true;
+}
+if(MODO === 'host'){
+  ayBar = Ayuda.mountHostBar($('ay-host'), {game:'ahorcado', ctx:() => sala,
+    porList:() => (S && S.fase === 'jugando' && sala) ? (S.equipos || []).map((n, i) => ({label:n, key:'eq' + i})).filter((p, i) => i !== S.autor && (S.vivos || [])[i] !== false) : [],
+    tipos:['publico'], nombres:{publico:'Público'}, auto:() => false, run:(t, por) => ayudaPublico(por)});
+}
+if(MODO === 'celu'){
+  ayCelu = Ayuda.mountPlayerBtn($('ay-celu'), {game:'ahorcado', ctx:() => sala, tipos:['publico'], auto:() => false, quien:() => yo ? yo.nombre : '',
+    por:() => (S && sala && miEq != null && S.fase === 'jugando' && S.turno === miEq && S.autor !== miEq && (S.vivos || [])[miEq] !== false) ? {label:(S.equipos || [])[miEq], key:'eq' + miEq} : null});
+}
 (async () => {
   if(MODO === 'tv') return iniciarTV();
   if(MODO === 'celu') return iniciarCelu();

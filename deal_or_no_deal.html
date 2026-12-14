@@ -14,6 +14,7 @@
 <script src="velada-sfx.js"></script>
 <script src="buzzer-rounds.js"></script>
 <script src="auto-live.js"></script>
+<script src="ayuda.js"></script>
 <style>
 :root{
   --noche:#050d24; --azul:#0b2a66; --azul2:#1456c8; --oro:#ffcf4a; --oro2:#ff9d1c; --rojo:#e3202f; --rojo2:#a50f1c; --metal:#aab4c6; --tinta:#0a1430;
@@ -426,6 +427,7 @@ body.celu .mal .placa{font-size:1.05rem}
       <div class="col-din" id="col-der"></div>
     </div>
     <div class="panel-cond" id="panel-cond" hidden>
+      <div id="ay-host" style="flex-basis:100%"></div>
       <span class="chip" id="cond-conect"></span>
       <button class="tecla" id="cond-deal" type="button" hidden>🔴 DEAL</button>
       <button class="tecla sec" id="cond-no" type="button" hidden>NO DEAL</button>
@@ -456,6 +458,7 @@ body.celu .mal .placa{font-size:1.05rem}
         <div class="centro">
           <div class="cartel"><b id="cc-t"></b><span id="cc-s"></span></div>
           <div id="cc-zona" style="width:100%"></div>
+          <div id="ay-celu" style="text-align:center;margin:.7rem 0"></div>
         </div>
       </div>
     </div>
@@ -924,7 +927,7 @@ function nuevoJuego(){
   SEC = barajar(valores);
   const sesion = (S && S.sesion) || [];
   const ctx = cruce ? cruceCtx() : sesion.length && S.ctx ? S.ctx : (faseV && faseV.id ? {fase:faseV.id, nombre:faseV.nombre, emoji:faseV.emoji || ''} : null);
-  publicar({fase:'elegir', paso:1, modo, jugador:q, miembros:cruce ? miemC : miembrosDe(q, modo), valores, abiertos:[], mio:null, ronda:0, quedan:0, oferta:null, ofertas:[], ult:null, votos:{d:0, n:0}, premio:null, modoFin:null, reveladoTodo:false, motivo:'', msg:'', ctx, sesion});
+  publicar({fase:'elegir', paso:1, juegoId:Date.now().toString(36), modo, jugador:q, miembros:cruce ? miemC : miembrosDe(q, modo), valores, abiertos:[], mio:null, ronda:0, quedan:0, oferta:null, ofertas:[], ult:null, votos:{d:0, n:0}, premio:null, modoFin:null, reveladoTodo:false, motivo:'', msg:'', ctx, sesion});
   $('lobby').hidden = true;
 }
 function accionCaso(n, quien){
@@ -1162,7 +1165,7 @@ function pintarCelu(){
     const podio = document.createElement('div'); podio.className = 'podio';
     if(f === 'oferta'){
       if(eres) podio.append(botonDeal(), tapaNo());
-      else podio.append(votoPublico());
+      else { const p = document.createElement('div'); p.className = 'pista'; p.textContent = 'Decide ' + S.jugador + '. Si pide la ayuda del público, vas a poder votar desde tu celu.'; podio.append(p); }
     }else if(eres){
       const q = document.createElement('button'); q.className = 'tecla'; q.style.cssText = 'width:100%;min-height:3.4rem'; q.textContent = '🔒 Me quedo con mi maletín ' + S.mio; q.onclick = () => enviarAccion({t:'queda'});
       const c = document.createElement('button'); c.className = 'tecla sec'; c.style.cssText = 'width:100%;min-height:3.4rem'; c.textContent = '🔁 Cambio por el otro maletín'; c.onclick = () => enviarAccion({t:'cambia'});
@@ -1271,6 +1274,26 @@ function probarClave(){
 }
 $('puerta-ok').onclick = probarClave;
 $('puerta-pw').addEventListener('keydown', e => { if(e.key === 'Enter') probarClave(); });
+/* ===== Comodín: el público opina (una vez por partida) ===== */
+Ayuda.init({role: MODO === 'tv' ? 'tv' : MODO === 'celu' ? 'celu' : 'host', theme:{acc:'#ffcf4a', bg:'rgba(5,13,36,.97)', fg:'#fff', font:'var(--texto)'}});
+const ayCtxDeal = () => sala + '_' + ((S && S.juegoId) || '0');
+const ayDecide = () => !!S && (S.fase === 'oferta' || S.fase === 'cambio');
+function ayudaTrato(por){
+  if(!ayDecide()) return 'El público solo opina cuando el Banquero hizo su oferta (o en el cambio final).';
+  const oferta = S.fase === 'oferta';
+  const opciones = oferta ? [{k:'deal', label:'🔴 DEAL · aceptar'}, {k:'no', label:'✋ NO DEAL · seguir'}] : [{k:'queda', label:'🔒 Quedarse con su maletín'}, {k:'cambia', label:'🔁 Cambiar de maletín'}];
+  const excluir = (S.miembros || []).slice(); Object.values(jug || {}).forEach(j => { if(j && j.n) excluir.push(j.n); }); excluir.push(S.jugador);
+  Ayuda.abrirPublico({game:'deal', tipo:'trato', titulo:oferta ? '¿Acepta ' + fmt(S.oferta) + ' o sigue?' : '¿Cambia de maletín?', opciones, por:{label:S.jugador, key:'j'}, excluir, segs:20}).catch(() => {});
+  return true;
+}
+if(MODO === 'host'){
+  Ayuda.mountHostBar($('ay-host'), {game:'deal', ctx:ayCtxDeal, porList:() => (sala && ayDecide()) ? [{label:S.jugador, key:'j'}] : [],
+    tipos:['trato'], nombres:{trato:'Público'}, auto:() => false, run:(t, por) => ayudaTrato(por)});
+}
+if(MODO === 'celu'){
+  Ayuda.mountPlayerBtn($('ay-celu'), {game:'deal', ctx:ayCtxDeal, tipos:['trato'], nombres:{trato:'Ayuda del público'}, auto:() => false, quien:() => yo ? yo.nombre : '',
+    por:() => (sala && ayDecide() && soyJugador()) ? {label:S.jugador, key:'j'} : null});
+}
 (async () => {
   if(MODO === 'tv') return iniciarTV();
   if(MODO === 'celu') return iniciarCelu();

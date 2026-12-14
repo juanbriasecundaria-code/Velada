@@ -28,7 +28,7 @@ window.addEventListener('DOMContentLoaded', function () {
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>La Velada del Año</title>
-<script src="puntos.js?v=20261213a"></script>
+<script src="puntos.js?v=20261214a"></script>
 <script src="ruleta-fx.js?v=20261213a"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3952,7 +3952,7 @@ table.ranking td:nth-child(2){box-shadow:6px 0 8px -6px rgba(0,0,0,.6)}
 </style>
 <style>.hub-link{position:fixed;top:max(0.75rem,env(safe-area-inset-top));left:max(0.75rem,env(safe-area-inset-left));z-index:99999;font-size:11px;font-weight:700;color:rgba(240,239,232,0.7);background:rgba(10,10,14,0.6);border:1px solid rgba(255,255,255,0.1);border-radius:99px;padding:0.38rem 0.85rem;text-decoration:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);letter-spacing:0.04em;transition:color 0.15s,border-color 0.15s;white-space:nowrap}.hub-link:hover{color:#f0efe8;border-color:rgba(255,255,255,0.25)}body:has(.ceremony.show) .hub-link{display:none}</style><script src="team-maps.js?v=20261005d"></script><script src="buzzer-rounds.js?v=20261211r"></script>
 <script src="velada-rounds.js?v=20261211r"></script>
-<script src="common-rounds.js?v=20261213a"></script>
+<script src="common-rounds.js?v=20261214a"></script>
 <link rel="stylesheet" href="velada-ui.css">
 <script src="velada-sfx.js"></script>
 </head>
@@ -5566,6 +5566,7 @@ function renderNextMatch(phase) {
     <span style="background:${gbg};color:${gcol};font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;white-space:nowrap">${game}</span>
     <span style="font-size:14px;font-weight:700;color:var(--text);flex:1;min-width:0">${nameA} <span style="color:var(--muted);font-weight:500;font-size:12px">vs</span> ${nameB}</span>
     <span style="font-size:11px;color:var(--muted);white-space:nowrap">Ronda ${phase==='f2'?commonRoundNumber('duel:'+nr):nr}</span>
+    <button onclick="presentarDuelo('${phase}',${nr},${na},${nb},${ng})" title="Muestra en la TV a los dos que van a jugar, con cuenta regresiva" style="padding:0.35rem 0.75rem;border-radius:var(--radius);border:1.5px solid var(--accent);background:transparent;color:var(--accent);font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap">🥊 Presentar</button>
     <button onclick="openModal('${phase}','${nr}-${na}-${nb}','${safeGame}','${safeA}','${safeB}',${na},${nb})" style="padding:0.35rem 0.85rem;border-radius:var(--radius);border:none;background:var(--accent);color:#0f0f13;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;flex-shrink:0">Cargar →</button>
   </div>`;
 }
@@ -6451,6 +6452,29 @@ function showRoundIntro(phase, round) {
   try { _resumeAudio(); if (typeof cerSndImpact === 'function') cerSndImpact(); } catch (e) {}
 }
 const RONDA_ANUNCIO_MS = 25000;
+
+// "Están por jugar": presentación tipo boxeo de UN cruce en la TV (fotos y nombres grandes + cuenta regresiva corta)
+function presentarDuelo(phase, r, a, b, g) {
+  const isX = phase !== 'f1' && phase !== 'f2';
+  const xc = isX ? phaseCtx(phase) : null;
+  const ents = isX ? xc.roster : (phase === 'f1' ? PLAYERS : TEAMS);
+  const label = isX ? xc.label : (phase === 'f1' ? 'Impostor' : 'Fase grupal');
+  const game = isX ? (xc.games[g] || '') : phase === 'f1'
+    ? ((RULES_CONFIG && RULES_CONFIG.f1 && RULES_CONFIG.f1[g]) ? RULES_CONFIG.f1[g].name : (GAMES_F1[g] || ''))
+    : ((RULES_CONFIG && RULES_CONFIG.f2 && RULES_CONFIG.f2[g]) ? RULES_CONFIG.f2[g].name : (GAMES_F2[g] || ''));
+  const icon = isX ? ((RULES_CONFIG && RULES_CONFIG.f2 && (RULES_CONFIG.f2.find(x => x.name === game) || {}).icon) || '🎲') : phase === 'f1'
+    ? ((RULES_CONFIG && RULES_CONFIG.f1 && RULES_CONFIG.f1[g]) ? RULES_CONFIG.f1[g].icon : '🎮')
+    : ((RULES_CONFIG && RULES_CONFIG.f2 && RULES_CONFIG.f2[g]) ? RULES_CONFIG.f2[g].icon : '🎲');
+  const side = idx => {
+    const full = String(ents[idx] || '?');
+    const parts = full.split('/').map(s => s.trim()).filter(Boolean);
+    const tp = parts.length > 1 ? getPlayerPhoto(full) : null;
+    return { name: parts.join(' & '), parts: parts.map((n, i) => ({ n: n, photo: getPlayerPhoto(n) || (i === 0 ? tp : null) || null })) };
+  };
+  const round = isX ? '' : (phase === 'f2' ? commonRoundNumber('duel:' + r) : r);
+  broadcastRoundIntro({ type: 'versus', phase: phase, label: label, round: round, game: game, icon: icon, a: side(a), b: side(b), count: 3 });
+  try { showToast('🥊', 'Presentación en el Modo TV', false); _resumeAudio(); if (typeof cerSndImpact === 'function') cerSndImpact(); } catch (e) {}
+}
 
 function broadcastRoundIntro(payload) {
   if (window._tvWin && !window._tvWin.closed) {
@@ -7468,13 +7492,15 @@ function simularApuestasVelada() {
   } catch (e) { console.warn('Apuestas de fases extra:', e); }
 
   // Especiales: campeón, equipo con más puntos, MVP y doble o nada
-  const L = { largas: { campeon: {}, mvp: {}, topPts: {} }, doble: {} };
+  const L = { largas: { campeon: {}, mvp: {}, topPts: {}, impostor: {}, indiv: {} }, doble: {} };
   const eq = (() => { try { return getTeamPoints().map((t, i) => ({ i, t: t.total || 0 })).sort((x, y) => y.t - x.t); } catch (e) { return TEAMS.map((_, i) => ({ i, t: 0 })); } })();
   const unEquipo = () => rnd() < 0.5 && eq.length ? eq[Math.floor(rnd() * Math.min(2, eq.length))].i : Math.floor(rnd() * TEAMS.length);
   apuestan.forEach(n => {
     if (rnd() < 0.8) { L.largas.campeon[n] = unEquipo(); total++; }
     if (rnd() < 0.8) { L.largas.topPts[n] = unEquipo(); total++; }
     if (rnd() < 0.8) { L.largas.mvp[n] = PLAYERS[Math.floor(rnd() * PLAYERS.length)]; total++; }
+    if (rnd() < 0.8) { L.largas.impostor[n] = PLAYERS[Math.floor(rnd() * PLAYERS.length)]; total++; }
+    if (rnd() < 0.8) { L.largas.indiv[n] = PLAYERS[Math.floor(rnd() * PLAYERS.length)]; total++; }
     const suyas = Object.keys(state.betsF2).filter(k => state.betsF2[k][n] !== undefined);
     if (suyas.length) { L.doble[n] = suyas[Math.floor(rnd() * suyas.length)]; total++; }
     bettors.add(n);
@@ -7485,6 +7511,10 @@ function simularApuestasVelada() {
   try {
     const pj = getImpostorPoints().map((p, i) => ({ i, t: p.total || 0 })).sort((x, y) => y.t - x.t);
     res.mvp = PLAYERS[pj.length ? pj[0].i : 0];
+    res.indiv = res.mvp;
+    const cnt = {}; (((state.impostor || {}).rounds) || []).forEach(rd => (rd.impostorNames || []).forEach(n => { cnt[n] = (cnt[n] || 0) + 1; }));
+    const mx = Math.max(0, ...Object.values(cnt));
+    if (mx > 0) { const top = Object.keys(cnt).filter(n => cnt[n] === mx); res.impostor = top.length > 1 ? top : top[0]; }
   } catch (e) { res.mvp = PLAYERS[0]; }
   state.largas = { abiertas: false, res };
 

@@ -144,10 +144,12 @@
     const L = state.betsL || {}, E = state.largas || {}, res = E.res || {};
     const dk = L.doble && L.doble[name];
     if (dk && Object.prototype.hasOwnProperty.call(pk, dk)) { if (pk[dk] > 0) net += pk[dk]; else net -= 1; }
-    [['campeon', 3], ['topPts', 2], ['mvp', 3]].forEach(c => {
+    [['campeon', 3], ['topPts', 2], ['mvp', 3], ['impostor', 3], ['indiv', 3]].forEach(c => {
       const pick = L.largas && L.largas[c[0]] && L.largas[c[0]][name];
-      if (pick === undefined || res[c[0]] === undefined || res[c[0]] === null || res[c[0]] === '') return;
-      if (pick === res[c[0]]) { net += c[1]; hits++; } else misses++;
+      const real = res[c[0]];
+      if (pick === undefined || real === undefined || real === null || real === '' || (Array.isArray(real) && !real.length)) return;
+      // si hay empate (p. ej. dos impostores más veces) el resultado es una lista y vale cualquiera
+      if (Array.isArray(real) ? real.indexOf(pick) >= 0 : pick === real) { net += c[1]; hits++; } else misses++;
     });
     // racha: aciertos seguidos (en el orden de rondas) y mejor racha
     const rn = k => k.indexOf('g:') === 0 ? 1000 + (order.findIndex(o => o[0] === k)) : (Number(k.split('-')[0]) || 0) * 10;

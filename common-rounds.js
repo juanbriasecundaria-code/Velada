@@ -105,20 +105,36 @@
     var sty='width:100%;margin:.2rem 0 .8rem;padding:.5rem;border-radius:10px;background:#1e1e2a;color:#fff;border:1px solid #444';
     ov.innerHTML='<div style="background:#14141c;color:#f0efe8;border-radius:20px;padding:1.4rem;max-width:460px;width:100%;max-height:90vh;overflow:auto;border:1px solid #333;font-family:system-ui,sans-serif">'+
       '<h3 style="margin:0 0 .4rem">🔮 Apuestas especiales</h3>'+
-      '<p style="opacity:.75;font-size:.85rem;margin:0 0 1rem">Los celus apuestan <b>campeón</b> (+3), <b>MVP</b> (+3) y <b>equipo con más puntos</b> (+2) mientras estén abiertas. Además cada uno tiene un <b>doble o nada</b> por noche sobre un duelo. Cargá los resultados reales al final y los puntos se suman solos.</p>'+
+      '<p style="opacity:.75;font-size:.85rem;margin:0 0 1rem">Los celus apuestan <b>campeón</b> (+3), <b>MVP</b> (+3) y <b>equipo con más puntos</b> (+2), <b>impostor más veces</b> (+3) y <b>ranking individual</b> (+3) mientras estén abiertas. Además cada uno tiene un <b>doble o nada</b> por noche sobre un duelo. Cargá los resultados reales al final y los puntos se suman solos.</p>'+
       '<label style="display:flex;gap:.6rem;align-items:center;margin-bottom:1rem;font-weight:800"><input type="checkbox" id="esp-ab" '+(E.abiertas?'checked':'')+'> Apuestas largas abiertas</label>'+
       '<label>🏆 Campeón (equipo)</label><select id="esp-c" style="'+sty+'">'+tOpts(E.res.campeon)+'</select>'+
       '<label>⭐ MVP (persona)</label><select id="esp-m" style="'+sty+'">'+pOpts(E.res.mvp)+'</select>'+
       '<label>📈 Equipo que más puntos suma</label><select id="esp-t" style="'+sty+'">'+tOpts(E.res.topPts)+'</select>'+
+      '<label>🕵️ Impostor más veces (persona)</label><select id="esp-i" style="'+sty+'">'+pOpts(Array.isArray(E.res.impostor)?E.res.impostor[0]:E.res.impostor)+'</select>'+
+      '<label>🥇 Ganador del ranking individual</label><select id="esp-g" style="'+sty+'">'+pOpts(E.res.indiv)+'</select>'+
+      '<div style="display:flex;gap:.6rem;align-items:center;margin:-.2rem 0 .8rem"><button type="button" id="esp-auto" style="padding:.45rem .9rem;border-radius:99px;background:#1e1e2a;color:#c8f060;border:1px solid #c8f060;font-weight:800">🪄 Calcular impostor y ranking individual</button><span id="esp-auto-n" style="font-size:.78rem;opacity:.75"></span></div>'+
       '<div id="esp-n" style="font-size:.8rem;opacity:.7;margin-bottom:.8rem"></div>'+
       '<div style="display:flex;gap:.6rem"><button id="esp-ok" style="flex:1;padding:.7rem;border:0;border-radius:99px;background:#c8f060;color:#0a0a0e;font-weight:900">Guardar</button><button id="esp-x" style="padding:.7rem 1.2rem;border-radius:99px;background:transparent;color:#fff;border:1px solid #555">Cerrar</button></div></div>';
     document.body.appendChild(ov);
-    pullBetsL().then(function(){var L=state.betsL||{};var n=['campeon','mvp','topPts'].map(function(k){return Object.keys((L.largas||{})[k]||{}).length;});var d=Object.keys(L.doble||{}).length;var el=document.getElementById('esp-n');if(el)el.textContent='Apostaron: campeón '+n[0]+' · MVP '+n[1]+' · más puntos '+n[2]+' · doble o nada '+d;});
+    pullBetsL().then(function(){var L=state.betsL||{};var n=['campeon','mvp','topPts','impostor','indiv'].map(function(k){return Object.keys((L.largas||{})[k]||{}).length;});var d=Object.keys(L.doble||{}).length;var el=document.getElementById('esp-n');if(el)el.textContent='Apostaron: campeón '+n[0]+' · MVP '+n[1]+' · más puntos '+n[2]+' · impostor '+n[3]+' · individual '+n[4]+' · doble o nada '+d;});
+    var empate=null;
+    ov.querySelector('#esp-auto').onclick=function(){
+      var cnt={},nota=[];
+      (((state.impostor||{}).rounds)||[]).forEach(function(rd){(rd.impostorNames||[]).forEach(function(n){cnt[n]=(cnt[n]||0)+1;});});
+      var mx=0;Object.keys(cnt).forEach(function(n){if(cnt[n]>mx)mx=cnt[n];});
+      if(mx>0){var top=Object.keys(cnt).filter(function(n){return cnt[n]===mx;});ov.querySelector('#esp-i').value=top[0];empate=top.length>1?top:null;nota.push('Impostor: '+top.join(' y ')+' ('+mx+(mx===1?' vez':' veces')+(top.length>1?', empate: valen los dos':'')+')');}
+      else nota.push('todavía no hubo rondas de Impostor');
+      try{var pj=(typeof getImpostorPoints==='function'?getImpostorPoints():[]).map(function(x,i){return {n:PLAYERS[i],t:x.total||0};}).sort(function(a,b){return b.t-a.t;});
+        if(pj.length&&pj[0].t>0){ov.querySelector('#esp-g').value=pj[0].n;nota.push('Individual: '+pj[0].n+' ('+pj[0].t+' pts)');}else nota.push('sin puntos individuales todavía');}catch(e){}
+      ov.querySelector('#esp-auto-n').textContent=nota.join(' · ');
+    };
     ov.querySelector('#esp-x').onclick=function(){ov.remove();};
     ov.querySelector('#esp-ok').onclick=function(){
       var v=function(id){return ov.querySelector(id).value;};
       E.abiertas=ov.querySelector('#esp-ab').checked;
       E.res={}; if(v('#esp-c')!=='')E.res.campeon=+v('#esp-c'); if(v('#esp-t')!=='')E.res.topPts=+v('#esp-t'); if(v('#esp-m')!=='')E.res.mvp=v('#esp-m');
+      if(v('#esp-i')!==''){E.res.impostor=(empate&&empate.indexOf(v('#esp-i'))>=0)?empate:v('#esp-i');}
+      if(v('#esp-g')!=='')E.res.indiv=v('#esp-g');
       pullBetsL().then(function(){state.largas=E;saveState();ov.remove();if(typeof showToast==='function')showToast('🔮','Apuestas especiales guardadas',true);});
     };
   };

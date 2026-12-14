@@ -445,6 +445,8 @@ body.vb-clean .vb-peek { display: flex; }
 .part-answer .aq{font-size:10px;font-weight:800;color:var(--purple);letter-spacing:.1em;text-transform:uppercase}
 .part-answer .av{font-size:17px;font-weight:800;color:var(--text)}
 .part-opts{display:flex;flex-wrap:wrap;justify-content:center;gap:.65rem;width:100%}
+.cc-opt.gone{opacity:.28;text-decoration:line-through}
+.part-opt.gone{visibility:hidden}
 .part-opt{flex:0 1 calc(50% - .33rem);min-width:140px;padding:1rem 1.1rem;border-radius:14px;background:linear-gradient(180deg,var(--surface2),var(--surface));border:2px solid var(--border2);font-size:14px;font-weight:800;color:var(--text);text-align:center;box-shadow:0 8px 18px -14px rgba(0,0,0,.8)}
 .part-opt.correct{border-color:var(--green);background:linear-gradient(180deg,var(--green-dim),var(--surface));color:var(--green);box-shadow:0 0 0 1px rgba(76,219,122,.3),0 10px 24px -12px rgba(76,219,122,.5)}
 .part-opt.has-img{padding:0;overflow:hidden;position:relative;display:flex;flex-direction:column;border-color:var(--border2)}
@@ -637,7 +639,7 @@ body { animation: appEnter .32s ease-out both; }
 #participant .part-idle-text::after{content:'';display:inline-block;width:1.2em;text-align:left;animation:qldDots 1.4s steps(4) infinite}
 @keyframes qldDots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
 </style>
-<script src="qld-turns.js?v=20261005d"></script><script src="buzz-fair.js?v=20261126a"></script><link rel="stylesheet" href="velada-ui.css">
+<script src="qld-turns.js?v=20261005d"></script><script src="ayuda.js?v=20261214b"></script><script src="buzz-fair.js?v=20261126a"></script><link rel="stylesheet" href="velada-ui.css">
 <script src="velada-sfx.js"></script>
 </head>
 <body>
@@ -734,6 +736,7 @@ body { animation: appEnter .32s ease-out both; }
     <div class="cond-card" id="cond-card">
       <div class="cc-empty">Aún no hay cartas.<br>Tocá <b>✏️ Editar mazo</b> para empezar.</div>
     </div>
+    <div id="ay-host"></div>
     <div class="nav-row">
       <button class="nav-btn" id="nav-prev" onclick="navigate(-1)" disabled>◀</button>
       <input class="jump-in" id="jump-in" type="number" min="1" inputmode="numeric" placeholder="#" onkeydown="if(event.key==='Enter')jumpTo()">
@@ -1306,6 +1309,7 @@ let teamScoresRecent = {};
 let nickToTeamIndex = {};
 let roundResult = null;
 let _winnerTeamIdx = null;
+let optHide = [], optHideCard = null;
 let revealed = false;
 let hintsShown = { 1: false, 2: false };
 let assignAmount = null;
@@ -1603,6 +1607,7 @@ function qldResultWrite(p){
 }
 function applyMode(m){
   MODE = m;
+  try{ Ayuda.init({role: m === 'conductor' ? 'host' : 'tv', theme:{acc:'#c8f060', bg:'rgba(15,15,19,.97)', fg:'#f0efe8'}}); }catch(e){}
   try{ sessionStorage.setItem(SK.MODE, m); }catch(e){}
   document.getElementById('gate').classList.remove('active');
   document.getElementById('gate').style.display = 'none';
@@ -1931,15 +1936,16 @@ function renderOptions(cur, isRevealed){
   const imgOnly = !!cur.optionsImgOnly;
   return `<div class="cc-options">${opts.map((o, i) => {
     const isCorrect = isRevealed && optIsCorrect(o.text, correctText);
+    const gone = (!isRevealed && optHideCard === cur.id && optHide.indexOf(i) >= 0) ? ' gone' : '';
     if(o.img){
       const lbl = imgOnly ? `${i+1}` : escapeHtml(o.text);
-      return `<div class="cc-opt has-img ${isCorrect?'correct':''}">
+      return `<div class="cc-opt has-img ${isCorrect?'correct':''}${gone}">
         <img class="oi-img" src="${escapeHtml(o.img)}" alt="" loading="lazy">
         <div class="oi-lbl">${lbl}</div>
         ${isCorrect ? '<div class="oi-tick">✓</div>' : ''}
       </div>`;
     }
-    return `<div class="cc-opt ${isCorrect?'correct':''}">${escapeHtml(o.text)}</div>`;
+    return `<div class="cc-opt ${isCorrect?'correct':''}${gone}">${escapeHtml(o.text)}</div>`;
   }).join('')}</div>`;
 }
 
@@ -2261,6 +2267,7 @@ function liveStateSnapshot(){
         img: (o.img && String(o.img).startsWith('data:')) ? '' : (o.img || '')
       })),
       optionsFor: cur.optionsFor || null,
+      optHide: (!revealed && optHideCard === cur.id) ? optHide : [],
       optionsImgOnly: !!cur.optionsImgOnly,
       title: cur.title || ''
     } : null,
@@ -2537,7 +2544,7 @@ function renderPartOptions(c, isRevealed){
   const imgOnly = !!c.optionsImgOnly;
   return `<div class="part-opts">${opts.map((o, i) => {
     const isCorrect = optIsCorrect(o.text, correctText);
-    const cls = isRevealed ? (isCorrect ? 'correct' : 'dimmed') : '';
+    const cls = (isRevealed ? (isCorrect ? 'correct' : 'dimmed') : '') + ((!isRevealed && (c.optHide || []).indexOf(i) >= 0) ? ' gone' : '');
     if(o.img){
       const lbl = imgOnly ? `Opción ${i+1}` : escapeHtml(o.text);
       return `<div class="part-opt has-img ${cls}">
@@ -2547,7 +2554,7 @@ function renderPartOptions(c, isRevealed){
         ${isRevealed && isCorrect ? '<div class="oi-tick">✓</div>' : ''}
       </div>`;
     }
-    return `<div class="part-opt ${isRevealed && isCorrect ? 'correct' : ''}">${escapeHtml(o.text)}</div>`;
+    return `<div class="part-opt ${isRevealed && isCorrect ? 'correct' : ''}${(!isRevealed && (c.optHide || []).indexOf(i) >= 0) ? ' gone' : ''}">${escapeHtml(o.text)}</div>`;
   }).join('')}</div>`;
 }
 
@@ -3874,6 +3881,37 @@ window.veladaConn = function(estado){
   document.addEventListener('visibilitychange', pedir);
   ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, pedir, { passive: true }));
 })();
+</script>
+<script>
+/* ===== Comodines de ¿Quién lo dijo?: Público y 50/50, solo en cartas con opciones ===== */
+const ayOpcionesActivas = () => { const c = currentCard(); return !!(c && c.optionsFor && normOptions(c).length && !revealed); };
+function ayudaQLD(tipo, por){
+  if(MODE !== 'conductor') return false;
+  const c = currentCard();
+  if(!ayOpcionesActivas()) return 'Los comodines se usan en una carta con opciones, antes de revelar.';
+  const opts = normOptions(c);
+  if(optHideCard !== c.id){ optHideCard = c.id; optHide = []; }
+  if(tipo === '5050'){
+    if(optHide.length) return 'Ya se descartaron opciones en esta carta.';
+    const correct = (c.optionsFor === 'who' ? c.who : c.ending) || '';
+    const ci = opts.findIndex(o => optIsCorrect(o.text, correct));
+    if(ci < 0) return 'Esta carta no tiene marcada la opción correcta.';
+    optHide = Ayuda.cincuenta(opts.map((_, i) => i), ci);
+    renderCard(); try{ fbPushLive(); }catch(e){}
+    return true;
+  }
+  if(tipo === 'publico'){
+    const visibles = opts.map((o, i) => ({ k: String(i), label: o.text || ('Opción ' + (i + 1)) })).filter(o => optHide.indexOf(Number(o.k)) < 0);
+    const excluir = []; teams.forEach(t => (t.members || []).forEach(m => excluir.push(m)));
+    Ayuda.abrirPublico({game:'qld', titulo: c.optionsFor === 'who' ? '¿Quién lo dijo?' : '¿Cómo termina?', opciones: visibles, por:{label:por.label, key:por.key}, excluir, segs:20}).catch(() => {});
+    return true;
+  }
+  return false;
+}
+let ayBarQ = null;
+(function(){ const iv = setInterval(() => { if(MODE === 'conductor' && document.getElementById('ay-host') && !ayBarQ){ clearInterval(iv);
+  ayBarQ = Ayuda.mountHostBar(document.getElementById('ay-host'), {game:'qld', ctx:() => 'qld', porList:() => (currentCard() && ayOpcionesActivas()) ? teams.map(t => ({label:t.label, key:String(t.label), members:t.members})) : [],
+    tipos:['publico','5050'], nombres:{publico:'Público', '5050':'50/50'}, auto:() => !!(window.ConductorAuto && ConductorAuto.isOn('quien')), run:ayudaQLD}); } }, 800); })();
 </script>
 <script src="conductor-auto.js?v=20261212b"></script>
 <script src="qld-timer.js?v=20261005d"></script>
