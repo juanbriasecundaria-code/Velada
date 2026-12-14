@@ -682,6 +682,14 @@
   .tv-ticker-item .tk-game { color: var(--muted); }
   .tv-ticker-item .tk-vs { color: var(--muted); }
 
+  /* Caritas del resumen final */
+  .trs-av { border-radius: 50%; object-fit: cover; display: inline-flex; align-items: center;
+            justify-content: center; background: #2a2a36; color: #fff; font-weight: 800;
+            border: 3px solid rgba(255,255,255,.75); box-shadow: 0 6px 22px rgba(0,0,0,.45); }
+  .trs-duo { display: inline-flex; }
+  .trs-duo .trs-av + .trs-av { margin-left: -.9rem; }
+  .trs-champ .trs-av, .trs-champ .trs-duo { margin: .35rem 0 .2rem; }
+
   .tv-timer {
     position: fixed;
     top: clamp(10px, 2vh, 24px);
@@ -1370,6 +1378,32 @@ async function timerAskCustom() {
   timerUpdateUI();
 }
 
+/* Cuenta regresiva por ronda.
+   El conductor deja la hora en que activó la ronda (state.rondaActivaTs). Cuando
+   la TV ve una ronda nueva pone el cronómetro en los minutos configurados y lo
+   arranca solo. Si la TV se recarga a mitad de ronda, descuenta lo ya corrido.
+   Se apaga desde el panel (minutos por ronda en 0). */
+let _cronoRondaTs = 0;
+function tvRondaCronometro(st) {
+  if (!st) return;
+  const mins = Number(st.minutosPorRonda);
+  if (!isFinite(mins) || mins <= 0) return;      // 0 = apagado
+  const ts = Number(st.rondaActivaTs || 0);
+  if (!ts || ts === _cronoRondaTs) return;
+  _cronoRondaTs = ts;
+  const total = Math.round(mins * 60);
+  const corrido = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  if (corrido >= total) return;                  // la ronda ya se pasó del tiempo
+  timerStop();
+  _timerTotal = total;
+  _timerLeft = total - corrido;
+  const lbl = document.querySelector('.tv-timer-label');
+  if (lbl) lbl.textContent = '⏱ ' + (st.rondaActivaLabel || 'Ronda');
+  document.querySelectorAll('.tv-preset-btn').forEach(b => b.classList.remove('active'));
+  timerUpdateUI();
+  timerStart();
+}
+
 function timerPlayPause() {
   if (_timerTotal === 0) return;
   if (_timerRunning) {
@@ -1518,6 +1552,25 @@ function tvPhotosFor(name, photos) {
   }
   return [photos[name] || null];
 }
+/* Carita (o las dos, si es equipo) para el resumen final de la TV. */
+function tvAvatarResumen(nombre, px) {
+  px = px || 84;
+  let photos = {};
+  try { photos = JSON.parse(localStorage.getItem('ndj_photos') || '{}') || {}; } catch (e) {}
+  const partes = tvMembers(nombre), fotos = tvPhotosFor(nombre, photos);
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const uno = (f, m, sz) => f
+    ? '<img class="trs-av" src="' + esc(f) + '" alt="" style="width:' + sz + 'px;height:' + sz + 'px">'
+    : '<span class="trs-av trs-ini" style="width:' + sz + 'px;height:' + sz + 'px;font-size:' + Math.round(sz * 0.42) + 'px">'
+      + esc((String(m || '?').trim()[0] || '?').toUpperCase()) + '</span>';
+  if (partes.length > 1) {
+    const s2 = Math.round(px * 0.82);
+    return '<span class="trs-duo">' + uno(fotos[0], partes[0], s2) + uno(fotos[1], partes[1], s2) + '</span>';
+  }
+  return uno(fotos[0], partes[0] || nombre, px);
+}
+
 function tvFigureHtml(name, color, size, pose, photos) {
   const parts = tvMembers(name);
   if (parts.length > 1) {
@@ -2091,49 +2144,9 @@ function renderFxTV() {
   if (/^fx-/.test(_tvBothView)) {
     const cur = ex.find(p => 'fx-' + p.id === _tvBothView);
     if (!cur) { setTVBothView('f2'); return; }
-    renderFxPodium(cur, st, PL, TM);
+    const el = document.getElementById('tv-fx'), h = FasesView.html(cur, st, PL, TM, { tv: true });
+    if (el && el._h !== h) { el.innerHTML = h; el._h = h; }
   }
-}
-
-function renderFxPodium(p, state, PL, TM) {
-  const el = document.getElementById('tv-fx');
-  if (!el) return;
-  let photos = {};
-  try { const ph = localStorage.getItem('ndj_photos'); if (ph) photos = JSON.parse(ph); } catch (e) {}
-  const rows = FasesView.rank(p, state, PL, TM);
-  const sorted = rows.map(r => ({ n: r.n, i: r.i, pts: { total: r.pts, wins: r.g, losses: r.p } }));
-
-  const skeleton = '<div class="tv-phase-label"><span class="dot" style="background:var(--accent)"></span>' + _tvEsc(p.nombre) + '</div>'
-    + '<div class="podium-wrap" id="tv-podium-fx-inner"></div>'
-    + '<div class="tv-rank-list" id="tv-rank-fx-inner"></div>';
-  if (el._skelH !== skeleton) { el.innerHTML = skeleton; el._skelH = skeleton; }
-
-  const podiumEl = document.getElementById('tv-podium-fx-inner');
-  const slots = ORDER.map((pos, slotIdx) => {
-    const entry = sorted[pos];
-    const name = entry ? entry.n.split(' ')[0] : null;
-    const pts = entry ? entry.pts.total : 0;
-    const color = entry ? tvEntityColor(entry.n, entry.i) : COLORS[slotIdx];
-    const sz = figSize(slotIdx);
-    const fig = entry ? tvFigureHtml(entry.n, color, sz, POSES[slotIdx], photos) : '';
-    const crown = slotIdx === 1 && entry ? '<div class="podium-crown">👑</div>' : '';
-    const figHtml = entry ? '<div class="podium-glow"></div>' + fig : '<div style="height:' + sz + 'px;opacity:0.15;display:flex;align-items:center;justify-content:center;font-size:' + (sz * 0.5) + 'px">?</div>';
-    let badge = '';
-    if (entry) { const w = entry.pts.wins || 0, l = entry.pts.losses || 0; if (w >= 3 && w >= l) badge = ' 🔥'; else if (l >= 3) badge = ' 🤡'; }
-    const nameHtml = entry ? '<div class="podium-name">' + _tvEsc(name) + badge + '</div>' : '<div class="podium-empty-name">' + POS_LABELS[slotIdx] + '</div>';
-    const ptsHtml = entry ? '<div class="podium-pts">' + pts + ' pts</div>' : '';
-    return '<div class="podium-slot slot-' + slotIdx + '"><div class="podium-avatar-wrap">' + crown + '<div style="position:relative;z-index:1">' + figHtml + '</div></div>' + nameHtml + ptsHtml + '<div class="podium-block"><span class="podium-block-num">' + POS_LABELS[slotIdx] + '</span></div></div>';
-  });
-  const podHtml = slots.join('');
-  if (podiumEl && podiumEl._h !== podHtml) { podiumEl.innerHTML = podHtml; podiumEl._h = podHtml; }
-
-  const rankEl = document.getElementById('tv-rank-fx-inner');
-  const rest = sorted.slice(3);
-  const rankHtml = rest.length ? rest.map((e, i) => {
-    const av = tvAvatarHtml(e.n, e.i, photos);
-    return '<div class="tv-rank-row" data-ent="' + _tvEsc(e.n) + '"><span class="tv-rank-pos">' + (i + 4) + '°</span><span class="tv-rank-name">' + av + '<span>' + _tvEsc(e.n) + '</span></span><span class="tv-rank-pts">' + e.pts.total + ' pts</span></div>';
-  }).join('') : '';
-  if (rankEl && rankEl._h !== rankHtml) { rankEl.innerHTML = rankHtml; rankEl._h = rankHtml; }
 }
 let _tvBetRevealTs = 0, _tvBetRevealTimer = null, _tvEmpateTs = 0, _tvNoticeTimer = null;
 function _tvEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
@@ -2192,6 +2205,8 @@ function renderTV() {
     if(state.f1FixtureSnapshot&&Array.isArray(state.f1FixtureSnapshot.fixture)){ F1_FIXTURE=[]; F1_BYES=__byesDe(F1_FIXTURE, PLAYERS.length); }
     if(state.f2FixtureSnapshot&&Array.isArray(state.f2FixtureSnapshot.fixture)){ F2_FIXTURE=state.f2FixtureSnapshot.fixture; }
   }catch(e){}
+
+  try { tvRondaCronometro(state); } catch (e) {}
 
   const phasesToRender = TV_PHASE === 'fase1' ? ['f1'] : TV_PHASE === 'fase2' ? ['f2'] : ['f1','f2'];
 
@@ -3651,7 +3666,7 @@ html.tv-hc #tvj .tvj-side,html.tv-hc #tvj .tva-row,html.tv-hc #tvj .tva-card{bac
       let pts;try{pts=getPoints(ph,state,PL,TM);}catch(e){return;}
       const sorted=ents.map((n,i)=>({n,t:(pts[i]&&pts[i].total)||0})).sort((a,b)=>b.t-a.t);
       if(!sorted.length)return;
-      champs.push('<div class="trs-champ"><div class="k">Campeón · '+label+'</div><div class="crown">👑</div><div class="n">'+esc(sorted[0].n)+'</div><div class="p">'+sorted[0].t+' pts</div></div>');
+      champs.push('<div class="trs-champ"><div class="k">Campeón · '+label+'</div><div class="crown">👑</div>'+tvAvatarResumen(sorted[0].n)+'<div class="n">'+esc(sorted[0].n)+'</div><div class="p">'+sorted[0].t+' pts</div></div>');
       cols.push('<div class="trs-col"><h4>'+label+' · Top 5</h4>'+sorted.slice(0,5).map((s,i)=>'<div class="trs-row"><span>'+['🥇','🥈','🥉','4°','5°'][i]+' '+esc(s.n)+'</span><b>'+s.t+'</b></div>').join('')+'</div>');
     });
     let mo='';
@@ -3668,7 +3683,7 @@ html.tv-hc #tvj .tvj-side,html.tv-hc #tvj .tva-row,html.tv-hc #tvj .tva-card{bac
       title='🔮 Los que mejor apostaron';
       if(d.ap.length){
         const top=d.ap[0];
-        champs='<div class="trs-champ"><div class="k">Mejor apostador</div><div class="crown">🔮</div><div class="n">'+esc(String(top.name).split('/')[0])+'</div><div class="p">+'+top.net+' pts · '+top.hits+' aciertos'+(top.mejor>=2?' · racha de '+top.mejor+' 🔥':'')+'</div></div>';
+        champs='<div class="trs-champ"><div class="k">Mejor apostador</div><div class="crown">🔮</div>'+tvAvatarResumen(top.name)+'<div class="n">'+esc(String(top.name).split('/')[0])+'</div><div class="p">+'+top.net+' pts · '+top.hits+' aciertos'+(top.mejor>=2?' · racha de '+top.mejor+' 🔥':'')+'</div></div>';
         cols='<div class="trs-col"><h4>Ranking de apostadores</h4>'+d.ap.slice(0,6).map((s,i)=>'<div class="trs-row"><span>'+(i+1)+'° '+esc(String(s.name).split('/')[0])+(s.racha>=2?' 🔥'+s.racha:'')+'</span><b>'+(s.net>0?'+':'')+s.net+'</b></div>').join('')+'</div>';
       } else champs='<div class="trs-champ"><div class="n">Sin apuestas resueltas</div></div>';
       const E=(d.state.largas||{}).res||{},L=d.state.betsL||{},who=(f)=>Object.keys(((L.largas||{})[f])||{}).filter(n=>L.largas[f][n]===E[f]);
@@ -3680,7 +3695,7 @@ html.tv-hc #tvj .tvj-side,html.tv-hc #tvj .tva-row,html.tv-hc #tvj .tva-card{bac
     } else {
       title='⭐ Mejores momentos';
       const mv=((d.state.largas||{}).res||{}).mvp;
-      if(mv)champs='<div class="trs-champ"><div class="k">MVP de la noche</div><div class="crown">⭐</div><div class="n">'+esc(mv)+'</div></div>';
+      if(mv)champs='<div class="trs-champ"><div class="k">MVP de la noche</div><div class="crown">⭐</div>'+tvAvatarResumen(mv)+'<div class="n">'+esc(mv)+'</div></div>';
       mo=d.mo?('<div style="width:100%;font-weight:900;letter-spacing:.2em;font-size:12px;text-transform:uppercase;color:#c8f060">Momentos destacados</div>'+d.mo):'';
       if(!champs&&!mo)champs='<div class="trs-champ"><div class="n">¡Gracias por jugar!</div></div>';
     }

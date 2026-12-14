@@ -2016,6 +2016,21 @@ function miNocheEventos(myName, myIdx, teamIdx) {
   (((st.impostor || {}).rounds) || []).forEach((rd, i) => {
     const jugaste = Array.isArray(rd.players) && rd.players.indexOf(myName) >= 0;
     if (!jugaste) return;
+    if (rd.mode === 'doble') {
+      // Ronda con dos impostores: los nombres vienen en impostorNames.
+      const imps = rd.impostorNames || [];
+      if (imps.indexOf(myName) >= 0) {
+        const caidos = rd.caughtNames || [];
+        const zafaron = rd.escapedNames || imps.filter(n => caidos.indexOf(n) < 0);
+        const zafo = zafaron.indexOf(myName) >= 0;
+        const companero = imps.filter(n => n !== myName).map(corto)[0];
+        ev.push({ t: rd.t || 0, icono: zafo ? '😈' : '🕵️',
+                  titulo: 'Fuiste impostor con ' + (companero || 'otro') + ' (ronda ' + (i + 1) + ')',
+                  detalle: zafo ? 'No te descubrieron' : 'Te descubrieron',
+                  bien: zafo, mal: !zafo });
+      }
+      return;
+    }
     const fuiImpostor = rd.impostorName === myName;
     if (fuiImpostor) {
       const zafo = rd.mode === 'noDescubierto';
