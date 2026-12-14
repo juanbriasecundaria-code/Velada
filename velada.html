@@ -3952,7 +3952,7 @@ table.ranking td:nth-child(2){box-shadow:6px 0 8px -6px rgba(0,0,0,.6)}
 </style>
 <style>.hub-link{position:fixed;top:max(0.75rem,env(safe-area-inset-top));left:max(0.75rem,env(safe-area-inset-left));z-index:99999;font-size:11px;font-weight:700;color:rgba(240,239,232,0.7);background:rgba(10,10,14,0.6);border:1px solid rgba(255,255,255,0.1);border-radius:99px;padding:0.38rem 0.85rem;text-decoration:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);letter-spacing:0.04em;transition:color 0.15s,border-color 0.15s;white-space:nowrap}.hub-link:hover{color:#f0efe8;border-color:rgba(255,255,255,0.25)}body:has(.ceremony.show) .hub-link{display:none}</style><script src="team-maps.js?v=20261005d"></script><script src="buzzer-rounds.js?v=20261211r"></script>
 <script src="velada-rounds.js?v=20261211r"></script>
-<script src="common-rounds.js?v=20261129d"></script>
+<script src="common-rounds.js?v=20261213a"></script>
 <link rel="stylesheet" href="velada-ui.css">
 <script src="velada-sfx.js"></script>
 </head>
@@ -7226,7 +7226,7 @@ function resetEverything() {
       state.comodinesF2 = [];
       Object.keys(state).forEach(k => { if (k.indexOf('comodines_') === 0) state[k] = []; });
       state.betsX = {}; state.betWindowX = {};
-      state.betsL = {}; state.largas = { abiertas: false, res: {} };
+      state.betsLReinicio = Date.now(); state.betsL = {}; state.largas = { abiertas: false, res: {} };
       state.bonusManual = {};
       state.vsJC = {};
       state.bets = {};
@@ -7295,6 +7295,7 @@ function resetBets() {
       state.betsF2 = {};
       state.betsOverrideF2 = {};
       state.betsX = {}; state.betWindowX = {};
+      state.betsLReinicio = Date.now();
       state.betsL = {};   // especiales: campeón / MVP / más puntos / doble o nada (también suman puntos de apuestas)
       state.betWindow = { open: false, round: 0 };
       state.betWindowF2 = { open: false, round: 0 };

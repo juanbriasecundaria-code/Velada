@@ -85,8 +85,12 @@
   // ===== Apuestas especiales (doble o nada + largas) =====
   function pullBetsL(){
     if(typeof window._fbRead!=='function')return Promise.resolve(false);
-    return Promise.resolve(window._fbRead('betsL')).then(function(d){
-      if(!d)return false; var r=JSON.parse(d); if(!r||typeof r!=='object')return false;
+    var leer=typeof window._fbReadMeta==='function'?window._fbReadMeta('betsL'):Promise.resolve(window._fbRead('betsL')).then(function(d){return d?{data:d,ts:0}:null;});
+    return Promise.resolve(leer).then(function(m){
+      var d=m&&m.data; if(!d)return false;
+      // Si se reiniciaron las apuestas y Firebase no dejó borrar la copia remota, se ignora esa copia vieja
+      if(state.betsLReinicio&&(m.ts||0)<=state.betsLReinicio)return false;
+      var r=JSON.parse(d); if(!r||typeof r!=='object')return false;
       var ch=JSON.stringify(r)!==JSON.stringify(state.betsL||{}); state.betsL=r; return ch;
     }).catch(function(){return false;});
   }
@@ -168,7 +172,7 @@
     const one=(name,fn)=>Promise.resolve().then(()=>window._fbRead(name)).then(d=>{if(!d)return;const r=JSON.parse(d);if(r&&typeof r==='object')fn(r);}).catch(()=>{});
     const all=Promise.all([
       one('betsF2',r=>{state.betsF2=state.betsF2||{};Object.keys(r).forEach(k=>{state.betsF2[k]=Object.assign(state.betsF2[k]||{},r[k]);});}),
-      one('betsL',r=>{state.betsL=r;}),
+      Promise.resolve(typeof window._fbReadMeta==='function'?window._fbReadMeta('betsL'):null).then(m=>{if(!m||!m.data)return;if(state.betsLReinicio&&(m.ts||0)<=state.betsLReinicio)return;const r=JSON.parse(m.data);if(r&&typeof r==='object')state.betsL=r;}).catch(()=>{}),
       one('betsX',r=>{state.betsX=state.betsX||{};Object.keys(r).forEach(pid=>{state.betsX[pid]=state.betsX[pid]||{};Object.keys(r[pid]||{}).forEach(k=>{state.betsX[pid][k]=Object.assign(state.betsX[pid][k]||{},r[pid][k]);});});})
     ]);
     return Promise.race([all,new Promise(res=>setTimeout(res,2500))]);
