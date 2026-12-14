@@ -1438,6 +1438,7 @@ function renderSelection() {
       document.body.classList.remove('sel-mode');
       switchTab('yo');
       render();
+      if (_apuestaPendiente) setTimeout(() => irAApuestas(), 150);
     });
   });
 }
@@ -1737,9 +1738,56 @@ function nocheAvanzada() {
 }
 
 let _apAviso = null;
+let _apuestaPendiente = false;
+function apToast(msg) {
+  let t = document.getElementById('gh-aptoast');
+  if (!t) {
+    t = document.createElement('div'); t.id = 'gh-aptoast';
+    t.style.cssText = 'position:fixed;left:50%;top:1rem;transform:translateX(-50%);z-index:9800;max-width:90vw;padding:.7rem 1.1rem;border-radius:99px;background:#0a0a0e;color:#c8f060;border:1px solid #c8f060;font:800 .95rem system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.5)';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(t._h); t._h = setTimeout(() => { t.style.display = 'none'; }, 2800);
+}
+function irAApuestas() {
+  let who = null; try { who = localStorage.getItem('ndj_guest_who'); } catch (e) {}
+  if (!who || !PLAYERS.includes(who)) {
+    _apuestaPendiente = true;
+    apToast('👆 Seleccioná tu jugador para apostar');
+    const g = document.querySelector('.gh-sel-grid');
+    if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' }); else window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+  _apuestaPendiente = false;
+  switchTab('yo');
+  // el modo (individual/grupal) de "Yo" no oculta las apuestas; abrimos las que tengan ventana abierta
+  const abiertas = [];
+  if (betIsOpen(latestState.betWindow)) abiertas.push('bets-f1');
+  if (betIsOpen(latestState.betWindowF2)) abiertas.push('bets-f2');
+  Object.keys(latestState.betWindowX || {}).forEach(pid => { if (betIsOpen(latestState.betWindowX[pid])) abiertas.push('bets-x-' + pid); });
+  let tries = 0;
+  const ir = () => {
+    const todos = [...document.querySelectorAll('details[data-acc-key^="bets-"]')].filter(x => !/^bets-(x-)?rest/.test(x.dataset.accKey));
+    const d = todos.find(x => abiertas.indexOf(x.dataset.accKey) >= 0) || todos[0];
+    if (!d) { if (++tries < 6) { setTimeout(ir, 250); } else apToast('Las apuestas todavía no están disponibles'); return; }
+    if (!d.getClientRects().length) {
+      // está en la otra vista (Individual/Grupal): cambiamos de vista y reintentamos
+      const sec = d.closest('.yo-sec'), modo = sec && sec.classList.contains('yo-grp') ? 'grp' : 'ind';
+      const btn = document.querySelector('.yo-seg-btn[data-yo="' + modo + '"]');
+      if (btn && ++tries < 6) { btn.click(); setTimeout(ir, 250); }
+      return;
+    }
+    d.open = true;
+    try { _uiOpen[d.dataset.accKey] = true; } catch (e) {}
+    d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    d.style.transition = 'box-shadow .4s'; d.style.boxShadow = '0 0 0 3px #c8f060';
+    setTimeout(() => { d.style.boxShadow = ''; }, 1600);
+  };
+  setTimeout(ir, 80);
+}
 function avisoApuestas() {
   let ab = null;
-  [latestState.betWindow, latestState.betWindowF2].forEach(w => { if (betIsOpen(w)) ab = ab && ab.closesAt > (w.closesAt || 0) ? ab : w; });
+  [latestState.betWindow, latestState.betWindowF2].concat(Object.keys(latestState.betWindowX || {}).map(k => latestState.betWindowX[k])).forEach(w => { if (betIsOpen(w)) ab = ab && ab.closesAt > (w.closesAt || 0) ? ab : w; });
   let el = document.getElementById('gh-apbar');
   if (!ab) { _apAviso = null; if (el) el.remove(); return; }
   if (!el) {
@@ -1747,11 +1795,7 @@ function avisoApuestas() {
     el.style.cssText = 'position:fixed;left:.6rem;right:.6rem;bottom:.8rem;z-index:9700;display:flex;align-items:center;gap:.7rem;padding:.8rem 1rem;border-radius:18px;background:#c8f060;color:#0a0a0e;font:800 1rem system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.45)';
     el.innerHTML = '<span style="font-size:1.5rem">🃏</span><span style="flex:1">¡Apuestas abiertas!<br><small style="font-weight:700">Quedan <b id="gh-apsec" style="font-size:1.25rem">–</b> s</small></span><button id="gh-apgo" style="border:0;border-radius:99px;padding:.6rem 1.1rem;background:#0a0a0e;color:#c8f060;font-weight:900;font-size:.95rem">Apostar</button>';
     document.body.appendChild(el);
-    el.querySelector('#gh-apgo').onclick = () => {
-      const d = document.querySelector('details[data-acc-key="bets-f2"], details[data-acc-key="bets-f1"]');
-      document.querySelectorAll('details[data-acc-key^="bets-"]').forEach(x => { x.open = true; });
-      if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    };
+    el.querySelector('#gh-apgo').onclick = () => irAApuestas();
   }
   const key = (ab.ts || 0) + '-' + (ab.round || 0) + (ab.common || '');
   if (_apAviso !== key) { _apAviso = key; ghFx('apuesta'); }
@@ -2151,9 +2195,9 @@ function renderDashboard(myName) {
 
   app.innerHTML = `
     <div class="gh-header">
-      <div class="gh-avatar-wrap" style="${tcol ? '--tc:' + tcol : ''}">${avatarHtml(yoMode === 'grp' ? teamName : myName, 64)}${tcol && hasTeam ? '<span class="gh-team-chip">' + escapeHtml(yoMode === 'grp' ? 'Equipo' : teamName.replace(/\s*\/\s*/g, ' & ')) + '</span>' : ''}</div>
+      <div class="gh-avatar-wrap" style="${tcol ? '--tc:' + tcol : ''}">${avatarHtml(yoMode === 'grp' ? teamName : myName, 64)}${tcol ? '<span class="gh-team-chip">' + escapeHtml(yoMode === 'grp' ? teamName.replace(/\s*\/\s*/g, ' & ') : myName) + '</span>' : ''}</div>
       <div class="gh-eyebrow">🎮 La Velada del Año</div>
-      <div class="gh-title">${yoMode === 'grp' ? escapeHtml(headName) : 'Hola, ' + escapeHtml(myName) + ' 👋'}</div>
+      <div class="gh-title">${yoMode === 'grp' ? 'Tu equipo 👥' : '¡Hola! 👋'}</div>
     </div>
     ${hasTeam ? `<div class="yo-seg" role="tablist"><button class="yo-seg-btn${yoMode === 'ind' ? ' on' : ''}" data-yo="ind" role="tab">👤 Individual</button><button class="yo-seg-btn${yoMode === 'grp' ? ' on' : ''}" data-yo="grp" role="tab">👥 Grupal</button></div>` : ''}
 

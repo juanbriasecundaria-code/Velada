@@ -287,13 +287,14 @@
     var host = document.getElementById('fx-new-host'); if (host) host.innerHTML = newHtml();
   }
 
-  function finalSeeds(rankF2) {
-    var activas = extras().filter(function (p) { return (+p.clasifican.cantidad || 0) > 0 && (p.fixture || []).length; });
+  function finalSeeds(rankF2, todas) {
+    var activas = extras().filter(function (p) { return (p.fixture || []).length && (todas || (+p.clasifican.cantidad || 0) > 0); });
     if (!activas.length) return null;
+    var cant = function (p) { var n = +p.clasifican.cantidad || 0; return n > 0 ? n : (todas ? bracketQDefault(ranking(p).length) : 0); };
     var f2 = phaseById('f2'), q2 = (+f2.clasifican.cantidad > 0) ? +f2.clasifican.cantidad : bracketQDefault(TEAMS.length);
     var listas = [(rankF2 || []).slice(0, q2).map(function (x) { return x.n; })];
     activas.forEach(function (p) {
-      var top = ranking(p).slice(0, +p.clasifican.cantidad).map(function (r) { return r.n; });
+      var top = ranking(p).slice(0, cant(p)).map(function (r) { return r.n; });
       if (p.tipo === 'individual') {
         var t = Math.max(1, +p.clasifican.tamanoGrupo || 1), eq = [];
         for (var i = 0; i < top.length; i += t) eq.push(top.slice(i, i + t).join(' / '));
@@ -324,7 +325,8 @@
     });
   }
   function seedsHtml() {
-    var ctx = bracketCtx(), b = ctx.b, frozen = Object.keys(b.winners || {}).length > 0, n = ctx.seeds.length;
+    if (typeof bracketKeyActual === 'function' && bracketKeyActual() !== 'main') return '';
+    var ctx = bracketCtx('main'), b = ctx.b, frozen = Object.keys(b.winners || {}).length > 0, n = ctx.seeds.length;
     if (!finalSeeds(ctx.ranking) && !b.seeds) return '';
     if (frozen) return '';
     var h = '<div class="card" style="padding:0.9rem;margin-bottom:1rem"><div style="font-weight:700;margin-bottom:0.5rem">Cabezas de serie de la Final' + (b.seeds ? ' <span style="font-size:11px;color:var(--muted)">(orden fijado a mano)</span>' : '') + '</div>';
@@ -348,8 +350,8 @@
   root.FasesExtra = {
     newHtml: newHtml, cfgOpen: function (id, v) { cfgOpen[id] = !!v; },
     buildFixture: buildFixture, ranking: ranking, finalSeeds: finalSeeds, seedInfo: seedInfo, allDone: allDone, renderSeeds: renderSeeds, seedsHtml: seedsHtml,
-    moveSeed: function (i, d) { var ctx = bracketCtx(), a = ctx.seeds.slice(), k = i + d; if (k < 0 || k >= a.length || Object.keys(ctx.b.winners || {}).length) return; var t = a[i]; a[i] = a[k]; a[k] = t; ctx.b.seeds = a; saveState(); renderFinal(); },
-    autoSeeds: function () { var b = bracketState(); if (Object.keys(b.winners || {}).length) return; b.seeds = null; saveState(); renderFinal(); }, init: init, render: function (id) { if (id) { var p = phaseById(id), el = document.getElementById('page-fx-' + id); if (p && el) el.innerHTML = pageHtml(p); } render(); },
+    moveSeed: function (i, d) { var ctx = bracketCtx('main'), a = ctx.seeds.slice(), k = i + d; if (k < 0 || k >= a.length || Object.keys(ctx.b.winners || {}).length) return; var t = a[i]; a[i] = a[k]; a[k] = t; ctx.b.seeds = a; saveState(); renderFinal(); },
+    autoSeeds: function () { var b = bracketState('main'); if (Object.keys(b.winners || {}).length) return; b.seeds = null; saveState(); renderFinal(); }, init: init, render: function (id) { if (id) { var p = phaseById(id), el = document.getElementById('page-fx-' + id); if (p && el) el.innerHTML = pageHtml(p); } render(); },
     create: function () {
       var name = (document.getElementById('fx-new-name').value || '').trim(), tipo = document.getElementById('fx-new-tipo').value, src = document.getElementById('fx-new-copy').value;
       if (!name) { showToast('⚠️', 'Escribí un nombre para la fase'); return; }

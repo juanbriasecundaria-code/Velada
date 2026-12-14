@@ -7248,7 +7248,7 @@ function resetEverything() {
       state.activeCommonRound = null;
       state.impostorClosed = null;
       state.autoResultadosAplicados = {};
-      try { bracketLimpiar(); } catch (e) {}
+      try { state.brActual = 'main'; state.brackets = {}; bracketLimpiar(); } catch (e) {}
       state.cellPts = { f1: {}, f2: {} };
       state.specialOverride = {};
       state.impostorManualResult = null;
@@ -7954,7 +7954,7 @@ function escHtmlName(s) {
 
 function championCandidates(inputId) {
   const out = TEAMS.slice();
-  try { if (typeof bracketCtx === 'function' && typeof FasesExtra !== 'undefined') bracketCtx().seeds.forEach(n => { if (n && out.indexOf(n) < 0) out.push(n); }); } catch (e) {}
+  try { if (typeof bracketCtx === 'function' && typeof FasesExtra !== 'undefined') bracketCtx('main').seeds.forEach(n => { if (n && out.indexOf(n) < 0) out.push(n); }); } catch (e) {}
   return out;
 }
 
@@ -10147,9 +10147,37 @@ function bracketEmpates(ranking, q) {
   return grupos;
 }
 
-function bracketState() {
-  if (!state.bracket || typeof state.bracket !== 'object') state.bracket = {};
-  const b = state.bracket;
+// Cuadros: 'main' = el cuadro de la noche (el de siempre, define el podio). Cada fase creada puede tener el suyo
+// ('fx-<id>') y también existe 'f2' (solo Fase grupal). Los demás se guardan en state.brackets[clave] y NO tocan el podio.
+function bracketFuentes() {
+  const out = [{ key: 'main', label: 'Cuadro de la noche', tipo: 'main' }];
+  let ex = [];
+  try { if (typeof FasesView !== 'undefined') ex = FasesView.extras(state).filter(p => (p.fixture || []).length); } catch (e) {}
+  if (ex.length) {
+    out.push({ key: 'mix', label: ex.length === 1 ? 'Grupal + ' + ex[0].nombre : 'Grupal + todas las fases', tipo: 'mix' });
+    out.push({ key: 'f2', label: 'Solo Fase grupal', tipo: 'f2' });
+  }
+  ex.forEach(p => out.push({ key: 'fx-' + p.id, label: p.nombre, tipo: p.tipo === 'individual' ? 'individual' : 'grupal', phase: p }));
+  return out;
+}
+function bracketKeyActual() {
+  const k = state.brActual;
+  if (k && k !== 'main' && bracketFuentes().some(f => f.key === k)) return k;
+  return 'main';
+}
+function bracketFuente(key) { return bracketFuentes().find(f => f.key === (key || bracketKeyActual())) || bracketFuentes()[0]; }
+function bracketElegirFuente(k) { state.brActual = k; saveState(); renderFinal(); }
+function bracketState(key) {
+  key = key || bracketKeyActual();
+  let b;
+  if (key === 'main') {
+    if (!state.bracket || typeof state.bracket !== 'object') state.bracket = {};
+    b = state.bracket;
+  } else {
+    if (!state.brackets || typeof state.brackets !== 'object') state.brackets = {};
+    if (!state.brackets[key] || typeof state.brackets[key] !== 'object') state.brackets[key] = {};
+    b = state.brackets[key];
+  }
   if (!b.winners || typeof b.winners !== 'object') b.winners = {};
   if (!b.scores || typeof b.scores !== 'object') b.scores = {};
   if (!b.tied || typeof b.tied !== 'object') b.tied = {};
@@ -10172,21 +10200,39 @@ function bracketQEfectivo(b, nTeams) {
 function bracketQTexto() {
   const n = TEAMS.length;
   if (n < 2) return 'Clasifica la mitad de los equipos';
-  return 'Clasifican ' + bracketQEfectivo(bracketState(), n) + ' de ' + n;
+  return 'Clasifican ' + bracketQEfectivo(bracketState('main'), n) + ' de ' + n;
 }
-function bracketGrupalTerminada() {
-  try { return F2_FIXTURE.every(([r, a, b]) => state.f2[r + '-' + a + '-' + b]) && commonGroupRoundsDone() && (typeof FasesExtra === 'undefined' || FasesExtra.allDone()); }
+function bracketGrupalTerminada(key) {
+  key = key || bracketKeyActual();
+  try {
+    if (key === 'mix') {
+      const ex = FasesView.extras(state).filter(p => (p.fixture || []).length);
+      return F2_FIXTURE.every(([r, a, b]) => state.f2[r + '-' + a + '-' + b]) && commonGroupRoundsDone() &&
+        ex.every(p => { const rs = state[p.id] || {}; return p.fixture.every(m => rs[m[0] + '-' + m[1] + '-' + m[2]]); });
+    }
+    if (key !== 'main' && key !== 'f2') {
+      const f = bracketFuente(key), res = (state[f.phase.id] || {});
+      return (f.phase.fixture || []).length > 0 && f.phase.fixture.every(m => res[m[0] + '-' + m[1] + '-' + m[2]]);
+    }
+    return F2_FIXTURE.every(([r, a, b]) => state.f2[r + '-' + a + '-' + b]) && commonGroupRoundsDone() && (key === 'f2' || typeof FasesExtra === 'undefined' || FasesExtra.allDone());
+  }
   catch (e) { return false; }
 }
-function bracketRanking() {
+function bracketRanking(key) {
+  key = key || bracketKeyActual();
+  if (key !== 'main' && key !== 'f2' && key !== 'mix') {
+    const f = bracketFuente(key);
+    return FasesView.rank(f.phase, state, PLAYERS, TEAMS).map(r => ({ n: r.n, t: r.pts })).sort((a, b) => b.t - a.t);
+  }
   const tpts = getTeamPoints();
   return TEAMS.map((n, i) => ({ n: n, t: tpts[i] ? tpts[i].total : 0 })).sort((a, b) => b.t - a.t);
 }
-function bracketCtx() {
-  const b = bracketState();
-  const ranking = bracketRanking();
-  const nTeams = TEAMS.length;
-  const fxSeeds = (typeof FasesExtra !== 'undefined') ? FasesExtra.finalSeeds(ranking) : null;
+function bracketCtx(key) {
+  key = key || bracketKeyActual();
+  const b = bracketState(key);
+  const ranking = bracketRanking(key);
+  const nTeams = ranking.length;
+  const fxSeeds = ((key === 'main' || key === 'mix') && typeof FasesExtra !== 'undefined') ? FasesExtra.finalSeeds(ranking, key === 'mix') : null;
   const q = fxSeeds ? (b.seeds ? b.seeds.length : fxSeeds.length) : bracketQEfectivo(b, nTeams);
   const seeds = b.seeds ? b.seeds.slice() : (fxSeeds || ranking.slice(0, q).map(x => x.n));
   const pts = {};
@@ -10195,7 +10241,7 @@ function bracketCtx() {
   const empSeeds = {};
   empates.forEach(g => { for (let p = g.desde; p <= Math.min(g.hasta, q); p++) empSeeds[p] = true; });
   return { b: b, ranking: ranking, nTeams: nTeams, q: q, seeds: seeds, pts: pts,
-    res: buildBracket(seeds, q, b.winners), f2Fin: bracketGrupalTerminada(),
+    res: buildBracket(seeds, q, b.winners), f2Fin: bracketGrupalTerminada(key), key: key,
     congelado: !!b.seeds, empates: empates, empSeeds: empSeeds };
 }
 function bracketPartidos(res) {
@@ -10248,7 +10294,7 @@ function bracketCommit() {
   if (!Object.keys(b.winners).length && !Object.keys(b.scores).length && !Object.keys(b.tied).length) b.seeds = null;
   const w = { final: res.champion, segundo: res.runnerUp };
   if (res.bronce) { w.tercero = res.third; w.cuarto = res.fourth; }
-  if (Object.keys(w).some(k => w[k]) || b.syncedPodio.length) {
+  if (ctx.key === 'main' && (Object.keys(w).some(k => w[k]) || b.syncedPodio.length)) {
     bracketEscribirPodio(w);
     b.syncedPodio = Object.keys(w).filter(k => w[k]);
   }
@@ -10257,7 +10303,7 @@ function bracketCommit() {
   if (typeof autoAssignPodioFotos === 'function') { try { Promise.resolve(autoAssignPodioFotos()).catch(() => {}); } catch (e) {} }
   return antes - Object.keys(b.winners).length;
 }
-function bracketAvisoGrupal() { showToast('⏳', 'Se habilita al terminar la fase grupal', false); }
+function bracketAvisoGrupal() { const k = bracketKeyActual(); showToast('⏳', k === 'main' || k === 'f2' ? 'Se habilita al terminar la fase grupal' : k === 'mix' ? 'Se habilita al terminar la fase grupal y las demás fases' : 'Se habilita al terminar ' + bracketFuente(k).label, false); }
 function bracketPick(id, side) {
   const ctx = bracketCtx();
   if (!ctx.f2Fin) { bracketAvisoGrupal(); return; }
@@ -10301,7 +10347,7 @@ function bracketSetQ(v) {
   const b = bracketState();
   if (b.seeds) return;
   const n = parseInt(v, 10);
-  b.qualifiers = (n && bracketQValido(n, TEAMS.length)) ? n : null;
+  b.qualifiers = (n && bracketQValido(n, bracketRanking().length)) ? n : null;
   saveState();
   renderFinal();
 }
@@ -10309,8 +10355,8 @@ function bracketSetBo3(on) { bracketState().finalBo3 = !!on; saveState(); render
 function bracketSetMS(v) { bracketState().muerteSubita = String(v || '').trim(); saveState(); renderFinal(); }
 function bracketSetGame(key, v) {
   v = String(v || '').trim();
-  if (key === 'final' && typeof FINAL_CONFIG !== 'undefined' && FINAL_CONFIG) { FINAL_CONFIG.juego = v; saveFinalConfig(); }
-  else if (key === 'bronce' && typeof TERCER_CONFIG !== 'undefined' && TERCER_CONFIG) { TERCER_CONFIG.juego = v; saveTercerConfig(); }
+  if (bracketKeyActual() === 'main' && key === 'final' && typeof FINAL_CONFIG !== 'undefined' && FINAL_CONFIG) { FINAL_CONFIG.juego = v; saveFinalConfig(); }
+  else if (bracketKeyActual() === 'main' && key === 'bronce' && typeof TERCER_CONFIG !== 'undefined' && TERCER_CONFIG) { TERCER_CONFIG.juego = v; saveTercerConfig(); }
   else { bracketState().games[key] = v; saveState(); }
   renderFinal();
 }
@@ -10325,7 +10371,7 @@ function bracketReset() {
   showConfirmModal(
     '¿Reiniciar el cuadro?',
     'Borra los ganadores marcados y los puestos del podio que salieron del cuadro, y vuelve a calcular los cruces con el ranking actual. Conserva la cantidad de clasificados y los juegos elegidos.',
-    () => { bracketLimpiar(); bracketBorrarRemotos(k => k.indexOf('f2-bracket-') === 0); saveState(); closeModal(); renderFinal(); showToast('↺', 'Cuadro reiniciado', false); },
+    () => { bracketLimpiar(); if (bracketKeyActual() === 'main') bracketBorrarRemotos(k => k.indexOf('f2-bracket-') === 0); saveState(); closeModal(); renderFinal(); showToast('↺', 'Cuadro reiniciado', false); },
     null
   );
 }
@@ -10334,6 +10380,7 @@ const BRACKET_RONDA_CORTA = { octavos: 'Octavos', cuartos: 'Cuartos', semis: 'Se
 let _bracketBusy = false;
 function bracketJuegoDe(key) {
   const b = bracketState();
+  if (bracketKeyActual() !== 'main') return b.games[key] || '';
   if (key === 'final') return (typeof FINAL_CONFIG !== 'undefined' && FINAL_CONFIG && FINAL_CONFIG.juego) || '';
   if (key === 'bronce') return (typeof TERCER_CONFIG !== 'undefined' && TERCER_CONFIG && TERCER_CONFIG.juego) || '';
   return b.games[key] || '';
@@ -10361,11 +10408,12 @@ function bracketOlvidar(id) {
   const base = 'f2-bracket-' + id;
   const es = k => k === base || k.indexOf(base + '-g') === 0;
   delete b.act[id];
+  if (bracketKeyActual() !== 'main') return;
   Object.keys(b.auto).forEach(k => { if (es(k)) delete b.auto[k]; });
   bracketBorrarRemotos(es);
 }
 async function bracketActivar(id) {
-  if (_bracketBusy) return;
+  if (_bracketBusy || bracketKeyActual() !== 'main') return;
   const ctx = bracketCtx();
   if (!ctx.f2Fin) { bracketAvisoGrupal(); return; }
   const m = bracketBuscar(ctx.res, id);
@@ -10416,6 +10464,7 @@ function bracketCandidatosAuto(ctx) {
   return out;
 }
 async function bracketCargarAuto() {
+  if (bracketKeyActual() !== 'main') return;
   const ctx = bracketCtx();
   if (!ctx.f2Fin) { bracketAvisoGrupal(); return; }
   const bg = document.getElementById('auto-modal-bg');
@@ -10574,7 +10623,7 @@ function bracketMatchHtml(m, ctx, titulo) {
     }
     const gano = m.winner && m.winner === s.name;
     const perdio = m.winner && m.winner !== s.name;
-    const emp = s.seed && ctx.empSeeds[s.seed] ? '<span class="bk2-emp" title="Empató en puntos en la fase grupal">=</span>' : '';
+    const emp = s.seed && ctx.empSeeds[s.seed] ? '<span class="bk2-emp" title="Empató en puntos en la fase">=</span>' : '';
     const serie = (bo3 && listo)
       ? `<span class="bk2-ser"><button type="button" aria-label="Restar una partida a ${_escT(bkCorto(s.name))}" onclick="bracketScore('${m.id}',${side},-1)">−</button><b>${sc[side]}</b><button type="button" aria-label="Sumar una partida a ${_escT(bkCorto(s.name))}" onclick="bracketScore('${m.id}',${side},1)">+</button></span>`
       : '';
@@ -10594,7 +10643,7 @@ function bracketMatchHtml(m, ctx, titulo) {
   }
   let acts = '';
   let activo = false;
-  if (listo && !m.winner && bracketGid(bracketJuegoDe(m.round))) {
+  if (ctx.key === 'main' && listo && !m.winner && bracketGid(bracketJuegoDe(m.round))) {
     activo = b.act[m.id] === 'f2-' + bracketLiveKey(m, b);
     acts += `<button type="button" class="bk2-act${activo ? ' on' : ''}" onclick="bracketActivar('${m.id}')"${ctx.f2Fin ? '' : ' disabled'}>${activo ? '↻ Reactivar' : '▶ Activar'}${bo3 ? ' partida ' + (sc[0] + sc[1] + 1) : ''}</button>`;
   }
@@ -10606,13 +10655,24 @@ function bracketMatchHtml(m, ctx, titulo) {
     ${equipo(0)}${equipo(1)}${activo ? '<div class="bk2-live">🟢 Activado en los celulares</div>' : ''}${ms}${acts ? `<div class="bk2-acts">${acts}</div>` : ''}
   </div>`;
 }
+function bracketChipsHtml() {
+  const fu = bracketFuentes(), act = bracketKeyActual();
+  if (fu.length < 2) return '';
+  return `<div class="bk2-fuentes" role="tablist" aria-label="Cuadro a mostrar" style="display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 .8rem">${fu.map(f =>
+    `<button type="button" role="tab" aria-selected="${f.key === act}" onclick="bracketElegirFuente('${_escT(f.key)}')" style="padding:.4rem .9rem;border-radius:99px;border:1px solid ${f.key === act ? 'var(--accent)' : 'var(--border2)'};background:${f.key === act ? 'var(--accent-dim,rgba(200,240,96,.14))' : 'transparent'};color:${f.key === act ? 'var(--accent)' : 'var(--muted)'};font:inherit;font-size:12px;font-weight:800;cursor:pointer">${f.key === 'main' ? '🏆 ' : ''}${_escC(f.label)}</button>`).join('')}</div>`;
+}
 function renderBracket() {
   const root = document.getElementById('bracket-root');
   if (!root) return;
   let ctx;
   try { ctx = bracketCtx(); } catch (e) { root.innerHTML = ''; return; }
   const b = ctx.b, res = ctx.res;
-  if (!ctx.q || (!ctx.congelado && !ctx.ranking.some(x => x.t > 0))) { root.innerHTML = ''; return; }
+  const chips = bracketChipsHtml(), fuente = bracketFuente(ctx.key), esMain = ctx.key === 'main';
+  const unidad = fuente.tipo === 'individual' ? 'jugadores' : fuente.tipo === 'mix' ? 'participantes' : 'equipos';
+  if (!ctx.q || (!ctx.congelado && !ctx.ranking.some(x => x.t > 0))) {
+    root.innerHTML = chips ? `<div class="card bk-card">${chips}<div class="bk-nota">${esMain ? '' : 'Todavía no hay puntos en esta fase: el cuadro aparece cuando se carguen resultados.'}</div></div>` : '';
+    return;
+  }
 
   const nombresJuego = [];
   try { tercerOpciones().forEach(o => { if (o.nombre && nombresJuego.indexOf(o.nombre) === -1) nombresJuego.push(o.nombre); }); } catch (e) {}
@@ -10640,7 +10700,7 @@ function renderBracket() {
 
   const def = bracketQDefault(ctx.nTeams);
   const opciones = bracketQOpciones(ctx.nTeams).map(o =>
-    `<option value="${o}"${b.qualifiers === o ? ' selected' : ''}>${o} equipos${o === def ? ' (automático)' : ''}</option>`).join('');
+    `<option value="${o}"${b.qualifiers === o ? ' selected' : ''}>${o} ${unidad}${o === def ? ' (automático)' : ''}</option>`).join('');
 
   const avisoEmpates = ctx.empates.length ? `<div class="bk2-aviso">⚠️ Empate de puntos en la fase grupal: ${ctx.empates.map(g =>
       `${g.desde}° a ${g.hasta}° (${g.names.map(n => _escC(bkCorto(n))).join(', ')}, ${g.pts} pts)${g.corte ? ' · el empate cruza la línea de clasificación' : ''}`).join('; ')}. Hoy el orden de los cruces sale del orden de carga de los equipos: resolvelo antes de marcar el primer resultado.</div>` : '';
@@ -10649,10 +10709,12 @@ function renderBracket() {
 
   root.innerHTML = `
     <div class="section-header">
-      <span class="section-title"><span class="dot-indicator final"></span>Cuadro de la noche</span>
+      <span class="section-title"><span class="dot-indicator final"></span>${esMain ? 'Cuadro de la noche' : 'Final · ' + _escC(fuente.label)}</span>
       ${ctx.f2Fin ? '<span class="especial-badge">definido</span>' : '<span class="especial-badge prov">en juego</span>'}
     </div>
     <div class="card bk-card">
+      ${chips}
+      ${esMain ? '' : '<div class="bk-nota" style="margin:0 0 .7rem">' + (ctx.key === 'mix' ? 'Este cuadro mezcla a los mejores de la fase grupal y de las demás fases: corona a su propio campeón y no cambia el podio de la noche.' : ctx.key === 'f2' ? 'Este cuadro es solo de la fase grupal: corona a su propio campeón y no cambia el podio de la noche.' : 'Este cuadro es solo de esta fase: corona a su propio campeón y no cambia el podio de la noche.') + '</div>'}
       <div class="bk2-cfg">
         <label class="bk2-f"><span>Clasifican</span>
           <select onchange="bracketSetQ(this.value)"${ctx.congelado ? ' disabled' : ''}>
@@ -10667,12 +10729,12 @@ function renderBracket() {
       </div>
       <datalist id="bk2-juegos">${nombresJuego.map(n => `<option value="${_escT(n)}">`).join('')}</datalist>
       ${avisoEmpates}
-      ${ctx.f2Fin ? '<div class="bk2-top"><button type="button" class="fixture-edit-toggle" onclick="bracketCargarAuto()">🔄 Cargar resultados automáticamente</button></div>' : ''}
+      ${ctx.f2Fin && esMain ? '<div class="bk2-top"><button type="button" class="fixture-edit-toggle" onclick="bracketCargarAuto()">🔄 Cargar resultados automáticamente</button></div>' : ''}
       <div class="bk2-cols" role="group" aria-label="Cuadro de eliminación">${cols}</div>
       ${bronce}
       ${final}
       ${ctx.congelado ? `<div class="bk2-congelado">🔒 Los cruces quedaron fijos desde el primer resultado. <button type="button" class="bk2-link" onclick="bracketReset()">Reiniciar cuadro</button></div>` : ''}
-      ${!ctx.f2Fin ? '<div class="bk-nota">Los clasificados se van actualizando con cada resultado. Los ganadores se marcan cuando termina la fase grupal.</div>' : ''}
+      ${!ctx.f2Fin ? `<div class="bk-nota">Los clasificados se van actualizando con cada resultado. Los ganadores se marcan cuando termina ${esMain || fuente.tipo === 'f2' ? 'la fase grupal' : fuente.tipo === 'mix' ? 'la fase grupal y las demás fases' : _escC(fuente.label)}.</div>` : ''}
     </div>`;
 }
 
@@ -10834,7 +10896,7 @@ function renderFinal() {
     </div>`;
   }
 
-  let bkc = null; try { bkc = bracketCtx(); } catch (e) {}
+  let bkc = null; try { bkc = bracketCtx('main'); } catch (e) {}
   const qN = bkc ? bkc.q : 2;
   const byName = {}; sortedT.forEach(t => { byName[t.n] = t; });
   const hayTercero = !bkc || !!bkc.res.bronce;
@@ -15119,5 +15181,5 @@ document.addEventListener('keydown', function(e) {
 })();
 </script>
 <script src="ensayo-guiado.js?v=20261211r"></script>
-<script src="duplas-fotos.js?v=20261005d"></script><script src="fases-view.js?v=20261211r"></script><script src="fases-extra.js?v=20261211r"></script>
+<script src="duplas-fotos.js?v=20261005d"></script><script src="fases-view.js?v=20261211r"></script><script src="fases-extra.js?v=20261213c"></script>
 <script src="manual-multiteam.js?v=20261130a"></script>
