@@ -525,6 +525,34 @@ function renderReglas() {
         <div id="fx-new-host">${typeof FasesExtra !== 'undefined' && FasesExtra.newHtml ? FasesExtra.newHtml() : ''}</div>
 
 
+        <div class="card">
+          <div class="control-panel-section-title">🧪 Antes de la noche</div>
+          <p style="font-size:12.5px;color:var(--muted);line-height:1.55;margin-bottom:0.9rem">
+            El <b>ensayo guiado</b> va paso a paso: conexión, fixture publicado, un celu y la TV.
+            La <b>simulación</b> llena la velada con resultados al azar para ver cómo quedan los
+            rankings, el podio y las pantallas; después conviene borrar todo con el botón rojo de abajo.
+          </p>
+          <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+            <button class="final-end-btn" style="flex:1 1 190px" onclick="openEnsayoGuiado()">🧪 Ensayo guiado</button>
+            <button class="final-end-btn" style="flex:1 1 190px" onclick="simulateVelada()">🎲 Simular toda la velada</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="control-panel-section-title">⏱ Cuenta regresiva por ronda</div>
+          <p style="font-size:12.5px;color:var(--muted);line-height:1.55;margin-bottom:0.9rem">
+            Al activar una ronda, el cronómetro de la TV se pone en estos minutos y arranca solo.
+            Si la TV se recarga a mitad de ronda, sigue desde donde iba. Poné <b>0</b> para apagarlo.
+          </p>
+          <label style="display:flex;align-items:center;gap:.6rem;font-size:13px">
+            Minutos por ronda:
+            <input type="number" min="0" max="120" step="1" id="mins-ronda"
+              value="${Number(state.minutosPorRonda) >= 0 ? Number(state.minutosPorRonda) : 0}"
+              onchange="setMinutosPorRonda(this.value)"
+              style="width:92px;background:var(--surface2,#222);color:inherit;border:1px solid var(--border,#444);border-radius:8px;padding:6px 8px;font:inherit">
+          </label>
+        </div>
+
         <div class="card" style="text-align:center">
           <div style="font-size:13px;color:var(--muted);margin-bottom:0.9rem">
             Cuando termina un juego y se sientan dos personas nuevas, esto deja los buzzers
@@ -844,3 +872,12 @@ function initReglasScrollSpy() {
 }
 
 
+
+
+/* Minutos que dura cada ronda en la cuenta regresiva de la TV. 0 la apaga. */
+function setMinutosPorRonda(v) {
+  const n = Math.max(0, Math.min(120, Math.round(Number(v) || 0)));
+  state.minutosPorRonda = n;
+  saveState();
+  showToast('⏱', n ? 'La TV va a contar ' + n + ' minutos por ronda' : 'Cuenta regresiva por ronda apagada', true);
+}

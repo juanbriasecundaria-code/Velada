@@ -40,6 +40,8 @@
       await db.ref().update(updates);
       state.activeCommonRound = null;
       state.activeMatches = filtered.map(m => ({ phase, key: m[0]+'-'+m[1]+'-'+m[2] }));
+      state.rondaActivaTs = Date.now();
+      state.rondaActivaLabel = 'Ronda ' + pd.label(filtered[0][0]);
       saveState();
       showToast('🔔','Ronda '+pd.label(filtered[0][0])+' publicada. Los celulares ya pueden elegir su nombre.',false);
       if(typeof openBetsForRound==='function')openBetsForRound(phase,filtered[0][0]);

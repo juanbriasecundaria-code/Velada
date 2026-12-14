@@ -257,7 +257,7 @@
         if(game==='movies'||game==='argentinos'){updates[path+'/state']='locked';updates[path+'/winner']=null;}
       });
       updates['velada/activeRound']={id,round,token};
-      await window._rtdb.ref().update(updates);state.activeMatches=[];state.activeCommonRound={id,round};saveState();
+      await window._rtdb.ref().update(updates);state.activeMatches=[];state.activeCommonRound={id,round};state.rondaActivaTs=Date.now();state.rondaActivaLabel=({guess:'Guess Movies/Songs',argentinos:'100 Argentinos Dicen',impostor:'Impostor',qld:'¿Quién lo dijo?'})[id]||('Ronda '+round);saveState();
       showToast('▶','Ronda '+round+' activada',true);
       if(id.startsWith('duel:'))openBetsForRound('f2',Number(id.slice(5)));
       else if(BET_GROUP_NAMES[id])openBetsForCommon(id);

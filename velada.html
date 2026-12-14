@@ -14158,14 +14158,21 @@ function computeMotes() {
     let timesImpostor = 0, timesNotCaught = 0, timesCaught = 0;
     let timesAccused = 0, timesCorrectDetective = 0;
     impRounds.forEach(rd => {
-      if (rd.impostorName === name) {
+      if (rd.mode === 'doble') {
+        const imps = rd.impostorNames || [];
+        if (imps.includes(name)) {
+          timesImpostor++;
+          const caughtNames = rd.caughtNames || [];
+          const escapedNames = rd.escapedNames || imps.filter(n => !caughtNames.includes(n));
+          if (escapedNames.includes(name)) timesNotCaught++;
+          else timesCaught++;
+        }
+      } else if (rd.impostorName === name) {
         timesImpostor++;
         if (rd.mode === 'noDescubierto') timesNotCaught++;
         else timesCaught++;
       }
       if (rd.accusedName === name && rd.impostorName !== name) timesAccused++;
-      if (rd.mode === 'descubierto' && rd.accusedName === rd.impostorName) {
-      }
     });
 
     return {

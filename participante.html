@@ -380,7 +380,27 @@
   .gh-b-row.own { border-color: rgba(245,200,66,0.4); background: var(--gold-dim); }
   .gh-b-row.done { opacity: 0.7; }
   .gh-b-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-  .gh-b-vs { font-size: 13px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Modo de más contraste: texto más claro y bordes más marcados, para leer
+     de lejos o con poca luz. */
+  html.gh-contraste { --muted: #d8d6cd; --border2: rgba(255,255,255,.42); }
+  html.gh-contraste body { background: #06060a; }
+  html.gh-contraste .card, html.gh-contraste .gh-b-row { border-color: rgba(255,255,255,.3); }
+  html.gh-contraste .gh-b-game, html.gh-contraste .gh-b-none,
+  html.gh-contraste .gh-bet-status, html.gh-contraste small { color: #ccc9c0 !important; }
+  html.gh-contraste .gh-b-opt { border-width: 2px; }
+  /* "Mi noche": la línea de tiempo personal */
+  .mn-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
+  .mn-item { display: flex; align-items: center; gap: .55rem; padding: .5rem .6rem; border-radius: 10px;
+             background: var(--surface); border: 1px solid var(--border2); }
+  .mn-item.bien { border-color: rgba(120,220,140,.45); }
+  .mn-item.mal  { border-color: rgba(255,120,120,.35); }
+  .mn-ico { font-size: 17px; flex-shrink: 0; }
+  .mn-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .mn-txt b { font-size: 13px; font-weight: 700; }
+  .mn-txt small { font-size: 11.5px; color: var(--muted); }
+  .mn-hora { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+  .gh-b-vs { font-size: 13px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: .3rem; }
+  .gh-b-vs .pa-img, .gh-b-vs .pa-fallback, .gh-b-vs .pa-duo { flex-shrink: 0; }
   .gh-b-game { font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .gh-b-game b { color: var(--gold); }
   .gh-b-opts { display: flex; gap: 0.32rem; flex-shrink: 0; }
@@ -1924,6 +1944,122 @@ function miMomento(myName, myIdx) {
   return null;
 }
 
+/* "Mi noche": todo lo que te fue pasando, en orden de reloj.
+   Se arma con la hora que queda guardada en cada resultado (campo t). Los que
+   no tienen hora van al final, en el orden del fixture. */
+function miNocheEventos(myName, myIdx, teamIdx) {
+  const ev = [];
+  const st = latestState || {};
+  const corto = n => String(n || '?').split('/')[0].trim().split(' ')[0];
+
+  // Duelos individuales
+  (typeof F1_FIXTURE !== 'undefined' ? F1_FIXTURE || [] : []).forEach(m => {
+    if (myIdx < 0 || (m[1] !== myIdx && m[2] !== myIdx)) return;
+    const key = m[0] + '-' + m[1] + '-' + m[2];
+    const r = (st.f1 || {})[key];
+    if (!r) return;
+    const rival = corto(PLAYERS[m[1] === myIdx ? m[2] : m[1]]);
+    const empate = r.winner === 'empate';
+    const gane = !empate && r.winner === myIdx;
+    ev.push({
+      t: r.t || 0,
+      icono: empate ? '🤝' : (gane ? '🏅' : '💢'),
+      titulo: (typeof gameNameF1 === 'function' ? gameNameF1(m[3]) : 'Duelo') + ' vs ' + rival,
+      detalle: empate ? 'Empataron' : (gane ? 'Ganaste' + (r.bonus ? ' con bonus' : '') : 'Perdiste'),
+      bien: gane, mal: !gane && !empate
+    });
+  });
+
+  // Duelos del equipo
+  (typeof F2_FIXTURE !== 'undefined' ? F2_FIXTURE || [] : []).forEach(m => {
+    if (teamIdx < 0 || (m[1] !== teamIdx && m[2] !== teamIdx)) return;
+    const key = m[0] + '-' + m[1] + '-' + m[2];
+    const r = (st.f2 || {})[key];
+    if (!r) return;
+    const rival = corto(TEAMS[m[1] === teamIdx ? m[2] : m[1]]);
+    const empate = r.winner === 'empate';
+    const gane = !empate && r.winner === teamIdx;
+    ev.push({
+      t: r.t || 0,
+      icono: empate ? '🤝' : (gane ? '🏆' : '💢'),
+      titulo: (typeof gameNameF2 === 'function' ? gameNameF2(m[3]) : 'Duelo') + ' vs ' + rival,
+      detalle: (empate ? 'Empate' : (gane ? 'Ganó tu equipo' + (r.bonus ? ' con bonus' : '') : 'Ganó el rival')),
+      bien: gane, mal: !gane && !empate
+    });
+  });
+
+  // Apuestas resueltas
+  const apuestas = (origen, resultados, plantel) => {
+    Object.keys(origen || {}).forEach(key => {
+      const mia = (origen[key] || {})[myName];
+      if (typeof mia !== 'number') return;
+      const r = (resultados || {})[key];
+      if (!r) return;
+      if (r.winner === 'empate') {
+        ev.push({ t: r.t || 0, icono: '🤝', titulo: 'Tu apuesta quedó anulada',
+                  detalle: 'El duelo terminó empatado: no suma ni resta' });
+        return;
+      }
+      const acerto = r.winner === mia;
+      ev.push({
+        t: r.t || 0, icono: acerto ? '🃏' : '🫠',
+        titulo: 'Apostaste a ' + corto((plantel || [])[mia]),
+        detalle: acerto ? 'Acertaste' : 'No salió',
+        bien: acerto, mal: !acerto
+      });
+    });
+  };
+  apuestas(st.bets, st.f1, typeof PLAYERS !== 'undefined' ? PLAYERS : []);
+  apuestas(st.betsF2, st.f2, typeof TEAMS !== 'undefined' ? TEAMS : []);
+
+  // Impostor
+  (((st.impostor || {}).rounds) || []).forEach((rd, i) => {
+    const jugaste = Array.isArray(rd.players) && rd.players.indexOf(myName) >= 0;
+    if (!jugaste) return;
+    const fuiImpostor = rd.impostorName === myName;
+    if (fuiImpostor) {
+      const zafo = rd.mode === 'noDescubierto';
+      ev.push({ t: rd.t || 0, icono: zafo ? '😈' : '🕵️',
+                titulo: 'Fuiste el impostor (ronda ' + (i + 1) + ')',
+                detalle: zafo ? 'No te descubrieron' : 'Te descubrieron',
+                bien: zafo, mal: !zafo });
+    } else if (rd.accusedName === myName) {
+      ev.push({ t: rd.t || 0, icono: '😬', titulo: 'Te acusaron de impostor (ronda ' + (i + 1) + ')',
+                detalle: 'Y no lo eras', mal: true });
+    }
+  });
+
+  const conHora = ev.filter(e => e.t).sort((a, b) => a.t - b.t);
+  const sinHora = ev.filter(e => !e.t);
+  return conHora.concat(sinHora);
+}
+
+function renderMiNoche(myName, myIdx, teamIdx) {
+  const ev = miNocheEventos(myName, myIdx, teamIdx);
+  const hhmm = t => {
+    try { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+    catch (e) { return ''; }
+  };
+  const cuerpo = ev.length
+    ? '<ol class="mn-lista">' + ev.map(e =>
+        '<li class="mn-item' + (e.bien ? ' bien' : e.mal ? ' mal' : '') + '">'
+        + '<span class="mn-ico">' + e.icono + '</span>'
+        + '<span class="mn-txt"><b>' + escapeHtml(e.titulo) + '</b>'
+        + '<small>' + escapeHtml(e.detalle) + '</small></span>'
+        + '<span class="mn-hora">' + (e.t ? hhmm(e.t) : '') + '</span></li>').join('')
+      + '</ol>'
+    : '<div class="gh-b-none" style="padding:.6rem 0">Todavía no pasó nada tuyo. Apenas se jueguen tus primeros duelos, aparecen acá.</div>';
+
+  const ganados = ev.filter(e => e.bien).length;
+  return '<details class="gh-acc" data-acc-key="minoche"' + (accOpen('minoche', false) ? ' open' : '') + '>'
+    + '<summary class="gh-acc-summary"><span class="gh-acc-summary-left">'
+    + '<span class="gh-acc-icon">📖</span>'
+    + '<span class="gh-acc-title-wrap"><span class="gh-acc-title">Mi noche</span>'
+    + '<span class="gh-acc-hint">' + (ev.length ? ev.length + ' momento' + (ev.length === 1 ? '' : 's') + ' · ' + ganados + ' a favor' : 'Tu historial de la noche') + '</span></span>'
+    + '</span><span class="gh-acc-summary-right"><span class="gh-acc-chevron" aria-hidden="true">▶</span></span></summary>'
+    + '<div class="gh-acc-body">' + cuerpo + '</div></details>';
+}
+
 function renderMomento(myName, myIdx) {
   const m = miMomento(myName, myIdx);
   if (!m) return '';
@@ -2023,6 +2159,7 @@ function renderDashboard(myName) {
 
     <div class="yo-sec yo-ind">
     ${((latestState.impostor||{}).rounds||[]).length ? renderImpostorCard(myName) : '<div class="card yo-empty"><div class="card-head"><span class="card-label accent-label">Tu juego individual</span></div><div class="yo-empty-t">Todavía no hay resultados individuales. Cuando se juegue el Impostor vas a ver tu ranking y tus puntos acá.</div></div>'}
+    ${safeBlock(() => renderMiNoche(myName, myIdx, teamIdx))}
     ${typeof renderBetCardsX === 'function' ? safeBlock(() => renderBetCardsX(myName, 'ind')) : ''}
     ${safeBlock(() => renderMiiCard(myName, teamIdx >= 0 ? TEAMS[teamIdx] : null))}
     </div>
@@ -2149,7 +2286,7 @@ function renderBetCard(myName, myIdx) {
       }
       const wName = res.winner === 'empate' ? 'Empate' : String(PLAYERS[res.winner] || '?').split(' ')[0];
       return `<div class="gh-b-row done${own ? ' own' : ''}">
-        <div class="gh-b-info"><span class="gh-b-vs">${escapeHtml(nA)} vs ${escapeHtml(nB)}</span>
+        <div class="gh-b-info"><span class="gh-b-vs">${avatarHtml(PLAYERS[m[1]], 18)}${escapeHtml(nA)} <span style="opacity:.55;font-weight:600">vs</span> ${avatarHtml(PLAYERS[m[2]], 18)}${escapeHtml(nB)}</span>
         <span class="gh-b-game">R${m[0]} · ${escapeHtml(game)} · ganó ${escapeHtml(wName)}</span></div>
         <div class="gh-b-mark">${mark}</div>
       </div>`;
@@ -2160,7 +2297,7 @@ function renderBetCard(myName, myIdx) {
         ? '<span class="gh-b-locked">🔒 ' + escapeHtml(String(PLAYERS[mine] || '').split(' ')[0]) + '</span>'
         : '<span class="gh-b-locked">🔒</span>';
       return `<div class="gh-b-row locked${own ? ' own' : ''}">
-        <div class="gh-b-info"><span class="gh-b-vs">${escapeHtml(nA)} vs ${escapeHtml(nB)}</span>
+        <div class="gh-b-info"><span class="gh-b-vs">${avatarHtml(PLAYERS[m[1]], 18)}${escapeHtml(nA)} <span style="opacity:.55;font-weight:600">vs</span> ${avatarHtml(PLAYERS[m[2]], 18)}${escapeHtml(nB)}</span>
         <span class="gh-b-game">R${m[0]} · ${escapeHtml(game)}${own ? ' · <b>tu duelo</b>' : ''}</span></div>
         <div class="gh-b-mark">${why}</div>
       </div>`;
@@ -2168,7 +2305,7 @@ function renderBetCard(myName, myIdx) {
 
     const btn = (idx, nm) => `<button class="gh-b-opt${mine === idx ? ' picked' : ''}" data-key="${key}" data-bet="${idx}">${escapeHtml(nm)}</button>`;
     return `<div class="gh-b-row${own ? ' own' : ''}">
-      <div class="gh-b-info"><span class="gh-b-vs">${escapeHtml(nA)} vs ${escapeHtml(nB)}</span>
+      <div class="gh-b-info"><span class="gh-b-vs">${avatarHtml(PLAYERS[m[1]], 18)}${escapeHtml(nA)} <span style="opacity:.55;font-weight:600">vs</span> ${avatarHtml(PLAYERS[m[2]], 18)}${escapeHtml(nB)}</span>
       <span class="gh-b-game">R${m[0]} · ${escapeHtml(game)}${own ? ' · <b>tu duelo</b>' : ''}</span></div>
       <div class="gh-b-opts">${btn(m[1], nA)}${btn(m[2], nB)}</div>
     </div>`;
@@ -2316,7 +2453,7 @@ function renderBetCardF2(myName, myTeamIdx) {
       }
       const wName = res.winner === 'empate' ? 'Empate' : String(TEAMS[res.winner] || '?').split('/')[0].trim();
       return `<div class="gh-b-row done${own ? ' own' : ''}">
-        <div class="gh-b-info"><span class="gh-b-vs">${escapeHtml(nA)} vs ${escapeHtml(nB)}</span>
+        <div class="gh-b-info"><span class="gh-b-vs">${avatarHtml(TEAMS[m[1]], 18)}${escapeHtml(nA)} <span style="opacity:.55;font-weight:600">vs</span> ${avatarHtml(TEAMS[m[2]], 18)}${escapeHtml(nB)}</span>
         <span class="gh-b-game">R${m[0]} · ${escapeHtml(game)} · ganó ${escapeHtml(wName)}</span></div>
         <div class="gh-b-mark">${mark}</div>
       </div>`;
@@ -2327,7 +2464,7 @@ function renderBetCardF2(myName, myTeamIdx) {
         ? '<span class="gh-b-locked">🔒 ' + escapeHtml(String(TEAMS[mine] || '').split('/')[0].trim()) + '</span>'
         : '<span class="gh-b-locked">🔒</span>';
       return `<div class="gh-b-row locked${own ? ' own' : ''}">
-        <div class="gh-b-info"><span class="gh-b-vs">${escapeHtml(nA)} vs ${escapeHtml(nB)}</span>
+        <div class="gh-b-info"><span class="gh-b-vs">${avatarHtml(TEAMS[m[1]], 18)}${escapeHtml(nA)} <span style="opacity:.55;font-weight:600">vs</span> ${avatarHtml(TEAMS[m[2]], 18)}${escapeHtml(nB)}</span>
         <span class="gh-b-game">R${m[0]} · ${escapeHtml(game)}${own ? ' · <b>tu equipo</b>' : ''}</span></div>
         <div class="gh-b-mark">${why}</div>
       </div>`;
@@ -2335,7 +2472,7 @@ function renderBetCardF2(myName, myTeamIdx) {
 
     const btn = (idx, nm) => `<button class="gh-b-opt gh-b-opt-f2${mine === idx ? ' picked' : ''}" data-key="${key}" data-bet="${idx}">${escapeHtml(nm)}</button>`;
     return `<div class="gh-b-row${own ? ' own' : ''}">
-      <div class="gh-b-info"><span class="gh-b-vs">${escapeHtml(nA)} vs ${escapeHtml(nB)}</span>
+      <div class="gh-b-info"><span class="gh-b-vs">${avatarHtml(TEAMS[m[1]], 18)}${escapeHtml(nA)} <span style="opacity:.55;font-weight:600">vs</span> ${avatarHtml(TEAMS[m[2]], 18)}${escapeHtml(nB)}</span>
       <span class="gh-b-game">R${m[0]} · ${escapeHtml(game)}${own ? ' · <b>tu equipo</b>' : ''}</span></div>
       <div class="gh-b-opts">${btn(m[1], nA)}${btn(m[2], nB)}</div>
     </div>`;
@@ -2977,6 +3114,36 @@ function ghFx(kind) {
     case 'carta':  buzz([150, 80, 150]); ghTones([[329.63, 0, .15], [493.88, .13, .3]], 'sawtooth', .07); break;
   }
 }
+/* ---- Lectura en el celu ----
+   Tres tamaños de letra y un modo de más contraste. Quedan guardados en el
+   celu de cada uno, así que no hace falta volver a tocarlos cada noche. */
+const LETRA_ESCALAS = [1, 1.15, 1.32];
+const LETRA_NOMBRES = ['Normal', 'Grande', 'Más grande'];
+function letraPaso() {
+  try { return Math.min(2, Math.max(0, parseInt(localStorage.getItem('ndj_letra') || '0', 10) || 0)); }
+  catch (e) { return 0; }
+}
+function aplicarLetra() {
+  document.documentElement.style.fontSize = (16 * LETRA_ESCALAS[letraPaso()]).toFixed(2) + 'px';
+}
+function textoBotonLetra() { return '🔠 Letra: ' + LETRA_NOMBRES[letraPaso()]; }
+function cambiarLetra() {
+  const sig = (letraPaso() + 1) % LETRA_ESCALAS.length;
+  try { localStorage.setItem('ndj_letra', String(sig)); } catch (e) {}
+  aplicarLetra();
+}
+function contrasteCeluActivo() {
+  try { return localStorage.getItem('ndj_contraste') === '1'; } catch (e) { return false; }
+}
+function setContrasteCelu(on) {
+  try { localStorage.setItem('ndj_contraste', on ? '1' : '0'); } catch (e) {}
+  aplicarContrasteCelu();
+}
+function aplicarContrasteCelu() {
+  document.documentElement.classList.toggle('gh-contraste', contrasteCeluActivo());
+}
+aplicarLetra(); aplicarContrasteCelu();
+
 function ghFxButton() {
   if (document.getElementById('gh-fxbtn')) return;
   const b = document.createElement('button'); b.id = 'gh-fxbtn'; b.type = 'button'; b.textContent = '🔔';
@@ -2987,11 +3154,15 @@ function ghFxButton() {
     m.style.cssText = 'position:fixed;right:.6rem;top:3.4rem;z-index:9501;padding:.9rem 1rem;border-radius:16px;background:#14141c;color:#f0efe8;border:1px solid rgba(255,255,255,.2);font:700 .9rem system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.5);min-width:210px';
     m.innerHTML = `<label style="display:flex;gap:.6rem;align-items:center;margin-bottom:.6rem"><input type="checkbox" id="fx-snd" ${ghPref('snd', true) ? 'checked' : ''}> 🔊 Sonidos</label>
       <label style="display:flex;gap:.6rem;align-items:center;margin-bottom:.8rem"><input type="checkbox" id="fx-vib" ${ghPref('vib', true) ? 'checked' : ''}> 📳 Vibración</label>
-      <button id="fx-test" style="width:100%;padding:.5rem;border-radius:99px;border:1px solid rgba(255,255,255,.3);background:transparent;color:inherit;font-weight:800">Probar avisos</button>`;
+      <button id="fx-test" style="width:100%;padding:.5rem;border-radius:99px;border:1px solid rgba(255,255,255,.3);background:transparent;color:inherit;font-weight:800">Probar avisos</button>
+      <button id="fx-letra" style="width:100%;margin-top:.5rem;padding:.5rem;border-radius:99px;border:1px solid rgba(255,255,255,.3);background:transparent;color:inherit;font-weight:800">${textoBotonLetra()}</button>
+      <label style="display:flex;gap:.6rem;align-items:center;margin-top:.7rem"><input type="checkbox" id="fx-contraste" ${contrasteCeluActivo() ? 'checked' : ''}> ◐ Más contraste</label>`;
     document.body.appendChild(m);
     m.querySelector('#fx-snd').onchange = e => ghSetPref('snd', e.target.checked);
     m.querySelector('#fx-vib').onchange = e => ghSetPref('vib', e.target.checked);
     m.querySelector('#fx-test').onclick = () => { ghFx('apuesta'); setTimeout(() => ghFx('gane'), 900); setTimeout(() => ghFx('perdi'), 2100); };
+    m.querySelector('#fx-letra').onclick = () => { cambiarLetra(); m.querySelector('#fx-letra').textContent = textoBotonLetra(); };
+    m.querySelector('#fx-contraste').onchange = e => { setContrasteCelu(e.target.checked); };
   };
   document.body.appendChild(b);
 }
