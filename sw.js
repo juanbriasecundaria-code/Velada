@@ -1,4 +1,4 @@
-const CACHE = 'velada-hub-v16';
+const CACHE = 'velada-hub-v17';
 const SHELL = ['./manifest.json', './icons/icon-192.png', './icons/icon-512.png', './index.html', './aviso.js', './participante.html',
   './puntos.js', './velada-sfx.js', './team-maps.js', './duplas-fotos.js', './fases-extra.js', './fases-view.js', './hub-rounds.js',
   './buzzer-rounds.js', './buzz-fair.js', './auto-live.js', './round-host.js', './common-rounds.js', './velada-fotos.js', './ruleta-fx.js', './impostor.js', './reglas.js', './fixture.js', './dialogo.js', './roster.js', './fase2.js'];

@@ -1680,7 +1680,7 @@ function revealImpostor(rd, done) {
   const ov = document.createElement('div');
   ov.className = 'imp-reveal';
   ov.innerHTML =
-    '<div class="ir-eyebrow">' + (names.length > 1 ? 'Los impostores eran' : 'El impostor era') + '…</div>' +
+    '<div class="ir-eyebrow">El impostor ' + (names.length > 1 ? 'eran' : 'era') + '…</div>' +
     '<div class="ir-name" id="ir-name"></div>' +
     '<div class="ir-word">La palabra era <b>' + _escC(rd.word || '—') + '</b>' + (rd.impostorWord ? ' <small>(impostor: ' + _escC(rd.impostorWord) + ')</small>' : '') + '</div>' +
     '<div class="ir-skip">Tocá para continuar</div>';

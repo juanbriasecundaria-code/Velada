@@ -588,6 +588,18 @@ function renderReglas() {
           </div>
         </div>
 
+        <div class="card" style="border-color:rgba(96,180,240,0.4)">
+          <div class="control-panel-section-title" style="color:var(--info)">🧪 Ensayo guiado con dispositivos</div>
+          <p class="rules-intro" style="margin-bottom:1rem">Probá un cruce real con el conductor, dos celulares y la TV. El asistente verifica conexión, fixture, marcador y resultado, y te muestra qué falta comprobar en persona.</p>
+          <button class="final-end-btn" style="width:100%;border-color:var(--info);color:var(--info);background:rgba(96,180,240,.1)" onclick="openEnsayoGuiado()">Empezar ensayo guiado</button>
+        </div>
+
+        <div class="card" style="border-color:rgba(200,240,96,0.3)">
+          <div class="control-panel-section-title" style="color:var(--accent)">🎲 Simulacro de la noche</div>
+          <p class="rules-intro" style="margin-bottom:1rem">Carga puntajes aleatorios en la fase grupal, Impostor y ¿Quién lo dijo? para ver cómo quedarían las tablas, el podio y las pantallas antes del evento real. Pisa los resultados que ya estén cargados (no toca roster, fixtures ni reglas). Ideal para hacer pruebas.</p>
+          <button class="final-end-btn" style="width:100%;border-color:rgba(200,240,96,0.6);color:var(--accent);background:var(--accent-dim)" onclick="simulateVelada()">🎲 Simular velada</button>
+        </div>
+
         <div class="card" style="border-color:rgba(255,95,95,0.3)">
           <div class="control-panel-section-title" style="color:var(--danger)">⚠️ Zona de administración</div>
           <p class="rules-intro" style="margin-bottom:1rem">Esto pone en 0 los puntos de todos los equipos (fase grupal, Impostor con su ronda en curso, comodines, apuestas y ajustes manuales) y borra los ganadores del podio. El roster, los fixtures, las estaciones/colores y las reglas configuradas quedan tal cual están. Útil para hacer pruebas antes del evento o para reutilizar la app en una próxima velada del año sin perder la configuración.</p>
