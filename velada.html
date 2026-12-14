@@ -10629,6 +10629,28 @@ function bracketCompProhibidos(ctx, quien) {
   no[quien] = 'no puede elegirse a sí mismo';
   return no;
 }
+let _bkOtro = {};
+function bkNorm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim(); }
+function bracketCompElegir(quien, v) {
+  if (v === '__otro__') { _bkOtro[quien] = true; renderFinal(); setTimeout(() => { const i = document.querySelector('.bk2-comp-otro[data-q="' + quien.replace(/"/g, '\\"') + '"]'); if (i) i.focus(); }, 30); return; }
+  _bkOtro[quien] = false; bracketSetComp(quien, v);
+}
+// Opción libre: cualquier persona que esté jugando esta noche (aunque ya esté en el cuadro, avisando)
+async function bracketCompOtro(quien, texto) {
+  const ctx = bracketCtx();
+  if (ctx.key !== 'mix') return;
+  const t = bkNorm(texto);
+  if (!t) return;
+  const nombre = PLAYERS.find(p => bkNorm(p) === t) || PLAYERS.find(p => bkNorm(p).split(' ')[0] === t);
+  if (!nombre) { showToast('⛔', '"' + texto + '" no está jugando esta noche: elegí a alguien de la lista de participantes'); return; }
+  if (nombre === quien) { showToast('⛔', 'No puede elegirse a sí mismo'); return; }
+  if (Object.keys(ctx.b.winners).length) { showToast('🔒', 'Ya hay resultados: los compañeros quedaron fijos'); renderFinal(); return; }
+  const motivo = bracketCompProhibidos(ctx, quien)[nombre];
+  if (motivo && !await confirmar(nombre + ' ' + motivo + ', así que va a jugar en dos parejas del cuadro.\n\n¿Igual querés que sea el compañero de ' + quien + '?')) return;
+  _bkOtro[quien] = false;
+  ctx.b.comp[quien] = nombre;
+  saveState(); renderFinal();
+}
 function bracketSetComp(quien, comp) {
   const ctx = bracketCtx();
   if (ctx.key !== 'mix') return;
@@ -10643,15 +10665,23 @@ function bracketCompHtml(ctx) {
   const fijo = Object.keys(ctx.b.winners).length > 0;
   const filas = ctx.indiv.map(q => {
     const no = bracketCompProhibidos(ctx, q), act = ctx.b.comp[q] || '';
-    const ops = PLAYERS.filter(p => !no[p] || p === act).map(p => `<option value="${_escT(p)}"${p === act ? ' selected' : ''}>${_escC(p)}</option>`).join('');
+    const ops = PLAYERS.filter(p => !no[p] || p === act).map(p => `<option value="${_escT(p)}"${p === act ? ' selected' : ''}>${_escC(p)}</option>`).join('')
+      + `<option value="__otro__"${_bkOtro[q] ? ' selected' : ''}>✏️ Escribir otro nombre…</option>`;
+    const otro = _bkOtro[q] && !fijo ? `<div style="display:flex;gap:.5rem;margin:.2rem 0 .5rem 7.6rem">
+        <input class="bk2-comp-otro" data-q="${_escT(q)}" list="bk2-jugadores" placeholder="Nombre de alguien que esté jugando" style="flex:1;padding:.55rem .75rem;border-radius:10px;background:var(--surface2);color:var(--text);border:1px solid var(--border2);font:inherit"
+          onkeydown="if(event.key==='Enter'){event.preventDefault();bracketCompOtro(this.dataset.q,this.value)}">
+        <button type="button" style="padding:.55rem 1rem;border-radius:10px;border:1px solid var(--accent);background:var(--accent-dim);color:var(--accent);font-weight:800;cursor:pointer" onclick="bracketCompOtro('${_escT(q)}', this.previousElementSibling.value)">Usar</button>
+      </div>` : '';
     return `<label class="bk2-f" style="display:flex;flex-direction:row;align-items:center;gap:.6rem;margin:.3rem 0"><span style="min-width:7rem;font-weight:700;color:var(--text)">${_escC(q)} +</span>
-      <select onchange="bracketSetComp('${_escT(q)}', this.value)"${fijo ? ' disabled' : ''} style="flex:1"><option value="">Elegí compañero…</option>${ops}</select></label>`;
+      <select onchange="bracketCompElegir('${_escT(q)}', this.value)"${fijo ? ' disabled' : ''} style="flex:1"><option value="">Elegí compañero…</option>${ops}</select></label>${otro}`;
   }).join('');
   const faltan = ctx.indiv.filter(q => !ctx.b.comp[q]).length;
   return `<div class="bk2-comp" style="padding:.8rem;margin:0 0 .9rem;border:1px solid var(--border2);border-radius:12px">
     <div style="font-weight:800;margin-bottom:.3rem">🤝 Compañeros de los clasificados individuales</div>
     <div class="bk-nota" style="margin:0 0 .4rem">Cada uno elige con quién juega. No se puede elegir a nadie que ya clasificó por la fase grupal${fijo ? '. Quedaron fijos porque ya hay resultados.' : '.'}</div>
     ${filas}
+    <datalist id="bk2-jugadores">${PLAYERS.map(p => `<option value="${_escT(p)}">`).join('')}</datalist>
+    <div class="bk-nota" style="margin:.3rem 0 0">Con "✏️ Escribir otro nombre…" se puede poner a cualquiera que esté jugando esta noche, aunque ya esté en el cuadro.</div>
     ${faltan ? `<div class="bk2-aviso" style="margin-top:.5rem">⚠️ Falta${faltan === 1 ? '' : 'n'} elegir ${faltan} compañero${faltan === 1 ? '' : 's'}: no se pueden marcar ganadores hasta completarlos.</div>` : ''}
   </div>`;
 }
