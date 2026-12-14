@@ -74,7 +74,9 @@
   #panels { flex: 1; min-height: 0; position: relative; }
   .panel { position: absolute; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
   .panel.hidden { display: none; }
-  #app, #vivo-app { max-width: 560px; margin: 0 auto; padding: 1.25rem 1rem 1.75rem; }
+  #app, #vivo-app { max-width: 560px; margin: 0 auto; padding: 1.25rem 1rem calc(1.75rem + var(--apbar, 0px)); }
+  .gh-back-link, #gh-fxbtn { transition: opacity .25s, transform .25s; }
+  body.gh-tapa-oculta .gh-back-link, body.gh-tapa-oculta #gh-fxbtn { opacity: 0 !important; transform: translateY(-140%); pointer-events: none; }
 
   .tabbar {
     display: flex; flex-shrink: 0; border-top: 1px solid var(--border2);
@@ -1463,7 +1465,19 @@ function matchIsActive(next) {
     m.phase === next.phase && m.key === next.key && !(latestState[next.phase] || {})[m.key]));
 }
 
-function renderNextHero(myIdx, teamIdx) {
+function renderNextHero(myIdx, teamIdx, modo) {
+  if (modo === 'ind') {
+    const fx = (typeof FasesView !== 'undefined' ? FasesView.extras(latestState) : []).filter(p => p.tipo === 'individual' && (p.fixture || []).length);
+    if (!fx.length) return '';
+    const nxs = fx.map(p => findNextMatchX(p, myIdx, teamIdx)).filter(Boolean);
+    const act = nxs.find(matchIsActive), nx = act || nxs[0];
+    if (!nx) return `<div class="gh-next-hero"><div class="gh-next-kicker">Tus duelos individuales</div><div class="gh-next-main">No te quedan duelos individuales pendientes</div></div>`;
+    return `<div class="gh-next-hero${act ? ' active' : ''}">
+    <div class="gh-next-kicker">${act ? '👉 Cruce activado por el conductor' : 'Tu próximo duelo · ' + escapeHtml(nx.phaseName)}</div>
+    <div class="gh-next-main">Vos vs. ${escapeHtml(nx.oppName)}</div>
+    <div class="gh-next-meta">Ronda ${nx.round}${nx.game && nx.game !== '?' ? ' · ' + escapeHtml(nx.game) : ''}${act ? ' · Acercate a jugar' : ' · Esperá la activación del conductor'}</div>
+  </div>`;
+  }
   const order=RoundPlan.order(latestState,F2_FIXTURE,(latestRules?.f2||[]).map(g=>g.name));
   const id=order.find(id=>!guestRoundDone(id));
   if(id&&!id.startsWith('duel:')){
@@ -1473,7 +1487,7 @@ function renderNextHero(myIdx, teamIdx) {
   const solo = null;
   const team = teamIdx >= 0 ? findNextMatch('f2', teamIdx) : null;
   const fasesX = typeof FasesView !== 'undefined' ? FasesView.extras(latestState) : [];
-  const nextX = fasesX.map(p => findNextMatchX(p, myIdx, teamIdx)).filter(Boolean);
+  const nextX = fasesX.filter(p => modo !== 'grp' || p.tipo !== 'individual').map(p => findNextMatchX(p, myIdx, teamIdx)).filter(Boolean);
   const active = [solo, team, ...nextX].find(matchIsActive);
   const next = active || solo || team || nextX[0];
   if (!F1_FIXTURE.length && !F2_FIXTURE.length && !fasesX.some(p => (p.fixture || []).length))
@@ -1789,7 +1803,7 @@ function avisoApuestas() {
   let ab = null;
   [latestState.betWindow, latestState.betWindowF2].concat(Object.keys(latestState.betWindowX || {}).map(k => latestState.betWindowX[k])).forEach(w => { if (betIsOpen(w)) ab = ab && ab.closesAt > (w.closesAt || 0) ? ab : w; });
   let el = document.getElementById('gh-apbar');
-  if (!ab) { _apAviso = null; if (el) el.remove(); return; }
+  if (!ab) { _apAviso = null; if (el) el.remove(); document.body.style.setProperty('--apbar', '0px'); return; }
   if (!el) {
     el = document.createElement('div'); el.id = 'gh-apbar';
     el.style.cssText = 'position:fixed;left:.6rem;right:.6rem;bottom:.8rem;z-index:9700;display:flex;align-items:center;gap:.7rem;padding:.8rem 1rem;border-radius:18px;background:#c8f060;color:#0a0a0e;font:800 1rem system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.45)';
@@ -1797,12 +1811,28 @@ function avisoApuestas() {
     document.body.appendChild(el);
     el.querySelector('#gh-apgo').onclick = () => irAApuestas();
   }
+  // que no tape la barra Yo / En vivo ni el final del contenido
+  const tb = document.getElementById('tabbar');
+  const tbAlto = tb && !tb.classList.contains('hidden') && tb.offsetHeight ? tb.offsetHeight : 0;
+  el.style.bottom = tbAlto ? (tbAlto + 8) + 'px' : 'calc(.8rem + env(safe-area-inset-bottom))';
+  document.body.style.setProperty('--apbar', (el.offsetHeight + 16) + 'px');
   const key = (ab.ts || 0) + '-' + (ab.round || 0) + (ab.common || '');
   if (_apAviso !== key) { _apAviso = key; ghFx('apuesta'); }
   const sec = ab.closesAt ? Math.max(0, Math.ceil((ab.closesAt - Date.now()) / 1000)) : null;
   const s = el.querySelector('#gh-apsec'); if (s) { s.textContent = sec == null ? '—' : sec; s.style.color = sec != null && sec <= 10 ? '#c0182a' : ''; }
 }
 setInterval(() => { try { avisoApuestas(); } catch (e) {} }, 1000);
+// "← Volver" y la campanita se esconden al bajar y vuelven al subir, para no tapar las tarjetas
+(function () {
+  const ult = new WeakMap();
+  document.addEventListener('scroll', ev => {
+    const t = ev.target === document ? document.scrollingElement : ev.target;
+    if (!t || typeof t.scrollTop !== 'number') return;
+    const y = t.scrollTop, antes = ult.get(t) || 0; ult.set(t, y);
+    if (y < 40 || y < antes - 4) document.body.classList.remove('gh-tapa-oculta');
+    else if (y > antes + 4) document.body.classList.add('gh-tapa-oculta');
+  }, true);
+})();
 
 function apuestasAbiertas() {
   const bw = latestState.betWindow || {};
@@ -2119,6 +2149,23 @@ function renderMiNoche(myName, myIdx, teamIdx) {
     + '<div class="gh-acc-body">' + cuerpo + '</div></details>';
 }
 
+function renderFasesIndividuales(myName) {
+  if (typeof FasesView === 'undefined') return '';
+  return FasesView.extras(latestState).filter(p => p.tipo === 'individual' && (p.fixture || []).length).map(p => {
+    const rows = FasesView.rank(p, latestState, PLAYERS, TEAMS);
+    const pos = rows.findIndex(r => r.n === myName);
+    const me = rows[pos];
+    const pr = FasesView.progress(p, latestState) || {};
+    const top = rows.slice(0, 3).map((r, k) => `<div class="gh-pod-row p${k + 1}"><span class="gh-pod-medal">${['🥇','🥈','🥉'][k]}</span><span class="gh-pod-name">${avatarHtml(r.n, 26)}<span>${escapeHtml(r.n)}${r.n === myName ? ' · vos' : ''}</span></span><span class="gh-pod-pts">${r.pts}</span></div>`).join('');
+    return `<div class="card">
+      <div class="card-head"><span class="card-label accent-label">${escapeHtml(p.nombre || 'Fase individual')}</span></div>
+      ${me ? `<div class="yo-empty-t" style="margin-bottom:.6rem">Vas <b>${pos + 1}°</b> de ${rows.length} con <b>${me.pts}</b> pts · ${me.g}G ${me.e}E ${me.p}P</div>` : ''}
+      <div class="gh-podium">${top}</div>
+      ${pr.total ? `<div class="gh-progress-label"><span>Duelos jugados</span><b>${pr.done}/${pr.total}</b></div>` : ''}
+    </div>`;
+  }).join('');
+}
+
 function renderMomento(myName, myIdx) {
   const m = miMomento(myName, myIdx);
   if (!m) return '';
@@ -2203,10 +2250,11 @@ function renderDashboard(myName) {
 
     <div class="yo-sec yo-grp">
     ${safeBlock(() => renderResumen(myName, myIdx, teamIdx))}
-    ${renderNextHero(myIdx, teamIdx)}
+    ${hasTeam ? renderNextHero(myIdx, teamIdx, 'grp') : ''}
     ${safeBlock(() => renderMyFinalPath(myName, teamIdx))}
     </div>
     <div class="yo-sec yo-ind">
+    ${safeBlock(() => renderNextHero(myIdx, teamIdx, hasTeam ? 'ind' : 'all'))}
     ${safeBlock(() => renderMomento(myName, myIdx))}
     </div>
 
@@ -2217,7 +2265,8 @@ function renderDashboard(myName) {
     </a>
 
     <div class="yo-sec yo-ind">
-    ${((latestState.impostor||{}).rounds||[]).length ? renderImpostorCard(myName) : '<div class="card yo-empty"><div class="card-head"><span class="card-label accent-label">Tu juego individual</span></div><div class="yo-empty-t">Todavía no hay resultados individuales. Cuando se juegue el Impostor vas a ver tu ranking y tus puntos acá.</div></div>'}
+    ${safeBlock(() => renderFasesIndividuales(myName))}
+    ${((latestState.impostor||{}).rounds||[]).length ? renderImpostorCard(myName) : safeBlock(() => renderFasesIndividuales(myName)) ? '' : '<div class="card yo-empty"><div class="card-head"><span class="card-label accent-label">Tu juego individual</span></div><div class="yo-empty-t">Todavía no hay resultados individuales. Cuando se jueguen las fases individuales vas a ver tu ranking y tus puntos acá.</div></div>'}
     ${safeBlock(() => renderMiNoche(myName, myIdx, teamIdx))}
     ${typeof renderBetCardsX === 'function' ? safeBlock(() => renderBetCardsX(myName, 'ind')) : ''}
     ${safeBlock(() => renderMiiCard(myName, teamIdx >= 0 ? TEAMS[teamIdx] : null))}
@@ -3326,6 +3375,7 @@ function renderH2H(myName) {
 }
 
 function switchTab(tab) {
+  document.body.classList.remove('gh-tapa-oculta');
   document.getElementById('panel-yo').classList.toggle('hidden', tab !== 'yo');
   document.getElementById('panel-vivo').classList.toggle('hidden', tab !== 'vivo');
   document.getElementById('tab-yo').classList.toggle('active', tab === 'yo');
@@ -3491,6 +3541,17 @@ function buildResultsFeed() {
     const match = F2_FIXTURE.find(m => m[0] === r && m[1] === a && m[2] === b);
     items.push({ f2: true, r, a, b, res, game: match ? gameNameF2(match[3]) : null });
   });
+  try {
+    if (typeof FasesView !== 'undefined') FasesView.extras(state).forEach(p => {
+      const ents = FasesView.names(p, PLAYERS, TEAMS), indiv = p.tipo === 'individual';
+      Object.entries(state[p.id] || {}).forEach(([k, res]) => {
+        const [r, a, b] = k.split('-').map(Number);
+        const match = (p.fixture || []).find(m => m[0] === r && m[1] === a && m[2] === b);
+        if (!match) return;
+        items.push({ f2: !indiv, r, a, b, res, ents, fase: p.nombre || p.id, ts: res && res.ts, game: (p.games || [])[match[3]] || null });
+      });
+    });
+  } catch (e) {}
   return items.reverse();
 }
 
@@ -3760,14 +3821,16 @@ function wireEvo() {
 }
 
 function renderVivo() {
-  evPhase='f2';
+  const fasesVivo = (typeof FasesView !== 'undefined' ? FasesView.extras(latestState) : []).filter(p => (p.fixture || []).length);
+  const faseX = fasesVivo.find(p => p.id === evPhase) || null;
+  if (!faseX) evPhase = 'f2';
   const root = document.getElementById('vivo-app');
   if (!root) return;
-  const isF1 = evPhase === 'f1';
-  const entities = isF1 ? PLAYERS : TEAMS;
-  const fixture = isF1 ? F1_FIXTURE : F2_FIXTURE;
-  const list = ranked(evPhase);
-  const done = fixture.filter(m => (isF1 ? (latestState.f1 || {}) : (latestState.f2 || {}))[m[0] + '-' + m[1] + '-' + m[2]]).length;
+  const isF1 = !!(faseX && faseX.tipo === 'individual');
+  const fixture = faseX ? faseX.fixture : F2_FIXTURE;
+  const storeVivo = faseX ? (latestState[faseX.id] || {}) : (latestState.f2 || {});
+  const list = faseX ? FasesView.rank(faseX, latestState, PLAYERS, TEAMS).map(r => ({ n: r.n, total: r.pts, wins: r.g })) : ranked('f2');
+  const done = fixture.filter(m => storeVivo[m[0] + '-' + m[1] + '-' + m[2]]).length;
   const pct = fixture.length ? Math.round((done / fixture.length) * 100) : 0;
 
   const top3 = list.slice(0, 3);
@@ -3788,12 +3851,12 @@ function renderVivo() {
 
   const resultsFeed = buildResultsFeed();
   const resultsHtml = resultsFeed.length ? resultsFeed.map(it => {
-    const ents = it.f2 ? TEAMS : PLAYERS;
+    const ents = it.ents || (it.f2 ? TEAMS : PLAYERS);
     const nameA = shortName(ents[it.a] || '?', !it.f2);
     const nameB = shortName(ents[it.b] || '?', !it.f2);
     const tagParts = ['R' + it.r];
     if (it.game) tagParts.push(it.game);
-    if (it.f2) tagParts.push('Fase grupal');
+    if (it.fase) tagParts.push(it.fase); else if (it.f2) tagParts.push('Fase grupal');
     const tag = escapeHtml(tagParts.join(' · '));
     if (it.res.winner === 'empate') {
       return `<div class="gh-match"><span class="gh-match-icon">🤝</span><div class="gh-match-text"><span class="gh-match-tag">${tag}</span>${escapeHtml(nameA)} vs ${escapeHtml(nameB)} — empate</div></div>`;
@@ -3818,7 +3881,7 @@ function renderVivo() {
     <div class="gh-relator"><span class="gh-relator-emoji" id="gh-relator-emoji">📣</span><span class="gh-relator-txt" id="gh-relator-txt">Cargando novedades…</span></div>
 
     <div class="gh-seg">
-      <button class="gh-seg-btn f2 ${!isF1 ? 'active' : ''}" data-phase="f2">Fase grupal</button>
+      <button class="gh-seg-btn f2 ${!faseX ? 'active' : ''}" data-phase="f2">Fase grupal</button>${fasesVivo.map(p => `<button class="gh-seg-btn ${p.tipo === 'individual' ? '' : 'f2 '}${faseX && faseX.id === p.id ? 'active' : ''}" data-phase="${escapeHtml(p.id)}">${escapeHtml(p.nombre || p.id)}</button>`).join('')}
     </div>
 
     <div class="card ${isF1 ? '' : 'f2'}">
@@ -3875,7 +3938,6 @@ function renderVivo() {
     btn.addEventListener('click', () => { evPhase = btn.dataset.phase; renderVivo(); });
   });
   wireAccordions();
-  try { if (typeof FasesView !== 'undefined') { const fx = FasesView.cards(latestState, PLAYERS, TEAMS, { me: localStorage.getItem('ndj_guest_who') || '' }); if (fx) root.insertAdjacentHTML('beforeend', fx); } } catch (e) { console.warn('fases extra:', e); }
   try { refreshEvoInner(); } catch (e) { console.warn('evo render:', e); }
 }
 
