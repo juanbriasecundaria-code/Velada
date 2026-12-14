@@ -3895,7 +3895,7 @@ const ayCtxGuess=()=>'guess';
 const ayBonusActivo=()=>{const c=currentCard();return !!(c&&(c.type==='movie'||c.type==='song')&&c.bonusOptions&&c.bonusOptions.length&&bonusShown&&!bonusRevealed);};
 function ayEquipos(){return GROUP?gTeams.map(t=>({label:String(t),key:String(t)})):[{label:nameA,key:'a'},{label:nameB,key:'b'}];}
 function ayNombresJugando(){const o=[];ayEquipos().forEach(e=>String(e.label).split('/').forEach(x=>o.push(x.trim())));return o;}
-function ayudaGuess(tipo,por){
+function ayudaGuess(tipo,por,pedido){
   if(MODE!=='conductor')return false;
   if(tipo==='5050'){
     if(!ayBonusActivo())return 'El 50/50 se usa con la pregunta bonus mostrada a los participantes.';
@@ -3905,8 +3905,19 @@ function ayudaGuess(tipo,por){
   }
   if(tipo==='otro'){
     if(!currentCard())return 'No hay una carta en juego.';
-    Ayuda.abrirPublico({game:'guess',tipo:'otro',modo:'voluntario',titulo:'Responde por '+por.label,por:{label:por.label,key:por.key},excluir:ayNombresJugando(),segs:12})
-      .then(r=>{if(r&&!r.elegido&&!(r.total>0))Ayuda.devolver(ayCtxGuess(),por.key,'otro');}).catch(()=>{});
+    const excluir=ayNombresJugando();
+    const anunciar=nombre=>{
+      const k=nombre.trim().toLowerCase();
+      if(excluir.some(e=>e.toLowerCase()===k))return 'Esa persona está jugando: tiene que ser alguien del público.';
+      Ayuda.anunciar({game:'guess',tipo:'otro',por:{label:por.label,key:por.key},excluir,elegido:nombre.trim()});return true;
+    };
+    if(pedido&&pedido.extra&&pedido.extra.elegido){const r=anunciar(pedido.extra.elegido);return r;}
+    // El jugador dice en vivo a quién elige; el conductor toca ese nombre
+    let nombres=[];try{const st=JSON.parse(localStorage.getItem('ndj_state')||'{}');nombres=(st.playersSnapshot||[]).filter(n=>!excluir.some(e=>e.toLowerCase()===String(n).toLowerCase()));}catch(e){}
+    Ayuda.elegirDeLista({titulo:por.label+' elige quién responde',nombres},n=>{
+      if(!n){Ayuda.devolver(ayCtxGuess(),por.key,'otro');return;}
+      const r=anunciar(n);if(typeof r==='string'){alert(r);Ayuda.devolver(ayCtxGuess(),por.key,'otro');}
+    });
     return true;
   }
   return false;

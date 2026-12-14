@@ -232,6 +232,29 @@
       });
     });
   }
+  // El jugador dijo en vivo quién responde: se anuncia en todas las pantallas
+  function anunciar(o) {
+    return fb().then(function () {
+      var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      return rt.set(R(BASE + '/actual'), { id: id, game: o.game || '', tipo: o.tipo || 'otro', modo: 'voluntario', titulo: '', opciones: [], por: o.por || null,
+        excluir: (o.excluir || []).slice(), segs: 8, ts: now(), endsAt: now(), elegido: String(o.elegido || '') });
+    });
+  }
+  // Panel del conductor: elegir de una lista (o escribir un nombre)
+  function elegirDeLista(o, cb) {
+    css();
+    var sh = document.createElement('div'); sh.className = 'ay-sheet show';
+    var lista = (o.nombres || []).slice();
+    sh.innerHTML = '<div><div class="ay-k">' + esc(o.k || '🎤 Responde el público') + '</div><div class="ay-t">' + esc(o.titulo || '¿Quién responde?') + '</div>' +
+      '<div class="ay-grid" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr))">' + lista.map(function (n, i) { return '<button class="ay-opt" data-i="' + i + '">' + esc(n) + '</button>'; }).join('') + '</div>' +
+      '<div style="display:flex;gap:6px;margin-top:8px"><input class="ay-in" placeholder="Otro nombre…" style="flex:1;padding:.7em;border-radius:12px;border:2px solid var(--ay-line);background:rgba(255,255,255,.06);color:inherit;font:inherit">' +
+      '<button class="ay-opt ay-ok" style="width:auto;margin:0">Listo</button></div><button class="ay-opt ay-no" style="margin-top:10px">Cancelar</button></div>';
+    document.body.appendChild(sh);
+    function fin(v) { sh.remove(); cb(v || null); }
+    [].forEach.call(sh.querySelectorAll('[data-i]'), function (b) { b.onclick = function () { fin(lista[Number(b.getAttribute('data-i'))]); }; });
+    sh.querySelector('.ay-ok').onclick = function () { var v = sh.querySelector('.ay-in').value.trim(); if (v) fin(v); };
+    sh.querySelector('.ay-no').onclick = function () { fin(null); };
+  }
   function cortarVotacion() { if (abrirPublico._corte) abrirPublico._corte(); }
   function ranking(res, limite) {
     var arr = (res.opciones || []).map(function (o) { return { k: o.k, label: o.label, n: res.conteos[o.k] || 0, p: res.total ? Math.round((res.conteos[o.k] || 0) * 100 / res.total) : 0 }; });
@@ -281,7 +304,7 @@
   function pedir(o) {
     // o: {game, ctx, por:{label,key}, tipo|null, quien}
     return fb().then(function () {
-      return rt.set(R(BASE + '/pedido'), { id: Date.now().toString(36), game: o.game || '', ctx: key(o.ctx || ''), por: o.por || null, tipo: o.tipo || null, quien: o.quien || '', ts: Date.now() });
+      return rt.set(R(BASE + '/pedido'), { id: Date.now().toString(36), game: o.game || '', ctx: key(o.ctx || ''), por: o.por || null, tipo: o.tipo || null, quien: o.quien || '', extra: o.extra || null, ts: Date.now() });
     });
   }
   function onPedido(game, ctxKeyFn, cb) {
@@ -327,7 +350,8 @@
         [].forEach.call(sheet.querySelectorAll('.ay-opt'), function (b) {
           b.onclick = function () {
             var t = b.getAttribute('data-t'); sheet.classList.remove('show'); if (!t) return;
-            pedir({ game: o.game, ctx: ctx(), por: por, tipo: t, quien: o.quien ? o.quien() : '' }).then(function () { dec('✔ Pedido enviado'); }).catch(function () { dec('No se pudo enviar'); });
+            function mandar(extra) { pedir({ game: o.game, ctx: ctx(), por: por, tipo: t, quien: o.quien ? o.quien() : '', extra: extra || null }).then(function () { dec('✔ Pedido enviado'); }).catch(function () { dec('No se pudo enviar'); }); }
+            if (t === 'otro') { var n = prompt('¿Quién del público responde por vos? Escribí su nombre'); if (!n || !n.trim()) return; mandar({ elegido: n.trim() }); } else mandar(null);
           };
         });
       } else {
@@ -362,10 +386,10 @@
         };
       });
     }
-    function usarComodin(por, t) {
+    function usarComodin(por, t, pedido) {
       if (usado(ctx(), por.key, t)) return;
       delete pidiendo[key(por.key)];
-      var r; try { r = o.run && o.run(t, por); } catch (e) { console.warn('comodín', e); r = false; }
+      var r; try { r = o.run && o.run(t, por, pedido); } catch (e) { console.warn('comodín', e); r = false; }
       if (typeof r === 'string') { avisoTxt = r; avisoHasta = Date.now() + 4500; paint(); return; }   // no se pudo usar: se avisa y no se gasta
       if (r === false) { paint(); return; }   // el juego no lo pudo usar ahora: no se gasta
       gastar(ctx(), por.key, t).then(paint);
@@ -376,7 +400,7 @@
     onPedido(o.game, function () { return ctx(); }, function (p) {
       var lista = (o.porList && o.porList()) || [];
       var por = lista.filter(function (x) { return key(x.key) === key(p.por && p.por.key); })[0] || p.por; if (!por) return;
-      if (p.tipo && o.auto && o.auto()) { usarComodin(por, p.tipo); return; }
+      if (p.tipo && o.auto && o.auto()) { usarComodin(por, p.tipo, p); return; }
       pidiendo[key(por.key)] = 1; paint();
       try { if (o.onPedido) o.onPedido(por, p); } catch (e) {}
       setTimeout(function () { delete pidiendo[key(por.key)]; paint(); }, 45000);
@@ -384,7 +408,7 @@
     return { paint: paint, usar: usarComodin };
   }
 
-  root.Ayuda = { init: init, theme: theme, abrirPublico: abrirPublico, cortarVotacion: cortarVotacion, ranking: ranking, cincuenta: cincuenta,
+  root.Ayuda = { anunciar: anunciar, elegirDeLista: elegirDeLista, init: init, theme: theme, abrirPublico: abrirPublico, cortarVotacion: cortarVotacion, ranking: ranking, cincuenta: cincuenta,
     usado: usado, gastar: gastar, devolver: devolver, limpiar: limpiar, disponibles: disponibles, suscribirUsos: suscribirUsos, pedir: pedir, onPedido: onPedido,
     mountPlayerBtn: mountPlayerBtn, mountHostBar: mountHostBar, TIPOS: TIPOS, key: key, _state: function () { return { actual: actual, votos: votos }; } };
 })(typeof window !== 'undefined' ? window : globalThis);
