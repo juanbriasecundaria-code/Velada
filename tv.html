@@ -2144,8 +2144,20 @@ function renderFxTV() {
   if (/^fx-/.test(_tvBothView)) {
     const cur = ex.find(p => 'fx-' + p.id === _tvBothView);
     if (!cur) { setTVBothView('f2'); return; }
-    const el = document.getElementById('tv-fx'), h = FasesView.html(cur, st, PL, TM, { tv: true });
-    if (el && el._h !== h) { el.innerHTML = h; el._h = h; }
+    const el = document.getElementById('tv-fx');
+    if (el) {
+      const ph = 'fx-' + cur.id, indiv = cur.tipo === 'individual';
+      window._tvFxNombres = window._tvFxNombres || {}; window._tvFxNombres[ph] = cur.nombre;
+      if (el.getAttribute('data-ph') !== ph) {
+        el.setAttribute('data-ph', ph);
+        el.innerHTML = '<div class="tv-phase-label"><span class="dot f2"></span><span id="tv-fx-nombre"></span></div><div class="podium-wrap" id="tv-podium-' + ph + '"></div><div class="tv-rank-list" id="tv-rank-' + ph + '"></div>';
+      }
+      const nm = document.getElementById('tv-fx-nombre'); if (nm) nm.textContent = cur.nombre;
+      let photos = {}; try { photos = JSON.parse(localStorage.getItem('ndj_photos') || '{}'); } catch (e) {}
+      if (_prevPts[ph] === undefined) { _prevPts[ph] = null; _prevLeader[ph] = null; _prevKeys[ph] = ''; }
+      const sorted = FasesView.rank(cur, st, PL, TM).map(r => ({ n: r.n, i: r.i, pts: { total: r.pts, wins: r.g, losses: r.p } }));
+      tvPintarFase(ph, sorted, indiv, photos);
+    }
   }
 }
 let _tvBetRevealTs = 0, _tvBetRevealTimer = null, _tvEmpateTs = 0, _tvNoticeTimer = null;
@@ -2189,33 +2201,8 @@ function tvEmpateAviso(state) {
   clearTimeout(_tvNoticeTimer);
   _tvNoticeTimer = setTimeout(() => el.classList.remove('open'), 9000);
 }
-function renderTV() {
-  try { setTimeout(renderFxTV, 0); } catch (e) {}
-  let state={f1:{},f2:{},impostor:{rounds:[]}};
-  let photos={};
-  let PLAYERS=PLAYERS_INIT.slice();
-  let TEAMS=TEAMS_INIT.slice();
-  try{
-    const s = _tvCachedState || localStorage.getItem('ndj_state');
-    if(s) state=Object.assign({f1:{},f2:{},impostor:{rounds:[]}},InterfaceCopy.clean(JSON.parse(s)));
-    const p=localStorage.getItem('ndj_photos');
-    if(p) photos=JSON.parse(p);
-    if(state.playersSnapshot) PLAYERS=state.playersSnapshot.slice();
-    if(state.teamsSnapshot)   TEAMS=state.teamsSnapshot.slice();
-    if(state.f1FixtureSnapshot&&Array.isArray(state.f1FixtureSnapshot.fixture)){ F1_FIXTURE=[]; F1_BYES=__byesDe(F1_FIXTURE, PLAYERS.length); }
-    if(state.f2FixtureSnapshot&&Array.isArray(state.f2FixtureSnapshot.fixture)){ F2_FIXTURE=state.f2FixtureSnapshot.fixture; }
-  }catch(e){}
-
-  try { tvRondaCronometro(state); } catch (e) {}
-
-  const phasesToRender = TV_PHASE === 'fase1' ? ['f1'] : TV_PHASE === 'fase2' ? ['f2'] : ['f1','f2'];
-
-  phasesToRender.forEach(phase=>{
-    const isF1=phase==='f1';
-    const entities=isF1?PLAYERS:TEAMS;
-    const ptsArr=getPoints(phase,state,PLAYERS,TEAMS);
-    const sorted=entities.map((n,i)=>({n,i,pts:ptsArr[i]})).sort((a,b)=>b.pts.total-a.pts.total);
-
+// Dibuja podio + ranking de una fase (Impostor, Fase grupal o cualquier fase creada). Mismo diseño para todas.
+function tvPintarFase(phase, sorted, isF1, photos){
     const key=sorted.slice(0,3).map(s=>s.n+':'+s.pts.total).join('|');
     const changed=key!==_prevKeys[phase];
     if(changed) _prevKeys[phase]=key;
@@ -2249,6 +2236,36 @@ function renderTV() {
     }).join(''):'';
     if(rankEl._h!==_rankHtml){rankEl.innerHTML=_rankHtml;rankEl._h=_rankHtml;}
 
+    reactToScoreChanges(phase, sorted);
+}
+function renderTV() {
+  try { setTimeout(renderFxTV, 0); } catch (e) {}
+  let state={f1:{},f2:{},impostor:{rounds:[]}};
+  let photos={};
+  let PLAYERS=PLAYERS_INIT.slice();
+  let TEAMS=TEAMS_INIT.slice();
+  try{
+    const s = _tvCachedState || localStorage.getItem('ndj_state');
+    if(s) state=Object.assign({f1:{},f2:{},impostor:{rounds:[]}},InterfaceCopy.clean(JSON.parse(s)));
+    const p=localStorage.getItem('ndj_photos');
+    if(p) photos=JSON.parse(p);
+    if(state.playersSnapshot) PLAYERS=state.playersSnapshot.slice();
+    if(state.teamsSnapshot)   TEAMS=state.teamsSnapshot.slice();
+    if(state.f1FixtureSnapshot&&Array.isArray(state.f1FixtureSnapshot.fixture)){ F1_FIXTURE=[]; F1_BYES=__byesDe(F1_FIXTURE, PLAYERS.length); }
+    if(state.f2FixtureSnapshot&&Array.isArray(state.f2FixtureSnapshot.fixture)){ F2_FIXTURE=state.f2FixtureSnapshot.fixture; }
+  }catch(e){}
+
+  try { tvRondaCronometro(state); } catch (e) {}
+
+  const phasesToRender = TV_PHASE === 'fase1' ? ['f1'] : TV_PHASE === 'fase2' ? ['f2'] : ['f1','f2'];
+
+  phasesToRender.forEach(phase=>{
+    const isF1=phase==='f1';
+    const entities=isF1?PLAYERS:TEAMS;
+    const ptsArr=getPoints(phase,state,PLAYERS,TEAMS);
+    const sorted=entities.map((n,i)=>({n,i,pts:ptsArr[i]})).sort((a,b)=>b.pts.total-a.pts.total);
+
+    tvPintarFase(phase, sorted, isF1, photos);
     reactToScoreChanges(phase, sorted);
   });
 
@@ -2337,6 +2354,28 @@ function renderEstado(state) {
   if (TV_PHASE === 'both')  setPhase('imp', impDone ? '✓ completada' : 'pendiente', impPct, impDone);
   if (TV_PHASE !== 'fase1') setPhase('f2',  f2Done + '/' + f2Total + ' partidos',  f2Pct, f2Done === f2Total);
   if (TV_PHASE !== 'fase1') setPhase('qld', qldDone ? '✓ completada' : 'pendiente', qldPct, qldDone);
+
+  // Fases creadas: una tarjeta de avance por cada una, igual que las demás
+  try {
+    const box = document.getElementById('tv-estado');
+    if (box && TV_PHASE === 'both' && typeof FasesView !== 'undefined') {
+      const ex = FasesView.extras(state).filter(p => (p.fixture || []).length);
+      box.querySelectorAll('[data-fxe]').forEach(el => { if (!ex.some(p => 'tv-estado-fx-' + p.id === el.id)) el.remove(); });
+      ex.forEach(p => {
+        const id = 'tv-estado-fx-' + p.id, pr = FasesView.progress(p, state), pct = pr.total ? Math.round(pr.done / pr.total * 100) : 0;
+        let el = document.getElementById(id);
+        if (!el) {
+          el = document.createElement('div'); el.id = id; el.className = 'tv-estado-phase f2'; el.setAttribute('data-fxe', '1');
+          el.innerHTML = '<div class="tv-estado-label f2"><span class="dot f2"></span><span class="fxe-n"></span></div><div class="tv-estado-info"><span class="tv-estado-count fxe-c"></span><span class="tv-estado-pct f2 fxe-p"></span></div><div class="tv-estado-bar-wrap"><div class="tv-estado-bar fxe-b"></div></div>';
+          box.appendChild(el);
+        }
+        el.querySelector('.fxe-n').textContent = p.nombre;
+        el.querySelector('.fxe-c').textContent = pr.done + '/' + pr.total + ' partidos';
+        const pe = el.querySelector('.fxe-p'); pe.textContent = pct + '%'; pe.classList.toggle('done', pr.done === pr.total);
+        el.querySelector('.fxe-b').style.width = pct + '%';
+      });
+    }
+  } catch (e) {}
 }
 
 let _tickerAnim = null;
@@ -3111,7 +3150,7 @@ function announceLeaderChange(nuevo, anterior, phase) {
   const color = phase === 'f1' ? 'var(--accent)' : 'var(--info)';
   el.style.setProperty('--lc', color);
   el.innerHTML =
-    '<div class="lc-lbl">🔥 Cambio de líder · ' + (phase === 'f1' ? 'Impostor' : 'Fase grupal') + '</div>' +
+    '<div class="lc-lbl">🔥 Cambio de líder · ' + (phase === 'f1' ? 'Impostor' : phase === 'f2' ? 'Fase grupal' : ((window._tvFxNombres || {})[phase] || 'Fase')) + '</div>' +
     '<div class="lc-new">' + nuevo + '</div>' +
     '<div class="lc-old">destrona a ' + anterior + '</div>';
   el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
