@@ -2437,7 +2437,7 @@ window.addEventListener('DOMContentLoaded', function () {
   @keyframes crOpen { 0%{transform:scale(1)} 45%{transform:scale(1.035)} 100%{transform:scale(1)} }
   .cr-flash { position: absolute; inset: 0; background: #fff; opacity: 0; z-index: 4; }
   .cr-flash.go { animation: crFlash .55s ease-out; }
-  @keyframes crFlash { 0%{opacity:.0} 8%{opacity:.6} 100%{opacity:0} }
+  @keyframes crFlash { 0%{opacity:.0} 8%{opacity:.22} 100%{opacity:0} }
   .cr-bg-layer { position: absolute; inset: 0; will-change: transform; }
   .cr-bg-layer.l1 span { opacity: .06; }
   .cr-bg-layer.l3 { filter: blur(2.2px); }
@@ -12040,9 +12040,9 @@ function crFxStart() {
     });
     if (!cells.length) return;
     const c = cells[Math.floor(Math.random() * cells.length)], wall = c.parentElement;
-    c.classList.add('cr-spot'); wall.classList.add('has-spot'); crFlash();
+    c.classList.add('cr-spot'); wall.classList.add('has-spot');
     setTimeout(() => { c.classList.remove('cr-spot'); wall.classList.remove('has-spot'); }, 3300);
-  }, 6500);
+  }, 12000);
   fx.barsT = setTimeout(crOpenBars, 70000);
 }
 function crFxStop() {
