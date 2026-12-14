@@ -7955,6 +7955,12 @@ function escHtmlName(s) {
 function championCandidates(inputId) {
   const out = TEAMS.slice();
   try { if (typeof bracketCtx === 'function' && typeof FasesExtra !== 'undefined') bracketCtx('main').seeds.forEach(n => { if (n && out.indexOf(n) < 0) out.push(n); }); } catch (e) {}
+  try {
+    if (typeof bracketFuentes === 'function' && bracketFuentes().some(f => f.key === 'mix')) {
+      const cx = bracketCtx('mix');
+      cx.seeds.forEach(n => { const e = cx.etiqueta ? cx.etiqueta(n) : n; const k = s => String(s).replace(/\s*\/\s*/g, '/').trim().toLowerCase(); if (e && e.indexOf('¿compañero?') < 0 && !out.some(o => k(o) === k(e))) out.push(e); });
+    }
+  } catch (e) {}
   return out;
 }
 
@@ -7991,8 +7997,11 @@ function champPickerHtml(inputId, selected) {
       return pb - pa;
     });
   } catch (e) {}
+  // Parejas armadas a mano (cuadro mezclado, 2v2…) que no son un equipo de la lista: se suman como opción marcada
+  const nn = s => String(s || '').replace(/\s*\/\s*/g, ' / ').replace(/\s+/g, ' ').trim().toLowerCase();
+  if (selected && String(selected).trim() && !cands.some(c => nn(c) === nn(selected))) cands = [String(selected).trim()].concat(cands);
   const btns = cands.map((name) => {
-    const sel = (selected && selected.trim() === name.trim()) ? ' selected' : '';
+    const sel = (selected && nn(selected) === nn(name)) ? ' selected' : '';
     const colorIdx = TEAMS.indexOf(name);
     return `<button type="button" class="champ-pick${sel}" data-name="${escHtmlName(name)}" data-search="${escHtmlName(name.toLowerCase())}" onclick="pickChampeon('${inputId}', this)">
       <span class="champ-pick-av">${playerAvatarHtml(name, colorIdx)}</span>
@@ -12065,7 +12074,7 @@ function crTypewriter(el) {
   const walk = (node) => Array.prototype.slice.call(node.childNodes).forEach(ch => {
     if (ch.nodeType === 3) {
       const frag = document.createDocumentFragment();
-      Array.prototype.forEach.call(ch.textContent, (g) => { const s = document.createElement('span'); s.className = 'cr-ch'; s.style.animationDelay = (i++ * 70) + 'ms'; s.textContent = g === ' ' ? ' ' : g; frag.appendChild(s); });
+      (typeof Intl !== 'undefined' && Intl.Segmenter ? Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(ch.textContent), x => x.segment) : Array.from(ch.textContent)).forEach((g) => { const s = document.createElement('span'); s.className = 'cr-ch'; s.style.animationDelay = (i++ * 70) + 'ms'; s.textContent = g === ' ' ? ' ' : g; frag.appendChild(s); });
       node.replaceChild(frag, ch);
     } else if (ch.nodeType === 1 && !ch.classList.contains('cr-pts')) walk(ch);
   });
