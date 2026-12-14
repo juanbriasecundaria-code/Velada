@@ -187,33 +187,57 @@ function nsRoundInfo(id) {
   else if (id === 'impostor') { try { done = !!impPhaseClosed('f2'); } catch (e) {} }
   return { id, common: true, done, lines: [{ ok: done, tv: f2UsesTV(lbl[id] || id), g: lbl[id] || id, all: true }], rest: [] };
 }
+// Rondas (solo duelos) de una fase creada por el conductor, con el mismo formato que nsRoundInfo
+function nsInfosExtra(p) {
+  const names = (typeof FasesView !== 'undefined' && FasesView.names) ? FasesView.names(p, PLAYERS, TEAMS) : [];
+  const res = (state && state[p.id]) || {};
+  const short = i => String(names[i] == null ? '?' : names[i]).split('/')[0].trim();
+  const rounds = Array.from(new Set((p.fixture || []).map(m => m[0]))).sort((a, b) => a - b);
+  return rounds.map(r => {
+    const ms = (p.fixture || []).filter(m => m[0] === r);
+    const key = m => m[0] + '-' + m[1] + '-' + m[2];
+    const done = ms.filter(m => res[key(m)]).length;
+    const playing = new Set(); ms.forEach(m => { playing.add(m[1]); playing.add(m[2]); });
+    const rest = names.map((_, i) => i).filter(i => !playing.has(i)).map(short);
+    return { id: 'x:' + p.id + ':' + r, n: r, done: done === ms.length && ms.length > 0, pct: done + '/' + ms.length,
+      lines: ms.map(m => ({ ok: !!res[key(m)], tv: f2UsesTV((p.games || [])[m[3]]), g: (p.games || [])[m[3]] || 'Juego', a: names[m[1]], b: names[m[2]] })), rest };
+  });
+}
+// Una "pista" por fase: Fase grupal + cada fase creada. La barra muestra la de la pestaña abierta; si no, la primera sin terminar.
+function nsTracks() {
+  const tracks = [];
+  if (TEAMS && TEAMS.length >= 2 && F2_FIXTURE.length) tracks.push({ id: 'f2', label: '', infos: ensureCommonRoundOrder().map(nsRoundInfo) });
+  try {
+    if (typeof FasesView !== 'undefined') FasesView.extras(state).forEach(p => { if ((p.fixture || []).length) tracks.push({ id: 'fx-' + p.id, label: p.nombre, infos: nsInfosExtra(p) }); });
+  } catch (e) {}
+  return tracks;
+}
 function nsRender() {
   let bar = document.getElementById('ns-bar');
   try {
-    if (!TEAMS || TEAMS.length < 2 || !F2_FIXTURE.length) { if (bar) bar.style.display = 'none'; return; }
-    const order = ensureCommonRoundOrder();
-    const infos = order.map(nsRoundInfo);
-    const iNow = infos.findIndex(x => !x.done);
+    const pend = nsTracks().filter(t => t.infos.some(x => !x.done));
+    if (!pend.length) { if (bar) { bar.innerHTML = ''; bar.style.display = 'none'; } return; }   // todo completo: no se muestra nada
+    const tab = state.lastTab || '';
+    const tr = pend.find(t => t.id === tab) || pend[0];
+    const infos = tr.infos, iNow = infos.findIndex(x => !x.done);
     if (!bar) {
       bar = document.createElement('div'); bar.id = 'ns-bar';
       bar.style.cssText = 'position:fixed;left:.6rem;bottom:.6rem;z-index:900;max-width:min(560px,calc(100vw - 1.2rem));font-family:system-ui,sans-serif;font-size:12.5px;color:var(--text,#f0efe8)';
       document.body.appendChild(bar);
     }
     bar.style.display = '';
+    const esc2 = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const open = localStorage.getItem('ndj_ns_open') !== '0';
     const fmt = x => {
       const title = x.common ? 'Todos juntos' : 'Ronda ' + x.n + (x.pct ? ' · ' + x.pct : '');
-      const ls = x.lines.map(l => `<div style="display:flex;gap:.4rem;align-items:baseline;opacity:${l.ok ? .5 : 1}"><span>${l.ok ? '✅' : (l.tv ? '📺' : '🎲')}</span><b>${l.g}</b>${l.all ? '' : `<span style="opacity:.85">${String(l.a).split('/')[0].trim()} vs ${String(l.b).split('/')[0].trim()}</span>`}</div>`).join('');
-      return `<div style="font-weight:800;margin-bottom:.15rem">${title}</div>${ls}${x.rest && x.rest.length ? `<div style="opacity:.7;margin-top:.15rem">😴 Descansan: ${x.rest.join(', ')}</div>` : ''}`;
+      const ls = x.lines.map(l => `<div style="display:flex;gap:.4rem;align-items:baseline;opacity:${l.ok ? .5 : 1}"><span>${l.ok ? '✅' : (l.tv ? '📺' : '🎲')}</span><b>${esc2(l.g)}</b>${l.all ? '' : `<span style="opacity:.85">${esc2(String(l.a).split('/')[0].trim())} vs ${esc2(String(l.b).split('/')[0].trim())}</span>`}</div>`).join('');
+      return `<div style="font-weight:800;margin-bottom:.15rem">${title}</div>${ls}${x.rest && x.rest.length ? `<div style="opacity:.7;margin-top:.15rem">😴 Descansan: ${x.rest.map(esc2).join(', ')}</div>` : ''}`;
     };
-    if (iNow < 0) {
-      bar.innerHTML = `<div style="padding:.6rem .9rem;border-radius:14px;background:#14141cee;border:1px solid var(--border,#333)">🏁 Fase grupal completa</div>`;
-      return;
-    }
     const cur = infos[iNow], nxt = infos.slice(iNow + 1).find(x => !x.done);
+    const pre = tr.label ? esc2(tr.label) + ' · ' : '';
     bar.innerHTML = `<div style="border-radius:16px;background:#14141cf2;border:1px solid var(--border,#333);box-shadow:0 10px 30px rgba(0,0,0,.45);overflow:hidden">
       <button onclick="localStorage.setItem('ndj_ns_open','${open ? '0' : '1'}');nsRender()" style="all:unset;display:flex;width:100%;box-sizing:border-box;cursor:pointer;padding:.45rem .9rem;gap:.6rem;align-items:center;background:rgba(200,240,96,.12);font-weight:900;letter-spacing:.04em">
-        <span>▶ AHORA</span><span style="font-weight:700;opacity:.85;flex:1">${cur.common ? cur.lines[0].g : 'Ronda ' + cur.n}</span><span>${open ? '▾' : '▴'}</span></button>
+        <span>▶ AHORA</span><span style="font-weight:700;opacity:.85;flex:1">${pre}${cur.common ? esc2(cur.lines[0].g) : 'Ronda ' + cur.n}</span><span>${open ? '▾' : '▴'}</span></button>
       ${open ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:.2rem 1rem;padding:.6rem .9rem">
         <div>${fmt(cur)}</div><div style="border-left:1px solid var(--border,#333);padding-left:.8rem"><div style="font-weight:900;color:var(--gold,#f5c842);margin-bottom:.2rem">⏭ SIGUE</div>${nxt ? fmt(nxt) : '<span style="opacity:.7">No quedan más rondas</span>'}</div></div>` : ''}
     </div>`;
