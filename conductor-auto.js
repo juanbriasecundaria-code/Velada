@@ -57,7 +57,22 @@
 
   function isOn(game) { try { return localStorage.getItem('velada_auto_' + game) === '1'; } catch (e) { return false; } }
   function setOn(game, v) { try { localStorage.setItem('velada_auto_' + game, v ? '1' : '0'); } catch (e) {} }
-  function autoRef(db, game) { return db.ref('velada/auto/' + game); }
+  // Si el conductor cierra o recarga la página, los celulares dejan de ver la barra de respuesta
+  function autoRef(db, game) {
+    var r = db.ref('velada/auto/' + game);
+    try { r.child('info').onDisconnect().set({ on: false }); } catch (e) {}
+    try {
+      var beat = function () { try { r.child("hb").set(Date.now()); } catch (e) {} };
+      beat(); setInterval(beat, 20000);
+    } catch (e) {}
+    return r;
+  }
+  // Conductor manual: borra cualquier "info" vieja que haya quedado encendida de una partida anterior
+  function clearInfo(game, db, tries) {
+    db = db || (typeof fbDb !== 'undefined' ? fbDb : null);
+    if (!db) { if ((tries || 0) < 8) setTimeout(function () { clearInfo(game, null, (tries || 0) + 1); }, 1500); return; }
+    try { var ir = db.ref('velada/auto/' + game + '/info'); ir.set({ on: false }); ir.onDisconnect().set({ on: false }); } catch (e) {}
+  }
 
   var cssDone = false;
   function css() {
@@ -182,5 +197,5 @@
     m.classList.add('show');
   }
 
-  root.ConductorAuto = { norm: norm, sim: sim, judge: judge, turn: turn, isOn: isOn, setOn: setOn, autoRef: autoRef, mountSwitch: mountSwitch, setTag: setTag, pickMode: pickMode, blind: blind, picked: picked, refresh: refresh, onDebate: onDebate, hud: hud, debate: debate };
+  root.ConductorAuto = { clearInfo: clearInfo, norm: norm, sim: sim, judge: judge, turn: turn, isOn: isOn, setOn: setOn, autoRef: autoRef, mountSwitch: mountSwitch, setTag: setTag, pickMode: pickMode, blind: blind, picked: picked, refresh: refresh, onDebate: onDebate, hud: hud, debate: debate };
 })(typeof window !== 'undefined' ? window : globalThis);

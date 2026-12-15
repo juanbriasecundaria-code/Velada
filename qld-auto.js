@@ -187,7 +187,7 @@
     mount();
     if (!bound) { on = ConductorAuto.isOn(G); bind(); }
   }, 700);
-  function apply(v) { if (v) { if (!bound) { on = true; bind(); } else start(); } else { if (bound) stop(); else on = false; } }
+  function apply(v) { if (v) { if (!bound) { on = true; bind(); } else start(); } else { if (bound) stop(); else { on = false; ConductorAuto.clearInfo(G); } } }
   (function hookMode() {
     if (typeof applyMode !== 'function') return;
     var orig = applyMode;

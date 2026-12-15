@@ -3925,8 +3925,8 @@ function ayudaGuess(tipo,por,pedido){
 let ayBarG=null;
 setTimeout(()=>{ try{ if(typeof MODE!=='undefined'){ const iv=setInterval(()=>{ if(MODE==='conductor'&&document.getElementById('ay-host')&&!ayBarG){ clearInterval(iv); ayBarG=Ayuda.mountHostBar(document.getElementById('ay-host'),{game:'guess',ctx:ayCtxGuess,porList:()=>currentCard()?ayEquipos():[],tipos:()=>ayBonusActivo()?['otro','5050']:['otro'],nombres:{otro:'Responde el público','5050':'50/50 bonus'},auto:()=>!!(window.ConductorAuto&&ConductorAuto.isOn('movies')),run:ayudaGuess}); } },800); } }catch(e){} },0);
 </script>
-<script src="conductor-auto.js?v=20261212b"></script>
-<script src="guess-auto.js?v=20261212b"></script>
+<script src="conductor-auto.js?v=20261214d"></script>
+<script src="guess-auto.js?v=20261214c"></script>
 <script src="tmdb-import.js?v=20261213a"></script>
 <script src="songs-import.js?v=20261213a"></script>
 </body>

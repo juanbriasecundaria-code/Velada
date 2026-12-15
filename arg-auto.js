@@ -186,7 +186,7 @@
     if (aref) aref.child('info').set({ on: false });
     ConductorAuto.hud(null);
   }
-  function apply(v) { if (v) { if (!bound) { on = true; bind(); } else start(); } else { if (bound) stop(); else on = false; } }
+  function apply(v) { if (v) { if (!bound) { on = true; bind(); } else start(); } else { if (bound) stop(); else { on = false; ConductorAuto.clearInfo(G); } } }
   function mount() {
     var anchor = document.getElementById('start-round-btn');
     if (!anchor) return false;
