@@ -736,6 +736,19 @@ body.guess-all-teams .part-gscore{font-size:clamp(28px,3.6vw,46px);line-height:1
   .cond-body{padding-top:1.4rem}
   .cond-card,.timer-wrap,.nav-row,.action-row,.fb-panel{max-width:640px}
 }
+/* Pantallas anchas: carta a la izquierda, controles a la derecha (menos espacio vacío) */
+@media (min-width:1100px){
+  .cond-body{display:grid;grid-template-columns:minmax(0,760px) minmax(0,660px);column-gap:1.6rem;row-gap:0;justify-content:center;align-content:start;align-items:start}
+  .cond-body>*{grid-column:2;width:100%;max-width:none!important;margin-top:0;margin-bottom:.65rem}
+  .cond-body>.cond-card{grid-column:1;grid-row:1 / span 40;position:sticky;top:.5rem;margin-bottom:0}
+  .cond-body>#ay-host{order:-1}
+  .cond-body>.card-count{text-align:center;margin-top:-.4rem}
+  .cond-card .cond-poster{max-height:300px}
+}
+@media (min-width:1800px){
+  .cond-body{grid-template-columns:minmax(0,1040px) minmax(0,800px);column-gap:2.4rem}
+  .cond-card .cond-poster{max-height:440px}
+}
 .cond-card{border:0;border-radius:6px;background:#0b0a0f;padding:0 26px;box-shadow:0 14px 50px rgba(0,0,0,.6),0 0 0 2px #2a2630}
 .cond-card:before,.cond-card:after{content:"";position:absolute;top:0;bottom:0;width:26px;z-index:3;pointer-events:none;
   background:repeating-linear-gradient(180deg,#f1e4b8 0 12px,transparent 12px 24px) 50% 0/12px auto repeat-y,#0b0a0f}
