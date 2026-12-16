@@ -467,8 +467,8 @@ body.tvmode #equipos.multi{max-width:none}
     <fieldset id="mazos"><legend>Mazos (se mezclan los marcados)</legend></fieldset>
     <details id="rev-anios">
       <summary>🔎 Revisar los años de las canciones</summary>
-      <label class="opc"><input type="checkbox" id="auto-anio" checked><span><b>Corregir años automáticamente al jugar</b>: cada carta se compara con MusicBrainz e iTunes y se usa el año de la edición más antigua (Spotify suele dar el año de recopilatorios o reediciones). Necesita internet; la primera vez de cada canción tarda 1-2 s.</span></label>
-      <p>Compara el año de cada canción con dos fuentes (MusicBrainz e iTunes) y se queda con la edición más antigua que encuentra, ignorando versiones en vivo, remixes y remasterizaciones. Si alguna fuente confirma el año actual, no se toca. Solo se tildan solas las correcciones en las que las dos fuentes coinciden (con 1 año de diferencia como máximo); las demás quedan sin tildar para que decidas. Tarda aprox. 1,2 segundos por canción. Necesita internet.</p>
+      <label class="opc"><input type="checkbox" id="auto-anio" checked><span><b>Corregir años automáticamente al jugar</b>: cada carta se compara con iTunes y se usa el año de la edición más antigua (Spotify suele dar el año de recopilatorios o reediciones). Necesita internet; la primera vez de cada canción tarda 1-2 s.</span></label>
+      <p>Compara el año de cada canción con iTunes y se queda con la edición más antigua que encuentra, ignorando versiones en vivo, remixes y remasterizaciones. Si iTunes confirma el año actual, no se toca. Se tildan solas las correcciones hacia atrás; revisalas antes de aplicar. Tarda aprox. 2,5 segundos por canción. Necesita internet.</p>
       <button id="rev-ir" type="button" class="principal">Revisar mazos marcados</button>
       <button id="rev-stop" type="button" class="chico" hidden>Detener</button>
       <p id="rev-est" class="nota-rev"></p>
@@ -1442,39 +1442,15 @@ function onAccion(v){
   const ir = $('rev-ir'), stop = $('rev-stop'), est = $('rev-est'), lista = $('rev-lista'), ap = $('rev-aplicar');
   let parar = false, hallazgos = [];
   const espera = ms => new Promise(r => setTimeout(r, ms));
-  const cache = () => lsGet('rk_anios2', {});
+  const cache = () => lsGet('rk_anios3', {});
   const MALO = /\b(live|en vivo|ao vivo|remix|karaoke|cover|tribute|tributo|acoustic|acustico|instrumental|demo|medley|version|edit|mix|remaster|remastered|made famous|originally|session|sessions|unplugged|concierto|concert)\b/;
-  let itOk = true;
+  let itBloq = 0;
   const limpio = t => norm(String(t || '').replace(/\(.*?\)|\[.*?\]/g, ' '));
-  async function mb(x){
-    const q = 'recording:"' + x.t.replace(/"/g, '') + '" AND artist:"' + x.a.replace(/"/g, '') + '"';
-    const url = 'https://musicbrainz.org/ws/2/recording?fmt=json&limit=100&query=' + encodeURIComponent(q);
-    for(let i = 0; i < 3; i++){
-      const r = await fetch(url, {headers:{Accept:'application/json'}});
-      if(r.status === 503 || r.status === 429){ await espera(2500); continue; }
-      if(!r.ok) throw new Error('MusicBrainz ' + r.status);
-      return r.json();
-    }
-    throw new Error('MusicBrainz está ocupado, probá en un rato');
-  }
-  function anioMB(x, j){
-    const nt = limpio(x.t), na = norm(x.a), ys = [];
-    (j.recordings || []).forEach(r => {
-      if((r.score || 0) < 85) return;
-      if(MALO.test(norm(r.disambiguation || '') + ' ' + norm(r.title).replace(norm(x.t), ''))) return;
-      if(limpio(r.title) !== nt) return;
-      const a = (r['artist-credit'] || []).map(z => norm(z.name || (z.artist && z.artist.name)));
-      if(!a.some(z => z && (z === na || z.includes(na) || na.includes(z)))) return;
-      const y = +String(r['first-release-date'] || '').slice(0, 4);
-      if(y > 1900) ys.push(y);
-    });
-    return ys.length ? Math.min(...ys) : null;
-  }
   async function it(x){
-    if(!itOk) return null;
+    if(Date.now() < itBloq) return undefined;
     try{
       const r = await fetch('https://itunes.apple.com/search?media=music&entity=song&limit=50&term=' + encodeURIComponent(x.t + ' ' + x.a));
-      if(!r.ok){ itOk = false; return null; }
+      if(!r.ok){ itBloq = Date.now() + 60000; return undefined; }
       const j = await r.json(), nt = limpio(x.t), na = norm(x.a), ys = [];
       (j.results || []).forEach(z => {
         if(limpio(z.trackName) !== nt) return;
@@ -1485,7 +1461,7 @@ function onAccion(v){
         if(y > 1900) ys.push(y);
       });
       return ys.length ? Math.min(...ys) : null;
-    }catch(e){ itOk = false; return null; }
+    }catch(e){ itBloq = Date.now() + 20000; return undefined; }
   }
   function pintar(){
     lista.replaceChildren(...hallazgos.map((h, i) => {
@@ -1514,29 +1490,30 @@ function onAccion(v){
         const k = clave(x); let r = ca[k];
         if(r === undefined){
           try{
-            const [j, y2] = await Promise.all([mb(x), it(x)]);
-            r = {m:anioMB(x, j), i:y2};
+            const yy = await it(x);
+            if(yy === undefined){ est.textContent = '⚠️ iTunes no respondió (límite de consultas). Esperá un minuto y seguí.'; break; }
+            r = {i:yy};
           }catch(e){ est.textContent = '⚠️ ' + e.message; break; }
-          ca[k] = r; lsSet('rk_anios2', ca);
-          await espera(1200);
+          ca[k] = r; lsSet('rk_anios3', ca);
+          await espera(2500);
         }
-        const cand = [r.m, r.i].filter(v => v != null);
+        const cand = [r.i].filter(v => v != null);
         if(!cand.length) sin++;
         else if(cand.includes(x.y)) ok++;
         else{
-          const nuevo = Math.min(...cand), dos = r.m != null && r.i != null && Math.abs(r.m - r.i) <= 1;
-          hallazgos.push({x, nuevo, sel:dos, fuentes: dos ? 'MusicBrainz e iTunes coinciden' : (r.m != null ? 'solo MusicBrainz' : 'solo iTunes') + (cand.length > 1 ? ', no coinciden entre sí' : '')});
+          const nuevo = Math.min(...cand);
+          hallazgos.push({x, nuevo, sel:nuevo < x.y, fuentes:'iTunes'});
           pintar();
         }
       }
     }finally{ ir.disabled = false; stop.hidden = true; }
     est.textContent = (parar ? 'Detenido. ' : 'Listo. ') + ok + ' coinciden, ' + hallazgos.length + ' para corregir, ' + sin + ' sin datos (no se tocan).';
   };
-  // Corrección automática: al sacar una carta se consulta MusicBrainz + iTunes (con caché) y se usa la edición más antigua confiable.
+  // Corrección automática: al sacar una carta se consulta iTunes + iTunes (con caché) y se usa la edición más antigua confiable.
   const autoOn = () => lsGet('rk_autoanio', true) !== false;
   let cola = Promise.resolve();
   const decide = (x, r) => {
-    const cand = [r.m, r.i].filter(v => v != null);
+    const cand = [r.i].filter(v => v != null);
     if(!cand.length || cand.includes(x.y)) return null;
     const nuevo = Math.min(...cand);
     return nuevo < x.y && nuevo >= 1900 ? nuevo : null;   // solo corrige hacia atrás: Spotify da la fecha de reediciones, nunca una anterior al original
@@ -1547,10 +1524,12 @@ function onAccion(v){
     const run = cola.then(async () => {
       const ca2 = cache(); if(ca2[k] !== undefined) return ca2[k];
       let r;
-      try{ const [j, y2] = await Promise.all([mb(x), it(x)]); r = {m:anioMB(x, j), i:y2}; }
-      catch(e){ return null; }
-      ca2[k] = r; lsSet('rk_anios2', ca2);
-      await espera(1100);
+      let yy;
+      try{ yy = await it(x); }catch(e){ return null; }
+      if(yy === undefined) return null;   // error o límite: no se guarda, se reintenta más tarde
+      r = {i:yy};
+      ca2[k] = r; lsSet('rk_anios3', ca2);
+      await espera(2500);
       return r;
     });
     cola = run.catch(() => {});
@@ -2090,7 +2069,7 @@ async function traerLista(){
         if(lista !== impLista) return;
         const antes = lista[i].y; await window.rkAnioAuto(lista[i]);
         if(lista[i].y !== antes && ins2[i]){ ins2[i].value = lista[i].y; ins2[i].style.outline = '2px solid #4ecb7e'; cambios++; }
-        if(i % 5 === 0) aviso('Verificando años con MusicBrainz e iTunes… ' + (i + 1) + '/' + lista.length);
+        if(i % 5 === 0) aviso('Verificando años con iTunes… ' + (i + 1) + '/' + lista.length);
       }
       aviso(lista.length + ' canciones. Años verificados' + (cambios ? ': ' + cambios + ' corregidos (en verde)' : '') + '. Revisalos y guardá el mazo.');
     })();
