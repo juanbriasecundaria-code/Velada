@@ -1769,7 +1769,7 @@ function sendState(){
     cropX:(cur?.type==='movie'&&cur.revealMode==='crop'&&imgInfo.src)?cropSeedFor(imgInfo.src).x:null,
     cropY:(cur?.type==='movie'&&cur.revealMode==='crop'&&imgInfo.src)?cropSeedFor(imgInfo.src).y:null,
     gridRevealed:gridRevealed,
-    songMode:cur?.type==='song'?(cur.songMode||'audio'):null,
+    songMode:cur?.type==='song'?pgSongMode(cur):null,
     lyrics:cur?.type==='song'?(cur.lyrics||''):'',
     lyricLine:lyricLine,
     lyricFrac:+lyricFrac.toFixed(3),
@@ -3961,6 +3961,11 @@ function pgVisualMode(c){
   if(!pgOn||!c||c.type!=='movie'||cardIsEmoji(c)||movieIsMultiFrame(c))return m;
   return (m==='grid'||m==='crop')?m:'blur';
 }
+function pgSongMode(c){
+  const m=(c&&c.songMode)||'audio';
+  if(pgOn&&c&&c.type==='song'&&lyricLinesOf(c).length&&(m==='audio'||m==='lyrics'||m==='huecos'||m==='progresiva'))return 'progresiva';
+  return m;
+}
 function pgPtsNow(){return (pgOn&&currentCard())?Math.max(1,PG_MAX+1-pgStep):1;}
 function pgAward(){return pgPtsNow();}
 function pgMask(c,step){
@@ -4003,6 +4008,11 @@ function pgApply(){
     }else{
       revealProgress=[0,.3,.55,.8,1][s-1];updateCondProgress();
     }
+  }
+  if(c.type==='song'&&pgSongMode(c)==='progresiva'&&pgOn){
+    const total=lyricLinesOf(c).length;
+    lyricLine=Math.max(0,Math.min(total,2*s-1)-1);
+    syncLyricHintUI();
   }
   pgRenderCond();
 }
