@@ -493,6 +493,7 @@ body.tvmode #equipos.multi{max-width:none}
     <h2>🎲 Modo de juego</h2>
     <label class="opc"><input type="radio" name="dif" value="clasico" checked><span>Clásico: ubicar la canción en la línea de tiempo</span></label>
     <label class="opc"><input type="radio" name="dif" value="pro"><span>Pro: además hay que decir artista y título para quedarse la carta</span></label>
+    <label class="opc"><input type="radio" name="dif" value="orden"><span>Ordená la línea: 5 canciones mezcladas por ronda; todos los equipos las ordenan por año a la vez en su celu (necesita los celulares)</span></label>
     <label class="opc"><input type="radio" name="dif" value="coop"><span>Cooperativo: una sola línea para todos, 3 errores y se acaba (no cuenta para la Velada)</span></label>
     <label class="opc"><input type="checkbox" id="c-azar" checked><span>Arrancar cada canción en un punto al azar</span></label>
     <label class="opc"><input type="checkbox" id="norepetir" checked><span>No repetir canciones de partidas anteriores <button id="olvidar" type="button" class="chico">Olvidar historial</button> <small id="n-vistos"></small></span></label>
@@ -918,6 +919,7 @@ body.tvmode #equipos.multi{max-width:none}
 <div id="luces" aria-hidden="true"></div>
 <div id="cartel" aria-hidden="true"><b></b><span></span></div>
 <div id="cuenta" aria-hidden="true"><b>3</b><span></span></div>
+<div id="og" hidden></div>
 <div id="reloj" aria-hidden="true"><b>35</b><small></small></div>
 <canvas id="conf" hidden aria-hidden="true"></canvas>
 <div id="resumen" role="dialog" aria-modal="true" aria-labelledby="res-t" hidden>
@@ -1140,11 +1142,15 @@ function empezar(){
   dif = (document.querySelector('input[name=dif]:checked') || {}).value || 'clasico';
   AUTO = !!($('c-auto') && $('c-auto').checked); autoKey = ''; dijo = null; dadas.clear();
   if(cruce && dif === 'coop') dif = 'clasico';
+  if(dif === 'orden'){
+    if(!sala) return aviso('Ordená la línea se juega desde los celulares: primero abrí la sala (necesita conexión).');
+    AUTO = false;
+  }
   MAZO = pool; orden = []; nTema = 0;
   meta = Math.max(3, +$('meta').value || 10);
   const L0 = [robar()];
   const N = nCfg();
-  eq = Array.from({length:N}, (_, i) => ({n:$('n' + i).value.trim() || 'Equipo ' + (i + 1), l:dif === 'coop' ? L0 : [robar()], f:2}));
+  eq = Array.from({length:N}, (_, i) => ({n:$('n' + i).value.trim() || 'Equipo ' + (i + 1), l:dif === 'coop' ? L0 : dif === 'orden' ? [] : [robar()], f:2}));
   activos = eq.map((_, i) => i); robEq = null; roboIni = null;
   turno = 0; c = null; sel = null; rob = null; modo = 'propio'; fase = 'listo';
   ganador = null; resultado = ''; muerte = false; acierto = Array(N).fill(null); gano = false;
@@ -1156,6 +1162,7 @@ function empezar(){
   document.body.classList.add('jugando');
   aviso('');
   pintar();
+  if(dif === 'orden' && typeof ogIniciar === 'function') ogIniciar();
   if($('intro').checked) introRockola();
 }
 
@@ -1709,6 +1716,7 @@ $('revelar').onclick = seguro(revelar);
 $('cont').onclick = seguro(continuar);
 $('pausa').onclick = seguro(() => api('/me/player/pause', {method:'PUT'}));
 $('nueva').onclick = () => {
+  try{ if(typeof ogReset === 'function') ogReset(); }catch(x){}
   $('juego').hidden = true; $('config').hidden = false;
   document.body.classList.remove('jugando');
   $('rockola').classList.remove('sonando', 'fin', 'apagada');
@@ -2181,6 +2189,7 @@ function publicar(){
     res: fase === 'revelado' ? resultado : '',
     fin: ganador !== null ? textoFin() : null, coop: dif === 'coop', pro: dif === 'pro', auto: AUTO, err: errores,
     pista: fase === 'eligiendo' && pistaUsada && c ? Math.floor(c.y / 10) * 10 : null,
+    og: (typeof ogPub === 'function' && dif === 'orden') ? ogPub() : null,
     rl: fase === 'eligiendo' && ganador === null && relojArmado ? {ms:Math.max(0, Math.round(relojRest)), run:relojCorre() ? 1 : 0, ay:relojPausaAy ? 1 : 0} : null,
     eq: eq.map(q => ({n:q.n, f:q.f, l:q.l.map(x => ({t:x.t, a:x.a, y:x.y}))}))
   }).catch(() => {});
@@ -2215,6 +2224,7 @@ async function iniciarCelus(){
   rt.onValue(rf('rockola/' + sala + '/celus'), s => contarCelus(s.val()));
   rt.onValue(rf('rockola/' + sala + '/voto'), s => onVoto(s.val()));
   rt.onValue(rf('rockola/' + sala + '/accion'), s => onAccion(s.val()));
+  rt.onValue(rf('rockola/' + sala + '/og'), s => { try{ if(typeof ogResp === 'function') ogResp(s.val()); }catch(x){} });
   esperar();
   limpiarSalas();
   escucharVelada();
@@ -2305,6 +2315,7 @@ function pintarCelu(s, e, cod){
     return;
   }
   celuS = s; celuE = e; celuCod = cod;
+  try{ if(typeof ogCelu === 'function' && ogCelu(s, e, cod)) return; }catch(x){}
   const q = s.eq[e], l = q.l || [], mio = s.turno === e && s.ganador == null;
   const elige = mio && s.fase === 'eligiendo';
   $('celu-nom').innerHTML = VeladaFotos.row(q.n, 40);
@@ -2541,6 +2552,7 @@ function tvEstado(s){
     $('carta').replaceChildren(Object.assign(document.createElement('b'), {textContent:'Esperando al conductor…'}), Object.assign(document.createElement('span'), {textContent:'La partida empieza en un momento'}));
     $('lcd-f').textContent = '○ ESPERANDO'; $('lcd-hint').textContent = '';
     cuentaTV(null);
+    try{ if(typeof ogTV === 'function') ogTV(null); }catch(e){}
     return;
   }
   eq = s.eq.map(q => ({n:q.n, f:q.f || 0, l:q.l || []}));
@@ -2557,6 +2569,7 @@ function tvEstado(s){
   vista();
   $('lcd-hint').textContent = '';
   cuentaTV(s.cuenta);
+  try{ if(typeof ogTV === 'function') ogTV(s.og || null); }catch(e){}
   tvRl = s.rl ? {ms:s.rl.ms, run:!!s.rl.run, ay:!!s.rl.ay, at:performance.now()} : null;
   relojPintar();
   if(s.ganador != null && tvPrev !== 'fin') confeti(6);
@@ -2605,5 +2618,6 @@ relojIniciar(); ayudaIniciar();
   $('puerta-pw').focus();
 })().catch(e => aviso(e.message));
 </script>
+<script src="rockola-orden.js?v=20261216a"></script>
 </body>
 </html>

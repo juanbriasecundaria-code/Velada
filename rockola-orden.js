@@ -1,0 +1,361 @@
+/* Rockola · modo "Ordená la línea".
+   Cada ronda: 5 canciones mezcladas (A–E). Todos los equipos las ordenan por año en su celu, a la vez.
+   Cada carta bien ubicada pasa a la línea del equipo. Gana el primero que llega a la meta.
+   El conductor reparte las canciones y hace sonar un fragmento de cada una; los celus pueden pedir escucharlas de nuevo.
+   Host, TV y celus dibujan la misma pantalla (#og) a partir del estado que publica el conductor. */
+(function () {
+  'use strict';
+  var N = 5, TIEMPO = 75, FRAG = 8000;
+  var og = null, tourId = 0, recv = null, mine = null, arrastrando = false, ultPlay = 0;
+  var tickH = null;
+
+  function $q(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function wait(ms, my) { return new Promise(function (r) { setTimeout(r, ms); }).then(function () { return my === tourId; }); }
+  var LET = 'ABCDE';
+
+  /* ---------- estilos ---------- */
+  var st = document.createElement('style');
+  st.textContent = [
+    '#og{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;gap:.8rem;padding:clamp(.7rem,2vw,1.6rem);overflow:auto;color:#fff3d6;font-family:var(--texto,system-ui);',
+    'background:radial-gradient(circle at 50% 0%,#5a2a14 0,#2a1208 55%,#150a05 100%)}',
+    '#og[hidden]{display:none}',
+    '#og .og-top{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}',
+    '#og h2{margin:0;font:400 clamp(1.5rem,3.4vw,3rem)/1 var(--display,inherit);color:var(--ambar,#ffb53d);text-shadow:0 3px 0 #000}',
+    '#og .og-sub{font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.8rem;color:#ffe2a8}',
+    '#og .og-reloj{font:400 clamp(2rem,5vw,4.4rem)/1 var(--display,inherit);color:var(--ambar,#ffb53d);padding:.1em .5em;border-radius:99px;border:2px solid var(--ambar,#ffb53d);background:#0008;min-width:2.4em;text-align:center}',
+    '#og .og-reloj.bajo{color:#ff5a4d;border-color:#ff5a4d;animation:ogLat .8s ease-in-out infinite}',
+    '@keyframes ogLat{50%{transform:scale(1.08)}}',
+    '#og .og-eqs{display:flex;gap:.5rem;flex-wrap:wrap}',
+    '#og .og-eq{display:flex;align-items:center;gap:.5rem;padding:.35rem .8rem;border-radius:99px;background:#0006;border:1.5px solid #ffffff30;font-weight:800;font-size:clamp(.85rem,1.6vw,1.3rem)}',
+    '#og .og-eq.ok{border-color:#4ecb7e;color:#b8ffd0}',
+    '#og .og-eq b{color:var(--ambar,#ffb53d)}',
+    '#og .og-cartas{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:clamp(.5rem,1.4vw,1.2rem);flex:1;align-content:center}',
+    '#og .og-c{position:relative;display:flex;flex-direction:column;gap:.35rem;justify-content:center;padding:.9rem .8rem;border-radius:14px;background:#fff6dc;color:#2a1608;border:3px solid #7a4a00;box-shadow:0 6px 0 #4a2a00;min-height:7rem}',
+    '#og .og-c .l{position:absolute;top:-.7rem;left:.7rem;width:2rem;height:2rem;border-radius:50%;background:var(--ambar,#ffb53d);color:#2a1608;display:grid;place-items:center;font-weight:900;border:2px solid #7a4a00}',
+    '#og .og-c .t{font-weight:900;font-size:clamp(1rem,1.9vw,1.7rem);line-height:1.15}',
+    '#og .og-c .a{font-size:clamp(.8rem,1.4vw,1.2rem);opacity:.8}',
+    '#og .og-c .y{font:400 clamp(1.6rem,3.2vw,3rem)/1 var(--display,inherit);color:#a3171f}',
+    '#og .og-c.son{outline:4px solid #4ecb7e;animation:ogSon .9s ease-in-out infinite}',
+    '@keyframes ogSon{50%{transform:translateY(-6px)}}',
+    '#og .og-c button.pl{align-self:flex-start;border:2px solid #7a4a00;background:#ffd37a;color:#2a1608;border-radius:99px;font-weight:800;padding:.25rem .8rem;cursor:pointer}',
+    '#og .og-tabla{display:grid;gap:.35rem;font-weight:800}',
+    '#og .og-fila{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;padding:.4rem .7rem;border-radius:12px;background:#0006}',
+    '#og .og-fila .n{min-width:8rem;flex:0 0 auto}',
+    '#og .og-m{width:2rem;height:2rem;border-radius:8px;display:grid;place-items:center;font-weight:900}',
+    '#og .og-m.b{background:#2f6b45;color:#eaffee}#og .og-m.x{background:#7a1f26;color:#ffd6d6}',
+    '#og .og-pts{margin-left:auto;font:400 1.5rem/1 var(--display,inherit);color:var(--ambar,#ffb53d)}',
+    '#og .og-pie{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center}',
+    '#og .og-pie button{min-height:3rem;padding:.4rem 1.3rem;border-radius:.9rem;font-weight:800;font-size:1rem;cursor:pointer;border:2px solid #0000}',
+    '#og .og-pie .ok{background:linear-gradient(180deg,#4ecb7e,#1f9d55);color:#06240f}',
+    '#og .og-pie .no{background:#ffffff18;color:#ffe2a8;border-color:#ffffff30}',
+    '#og .og-pie button:disabled{opacity:.45}',
+    '#og .og-msg{text-align:center;font-weight:800;color:#ffe2a8;min-height:1.4em}',
+    '#og .og-lista{display:flex;flex-direction:column;gap:.5rem}',
+    '#og .og-it{display:flex;align-items:center;gap:.6rem;padding:.55rem .6rem;border-radius:12px;background:#fff6dc;color:#2a1608;border:3px solid #7a4a00;touch-action:none}',
+    '#og .og-it.drag{opacity:.85;transform:scale(1.03);box-shadow:0 10px 24px #000a}',
+    '#og .og-it .pos{width:1.8rem;height:1.8rem;border-radius:50%;background:#2a1608;color:#ffd37a;display:grid;place-items:center;font-weight:900;flex:0 0 auto}',
+    '#og .og-it .tx{flex:1;min-width:0}#og .og-it .tx b{display:block;line-height:1.1}#og .og-it .tx span{font-size:.8rem;opacity:.8}',
+    '#og .og-it .h{font-size:1.6rem;cursor:grab;padding:0 .4rem;touch-action:none;user-select:none}',
+    '#og .og-it .mv{display:flex;flex-direction:column;gap:.15rem}',
+    '#og .og-it .mv button,#og .og-it .pl{border:2px solid #7a4a00;background:#ffd37a;color:#2a1608;border-radius:8px;font-weight:900;cursor:pointer;min-width:2rem;min-height:1.6rem}',
+    'body.tvmode #og .og-c{min-height:12rem;padding:1.4rem 1rem}'
+  ].join('');
+  document.head.appendChild(st);
+
+  /* ---------- host: estado ---------- */
+  function sincronizar() {
+    try { publicar(); } catch (e) {}
+    renderHost();
+  }
+  window.ogIniciar = function () {
+    og = { ronda: 0, n: 0, fase: 'listo', cartas: [], correcto: [], res: null, resp: {}, sonando: -1, msg: '' };
+    tourId++; sincronizar(); arrancarTick();
+  };
+  window.ogReset = function () { og = null; tourId++; mostrar(null); };
+
+  window.ogPub = function () {
+    if (!og) return null;
+    var rev = og.fase === 'revelado' || og.fase === 'fin';
+    return {
+      ronda: og.ronda, n: og.n, fase: og.fase, resta: og.fase === 'ordenando' ? Math.max(0, og.fin - Date.now()) : 0, total: TIEMPO * 1000,
+      son: og.sonando == null ? -1 : og.sonando, msg: og.msg || '',
+      cartas: og.cartas.map(function (c) { return { t: c.x.t, a: c.x.a, y: rev ? c.x.y : null }; }),
+      listos: eq.map(function (_, i) { return !!(og.resp[i] && og.resp[i].ok); }),
+      res: rev && og.res ? { c: og.res.correcto, f: og.res.filas.map(function (f) { return { o: f.orden, k: f.ok, p: f.pts }; }) } : null
+    };
+  };
+
+  async function nueva() {
+    if (!og || og.busy) return;
+    og.busy = true; og.msg = 'Eligiendo canciones…'; renderHost();
+    try {
+      var xs = [], anios = new Set(), intentos = 0;
+      while (xs.length < N && intentos < 80) {
+        intentos++;
+        var x = robar();
+        if (anios.has(x.y) && intentos < 60) continue;
+        var t = null;
+        try { t = await resolver(x, false); } catch (e) { t = null; }
+        if (!t) continue;
+        anios.add(x.y); xs.push({ x: x, t: t });
+      }
+      if (xs.length < N) { og.msg = 'No pude armar la ronda (Spotify). Probá de nuevo.'; og.busy = false; renderHost(); return; }
+      var disp = xs.slice();
+      for (var k = 0; k < 6; k++) {
+        disp.sort(function () { return Math.random() - .5; });
+        var yrs = disp.map(function (d) { return d.x.y; }), ord = yrs.slice().sort(function (a, b) { return a - b; });
+        if (yrs.some(function (y, i) { return y !== ord[i]; })) break;
+      }
+      og.cartas = disp.map(function (d, i) { return { id: i, x: d.x, tema: d.t }; });
+      og.correcto = og.cartas.map(function (c) { return c.id; }).sort(function (a, b) { return og.cartas[a].x.y - og.cartas[b].x.y; });
+      ronda = Date.now(); nTema++; og.n++; og.ronda = ronda; og.resp = {}; og.res = null; og.msg = ''; og.lastPlay = 0;
+      og.fase = 'ordenando'; og.fin = Date.now() + TIEMPO * 1000; og.busy = false; og.sonando = -1;
+      sincronizar(); tour();
+    } catch (e) { og.msg = 'Error: ' + e.message; og.busy = false; renderHost(); }
+  }
+
+  async function tour() {
+    var my = ++tourId;
+    for (var i = 0; i < N; i++) {
+      if (my !== tourId || !og || og.fase !== 'ordenando') return;
+      og.sonando = i; sincronizar();
+      try { await sonar(og.cartas[i].tema); } catch (e) {}
+      if (!(await wait(FRAG, my))) return;
+    }
+    if (my === tourId && og) { og.sonando = -1; try { await api('/me/player/pause', { method: 'PUT' }); } catch (e) {} sincronizar(); }
+  }
+  async function reproducir(k) {
+    if (!og || og.fase !== 'ordenando' || !og.cartas[k]) return;
+    var my = ++tourId;
+    og.sonando = k; sincronizar();
+    try { await sonar(og.cartas[k].tema); } catch (e) {}
+    if (!(await wait(FRAG, my))) return;
+    og.sonando = -1; try { await api('/me/player/pause', { method: 'PUT' }); } catch (e) {} sincronizar();
+  }
+
+  window.ogResp = function (v) {
+    if (!og || !v) return;
+    if (v.play && v.play.ronda === og.ronda && v.play.t !== og.lastPlay) {
+      og.lastPlay = v.play.t;
+      if (og.fase === 'ordenando' && v.play.k >= 0 && v.play.k < N) reproducir(v.play.k);
+    }
+    if (og.fase !== 'ordenando') return;
+    var cambio = false;
+    eq.forEach(function (q, i) {
+      var r = v['e' + i];
+      if (!r || r.ronda !== og.ronda || !Array.isArray(r.orden) || r.orden.length !== N) return;
+      var o = r.orden.map(Number);
+      if (o.slice().sort().join() !== '0,1,2,3,4') return;
+      var prev = og.resp[i];
+      if (!prev || prev.t !== r.t) { og.resp[i] = { orden: o, ok: !!r.ok, t: r.t }; cambio = true; }
+    });
+    if (cambio) {
+      sincronizar();
+      if (eq.every(function (_, i) { return og.resp[i] && og.resp[i].ok; })) setTimeout(function () { if (og && og.fase === 'ordenando') revelar(); }, 1200);
+    }
+  };
+
+  function revelar() {
+    if (!og || og.fase !== 'ordenando') return;
+    tourId++; try { api('/me/player/pause', { method: 'PUT' }).catch(function () {}); } catch (e) {}
+    var yrs = og.cartas.map(function (c) { return c.x.y; }), corr = og.correcto;
+    var filas = eq.map(function (q, i) {
+      var r = og.resp[i], orden = r ? r.orden : og.cartas.map(function (_, k) { return k; });
+      var ok = orden.map(function (id, p) { return yrs[id] === yrs[corr[p]]; });
+      return { orden: orden, ok: ok, pts: ok.filter(Boolean).length, resp: !!r };
+    });
+    filas.forEach(function (f, i) {
+      f.orden.forEach(function (id, p) {
+        var x = og.cartas[id].x, bien = f.ok[p];
+        if (bien) ins(eq[i].l, x);
+        hist.push({ turno: i, c: x, bien: bien, pos: bien, robado: false, ladron: null });
+      });
+    });
+    og.res = { correcto: corr, filas: filas }; og.fase = 'revelado'; og.sonando = -1; og.msg = '';
+    var mejor = Math.max.apply(null, filas.map(function (f) { return f.pts; }));
+    try { sfx(mejor >= 3 ? 'bien' : 'mal'); if (mejor === N) confeti(1.2); } catch (e) {}
+    sincronizar();
+  }
+
+  function siguiente() {
+    if (!og) return;
+    if (og.fase === 'revelado') {
+      var llegaron = eq.map(function (_, i) { return i; }).filter(function (i) { return eq[i].l.length >= meta; });
+      if (llegaron.length) {
+        var mx = Math.max.apply(null, llegaron.map(function (i) { return eq[i].l.length; }));
+        var tope = llegaron.filter(function (i) { return eq[i].l.length === mx; });
+        if (tope.length === 1) { ganador = tope[0]; og.fase = 'fin'; sincronizar(); mostrar(null); try { pintar(); finDePartida(); } catch (e) {} return; }
+        og.msg = '⚖️ Empate arriba: se juega otra ronda';
+      }
+    }
+    nueva();
+  }
+
+  function arrancarTick() {
+    if (tickH) return;
+    tickH = setInterval(function () {
+      var el = document.querySelector('#og .og-reloj');
+      if (og) {
+        var ms = og.fase === 'ordenando' ? Math.max(0, og.fin - Date.now()) : 0;
+        if (og.fase === 'ordenando' && ms <= 0) { revelar(); return; }
+        if (el && og.fase === 'ordenando') pintarReloj(el, ms);
+      } else if (recv && el) {
+        pintarReloj(el, Math.max(0, recv.resta - (performance.now() - recv.at)));
+      }
+    }, 250);
+  }
+  function pintarReloj(el, ms) {
+    var n = Math.ceil(ms / 1000); el.textContent = n; el.classList.toggle('bajo', n <= 10 && n > 0);
+  }
+
+  /* ---------- dibujo común ---------- */
+  function overlay() {
+    var el = $q('og');
+    if (!el) { el = document.createElement('div'); el.id = 'og'; el.hidden = true; document.body.appendChild(el); }
+    return el;
+  }
+  function mostrar(s) {
+    var el = overlay();
+    if (!s) { el.hidden = true; el.innerHTML = ''; recv = null; return null; }
+    el.hidden = false; return el;
+  }
+  function cabecera(s, nombres, meta) {
+    var tit = s.fase === 'listo' ? 'Ordená la línea' : 'Ordená la línea · Ronda ' + s.n;
+    var eqs = nombres.map(function (q, i) {
+      return '<div class="og-eq' + (s.listos[i] && s.fase === 'ordenando' ? ' ok' : '') + '">' + esc(q.n) + ' <b>' + q.l + '/' + meta + '</b>' + (s.fase === 'ordenando' ? (s.listos[i] ? ' ✔' : '') : '') + '</div>';
+    }).join('');
+    return '<div class="og-top"><div><h2>🎶 ' + tit + '</h2><div class="og-sub">' + (s.fase === 'ordenando' ? 'Ordená de la más vieja a la más nueva' : s.fase === 'revelado' ? 'Así era' : 'Cinco canciones mezcladas') + '</div></div>' +
+      (s.fase === 'ordenando' ? '<div class="og-reloj">' + Math.ceil(s.resta / 1000) + '</div>' : '') + '</div><div class="og-eqs">' + eqs + '</div>';
+  }
+  function tablaRes(s, nombres) {
+    var filas = s.res.f.map(function (f, i) {
+      var marcas = f.k.map(function (b) { return '<span class="og-m ' + (b ? 'b' : 'x') + '">' + (b ? '✔' : '✘') + '</span>'; }).join('');
+      return '<div class="og-fila"><span class="n">' + esc(nombres[i].n) + '</span>' + marcas + '<span class="og-pts">+' + f.p + '</span></div>';
+    }).join('');
+    return '<div class="og-tabla">' + filas + '</div>';
+  }
+  function cartasReveladas(s) {
+    return '<div class="og-cartas">' + s.res.c.map(function (id, p) {
+      var c = s.cartas[id];
+      return '<div class="og-c"><span class="l">' + (p + 1) + '</span><div class="y">' + c.y + '</div><div class="t">' + esc(c.t) + '</div><div class="a">' + esc(c.a) + '</div></div>';
+    }).join('') + '</div>';
+  }
+
+  function renderVista(role, s, nombres, meta) {
+    var el = mostrar(s);
+    if (!el) return;
+    if (s.fase === 'ordenando') recv = { resta: s.resta, at: performance.now() };
+    var html = cabecera(s, nombres, meta) + '<div class="og-msg">' + esc(s.msg || '') + '</div>';
+    if (s.fase === 'listo') {
+      html += '<div class="og-cartas"><div class="og-c"><div class="t">Cada ronda suenan 5 canciones.</div><div class="a">Ordenalas por año en tu celu. Cada una bien ubicada se suma a tu línea.</div></div></div>';
+    } else if (s.fase === 'ordenando') {
+      html += '<div class="og-cartas">' + s.cartas.map(function (c, i) {
+        return '<div class="og-c' + (s.son === i ? ' son' : '') + '"><span class="l">' + LET[i] + '</span><div class="t">' + esc(c.t) + '</div><div class="a">' + esc(c.a) + '</div>' +
+          (role === 'host' ? '<button class="pl" data-k="' + i + '">▶ Escuchar</button>' : '') + '</div>';
+      }).join('') + '</div>';
+    } else if (s.res) {
+      html += cartasReveladas(s) + tablaRes(s, nombres);
+    }
+    if (role === 'host') {
+      var b = '';
+      if (s.fase === 'listo') b = '<button class="ok" data-a="sig">▶ Empezar la primera ronda</button>';
+      else if (s.fase === 'ordenando') b = '<button class="ok" data-a="rev">⏭ Revelar ya</button>';
+      else if (s.fase === 'revelado') b = '<button class="ok" data-a="sig">Siguiente ▶</button>';
+      html += '<div class="og-pie">' + b + '<button class="no" data-a="nueva">Nueva partida</button></div>';
+    }
+    el.innerHTML = html;
+    if (role === 'host') {
+      [].forEach.call(el.querySelectorAll('[data-k]'), function (x) { x.onclick = function () { reproducir(+x.getAttribute('data-k')); }; });
+      [].forEach.call(el.querySelectorAll('[data-a]'), function (x) {
+        x.onclick = function () {
+          var a = x.getAttribute('data-a');
+          if (a === 'sig') siguiente(); else if (a === 'rev') revelar(); else if (a === 'nueva') { window.ogReset(); $q('nueva').click(); }
+        };
+      });
+    }
+    arrancarTickVista();
+  }
+  function arrancarTickVista() { if (!tickH) arrancarTick(); }
+
+  function renderHost() {
+    if (!og || typeof ganador === 'undefined' || ganador !== null) { mostrar(null); return; }
+    if (typeof MODO_TV !== 'undefined' && (MODO_TV || MODO_CELU)) return;
+    var s = window.ogPub();
+    var nombres = eq.map(function (q) { return { n: q.n, l: q.l.length }; });
+    if (og.busy) s.msg = og.msg;
+    renderVista('host', s, nombres, meta);
+  }
+
+  /* ---------- TV ---------- */
+  window.ogTV = function (s) {
+    if (!s || (typeof ganador !== 'undefined' && ganador !== null)) { mostrar(null); return; }
+    renderVista('tv', s, eq.map(function (q) { return { n: q.n, l: q.l.length }; }), meta);
+  };
+
+  /* ---------- celu ---------- */
+  window.ogCelu = function (s, e, cod) {
+    var o = s && s.og;
+    if (!o || s.ganador != null) { mostrar(null); return false; }
+    var nombres = (s.eq || []).map(function (q) { return { n: q.n, l: (q.l || []).length }; });
+    if (o.fase === 'ordenando' && (!mine || mine.ronda !== o.ronda)) mine = { ronda: o.ronda, orden: [0, 1, 2, 3, 4], ok: false, t: 0, play: 0 };
+    if (o.fase === 'ordenando') {
+      if (arrastrando) { var rr = $q('og'); var rl = rr && rr.querySelector('.og-reloj'); recv = { resta: o.resta, at: performance.now() }; return true; }
+      celuOrdenar(o, e, cod, nombres, s.meta || 10);
+    } else {
+      renderVista('celu', o, nombres, s.meta || 10);
+    }
+    return true;
+  };
+
+  function celuOrdenar(o, e, cod, nombres, meta) {
+    var el = mostrar(o); recv = { resta: o.resta, at: performance.now() };
+    var lista = mine.orden.map(function (id, p) {
+      var c = o.cartas[id];
+      return '<div class="og-it" data-id="' + id + '"><span class="pos">' + (p + 1) + '</span><div class="tx"><b>' + LET[id] + ' · ' + esc(c.t) + '</b><span>' + esc(c.a) + '</span></div>' +
+        '<button class="pl" data-play="' + id + '" aria-label="Escuchar ' + LET[id] + '">▶</button>' +
+        '<div class="mv"><button data-up="1" aria-label="Subir">▲</button><button data-dn="1" aria-label="Bajar">▼</button></div><span class="h" aria-hidden="true">≡</span></div>';
+    }).join('');
+    el.innerHTML = cabecera(o, nombres, meta) +
+      '<div class="og-msg" id="og-m">' + (mine.ok ? '✅ Orden enviado. Podés cambiarlo hasta que termine el tiempo.' : 'Arrastrá (≡) o usá ▲▼: arriba la más vieja, abajo la más nueva.') + '</div>' +
+      '<div class="og-lista" id="og-l">' + lista + '</div>' +
+      '<div class="og-pie"><button class="ok" id="og-ok">' + (mine.ok ? '✅ Enviado · tocá para reenviar' : '✅ Confirmar orden') + '</button></div>';
+    var L = $q('og-l');
+    function leer() { return [].map.call(L.children, function (n) { return +n.getAttribute('data-id'); }); }
+    function numerar() { [].forEach.call(L.children, function (n, i) { n.querySelector('.pos').textContent = i + 1; }); }
+    function enviar(ok) {
+      mine.orden = leer(); mine.ok = ok; mine.t = Date.now();
+      try { rt.set(rf('rockola/' + cod + '/og/e' + e), { ronda: o.ronda, orden: mine.orden, ok: ok, t: mine.t }); } catch (x) {}
+    }
+    [].forEach.call(L.children, function (n) {
+      n.querySelector('[data-up]').onclick = function () { if (n.previousElementSibling) { L.insertBefore(n, n.previousElementSibling); numerar(); enviar(false); mine.ok = false; ajustarBoton(); } };
+      n.querySelector('[data-dn]').onclick = function () { if (n.nextElementSibling) { L.insertBefore(n.nextElementSibling, n); numerar(); enviar(false); mine.ok = false; ajustarBoton(); } };
+      n.querySelector('[data-play]').onclick = function () {
+        var ahora = Date.now(); if (ahora - mine.play < 3000) return; mine.play = ahora;
+        try { rt.set(rf('rockola/' + cod + '/og/play'), { ronda: o.ronda, k: +n.getAttribute('data-id'), e: e, t: ahora }); } catch (x) {}
+      };
+      var h = n.querySelector('.h');
+      h.addEventListener('pointerdown', function (ev) {
+        ev.preventDefault(); arrastrando = true; n.classList.add('drag'); try { h.setPointerCapture(ev.pointerId); } catch (x) {}
+        function mover(m) {
+          var y = m.clientY, hermanos = [].filter.call(L.children, function (c) { return c !== n; }), destino = null;
+          for (var i = 0; i < hermanos.length; i++) { var r = hermanos[i].getBoundingClientRect(); if (y < r.top + r.height / 2) { destino = hermanos[i]; break; } }
+          if (destino) L.insertBefore(n, destino); else L.appendChild(n);
+          numerar();
+        }
+        function fin() {
+          h.removeEventListener('pointermove', mover); h.removeEventListener('pointerup', fin); h.removeEventListener('pointercancel', fin);
+          n.classList.remove('drag'); arrastrando = false; enviar(false); ajustarBoton();
+        }
+        h.addEventListener('pointermove', mover); h.addEventListener('pointerup', fin); h.addEventListener('pointercancel', fin);
+      });
+    });
+    function ajustarBoton() {
+      var b = $q('og-ok'), m = $q('og-m');
+      if (b) b.textContent = mine.ok ? '✅ Enviado · tocá para reenviar' : '✅ Confirmar orden';
+      if (m) m.textContent = mine.ok ? '✅ Orden enviado. Podés cambiarlo hasta que termine el tiempo.' : 'Arrastrá (≡) o usá ▲▼: arriba la más vieja, abajo la más nueva.';
+    }
+    $q('og-ok').onclick = function () { enviar(true); ajustarBoton(); };
+    arrancarTick();
+  }
+})();
