@@ -15,6 +15,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600;700&family=Limelight&display=swap" rel="stylesheet">
 <script src="velada-fotos.js"></script>
 <script src="conductor-auto.js?v=20261214d"></script>
+<script src="ayuda.js?v=20261216a"></script>
 <script src="buzzer-rounds.js?v=20261211r"></script>
 <script src="auto-live.js?v=20261211r"></script>
 <style>
@@ -308,6 +309,13 @@ button.grande{display:block;width:100%;margin:1.2rem 0 .6rem;padding:.7em 1em;fo
 
 #cuenta{position:fixed;inset:0;z-index:70;display:none;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(circle at 50% 45%,rgba(40,10,10,.55),rgba(0,0,0,.82))}
 #cuenta.ver{display:flex}
+#reloj{position:fixed;top:.8rem;left:1rem;z-index:65;display:none;align-items:center;gap:.5rem;padding:.25rem 1.1rem .3rem;border-radius:99px;background:rgba(0,0,0,.72);border:2px solid var(--ambar);box-shadow:0 0 22px rgba(255,176,0,.35);pointer-events:none;color:var(--ambar);font:400 clamp(1.6rem,3.2vw,2.6rem)/1 var(--display)}
+#reloj.ver{display:flex}
+#reloj small{font:800 .38em var(--texto);letter-spacing:.18em;text-transform:uppercase;color:#ffe2a8}
+#reloj.bajo{color:#ff5a4d;border-color:#ff5a4d;box-shadow:0 0 26px rgba(255,70,60,.55);animation:relojLat .8s ease-in-out infinite}
+#reloj.pausa{opacity:.75;border-style:dashed}
+@keyframes relojLat{50%{transform:scale(1.08)}}
+body.tvmode #reloj{top:1.1rem;left:1.6rem;font-size:clamp(2.6rem,5.2vw,4.6rem);padding:.3rem 1.6rem .4rem}
 #cuenta b{font:400 min(40vw,40vh)/1 var(--display);color:var(--ambar);text-shadow:.04em .04em 0 #000,0 0 .3em rgba(255,176,0,.65);animation:cuentaPop .9s ease-out both}
 #cuenta span{margin-top:.2em;font:800 clamp(1rem,3.4vw,1.8rem) var(--texto);color:#fff;letter-spacing:.2em;text-transform:uppercase}
 @keyframes cuentaPop{0%{transform:scale(1.9);opacity:0}25%{opacity:1}100%{transform:scale(.9);opacity:.95}}
@@ -840,6 +848,7 @@ body.tvmode #equipos.multi{max-width:none}
         <div id="perilla" role="slider" tabindex="0" aria-label="Volumen" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" title="Volumen: arrastrá, tocá o usá la ruedita"></div>
         <div class="abs" id="moneda" aria-hidden="true"></div>
       </div>
+      <div id="ay-host" style="margin:.4rem 0"></div>
       <div class="consola" id="consola">
         <button id="sig" class="tecla principal">Siguiente canción</button>
         <button id="revelar" class="tecla principal">Revelar</button>
@@ -902,12 +911,14 @@ body.tvmode #equipos.multi{max-width:none}
     </header>
     <div class="linea vert" id="celu-linea"></div>
     <div id="celu-acc" class="celu-acc" hidden></div>
+    <div id="ay-celu" style="margin:.5rem 0;text-align:center"></div>
   </div>
 </div>
 
 <div id="luces" aria-hidden="true"></div>
 <div id="cartel" aria-hidden="true"><b></b><span></span></div>
 <div id="cuenta" aria-hidden="true"><b>3</b><span></span></div>
+<div id="reloj" aria-hidden="true"><b>35</b><small></small></div>
 <canvas id="conf" hidden aria-hidden="true"></canvas>
 <div id="resumen" role="dialog" aria-modal="true" aria-labelledby="res-t" hidden>
   <div class="res-caja">
@@ -984,6 +995,7 @@ let MAZO = [], orden = [], eq = [], turno = 0, c = null, sel = null, rob = null,
 const MAX = 5;
 let fichaRonda = null; const dadas = new Set();
 let AUTO = false, autoKey = '', autoDesde = 0, autoBusy = false, dijo = null, dijoSala = null, debatePro = false;
+let relojMax = 35000, relojRest = 35000, relojArmado = false, relojPausaAy = false, relojPrevRun = false, relojT = 0, tvRl = null, partidaId = '', celuS = null, celuE = 0, celuCod = '', ayCeluOk = false;
 let dif = 'clasico', pendPro = false, pistaUsada = false, tema = null, coopFin = null, coopPend = null, errores = 0, hist = [];
 let introActivo = false, introSalto = false, introCancel = [], resumenVisto = false, flipPend = false, cruce = null, cruceJugado = null, vol = 50, DEVS = [];
 const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/['’`]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -1116,6 +1128,8 @@ const ins = (l, x) => { let k = l.findIndex(z => z.y > x.y); if(k < 0) k = l.len
 
 function empezar(){
   if(!$('disp').value) return aviso('Primero elegí dónde suena.');
+  partidaId = Date.now().toString(36); relojArmado = false; relojPausaAy = false;
+  try{ if(window.Ayuda) Ayuda.limpiar(ayCtx()); }catch(e){}
   const el = [...new Map([...document.querySelectorAll('#mazos input:checked')].flatMap(i => enRango(DECKS[i.value])).map(x => [x.t + '|' + x.a, x])).values()];
   if(el.length < 20) return aviso('Quedan solo ' + el.length + ' canciones: ampliá el rango de años o sumá mazos (mínimo 20).');
   let pool = el;
@@ -1160,6 +1174,7 @@ async function siguiente(pago){
   sel = null; rob = null; modo = 'propio'; gano = false; resultado = ''; fase = 'eligiendo';
   pendPro = false; pistaUsada = false; flipPend = false;
   aviso('');
+  relojRest = relojMax; relojArmado = true; relojPausaAy = false;
   pintar();
 }
 
@@ -1608,6 +1623,87 @@ function onAccion(v){
     }
   }, 700);
 })();
+/* ---------- reloj de la ronda (35 s para ubicar la canción) + comodín del público ---------- */
+const ayCtx = () => 'rockola_' + (sala || partidaId || 'local');
+function relojCorre(){
+  return relojArmado && fase === 'eligiendo' && ganador === null && c !== null && !pendPro && cuentaN === null && !cuentaPausa && roboIni === null && !relojPausaAy && !introActivo;
+}
+function relojPintar(){
+  const el = $('reloj'); if(!el) return;
+  let ms = null, run = false, ay = false;
+  if(MODO_TV){ if(tvRl){ ms = tvRl.ms - (tvRl.run ? performance.now() - tvRl.at : 0); run = tvRl.run; ay = tvRl.ay; } }
+  else if(relojArmado && fase === 'eligiendo' && ganador === null && !$('juego').hidden){ ms = relojRest; run = relojCorre(); ay = relojPausaAy; }
+  if(ms === null || MODO_CELU){ el.classList.remove('ver', 'bajo', 'pausa'); return; }
+  const n = Math.max(0, Math.ceil(ms / 1000));
+  el.querySelector('b').textContent = n;
+  el.querySelector('small').textContent = ay ? 'comodín' : '';
+  el.classList.add('ver'); el.classList.toggle('bajo', n <= 10 && n > 0); el.classList.toggle('pausa', !run);
+}
+function tiempoAgotado(){
+  if(fase !== 'eligiendo' || ganador !== null) return;
+  cuentaStop(); pendPro = false; rob = null; robEq = null; roboIni = null; relojArmado = false;
+  acierto[turno] = false; ultimo = false;
+  resultado = '⏱ Se acabó el tiempo. Se revela sin puntos y la carta se descarta.';
+  if(dif === 'coop'){
+    errores++; resultado += ' Errores: ' + errores + '/3.';
+    if(errores >= 3){ coopPend = 'perdio'; resultado += ' Se acabaron los errores.'; }
+  }
+  hist.push({turno, c, bien:false, pos:false, robado:false, ladron:null});
+  fase = 'revelado'; flipPend = true;
+  sfx('mal'); luces('mal'); pintar();
+}
+function relojIniciar(){
+ if(!MODO_TV && !MODO_CELU){
+  relojT = Date.now();
+  setInterval(() => {
+    const ahora = Date.now(), dt = ahora - relojT; relojT = ahora;
+    const run = relojCorre();
+    if(run){ relojRest -= dt; if(relojRest <= 0){ relojRest = 0; relojPintar(); seguro(tiempoAgotado)(); return; } }
+    if(run !== relojPrevRun){ relojPrevRun = run; publicar(); }
+    relojPintar();
+  }, 200);
+ }
+ if(MODO_TV) setInterval(relojPintar, 200);
+}
+
+// Comodín: público vota si la canción va antes o después de una carta de la línea del equipo
+function ayudaRockola(tipo, por, pedido){
+  if(MODO_TV || MODO_CELU) return false;
+  if(fase !== 'eligiendo' || ganador !== null || pendPro || cuentaN !== null) return 'El comodín se usa mientras el equipo elige dónde va la canción, antes de confirmar.';
+  if(!por || por.key !== 'e' + turno) return 'Solo el equipo que está jugando puede usar el comodín.';
+  const l = eq[turno].l;
+  if(!l.length) return 'La línea todavía no tiene cartas: no hay con qué comparar.';
+  const key = por.key, ctx = ayCtx();
+  const excluir = [];
+  eq.forEach(q => String(q.n).split('/').forEach(x => excluir.push(x.trim())));
+  ((cruce && cruce.players) || []).forEach(p => excluir.push(p.name));
+  relojPausaAy = true; publicar();
+  const fin = () => { relojPausaAy = false; relojRest = relojMax; publicar(); };
+  const ir = i => {
+    const r = l[i];
+    Ayuda.abrirPublico({game:'rockola', titulo:'¿La canción va antes o después de «' + r.t + '» (' + r.y + ')?',
+      opciones:[{k:'antes', label:'⬅ Antes de ' + r.y}, {k:'despues', label:'Después de ' + r.y + ' ➡'}],
+      por:{label:eq[turno].n, key}, excluir, segs:20}).then(fin, fin);
+  };
+  if(l.length === 1 || pedido) return ir(Math.floor((l.length - 1) / 2)), true;   // por celu (automático) se compara con la carta del medio
+  const nombres = l.map(x => x.t + ' — ' + x.a + ' (' + x.y + ')');
+  Ayuda.elegirDeLista({titulo:eq[turno].n + ': ¿contra qué carta comparamos?', nombres, sinLibre:true}, n => {
+    const i = nombres.indexOf(n);
+    if(i < 0){ relojPausaAy = false; publicar(); try{ Ayuda.devolver(ctx, key, 'publico'); }catch(e){} return; }
+    ir(i);
+  });
+  return true;
+}
+function ayudaIniciar(){
+ if(!MODO_CELU){
+  try{ Ayuda.init({role:MODO_TV ? 'tv' : 'host', theme:{acc:'#ffb000', bg:'rgba(30,14,6,.97)', fg:'#fff3d6', font:'var(--texto)'}}); }catch(e){}
+  if(!MODO_TV) try{
+    Ayuda.mountHostBar($('ay-host'), {game:'rockola', ctx:ayCtx,
+      porList:() => (fase === 'eligiendo' && ganador === null && !pendPro && eq[turno] && eq[turno].l.length) ? [{label:eq[turno].n, key:'e' + turno}] : [],
+      tipos:['publico'], nombres:{publico:'Público: antes o después'}, auto:() => AUTO, run:ayudaRockola});
+  }catch(e){}
+ }
+}
 $('gano').onclick = () => { gano = true; if(eq[turno].f < MAX) eq[turno].f++; pintar(); };
 $('revelar').onclick = seguro(revelar);
 $('cont').onclick = seguro(continuar);
@@ -2085,6 +2181,7 @@ function publicar(){
     res: fase === 'revelado' ? resultado : '',
     fin: ganador !== null ? textoFin() : null, coop: dif === 'coop', pro: dif === 'pro', auto: AUTO, err: errores,
     pista: fase === 'eligiendo' && pistaUsada && c ? Math.floor(c.y / 10) * 10 : null,
+    rl: fase === 'eligiendo' && ganador === null && relojArmado ? {ms:Math.max(0, Math.round(relojRest)), run:relojCorre() ? 1 : 0, ay:relojPausaAy ? 1 : 0} : null,
     eq: eq.map(q => ({n:q.n, f:q.f, l:q.l.map(x => ({t:x.t, a:x.a, y:x.y}))}))
   }).catch(() => {});
 }
@@ -2207,6 +2304,7 @@ function pintarCelu(s, e, cod){
     linea.replaceChildren();
     return;
   }
+  celuS = s; celuE = e; celuCod = cod;
   const q = s.eq[e], l = q.l || [], mio = s.turno === e && s.ganador == null;
   const elige = mio && s.fase === 'eligiendo';
   $('celu-nom').innerHTML = VeladaFotos.row(q.n, 40);
@@ -2291,6 +2389,15 @@ function pintarCelu(s, e, cod){
 
 function entrarSala(cod, e){
   $('celu-juego').hidden = false;
+  if(!ayCeluOk){
+    ayCeluOk = true;
+    try{
+      Ayuda.init({role:'celu', theme:{acc:'#ffb000', bg:'rgba(30,14,6,.97)', fg:'#fff3d6', font:'var(--texto)'}});
+      Ayuda.mountPlayerBtn($('ay-celu'), {game:'rockola', ctx:() => 'rockola_' + (celuCod || cod), tipos:['publico'], auto:() => !!(celuS && celuS.auto),
+        nombres:{publico:'Público: antes o después'}, quien:() => (celuS && celuS.eq && celuS.eq[celuE]) ? celuS.eq[celuE].n : '',
+        por:() => (celuS && celuS.fase === 'eligiendo' && celuS.ganador == null && celuS.turno === celuE && celuS.sel == null && celuS.eq && (celuS.eq[celuE].l || []).length) ? {label:celuS.eq[celuE].n, key:'e' + celuE} : null});
+    }catch(x){}
+  }
   const id = Math.random().toString(36).slice(2, 8), offs = [];
   offs.push(rt.onValue(rf('.info/connected'), s => {
     if(!s.val()) return;
@@ -2450,6 +2557,8 @@ function tvEstado(s){
   vista();
   $('lcd-hint').textContent = '';
   cuentaTV(s.cuenta);
+  tvRl = s.rl ? {ms:s.rl.ms, run:!!s.rl.run, ay:!!s.rl.ay, at:performance.now()} : null;
+  relojPintar();
   if(s.ganador != null && tvPrev !== 'fin') confeti(6);
   tvPrev = s.ganador != null ? 'fin' : fase;
 }
@@ -2485,6 +2594,7 @@ async function modoTV(){
   });
 }
 
+relojIniciar(); ayudaIniciar();
 (async () => {
   if(MODO_TV) return modoTV();
   if(MODO_CELU) return modoCelu();

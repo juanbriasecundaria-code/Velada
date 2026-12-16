@@ -250,6 +250,7 @@
       '<div style="display:flex;gap:6px;margin-top:8px"><input class="ay-in" placeholder="Otro nombre…" style="flex:1;padding:.7em;border-radius:12px;border:2px solid var(--ay-line);background:rgba(255,255,255,.06);color:inherit;font:inherit">' +
       '<button class="ay-opt ay-ok" style="width:auto;margin:0">Listo</button></div><button class="ay-opt ay-no" style="margin-top:10px">Cancelar</button></div>';
     document.body.appendChild(sh);
+    if (o.sinLibre) { var _in = sh.querySelector('.ay-in'); if (_in && _in.parentNode) _in.parentNode.remove(); }
     function fin(v) { sh.remove(); cb(v || null); }
     [].forEach.call(sh.querySelectorAll('[data-i]'), function (b) { b.onclick = function () { fin(lista[Number(b.getAttribute('data-i'))]); }; });
     sh.querySelector('.ay-ok').onclick = function () { var v = sh.querySelector('.ay-in').value.trim(); if (v) fin(v); };
