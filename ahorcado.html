@@ -965,9 +965,13 @@ function ayudaPublico(por){
   ((cruce && cruce.players) || []).forEach(p => excluir.push(p.name));
   ((S.ctx && S.ctx.jugadores) || []).forEach(j => excluir.push(typeof j === 'string' ? j : j.name));
   const segs = 15;
-  if(turnoHasta) turnoHasta += (segs + 1) * 1000;   // el reloj del turno espera mientras vota el público
+  // El reloj queda congelado mientras vota el público; después arranca de nuevo con el tiempo completo del turno
+  const quedan = turnoHasta ? Math.max(500, turnoHasta - Date.now()) : 0;
+  let frz = null;
+  if(turnoHasta){ turnoHasta = Date.now() + quedan; frz = setInterval(() => { turnoHasta = Date.now() + quedan; }, 200); }
+  const fin = () => { if(!frz) return; clearInterval(frz); frz = null; if(S && S.fase === 'jugando' && S.turno === i){ turnoHasta = Date.now() + S.seg * 1000; publicar({}); } };
   publicar({});
-  Ayuda.abrirPublico({game:'ahorcado', titulo:'¿Qué letra le conviene a ' + por.label + '?', opciones:letras.map(l => ({k:l, label:l})), por:{label:por.label, key:por.key}, excluir, segs, grid:true, top:5}).catch(() => {});
+  Ayuda.abrirPublico({game:'ahorcado', titulo:'¿Qué letra le conviene a ' + por.label + '?', opciones:letras.map(l => ({k:l, label:l})), por:{label:por.label, key:por.key}, excluir, segs, grid:true, top:5}).then(fin, fin);
   return true;
 }
 if(MODO === 'host'){

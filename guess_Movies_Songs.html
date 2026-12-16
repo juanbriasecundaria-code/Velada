@@ -367,7 +367,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 .part-lyrics.karaoke .part-lyric-line:has(+.part-lyric-line.active){opacity:.55}
 .klyr-wrap{position:relative;display:inline-block;max-width:100%}
 .klyr-base{color:var(--text)}
-.klyr-fill{position:absolute;left:0;top:0;width:100%;height:100%;color:var(--accent);text-shadow:0 2px 26px rgba(200,240,96,.65);clip-path:inset(0 100% 0 0);pointer-events:none;white-space:pre-wrap}
+.klyr-fill{will-change:clip-path;position:absolute;left:0;top:0;width:100%;height:100%;color:var(--accent);text-shadow:0 2px 26px rgba(200,240,96,.65);clip-path:inset(0 100% 0 0);pointer-events:none;white-space:pre-wrap}
 .tapsync-line{padding:.35rem .5rem;border-radius:8px;font-size:13px;color:var(--muted);transition:background .2s,color .2s}
 .tapsync-line.cur{background:var(--purple-dim);color:var(--purple);font-weight:800}
 .tapsync-line.done{color:var(--accent)}
@@ -1703,7 +1703,7 @@ const CROP_START_ZOOM=4;
 function cropZoom(p){return Math.pow(CROP_START_ZOOM,1-Math.max(0,Math.min(1,+p||0)));}
 function cropSeedFor(src){const k=src||'';if(!_cropSeeds[k])_cropSeeds[k]={x:Math.round(15+Math.random()*70),y:Math.round(15+Math.random()*70)};return _cropSeeds[k];}
 let _songMode='audio',lyricLine=0,_lastLyricCardId=null;
-let _karaokeTimer=null;
+let _karaokeTimer=null,_kLastPaused=false,_kLastSend=0;
 let frameIdx=0,revealProgress=0,_movieAutoTimer=null,_autoStep=0,_blurStep=0,_lastFrameCardId=null;
 let autoRevealFrozen=false;
 let emojiStep=1,_lastEmojiCardId=null,_emojiProg=false;
@@ -1755,6 +1755,7 @@ function sendState(){
     lyricLine:lyricLine,
     lyricFrac:+lyricFrac.toFixed(3),
     lyricRemain:+lyricRemain.toFixed(2),
+    lyricPaused:!!lyricPaused,
     bonusShown:!!bonusShown,
     bonusQ:(bonusShown&&(cur?.type==='movie'||cur?.type==='song'))?(cur.bonusQ||null):null,
     bonusOptions:(bonusShown&&(cur?.type==='movie'||cur?.type==='song'))?(cur.bonusOptions||null):null,
@@ -2557,7 +2558,7 @@ function karaokeLineTimings(c,dur){
   for(const w of weights){const d=span*(w/totalW);out.push({start:acc,end:acc+d});acc+=d;}
   return out;
 }
-let lyricFrac=0,lyricRemain=0;
+let lyricFrac=0,lyricRemain=0,lyricPaused=false,_kLastT=null,_kSameN=0;
 function karaokeActiveLine(){
   const c=currentCard();
   if(!c||c.type!=='song'||(c.songMode||'audio')!=='karaoke')return null;
@@ -2565,6 +2566,9 @@ function karaokeActiveLine(){
   if(!lines.length)return null;
   const clk=condAudioClock();
   if(!clk)return null;
+  // ¿el audio está en pausa? (el reloj no avanza durante 2+ lecturas)
+  if(_kLastT!==null&&Math.abs(clk.t-_kLastT)<0.01)_kSameN++;else _kSameN=0;
+  _kLastT=clk.t;lyricPaused=_kSameN>=2;
   const timings=karaokeLineTimings(c,clk.dur);
   if(!timings.length)return null;
   if(clk.t<timings[0].start){
@@ -2590,8 +2594,10 @@ function startKaraokeSync(){
     const changed=line!==lyricLine;
     lyricLine=line;
     if(changed)syncLyricHintUI();
-    sendState();
-  },350);
+    // el participante anima solo: se manda al cambiar de línea, al pausar/reanudar, o cada ~1,2 s para corregir deriva
+    const now=Date.now();
+    if(changed||lyricPaused!==_kLastPaused||now-_kLastSend>1200){_kLastPaused=lyricPaused;_kLastSend=now;sendState();}
+  },200);
 }
 function stopKaraokeSync(){if(_karaokeTimer){clearInterval(_karaokeTimer);_karaokeTimer=null;}}
 function maybeStartKaraokeSync(){const c=currentCard();if(c&&c.type==='song'&&(c.songMode||'audio')==='karaoke'&&karaokeHasAudio(c))startKaraokeSync();}
@@ -3079,16 +3085,32 @@ function songLyricsData(d){
   return {html,tag,karaoke,mode};
 }
 function scrollActiveLyric(){const box=document.getElementById('part-lyrics');if(!box)return;const t=box.querySelector('.part-lyric-line.active')||box.lastElementChild;if(t&&t.scrollIntoView){try{t.scrollIntoView({block:'center',behavior:'smooth'});}catch(e){t.scrollIntoView();}}}
-function applyKaraokeFill(d){
+let _kf={el:null,segDur:0,t0:0,paused:false};
+function applyKaraokeFill(d,lineChanged){
   const box=document.getElementById('part-lyrics');if(!box)return;
   const fill=box.querySelector('.part-lyric-line.active .klyr-fill');if(!fill)return;
   const frac=typeof d.lyricFrac==='number'?Math.min(1,Math.max(0,d.lyricFrac)):0;
   const remain=typeof d.lyricRemain==='number'?Math.max(0.05,d.lyricRemain):3;
+  const paused=!!d.lyricPaused;
+  const segDur=frac<0.999?remain/(1-frac):remain;
+  const now=performance.now();
+  if(paused){
+    fill.style.transition='none';
+    fill.style.clipPath=`inset(0 ${((1-frac)*100).toFixed(2)}% 0 0)`;
+    _kf={el:fill,segDur,t0:now-frac*segDur*1000,paused:true};
+    return;
+  }
+  // si ya está corriendo bien la animación de esta línea, no se reinicia (evita tirones): solo se corrige si se desvió
+  if(_kf.el===fill&&!_kf.paused&&!lineChanged){
+    const pred=Math.min(1,(now-_kf.t0)/(_kf.segDur*1000));
+    if(Math.abs(pred-frac)*_kf.segDur<0.35&&Math.abs(segDur-_kf.segDur)<0.4)return;
+  }
   fill.style.transition='none';
   fill.style.clipPath=`inset(0 ${((1-frac)*100).toFixed(2)}% 0 0)`;
   void fill.offsetWidth;
   fill.style.transition=`clip-path linear ${remain}s`;
   fill.style.clipPath='inset(0 0% 0 0)';
+  _kf={el:fill,segDur,t0:now-frac*segDur*1000,paused:false};
 }
 function updateLyricLines(d){
   const box=document.getElementById('part-lyrics');if(!box)return;
@@ -3096,9 +3118,11 @@ function updateLyricLines(d){
   const raw=(d.lyrics||'').split('\n');
   const cur=(typeof d.lyricLine==='number')?d.lyricLine:0;
   if(mode==='karaoke'){
+    const prevAct=box.querySelector('.part-lyric-line.active');
     box.querySelectorAll('.part-lyric-line').forEach((el,i)=>el.classList.toggle('active',i===cur));
-    applyKaraokeFill(d);
-    scrollActiveLyric();
+    const lineChanged=prevAct!==box.querySelector('.part-lyric-line.active');
+    applyKaraokeFill(d,lineChanged);
+    if(lineChanged)scrollActiveLyric();
   }else if(mode==='progresiva'){
     const have=box.querySelectorAll('.part-lyric-line').length;
     const need=(cur+1)-have;
@@ -3908,27 +3932,46 @@ const ayCtxGuess=()=>'guess';
 const ayBonusActivo=()=>{const c=currentCard();return !!(c&&(c.type==='movie'||c.type==='song')&&c.bonusOptions&&c.bonusOptions.length&&bonusShown&&!bonusRevealed);};
 function ayEquipos(){return GROUP?gTeams.map(t=>({label:String(t),key:String(t)})):[{label:nameA,key:'a'},{label:nameB,key:'b'}];}
 function ayNombresJugando(){const o=[];ayEquipos().forEach(e=>String(e.label).split('/').forEach(x=>o.push(x.trim())));return o;}
+// Comodín: el reloj se pausa donde está; al elegir a la persona (o aplicar el 50/50) vuelve al tiempo original y sigue corriendo
+let _ayPrev=null;
+function ayPausaTiempo(){
+  try{
+    if(_ayPrev)return;
+    if(!(timerActive||/^playing/.test(phase)))return;
+    _ayPrev={left:timerLeft,was:timerActive};stopTimer();showToast('⏸ Reloj en pausa ('+timerLeft+' s)');
+  }catch(e){}
+}
+function ayReanudar(completo){
+  try{
+    if(!_ayPrev)return;const p=_ayPrev;_ayPrev=null;
+    timerLeft=completo?timerDefault:p.left;syncTimerUI();
+    if(p.was)startTimer();
+    sendState();showToast(completo?('⏱ Reloj reiniciado: '+timerDefault+' s'):('▶ Sigue el reloj ('+timerLeft+' s)'));
+  }catch(e){}
+}
 function ayudaGuess(tipo,por,pedido){
   if(MODE!=='conductor')return false;
   if(tipo==='5050'){
     if(!ayBonusActivo())return 'El 50/50 se usa con la pregunta bonus mostrada a los participantes.';
     const c=currentCard(),idx=c.bonusOptions.map((_,i)=>i);
+    ayPausaTiempo();
     bonusHidden=Ayuda.cincuenta(idx,c.bonusCorrect);
-    renderCondCard();sendState();return true;
+    renderCondCard();sendState();ayReanudar(true);return true;
   }
   if(tipo==='otro'){
     if(!currentCard())return 'No hay una carta en juego.';
     const excluir=ayNombresJugando();
     const anunciar=nombre=>{
       const k=nombre.trim().toLowerCase();
-      if(excluir.some(e=>e.toLowerCase()===k))return 'Esa persona está jugando: tiene que ser alguien del público.';
-      Ayuda.anunciar({game:'guess',tipo:'otro',por:{label:por.label,key:por.key},excluir,elegido:nombre.trim()});return true;
+      if(excluir.some(e=>e.toLowerCase()===k)){ayReanudar(false);return 'Esa persona está jugando: tiene que ser alguien del público.';}
+      Ayuda.anunciar({game:'guess',tipo:'otro',por:{label:por.label,key:por.key},excluir,elegido:nombre.trim()});ayReanudar(true);return true;
     };
+    ayPausaTiempo();
     if(pedido&&pedido.extra&&pedido.extra.elegido){const r=anunciar(pedido.extra.elegido);return r;}
     // El jugador dice en vivo a quién elige; el conductor toca ese nombre
     let nombres=[];try{const st=JSON.parse(localStorage.getItem('ndj_state')||'{}');nombres=(st.playersSnapshot||[]).filter(n=>!excluir.some(e=>e.toLowerCase()===String(n).toLowerCase()));}catch(e){}
     Ayuda.elegirDeLista({titulo:por.label+' elige quién responde',nombres},n=>{
-      if(!n){Ayuda.devolver(ayCtxGuess(),por.key,'otro');return;}
+      if(!n){ayReanudar(false);Ayuda.devolver(ayCtxGuess(),por.key,'otro');return;}
       const r=anunciar(n);if(typeof r==='string'){alert(r);Ayuda.devolver(ayCtxGuess(),por.key,'otro');}
     });
     return true;

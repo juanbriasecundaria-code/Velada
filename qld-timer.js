@@ -1,6 +1,7 @@
 (function(){
   let last={},lastWinnerKey=null,offset=0,connected=false,clock=null,bound=null,advancing=false;
   function now(){return Date.now()+offset;}
+  window.qldNow=now;
   function display(){
     let box=document.getElementById('qld-turn-clock');
     if(!box){box=document.createElement('div');box.id='qld-turn-clock';box.style.cssText='padding:12px 18px;margin:10px auto;border:1px solid var(--border2);border-radius:14px;text-align:center;background:var(--surface2);font:800 20px/1.5 sans-serif;max-width:600px';const anchor=document.querySelector(MODE==='participant'?'#participant':'.cond-body');if(anchor)anchor.prepend(box);else document.body.append(box);}

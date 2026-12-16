@@ -3885,6 +3885,31 @@ window.veladaConn = function(estado){
 <script>
 /* ===== Comodines de ¿Quién lo dijo?: Público y 50/50, solo en cartas con opciones ===== */
 const ayOpcionesActivas = () => { const c = currentCard(); return !!(c && c.optionsFor && normOptions(c).length && !revealed); };
+// Comodín: el reloj del turno se congela; al terminar (voto o 50/50) vuelve al tiempo original completo
+function ayPausaQ(){
+  try{
+    if(!fbBuzzerRef || !window.QldTurns) return;
+    const t = window.qldNow ? window.qldNow() : Date.now();
+    fbBuzzerRef.transaction(cur => {
+      if(!cur || !cur.winner || !Number.isFinite(cur.turnStartedAt) || Number.isFinite(cur.pausedAt)) return;
+      if(QldTurns.remaining(cur, t) === 0) return;
+      return Object.assign({}, cur, {pausedAt: t});
+    }, undefined, false).catch(() => {});
+  }catch(e){}
+}
+function ayReanudarQ(completo){
+  try{
+    if(!fbBuzzerRef || !window.QldTurns) return;
+    const t = window.qldNow ? window.qldNow() : Date.now();
+    fbBuzzerRef.transaction(cur => {
+      if(!cur || !Number.isFinite(cur.pausedAt)) return;
+      const n = Object.assign({}, cur); delete n.pausedAt;
+      if(completo){ n.turnStartedAt = t; n.turnMs = QldTurns.duration; }
+      else { n.turnMs = (cur.turnMs || QldTurns.duration) + Math.max(0, t - cur.pausedAt); }
+      return n;
+    }, undefined, false).then(() => toast(completo ? '⏱ Reloj reiniciado' : '▶ Sigue el reloj')).catch(() => {});
+  }catch(e){}
+}
 function ayudaQLD(tipo, por){
   if(MODE !== 'conductor') return false;
   const c = currentCard();
@@ -3896,14 +3921,17 @@ function ayudaQLD(tipo, por){
     const correct = (c.optionsFor === 'who' ? c.who : c.ending) || '';
     const ci = opts.findIndex(o => optIsCorrect(o.text, correct));
     if(ci < 0) return 'Esta carta no tiene marcada la opción correcta.';
+    ayPausaQ();
     optHide = Ayuda.cincuenta(opts.map((_, i) => i), ci);
     renderCard(); try{ fbPushLive(); }catch(e){}
+    setTimeout(() => ayReanudarQ(true), 400);
     return true;
   }
   if(tipo === 'publico'){
     const visibles = opts.map((o, i) => ({ k: String(i), label: o.text || ('Opción ' + (i + 1)) })).filter(o => optHide.indexOf(Number(o.k)) < 0);
     const excluir = []; teams.forEach(t => (t.members || []).forEach(m => excluir.push(m)));
-    Ayuda.abrirPublico({game:'qld', titulo: c.optionsFor === 'who' ? '¿Quién lo dijo?' : '¿Cómo termina?', opciones: visibles, por:{label:por.label, key:por.key}, excluir, segs:20}).catch(() => {});
+    Ayuda.abrirPublico({game:'qld', titulo: c.optionsFor === 'who' ? '¿Quién lo dijo?' : '¿Cómo termina?', opciones: visibles, por:{label:por.label, key:por.key}, excluir, segs:20}).then(() => ayReanudarQ(true), () => ayReanudarQ(false));
+    ayPausaQ();
     return true;
   }
   return false;
