@@ -467,6 +467,7 @@ body.tvmode #equipos.multi{max-width:none}
     <fieldset id="mazos"><legend>Mazos (se mezclan los marcados)</legend></fieldset>
     <details id="rev-anios">
       <summary>🔎 Revisar los años de las canciones</summary>
+      <label class="opc"><input type="checkbox" id="auto-anio" checked><span><b>Corregir años automáticamente al jugar</b>: cada carta se compara con MusicBrainz e iTunes y se usa el año de la edición más antigua (Spotify suele dar el año de recopilatorios o reediciones). Necesita internet; la primera vez de cada canción tarda 1-2 s.</span></label>
       <p>Compara el año de cada canción con dos fuentes (MusicBrainz e iTunes) y se queda con la edición más antigua que encuentra, ignorando versiones en vivo, remixes y remasterizaciones. Si alguna fuente confirma el año actual, no se toca. Solo se tildan solas las correcciones en las que las dos fuentes coinciden (con 1 año de diferencia como máximo); las demás quedan sin tildar para que decidas. Tarda aprox. 1,2 segundos por canción. Necesita internet.</p>
       <button id="rev-ir" type="button" class="principal">Revisar mazos marcados</button>
       <button id="rev-stop" type="button" class="chico" hidden>Detener</button>
@@ -1163,6 +1164,7 @@ function empezar(){
   aviso('');
   pintar();
   if(dif === 'orden' && typeof ogIniciar === 'function') ogIniciar();
+  try{ if(window.rkPrefetchAnios) window.rkPrefetchAnios(); }catch(e){}
   if($('intro').checked) introRockola();
 }
 
@@ -1171,6 +1173,7 @@ async function siguiente(pago){
   let t = null;
   for(let i = 0; i < 3 && !t; i++){
     c = robar();
+    if(window.rkAnioAuto) await window.rkAnioAuto(c);
     t = await resolver(c, false);
   }
   if(!t) return aviso('No encontré la canción. Tocá de nuevo.');
@@ -1529,6 +1532,51 @@ function onAccion(v){
     }finally{ ir.disabled = false; stop.hidden = true; }
     est.textContent = (parar ? 'Detenido. ' : 'Listo. ') + ok + ' coinciden, ' + hallazgos.length + ' para corregir, ' + sin + ' sin datos (no se tocan).';
   };
+  // Corrección automática: al sacar una carta se consulta MusicBrainz + iTunes (con caché) y se usa la edición más antigua confiable.
+  const autoOn = () => lsGet('rk_autoanio', true) !== false;
+  let cola = Promise.resolve();
+  const decide = (x, r) => {
+    const cand = [r.m, r.i].filter(v => v != null);
+    if(!cand.length || cand.includes(x.y)) return null;
+    const nuevo = Math.min(...cand);
+    return nuevo < x.y && nuevo >= 1900 ? nuevo : null;   // solo corrige hacia atrás: Spotify da la fecha de reediciones, nunca una anterior al original
+  };
+  async function consulta(x){
+    const k = clave(x), ca = cache();
+    if(ca[k] !== undefined) return ca[k];
+    const run = cola.then(async () => {
+      const ca2 = cache(); if(ca2[k] !== undefined) return ca2[k];
+      let r;
+      try{ const [j, y2] = await Promise.all([mb(x), it(x)]); r = {m:anioMB(x, j), i:y2}; }
+      catch(e){ return null; }
+      ca2[k] = r; lsSet('rk_anios2', ca2);
+      await espera(1100);
+      return r;
+    });
+    cola = run.catch(() => {});
+    return run;
+  }
+  window.rkAnioAuto = async function(x, soloCache){
+    try{
+      if(!x || x.libre || !autoOn() || FIXY[clave(x)]) return x;
+      const r = soloCache ? cache()[clave(x)] : await Promise.race([consulta(x), espera(9000).then(() => null)]);
+      if(!r) return x;
+      const nuevo = decide(x, r);
+      if(nuevo){ x._yOrig = x._yOrig || x.y; x.y = nuevo; }
+    }catch(e){}
+    return x;
+  };
+  // En segundo plano, deja listas las próximas cartas del mazo para que no haya demora al sacarlas.
+  window.rkPrefetchAnios = async function(){
+    const token = window._rkPf = (window._rkPf || 0) + 1;
+    for(const x of orden.slice(-60).reverse()){
+      if(token !== window._rkPf || !autoOn()) return;
+      if(cache()[clave(x)] === undefined) await consulta(x);
+      await window.rkAnioAuto(x, true);
+    }
+  };
+  const chkAuto = $('auto-anio');
+  if(chkAuto){ chkAuto.checked = autoOn(); chkAuto.onchange = () => lsSet('rk_autoanio', chkAuto.checked); }
   stop.onclick = () => { parar = true; };
   ap.onclick = () => {
     const sel = hallazgos.filter(h => h.sel);
@@ -2034,6 +2082,19 @@ async function traerLista(){
   }));
   $('pl-guardar').hidden = !impLista.length;
   aviso(impLista.length ? impLista.length + ' canciones. Revisá los años y guardá el mazo.' : 'La playlist no tiene canciones.');
+  if(impLista.length && window.rkAnioAuto){
+    const lista = impLista, ins2 = [...document.querySelectorAll('#pl-lista .pl-f input')];
+    (async () => {
+      let cambios = 0;
+      for(let i = 0; i < lista.length; i++){
+        if(lista !== impLista) return;
+        const antes = lista[i].y; await window.rkAnioAuto(lista[i]);
+        if(lista[i].y !== antes && ins2[i]){ ins2[i].value = lista[i].y; ins2[i].style.outline = '2px solid #4ecb7e'; cambios++; }
+        if(i % 5 === 0) aviso('Verificando años con MusicBrainz e iTunes… ' + (i + 1) + '/' + lista.length);
+      }
+      aviso(lista.length + ' canciones. Años verificados' + (cambios ? ': ' + cambios + ' corregidos (en verde)' : '') + '. Revisalos y guardá el mazo.');
+    })();
+  }
 }
 $('pl-ir').onclick = seguro(traerLista);
 $('pl-guardar').onclick = () => {
@@ -2621,6 +2682,6 @@ relojIniciar(); ayudaIniciar();
   $('puerta-pw').focus();
 })().catch(e => aviso(e.message));
 </script>
-<script src="rockola-orden.js?v=20261216c"></script>
+<script src="rockola-orden.js?v=20261216d"></script>
 </body>
 </html>

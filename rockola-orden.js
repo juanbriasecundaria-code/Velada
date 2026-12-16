@@ -113,6 +113,7 @@
         while (xs.length < N && intentos < 120) {
           intentos++;
           var x = robar();
+          if (window.rkAnioAuto) { og.msg = 'Verificando años… ' + (hechas + 1) + '/' + total; renderHost(); await window.rkAnioAuto(x); if (!(og && og.busy)) return; }
           if ((anios.has(x.y) || (intentos < 60 && usados.has(x.t + '|' + x.a))) ) continue;
           var t = null;
           try { t = await resolver(x, false); } catch (er) { t = null; }
