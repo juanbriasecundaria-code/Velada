@@ -202,6 +202,19 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 .cond-bonus{padding:.6rem .85rem .75rem;background:rgba(0,0,0,.25);border-top:1px solid var(--border)}
 .cond-bonus-label{font-size:11px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.35rem}
 .cond-bonus-q{font-size:14px;font-weight:700;color:var(--text);margin-bottom:.5rem;line-height:1.3}
+.pg-cond{width:100%;padding:.55rem .8rem;border-radius:12px;border:1.5px solid var(--gold);background:rgba(245,200,66,.1);color:var(--text);font-size:13px;font-weight:800;display:flex;flex-direction:column;gap:.3rem}
+.pg-cond .pg-row{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.pg-cond .pg-pts{font-size:1.6rem;line-height:1;color:var(--gold)}
+.pg-cond .pg-hint{font-family:ui-monospace,monospace;letter-spacing:.18em;color:var(--accent);font-size:1.1rem}
+.pg-pips{display:flex;gap:.25rem}.pg-pip{width:.9rem;height:.9rem;border-radius:50%;background:rgba(255,255,255,.15)}.pg-pip.on{background:var(--gold);box-shadow:0 0 8px var(--gold)}
+#pg-badge{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);z-index:55;display:none;flex-direction:column;align-items:center;gap:.35rem;padding:.55rem 1.4rem .7rem;border-radius:18px;background:rgba(10,10,14,.82);border:2px solid var(--gold);box-shadow:0 0 28px rgba(245,200,66,.35);pointer-events:none;color:#fff;max-width:92vw}
+#pg-badge.ver{display:flex}
+#pg-badge .pgb-row{display:flex;align-items:center;gap:.9rem}
+#pg-badge .pgb-pts{font-size:clamp(2rem,5vw,3.6rem);font-weight:900;line-height:1;color:var(--gold)}
+#pg-badge .pgb-pts small{font-size:.38em;letter-spacing:.15em;margin-left:.25em;color:#ffe9a3}
+#pg-badge .pgb-nx{font-size:clamp(.8rem,1.6vw,1.1rem);font-weight:800;color:#ffe9a3;letter-spacing:.1em;text-transform:uppercase}
+#pg-badge .pgb-hint{font-family:ui-monospace,monospace;font-size:clamp(1.2rem,3.4vw,2.6rem);font-weight:900;letter-spacing:.2em;color:var(--accent);text-shadow:0 0 18px rgba(200,240,96,.5);text-align:center}
+#pg-badge .pg-pip{width:clamp(.7rem,1.4vw,1.1rem);height:clamp(.7rem,1.4vw,1.1rem)}
 .cond-bonus-opts{display:flex;flex-direction:column;gap:.3rem;margin-bottom:.6rem}
 .cond-bonus-opt{font-size:13px;padding:.4rem .6rem;border-radius:8px;border:1.5px solid var(--border2);background:var(--surface2);color:var(--muted)}
 .cond-bonus-opt.gone{opacity:.28;text-decoration:line-through}
@@ -868,6 +881,7 @@ body.guess-all-teams .part-gscore{font-size:clamp(28px,3.6vw,46px);line-height:1
   <div class="cond-top-actions">
     <button class="cta-btn cta-btn-shuffle" onclick="shuffleDeck()">🔀 Barajar</button>
     <button class="cta-btn cta-btn-split" onclick="openSplitPanel()">🃏 3 Mazos</button>
+    <button class="cta-btn" id="pg-toggle" onclick="pgToggle()" title="Cada 5 s se revela una pista y el puntaje baja">⭐ Pista progresiva: OFF</button>
     <div class="cta-spacer"></div>
     <button class="cta-settings-btn" onclick="toggleShortcutsHelp()" title="Mostrar/ocultar atajos (H)">⌨️</button>
     <div class="cta-settings-wrap" id="settings-wrap">
@@ -887,6 +901,7 @@ body.guess-all-teams .part-gscore{font-size:clamp(28px,3.6vw,46px);line-height:1
   </div>
   <div class="cond-body">
     <div class="cond-card" id="cond-card"><div class="cond-empty">Tocá 🔀 Barajar para empezar</div></div>
+    <div id="pg-cond" class="pg-cond" style="display:none"></div>
     <div id="ay-host"></div>
 
     <div class="fb-panel">
@@ -1707,6 +1722,9 @@ let _karaokeTimer=null,_kLastPaused=false,_kLastSend=0;
 let frameIdx=0,revealProgress=0,_movieAutoTimer=null,_autoStep=0,_blurStep=0,_lastFrameCardId=null;
 let autoRevealFrozen=false;
 let emojiStep=1,_lastEmojiCardId=null,_emojiProg=false;
+// Pista progresiva: cada 5 s se revela una pista más y el puntaje baja 5→1
+const PG_SEG=5000,PG_MAX=5;
+let pgOn=(()=>{try{return localStorage.getItem('gms_pg')==='1';}catch(e){return false;}})(),pgStep=1,pgEl=0,pgKey='',pgWasRev=false,pgLastT=0,pgTimer=null;
 function splitEmojis(str){
   const t=(str||'').trim();
   if(!t)return[];
@@ -1745,7 +1763,8 @@ function sendState(){
     emojiProgressive:cardIsEmoji(cur)?!!cur.emojiProgressive:false,
     emojiStep:emojiStep,
     frameIdx:frameIdx,frameCount:imgInfo.frameCount,
-    revealMode:cur?.type==='movie'?(cur.revealMode||'full'):'full',
+    revealMode:cur?.type==='movie'?pgVisualMode(cur):'full',
+    pg:pgState(),
     revealProgress:revealProgress,
     cropX:(cur?.type==='movie'&&cur.revealMode==='crop'&&imgInfo.src)?cropSeedFor(imgInfo.src).x:null,
     cropY:(cur?.type==='movie'&&cur.revealMode==='crop'&&imgInfo.src)?cropSeedFor(imgInfo.src).y:null,
@@ -2313,12 +2332,13 @@ function gAdvance(timeout){
 function gCorrect(){
   if(phase!=='playing_g')return;
   const cur=gQueue[gTurn];if(!cur)return;
-  gScores[cur.team]=(gScores[cur.team]||0)+1;gSave();
+  const pts=pgAward();
+  gScores[cur.team]=(gScores[cur.team]||0)+pts;gSave();
   gLastCorrect={team:cur.team,name:cur.name};
   stopTimer();phase='reveal';activeBuzzer=null;
-  gPatch({state:'locked',queue:null,turn:null,verdict:{team:cur.team,name:cur.name,ok:true,pts:1,ts:Date.now()}});
+  gPatch({state:'locked',queue:null,turn:null,verdict:{team:cur.team,name:cur.name,ok:true,pts:pts,ts:Date.now()}});
   gRenderBoard();syncPhaseUI();sendState();
-  gmsCelebrate(cur.name+' · '+cur.team,1);
+  gmsCelebrate(cur.name+' · '+cur.team,pts);
 }
 function renderPartGroup(d){
   GuessTeams.render(d);
@@ -2396,10 +2416,11 @@ function markCorrect(){
   if(!activeBuzzer)return;
   const who = activeBuzzer;
   const equipo = who==='a' ? nameA : nameB;
-  if(who==='a'){scoreA++;bump('c-sa');}else{scoreB++;bump('c-sb');}
+  const pts=pgAward();
+  if(who==='a'){scoreA+=pts;bump('c-sa');}else{scoreB+=pts;bump('c-sb');}
   saveScore();syncScoreUI();phase='reveal';activeBuzzer=null;stopTimer();syncPhaseUI();sendState();
-  gmsSendVerdict(who, true, 1);
-  gmsCelebrate(equipo, 1);
+  gmsSendVerdict(who, true, pts);
+  gmsCelebrate(equipo, pts);
 }
 
 function gmsSendVerdict(team, ok, pts){
@@ -2697,12 +2718,13 @@ function movieIsMultiFrame(c){return !!(c&&c.type==='movie'&&c.imgKind==='frame'
 function updateCondPoster(){const img=document.querySelector('#cond-card .cond-poster');if(!img)return;const info=cardImageInfo(currentCard());if(info.src&&img.getAttribute('src')!==info.src)img.src=info.src;}
 function updateCondProgress(){
   const img=document.querySelector('#cond-card .cond-poster');if(!img)return;
-  const c=currentCard();const m=c&&c.type==='movie'?(c.revealMode||'full'):'full';
+  const c=currentCard();const m=c&&c.type==='movie'?pgVisualMode(c):'full';
   if(revealed&&m==='blur'){img.style.filter=`blur(${(22*(1-revealProgress)).toFixed(1)}px)`;img.style.transform='';}
   else if(revealed&&m==='crop'){const sd=cropSeedFor(img.getAttribute('src'));img.style.transformOrigin=sd.x+'% '+sd.y+'%';img.style.transform=`scale(${cropZoom(revealProgress).toFixed(3)})`;img.style.filter='';}
   else{img.style.filter='';img.style.transform='';img.style.transformOrigin='';}
 }
 function movieAutoActive(){
+  if(pgOn)return false;
   const c=currentCard();
   if(!c||c.type!=='movie'||!revealed||phase!=='idle'||autoRevealFrozen)return false;
   const m=c.revealMode||'full';
@@ -2967,6 +2989,7 @@ function renderParticipant(d){
   const pb=document.getElementById('p-bonus');
   if(diff>=5&&w){pb.textContent='🏆 Bonus: '+(w==='a'?(d.nameA||'Eq 1'):(d.nameB||'Eq 2'));pb.classList.add('show');}else pb.classList.remove('show');
   renderPartBonusOverlay(d);
+  try{pgPartRender(d);}catch(e){}
   if(!d.cardType){document.getElementById('part-main').innerHTML='<div class="part-idle"><div class="part-idle-icon">🎬</div><div class="part-idle-text">Esperando al conductor…</div></div>';_pLastType=null;_pLastId=null;_pLastPhase=null;_pLastKey=null;_pLastLyricLine=null;_pLastProg=null;_pLastImg=null;_pLastEmojiStep=null;fitParticipantMain();return;}
   if(!d.revealed){
     document.getElementById('part-main').innerHTML='<div class="part-idle"><div class="part-idle-icon" style="animation:auPulse 2s ease-in-out infinite">🎬</div><div class="part-idle-text" style="font-size:18px;font-weight:900;color:var(--text)">¡Listos!</div><div class="part-idle-text" style="margin-top:.35rem">Esperando que el conductor muestre la carta…</div></div>';
@@ -3932,6 +3955,111 @@ const ayCtxGuess=()=>'guess';
 const ayBonusActivo=()=>{const c=currentCard();return !!(c&&(c.type==='movie'||c.type==='song')&&c.bonusOptions&&c.bonusOptions.length&&bonusShown&&!bonusRevealed);};
 function ayEquipos(){return GROUP?gTeams.map(t=>({label:String(t),key:String(t)})):[{label:nameA,key:'a'},{label:nameB,key:'b'}];}
 function ayNombresJugando(){const o=[];ayEquipos().forEach(e=>String(e.label).split('/').forEach(x=>o.push(x.trim())));return o;}
+/* ---------- Pista progresiva ---------- */
+function pgVisualMode(c){
+  const m=(c&&c.revealMode)||'full';
+  if(!pgOn||!c||c.type!=='movie'||cardIsEmoji(c)||movieIsMultiFrame(c))return m;
+  return (m==='grid'||m==='crop')?m:'blur';
+}
+function pgPtsNow(){return (pgOn&&currentCard())?Math.max(1,PG_MAX+1-pgStep):1;}
+function pgAward(){return pgPtsNow();}
+function pgMask(c,step){
+  if(!c||step<3)return '';
+  const t=String(c.title||'');
+  const VOW=/[aeiouáéíóúü]/i;
+  return t.split(/\s+/).filter(Boolean).map(w=>[...w].map((ch,i)=>{
+    if(!/[\p{L}\p{N}]/u.test(ch))return ch;
+    if(step>=4&&i===0)return ch.toUpperCase();
+    if(step>=5&&VOW.test(ch))return ch;
+    return '_';
+  }).join(' ')).join('   ');
+}
+function pgState(){
+  const c=currentCard();
+  if(!pgOn||!c)return null;
+  const running=revealed&&phase==='idle'&&!bonusShown&&pgStep<PG_MAX;
+  return {on:true,step:pgStep,max:PG_MAX,pts:pgPtsNow(),left:pgStep<PG_MAX?Math.max(0,PG_SEG-pgEl):0,run:running?1:0,hint:pgMask(c,pgStep)};
+}
+function pgToggle(){
+  pgOn=!pgOn;try{localStorage.setItem('gms_pg',pgOn?'1':'0');}catch(e){}
+  pgStep=1;pgEl=0;pgKey='';pgWasRev=false;
+  const c=currentCard();
+  if(!pgOn&&c&&c.type==='movie'){updateCondProgress();maybeStartMovieAuto();}
+  pgRenderCond();sendState();
+  showToast(pgOn?'⭐ Pista progresiva ON: cada 5 s una pista más, el puntaje baja de 5 a 1':'Pista progresiva OFF: vale 1 punto');
+}
+function pgApply(){
+  const c=currentCard();if(!c)return;
+  const s=pgStep;
+  if(c.type==='movie'){
+    if(cardIsEmoji(c)){
+      if(c.emojiProgressive){const total=splitEmojis(c.emojis).length;emojiStep=Math.max(1,Math.ceil(total*s/PG_MAX));renderCondCard();}
+    }else if(movieIsMultiFrame(c)){
+      frameIdx=Math.min(c.frames.length-1,Math.floor((s-1)*c.frames.length/PG_MAX));updateCondPoster();syncFrameHintUI();
+    }else if(pgVisualMode(c)==='grid'){
+      if(gridRevealed.length!==9)gridRevealed=Array(9).fill(false);
+      const target=[0,2,4,6,9][s-1];
+      while(gridRevealed.filter(Boolean).length<target){const before=gridRevealed.filter(Boolean).length;autoRevealTileSilent();if(gridRevealed.filter(Boolean).length===before)break;}
+    }else{
+      revealProgress=[0,.3,.55,.8,1][s-1];updateCondProgress();
+    }
+  }
+  pgRenderCond();
+}
+function pgRenderCond(){
+  const el=document.getElementById('pg-cond'),b=document.getElementById('pg-toggle');
+  if(b){b.textContent='⭐ Pista progresiva: '+(pgOn?'ON':'OFF');b.style.borderColor=pgOn?'var(--gold)':'';b.style.color=pgOn?'var(--gold)':'';}
+  if(!el)return;
+  const c=currentCard();
+  if(!pgOn||!c||MODE!=='conductor'){el.style.display='none';return;}
+  const pips=Array.from({length:PG_MAX},(_,i)=>`<span class="pg-pip${i<PG_MAX+1-pgStep?' on':''}"></span>`).join('');
+  const left=Math.max(0,Math.ceil((PG_SEG-pgEl)/1000));
+  const nx=!revealed?'Mostrá la carta para empezar':pgStep>=PG_MAX?'Última pista':(phase!=='idle'||bonusShown)?'⏸ En pausa mientras responden':'Próxima pista en '+left+' s';
+  el.style.display='';
+  el.innerHTML=`<div class="pg-row"><span class="pg-pts">${pgPtsNow()} pts</span><span class="pg-pips">${pips}</span><span>${nx}</span></div>`+(pgMask(c,pgStep)?`<div class="pg-hint">${esc(pgMask(c,pgStep))}</div>`:'');
+}
+function pgTick(){
+  if(MODE!=='conductor')return;
+  const now=Date.now(),dt=Math.min(1000,now-(pgLastT||now));pgLastT=now;
+  const c=currentCard();
+  if(!pgOn||!c||!revealed){pgWasRev=false;pgKey='';if(pgOn)pgRenderCond();return;}
+  const key=(c.id!=null?c.id:'')+'|'+cardIdx;
+  if(!pgWasRev||key!==pgKey){pgWasRev=true;pgKey=key;pgStep=1;pgEl=0;pgApply();sendState();return;}
+  if(phase==='idle'&&!bonusShown&&pgStep<PG_MAX){
+    pgEl+=dt;
+    if(pgEl>=PG_SEG){
+      pgStep++;pgEl=0;pgApply();
+      try{sfxTick();}catch(e){}
+      showToast('⭐ Nueva pista · ahora vale '+pgPtsNow()+' pt'+(pgPtsNow()===1?'':'s'),1800);
+      sendState();reopenBuzzerForNewTile();
+      return;
+    }
+  }
+  pgRenderCond();
+}
+if(!pgTimer)pgTimer=setInterval(pgTick,250);
+setTimeout(pgRenderCond,600);
+// Participantes / TV: cartel con puntaje, cuenta regresiva y pista
+let _pgRecv=null;
+function pgPartRender(d){
+  let el=document.getElementById('pg-badge');
+  const p=d&&d.pg;
+  if(!p||!p.on||!d.revealed||d.phase==='reveal'){_pgRecv=null;if(el)el.classList.remove('ver');return;}
+  if(!el){el=document.createElement('div');el.id='pg-badge';document.body.appendChild(el);}
+  _pgRecv={left:p.left,run:!!p.run,at:performance.now(),step:p.step,max:p.max};
+  const pips=Array.from({length:p.max},(_,i)=>`<span class="pg-pip${i<p.max+1-p.step?' on':''}"></span>`).join('');
+  el.innerHTML=`<div class="pgb-row"><span class="pgb-pts">${p.pts}<small>PTS</small></span><span class="pg-pips">${pips}</span><span class="pgb-nx" id="pgb-nx"></span></div>`+(p.hint?`<div class="pgb-hint">${esc(p.hint)}</div>`:'');
+  el.classList.add('ver');pgPartTick();
+}
+function pgPartTick(){
+  const nx=document.getElementById('pgb-nx');if(!nx||!_pgRecv)return;
+  const r=_pgRecv;
+  if(r.step>=r.max){nx.textContent='Última pista';return;}
+  if(!r.run){nx.textContent='⏸';return;}
+  nx.textContent='Próxima pista en '+Math.max(0,Math.ceil((r.left-(performance.now()-r.at))/1000))+' s';
+}
+setInterval(pgPartTick,250);
+
 // Comodín: el reloj se pausa donde está; al elegir a la persona (o aplicar el 50/50) vuelve al tiempo original y sigue corriendo
 let _ayPrev=null;
 function ayPausaTiempo(){
@@ -3982,7 +4110,7 @@ let ayBarG=null;
 setTimeout(()=>{ try{ if(typeof MODE!=='undefined'){ const iv=setInterval(()=>{ if(MODE==='conductor'&&document.getElementById('ay-host')&&!ayBarG){ clearInterval(iv); ayBarG=Ayuda.mountHostBar(document.getElementById('ay-host'),{game:'guess',ctx:ayCtxGuess,porList:()=>currentCard()?ayEquipos():[],tipos:()=>ayBonusActivo()?['otro','5050']:['otro'],nombres:{otro:'Responde el público','5050':'50/50 bonus'},auto:()=>!!(window.ConductorAuto&&ConductorAuto.isOn('movies')),run:ayudaGuess}); } },800); } }catch(e){} },0);
 </script>
 <script src="conductor-auto.js?v=20261214d"></script>
-<script src="guess-auto.js?v=20261214c"></script>
+<script src="guess-auto.js?v=20261216b"></script>
 <script src="tmdb-import.js?v=20261213a"></script>
 <script src="songs-import.js?v=20261213a"></script>
 </body>

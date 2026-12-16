@@ -128,7 +128,7 @@
       return;
     }
     var r = ConductorAuto.judge(a.text, accepted(c));
-    judged = { name: a.name, team: a.team, text: a.text, exp: c ? c.title : '', ok: !!r.ok, awarded: false };
+    judged = { name: a.name, team: a.team, text: a.text, exp: c ? c.title : '', ok: !!r.ok, awarded: false, pts: (typeof pgPtsNow === 'function' ? pgPtsNow() : 1) };
     if (r.ok) {
       markCorrect(); judged.awarded = true;
       finishOk('✓ ' + label(a.team) + ' acertó');
@@ -167,7 +167,7 @@
       who: label(j.team) + ' respondió', given: j.text || '(sin respuesta)', expected: j.exp,
       onYes: function () {
         if (j.awarded) return;
-        bump(j.team, 1); j.awarded = true; j.ok = true;
+        bump(j.team, j.pts || 1); j.awarded = true; j.ok = true;
         try { gmsCelebrate(label(j.team), 1); } catch (e) {}
         clearTimers(); if (ph) ph.done = true; stopTimer();
         phase = 'reveal'; activeBuzzer = null; fbLock(); syncPhaseUI(); sendState();
@@ -176,7 +176,7 @@
       },
       onNo: function () {
         if (!j.awarded) return;
-        bump(j.team, -1); j.awarded = false; j.ok = false; showToast('Punto quitado');
+        bump(j.team, -(j.pts || 1)); j.awarded = false; j.ok = false; showToast('Punto quitado');
       }
     });
   }
