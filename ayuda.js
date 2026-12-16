@@ -253,7 +253,7 @@
     if (o.sinLibre) { var _in = sh.querySelector('.ay-in'); if (_in && _in.parentNode) _in.parentNode.remove(); }
     function fin(v) { sh.remove(); cb(v || null); }
     [].forEach.call(sh.querySelectorAll('[data-i]'), function (b) { b.onclick = function () { fin(lista[Number(b.getAttribute('data-i'))]); }; });
-    sh.querySelector('.ay-ok').onclick = function () { var v = sh.querySelector('.ay-in').value.trim(); if (v) fin(v); };
+    var _ok = sh.querySelector('.ay-ok'); if (_ok) _ok.onclick = function () { var v = sh.querySelector('.ay-in').value.trim(); if (v) fin(v); };
     sh.querySelector('.ay-no').onclick = function () { fin(null); };
   }
   function cortarVotacion() { if (abrirPublico._corte) abrirPublico._corte(); }

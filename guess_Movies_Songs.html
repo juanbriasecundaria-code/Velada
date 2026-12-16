@@ -791,7 +791,7 @@ body.guess-all-teams .part-gscore{font-size:clamp(28px,3.6vw,46px);line-height:1
 .part-poster.is-frame,.part-poster.crop-mode{box-shadow:0 0 0 6px #f5c842,0 0 0 10px #15121a,0 20px 120px rgba(0,0,0,.9)}
 @media (prefers-reduced-motion:reduce){.theater-bg:before,.theater-bg:after,.part-idle-icon,.part-idle-text{animation:none}}
 </style><script src="team-maps.js?v=20261005d"></script><script src="buzzer-rounds.js?v=20261211r"></script><script src="buzz-fair.js?v=20261126a"></script><script src="auto-live.js?v=20261005d"></script>
-<script src="ayuda.js?v=20261214b"></script>
+<script src="ayuda.js?v=20261216b"></script>
 <script src="round-host.js?v=20261005d"></script>
 <script src="guess-rounds.js?v=20261005d"></script>
 <script src="guess-teams.js?v=20261129a"></script>
@@ -882,6 +882,7 @@ body.guess-all-teams .part-gscore{font-size:clamp(28px,3.6vw,46px);line-height:1
     <button class="cta-btn cta-btn-shuffle" onclick="shuffleDeck()">🔀 Barajar</button>
     <button class="cta-btn cta-btn-split" onclick="openSplitPanel()">🃏 3 Mazos</button>
     <button class="cta-btn" id="pg-toggle" onclick="pgToggle()" title="Cada 5 s se revela una pista y el puntaje baja">⭐ Pista progresiva: OFF</button>
+    <button class="cta-btn" id="duo-toggle" onclick="duoToggle()" title="Dos personas del público, 1 contra 1, la misma carta para los dos. Mejor de 5">🥊 Dúo imposible</button>
     <div class="cta-spacer"></div>
     <button class="cta-settings-btn" onclick="toggleShortcutsHelp()" title="Mostrar/ocultar atajos (H)">⌨️</button>
     <div class="cta-settings-wrap" id="settings-wrap">
@@ -902,6 +903,7 @@ body.guess-all-teams .part-gscore{font-size:clamp(28px,3.6vw,46px);line-height:1
   <div class="cond-body">
     <div class="cond-card" id="cond-card"><div class="cond-empty">Tocá 🔀 Barajar para empezar</div></div>
     <div id="pg-cond" class="pg-cond" style="display:none"></div>
+    <div id="duo-cond" class="pg-cond" style="display:none"></div>
     <div id="ay-host"></div>
 
     <div class="fb-panel">
@@ -1765,6 +1767,7 @@ function sendState(){
     frameIdx:frameIdx,frameCount:imgInfo.frameCount,
     revealMode:cur?.type==='movie'?pgVisualMode(cur):'full',
     pg:pgState(),
+    duo:(typeof duoState==='function'?duoState():null),
     revealProgress:revealProgress,
     cropX:(cur?.type==='movie'&&cur.revealMode==='crop'&&imgInfo.src)?cropSeedFor(imgInfo.src).x:null,
     cropY:(cur?.type==='movie'&&cur.revealMode==='crop'&&imgInfo.src)?cropSeedFor(imgInfo.src).y:null,
@@ -2494,7 +2497,7 @@ function bonusAnswer(team){
   showToast(team?('🎯 +1 · '+(GROUP?team:(team==='a'?nameA:nameB))):'🎯 Nadie acertó');
   _bonusAdvanceTimer=setTimeout(()=>{_bonusAdvanceTimer=null;passCard();},2200);
 }
-function syncScoreUI(){if(GROUP){gRenderBoard();return;}document.getElementById('c-sa').textContent=scoreA;document.getElementById('c-sb').textContent=scoreB;const diff=Math.abs(scoreA-scoreB),w=scoreA>scoreB?'a':scoreB>scoreA?'b':null;const bp=document.getElementById('c-bonus');if(diff>=5&&w){bp.textContent='🏆 Bonus: '+(w==='a'?nameA:nameB);bp.classList.add('show');}else bp.classList.remove('show');}
+function syncScoreUI(){if(GROUP){gRenderBoard();return;}try{duoCheck();duoCondRender();}catch(e){}document.getElementById('c-sa').textContent=scoreA;document.getElementById('c-sb').textContent=scoreB;const diff=Math.abs(scoreA-scoreB),w=scoreA>scoreB?'a':scoreB>scoreA?'b':null;const bp=document.getElementById('c-bonus');if(diff>=5&&w){bp.textContent='🏆 Bonus: '+(w==='a'?nameA:nameB);bp.classList.add('show');}else bp.classList.remove('show');}
 function syncNamesUI(){['a','b'].forEach(t=>{const n=t==='a'?nameA:nameB;['c-n','p-n'].forEach(p=>{const el=document.getElementById(p+t);if(el)el.textContent=n;});const bl=document.getElementById('buzz-label-'+t);if(bl)bl.textContent=n+' buzzó';});}
 function syncGridHintUI(){
   const c=currentCard();
@@ -2861,7 +2864,7 @@ function syncRevealUI(){
     label.textContent='Oculto · buzzer bloqueado';
   }
 }
-async function resetGame(){if(!await confirmar('¿Reiniciar puntaje y cartas?'))return;try{Ayuda.limpiar('guess');}catch(e){}scoreA=0;scoreB=0;if(GROUP){gTeams.forEach(t=>{gScores[t]=0;});gSave();gResetQueue();gLastCorrect=null;}cardIdx=0;phase='idle';activeBuzzer=null;revealed=false;stopTimer();timerLeft=timerDefault;const idxs=deck.map((_,i)=>i).filter(i=>deckFilter==='all'||deck[i].type===deckFilter);order=idxs.length?idxs:deck.map((_,i)=>i);saveScore();saveOrder();syncScoreUI();syncTimerUI();syncRevealUI();renderCondCard();updateCount();syncPhaseUI();sendState();fbLock();showToast('↺ Juego reiniciado');}
+async function resetGame(){if(!await confirmar('¿Reiniciar puntaje y cartas?'))return;try{Ayuda.limpiar('guess');}catch(e){}if(duo&&duo.on){duo={on:false,prev:null,fin:null};duoSave();}scoreA=0;scoreB=0;if(GROUP){gTeams.forEach(t=>{gScores[t]=0;});gSave();gResetQueue();gLastCorrect=null;}cardIdx=0;phase='idle';activeBuzzer=null;revealed=false;stopTimer();timerLeft=timerDefault;const idxs=deck.map((_,i)=>i).filter(i=>deckFilter==='all'||deck[i].type===deckFilter);order=idxs.length?idxs:deck.map((_,i)=>i);saveScore();saveOrder();syncScoreUI();syncTimerUI();syncRevealUI();renderCondCard();updateCount();syncPhaseUI();sendState();fbLock();showToast('↺ Juego reiniciado');}
 
 function saveDeckNow(){
   if(!fbDeckRef){ showToast('⚠️ Firebase no conectado',2500); return; }
@@ -2990,6 +2993,7 @@ function renderParticipant(d){
   if(diff>=5&&w){pb.textContent='🏆 Bonus: '+(w==='a'?(d.nameA||'Eq 1'):(d.nameB||'Eq 2'));pb.classList.add('show');}else pb.classList.remove('show');
   renderPartBonusOverlay(d);
   try{pgPartRender(d);}catch(e){}
+  try{duoPartRender(d);}catch(e){}
   if(!d.cardType){document.getElementById('part-main').innerHTML='<div class="part-idle"><div class="part-idle-icon">🎬</div><div class="part-idle-text">Esperando al conductor…</div></div>';_pLastType=null;_pLastId=null;_pLastPhase=null;_pLastKey=null;_pLastLyricLine=null;_pLastProg=null;_pLastImg=null;_pLastEmojiStep=null;fitParticipantMain();return;}
   if(!d.revealed){
     document.getElementById('part-main').innerHTML='<div class="part-idle"><div class="part-idle-icon" style="animation:auPulse 2s ease-in-out infinite">🎬</div><div class="part-idle-text" style="font-size:18px;font-weight:900;color:var(--text)">¡Listos!</div><div class="part-idle-text" style="margin-top:.35rem">Esperando que el conductor muestre la carta…</div></div>';
@@ -3966,7 +3970,7 @@ function pgSongMode(c){
   if(pgOn&&c&&c.type==='song'&&lyricLinesOf(c).length&&(m==='audio'||m==='lyrics'||m==='huecos'||m==='progresiva'))return 'progresiva';
   return m;
 }
-function pgPtsNow(){return (pgOn&&currentCard())?Math.max(1,PG_MAX+1-pgStep):1;}
+function pgPtsNow(){if(typeof duo!=='undefined'&&duo&&duo.on)return 1;return (pgOn&&currentCard())?Math.max(1,PG_MAX+1-pgStep):1;}
 function pgAward(){return pgPtsNow();}
 function pgMask(c,step){
   if(!c||step<3)return '';
@@ -4116,6 +4120,68 @@ function ayudaGuess(tipo,por,pedido){
   }
   return false;
 }
+
+/* ===== Dúo imposible: 1 contra 1, misma carta, mejor de 5 (primero a 3) ===== */
+const DUO_GANA=3,DUO_MAX=5;
+let duo={on:false,prev:null,fin:null};
+function duoSave(){try{localStorage.setItem('gms_duo',JSON.stringify(duo.on?{on:true,prev:duo.prev}:{on:false}));}catch(e){}}
+function duoPushNombres(){ if(fbRef){ try{ fbRef.child('names').update({a:nameA,b:nameB}); }catch(e){} } }
+function duoState(){ return duo.on||duo.fin?{on:!!duo.on,fin:duo.fin,gana:DUO_GANA,max:DUO_MAX}:null; }
+function duoToggle(){
+  if(MODE!=='conductor')return;
+  if(typeof GROUP!=='undefined'&&GROUP){showToast('El Dúo imposible es del modo de 2 equipos, no del modo grupal.',3400);return;}
+  if(duo.on){ if(!confirm('¿Cortar el Dúo imposible? Vuelven los equipos y el marcador de antes.'))return; duoFin(null,true); return; }
+  let nombres=[];try{const st=JSON.parse(localStorage.getItem('ndj_state')||'{}');nombres=(st.playersSnapshot||[]).slice();}catch(e){}
+  if(nombres.length<2){showToast('Hacen falta al menos 2 personas cargadas en la velada.',3400);return;}
+  Ayuda.elegirDeLista({titulo:'🥊 Dúo imposible · primer jugador',nombres,sinLibre:true},n1=>{
+    if(!n1)return;
+    Ayuda.elegirDeLista({titulo:'🥊 Dúo imposible · rival de '+n1,nombres:nombres.filter(x=>x!==n1),sinLibre:true},n2=>{
+      if(!n2)return;
+      duo={on:true,fin:null,prev:{nameA,nameB,scoreA,scoreB}};
+      nameA=n1;nameB=n2;scoreA=0;scoreB=0;
+      _saveNames();saveScore();duoSave();duoPushNombres();syncNamesUI();syncScoreUI();duoCondRender();sendState();
+      showToast('🥊 '+n1+' vs '+n2+' · el primero en ganar '+DUO_GANA+' cartas',4200);
+    });
+  });
+}
+function duoCheck(){
+  if(!duo.on||duo._fin)return;
+  if(scoreA>=DUO_GANA||scoreB>=DUO_GANA){
+    const g=scoreA>=DUO_GANA?nameA:nameB;
+    duo._fin=true;
+    setTimeout(()=>duoFin(g,false),2600);
+  }
+}
+function duoFin(ganador,corte){
+  const p=duo.prev;
+  const res={a:nameA,b:nameB,sa:scoreA,sb:scoreB};
+  duo={on:false,prev:null,fin:ganador?{g:ganador,a:res.a,b:res.b,sa:res.sa,sb:res.sb,ts:Date.now()}:null};
+  if(p){nameA=p.nameA;nameB=p.nameB;scoreA=p.scoreA;scoreB=p.scoreB;}
+  _saveNames();saveScore();duoSave();duoPushNombres();syncNamesUI();syncScoreUI();duoCondRender();sendState();
+  if(ganador){ try{gmsCelebrate(ganador+' gana el Dúo',0);}catch(e){} showToast('🏆 '+ganador+' ganó el Dúo imposible ('+res.sa+'-'+res.sb+')',5000); setTimeout(()=>{ if(duo.fin&&!duo.on){duo.fin=null;sendState();} },9000); }
+}
+function duoCondRender(){
+  const el=document.getElementById('duo-cond'),b=document.getElementById('duo-toggle');
+  if(b)b.textContent=duo.on?'🥊 Dúo imposible: ACTIVO (cortar)':'🥊 Dúo imposible';
+  if(!el)return;
+  if(!duo.on){el.style.display='none';el.innerHTML='';return;}
+  el.style.display='flex';
+  el.innerHTML='<div class="pg-row"><span>🥊 DÚO IMPOSIBLE · mejor de '+DUO_MAX+'</span><span class="pg-pts">'+scoreA+' – '+scoreB+'</span></div><div style="font-weight:600;opacity:.85">'+esc(nameA)+' vs '+esc(nameB)+' · misma carta, el primero que buzzea y acierta se lleva la carta. Gana quien llegue a '+DUO_GANA+'. Los dos tienen que tocar su propio botón en el celu.</div>';
+}
+function duoPartRender(d){
+  let el=document.getElementById('duo-badge');
+  const o=d&&d.duo;
+  if(!o){if(el)el.classList.remove('ver');return;}
+  if(!el){
+    el=document.createElement('div');el.id='duo-badge';
+    el.style.cssText='position:fixed;top:.8rem;left:50%;transform:translateX(-50%);z-index:56;display:none;padding:.45rem 1.4rem;border-radius:99px;background:rgba(10,10,14,.88);border:2px solid var(--gold,#f5c842);color:#fff;font-weight:900;letter-spacing:.12em;text-transform:uppercase;font-size:clamp(.8rem,1.7vw,1.4rem);text-align:center;max-width:94vw';
+    document.body.appendChild(el);
+    const st=document.createElement('style');st.textContent='#duo-badge.ver{display:block}#duo-badge.fin{font-size:clamp(1.2rem,3.4vw,3rem);padding:.8rem 2.2rem;top:42%;border-radius:24px;background:rgba(10,10,14,.94)}';document.head.appendChild(st);
+  }
+  if(o.fin){el.className='ver fin';el.innerHTML='🏆 '+esc(o.fin.g)+' gana el Dúo<br><small style="letter-spacing:.06em">'+esc(o.fin.a)+' '+o.fin.sa+' – '+o.fin.sb+' '+esc(o.fin.b)+'</small>';return;}
+  el.className='ver';el.innerHTML='🥊 Dúo imposible · mejor de '+o.max+' · gana quien llegue a '+o.gana;
+}
+setTimeout(()=>{try{ if(MODE==='conductor'){ const j=JSON.parse(localStorage.getItem('gms_duo')||'{}'); if(j.on&&j.prev){duo={on:true,prev:j.prev,fin:null};duoCondRender();} } }catch(e){} },900);
 let ayBarG=null;
 setTimeout(()=>{ try{ if(typeof MODE!=='undefined'){ const iv=setInterval(()=>{ if(MODE==='conductor'&&document.getElementById('ay-host')&&!ayBarG){ clearInterval(iv); ayBarG=Ayuda.mountHostBar(document.getElementById('ay-host'),{game:'guess',ctx:ayCtxGuess,porList:()=>currentCard()?ayEquipos():[],tipos:()=>ayBonusActivo()?['otro','5050']:['otro'],nombres:{otro:'Responde el público','5050':'50/50 bonus'},auto:()=>!!(window.ConductorAuto&&ConductorAuto.isOn('movies')),run:ayudaGuess}); } },800); } }catch(e){} },0);
 </script>
