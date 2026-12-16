@@ -2183,7 +2183,7 @@ function esperar(){
 
 function publicar(){
   if(!sala || !rt) return;
-  rt.set(rf('rockola/' + sala + '/estado'), {
+  const _est = {
     ronda, turno, fase, sel, meta, ganador, cuenta: cuentaN, rob: fase === 'eligiendo' ? rob : null, rq: fase === 'eligiendo' && rob !== null ? robEq : null, ri: fase === 'eligiendo' ? roboIni : null, muerte, max: MAX,
     carta: fase === 'revelado' && c ? {t:c.t, a:c.a, y:c.y} : null,
     res: fase === 'revelado' ? resultado : '',
@@ -2192,7 +2192,10 @@ function publicar(){
     og: (typeof ogPub === 'function' && dif === 'orden') ? ogPub() : null,
     rl: fase === 'eligiendo' && ganador === null && relojArmado ? {ms:Math.max(0, Math.round(relojRest)), run:relojCorre() ? 1 : 0, ay:relojPausaAy ? 1 : 0} : null,
     eq: eq.map(q => ({n:q.n, f:q.f, l:q.l.map(x => ({t:x.t, a:x.a, y:x.y}))}))
-  }).catch(() => {});
+  };
+  let _limpio = _est;
+  try{ _limpio = JSON.parse(JSON.stringify(_est)); }catch(e){}   // sin undefined ni NaN: Firebase los rechaza y la TV se queda sin datos
+  rt.set(rf('rockola/' + sala + '/estado'), _limpio).catch(e => { try{ console.warn('publicar', e); if(!publicar._av){ publicar._av = 1; aviso('No se pudo enviar el estado a la TV/celulares: ' + (e && e.message || e)); } }catch(x){} });
 }
 
 async function limpiarSalas(){
