@@ -1,5 +1,5 @@
-const CACHE = 'velada-hub-v38';
-const SHELL = ['./manifest.json', './icons/icon-192.png', './icons/icon-512.png', './index.html', './aviso.js', './participante.html',
+const CACHE = 'velada-hub-v39';
+const SHELL = ['./manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/favicon.svg', './icons/favicon-32.png', './index.html', './aviso.js', './participante.html',
   './puntos.js', './ayuda.js', './rockola-orden.js', './velada-sfx.js', './team-maps.js', './duplas-fotos.js', './fases-extra.js', './fases-view.js', './hub-rounds.js',
   './buzzer-rounds.js', './buzz-fair.js', './auto-live.js', './round-host.js', './common-rounds.js', './velada-fotos.js', './ruleta-fx.js', './impostor.js', './reglas.js', './fixture.js', './dialogo.js', './roster.js', './fase2.js'];
 const CDN_OK = /^https:\/\/(www\.gstatic\.com\/firebasejs|cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net)\//;

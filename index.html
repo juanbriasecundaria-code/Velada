@@ -14,9 +14,10 @@
 <meta name="apple-mobile-web-app-title" content="HUB">
 <meta name="application-name" content="HUB">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=3">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=3">
-<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=3">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=4">
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg?v=4">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=4">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=4">
 <script>
 window._fbScriptsLoaded=0;window._fbScriptsDone=false;
 function _onFbLoad(){window._fbScriptsLoaded++;if(window._fbScriptsLoaded>=2){window._fbScriptsDone=true;if(window._fbReadyCb)window._fbReadyCb();}}
@@ -435,6 +436,10 @@ body:has(#buzz-screen.active) #main-carousel-bg{opacity:0!important;transition:o
 <script src="conductor-auto.js?v=20261214d"></script>
 <link rel="stylesheet" href="velada-ui.css">
 <script src="velada-sfx.js"></script>
+<style>
+.splash-icon-big .hub-logo{width:1.25em;height:1.25em;display:block;margin:0 auto;overflow:visible;filter:drop-shadow(0 0 24px rgba(200,240,96,.35));}
+.velada-title .hub-logo-mini{width:.9em;height:.9em;display:inline-block;vertical-align:-.08em;margin-right:.1em;}
+</style>
 </head>
 <body>
 <script>if(new URLSearchParams(location.search).get('hub')) document.documentElement.classList.add('skip-splash');</script>
@@ -445,7 +450,7 @@ body:has(#buzz-screen.active) #main-carousel-bg{opacity:0!important;transition:o
   <div class="splash-bloom bloom-b"></div>
   <div class="splash-inner">
     <div class="splash-eyebrow">La Velada del Año</div>
-    <div class="splash-icon-big">🕹️</div>
+    <div class="splash-icon-big"><svg class="hub-logo" role="img" aria-label="Trofeo de La Velada" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M29 31 C16 31 15 50 31 53" fill="none" stroke="#c8f060" stroke-width="5.5" stroke-linecap="round"/><path d="M71 31 C84 31 85 50 69 53" fill="none" stroke="#c8f060" stroke-width="5.5" stroke-linecap="round"/><path d="M25 25 L41 25 L50 47 L59 25 L75 25 L75 33 C75 52 64 63 50 64 C36 63 25 52 25 33 Z" fill="#c8f060"/><rect x="45" y="62" width="10" height="11" fill="#c8f060"/><rect x="34" y="72" width="32" height="9" rx="3" fill="#c8f060"/><polygon points="50.00,5.50 51.94,10.33 57.13,10.68 53.14,14.02 54.41,19.07 50.00,16.30 45.59,19.07 46.86,14.02 42.87,10.68 48.06,10.33" fill="#f0efe8"/></svg></div>
     <div class="splash-title-bz">HUB</div>
     <div class="splash-sub-bz">Todos los juegos de la noche, en un solo lugar</div>
     <div class="splash-games-row" aria-hidden="true">
@@ -460,7 +465,7 @@ body:has(#buzz-screen.active) #main-carousel-bg{opacity:0!important;transition:o
 <div class="screen active" id="game-select-screen" style="position:relative;z-index:1">
   <a class="participants-corner-link" href="participante.html" style="position:fixed" title="Ver mis stats y ranking">👥 <span>Participantes</span></a>
   <div class="velada-label">🎮 La Velada del Año</div>
-  <div class="velada-title">🕹️ HUB</div>
+  <div class="velada-title"><svg class="hub-logo-mini" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M54 80 L48 80 L82 -2 L104 6 Z" fill="#c8f060" opacity=".16"/><path d="M29 31 C16 31 15 50 31 53" fill="none" stroke="#c8f060" stroke-width="5.5" stroke-linecap="round"/><path d="M71 31 C84 31 85 50 69 53" fill="none" stroke="#c8f060" stroke-width="5.5" stroke-linecap="round"/><path d="M25 25 L41 25 L50 47 L59 25 L75 25 L75 33 C75 52 64 63 50 64 C36 63 25 52 25 33 Z" fill="#c8f060"/><rect x="45" y="62" width="10" height="11" fill="#c8f060"/><rect x="34" y="72" width="32" height="9" rx="3" fill="#c8f060"/><polygon points="50.00,5.50 51.94,10.33 57.13,10.68 53.14,14.02 54.41,19.07 50.00,16.30 45.59,19.07 46.86,14.02 42.87,10.68 48.06,10.33" fill="#f0efe8"/></svg> HUB</div>
   <div class="velada-sub">Elegí a dónde ir</div>
 
   <div class="submenu sm-velada">
