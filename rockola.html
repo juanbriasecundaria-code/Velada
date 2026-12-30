@@ -467,8 +467,8 @@ body.tvmode #equipos.multi{max-width:none}
     <fieldset id="mazos"><legend>Mazos (se mezclan los marcados)</legend></fieldset>
     <details id="rev-anios">
       <summary>🔎 Revisar los años de las canciones</summary>
-      <label class="opc"><input type="checkbox" id="auto-anio" checked><span><b>Corregir años automáticamente al jugar</b>: cada carta se compara con MusicBrainz (por el código ISRC de Spotify, solo ediciones oficiales de álbum o sencillo) y con iTunes (Spotify suele dar el año de recopilatorios o reediciones). Necesita internet; la primera vez de cada canción tarda 1-2 s.</span></label>
-      <p>Compara el año de cada canción con MusicBrainz (ediciones oficiales) e iTunes, ignorando versiones en vivo, remixes y remasterizaciones. Si iTunes confirma el año actual, no se toca. Se tildan solas las correcciones hacia atrás; revisalas antes de aplicar. Tarda aprox. 2,5 segundos por canción. Necesita internet.</p>
+      <label class="opc"><input type="checkbox" id="auto-anio" checked><span><b>Corregir años automáticamente al jugar</b>: cada carta se compara con 3 fuentes (todas las versiones en Spotify, MusicBrainz por el ISRC e iTunes) y se corrige solo si al menos dos coinciden. Los mazos incluidos no se tocan; esto es para tus playlists importadas (Spotify suele dar el año de recopilatorios o reediciones). Necesita internet; la primera vez de cada canción tarda 1-2 s.</span></label>
+      <p>Compara el año de cada canción con Spotify, MusicBrainz e iTunes (se corrige si dos coinciden). Solo revisa mazos importados; los incluidos ya están revisados, ignorando versiones en vivo, remixes y remasterizaciones. Si iTunes confirma el año actual, no se toca. Se tildan solas las correcciones hacia atrás; revisalas antes de aplicar. Tarda aprox. 2,5 segundos por canción. Necesita internet.</p>
       <button id="rev-ir" type="button" class="principal">Revisar mazos marcados</button>
       <button id="rev-stop" type="button" class="chico" hidden>Detener</button>
       <p id="rev-est" class="nota-rev"></p>
@@ -993,6 +993,7 @@ const DECKS = {
   'Navidad':P('White Christmas|Bing Crosby|1942;Santa Baby|Eartha Kitt|1953;Jingle Bell Rock|Bobby Helms|1957;Blue Christmas|Elvis Presley|1957;Rockin Around the Christmas Tree|Brenda Lee|1958;Feliz Navidad|José Feliciano|1970;Happy Xmas War Is Over|John Lennon|1971;Merry Xmas Everybody|Slade|1973;Wonderful Christmastime|Paul McCartney|1979;Last Christmas|Wham!|1984;Do They Know Its Christmas|Band Aid|1984;Driving Home for Christmas|Chris Rea|1986;Fairytale of New York|The Pogues|1987;All I Want for Christmas Is You|Mariah Carey|1994;Mistletoe|Justin Bieber|2011;Santa Tell Me|Ariana Grande|2014'),
   'Disney y animadas':PD('Whistle While You Work|Blancanieves|1937;When You Wish Upon a Star|Pinocho|1940;Bibidi Babidi Bu|Cenicienta|1950;Bella Notte|La Dama y el Vagabundo|1955;Supercalifragilisticoespialidoso|Mary Poppins|1964;The Bare Necessities|El Libro de la Selva|1967;Parte de Tu Mundo|La Sirenita|1989;Un Mundo Ideal|Aladdín|1992;El Ciclo Sin Fin|El Rey León|1994;Hakuna Matata|El Rey León|1994;Yo Soy Tu Amigo Fiel|Toy Story|1995;Colores en el Viento|Pocahontas|1995;Reflejo|Mulan|1998;Veo en Ti la Luz|Enredados|2010;Libre Soy|Frozen|2013;Recuérdame|Coco|2017;No Se Habla de Bruno|Encanto|2021;Breaking Free|High School Musical|2006;Were All in This Together|High School Musical|2006;What Time Is It|High School Musical 2|2007;Now or Never|High School Musical 3|2008;This Is Me|Camp Rock|2008;Cruisin for a Bruisin|Teen Beach Movie|2013;Meant to Be|Teen Beach Movie|2013;Rotten to the Core|Descendants|2015;My Year|Zombies|2018;Someday|Zombies|2018')
 };
+Object.values(DECKS).forEach(d => d.forEach(x => { x.fijo = true; }));   // años de los mazos incluidos: ya revisados a mano, la corrección automática no los toca
 let robEq = null, roboIni = null, activos = [0, 1];
 let MAZO = [], orden = [], eq = [], turno = 0, c = null, sel = null, rob = null, modo = 'propio', fase = 'listo', meta = 10, ganador = null, resultado = '', muerte = false, acierto = [null, null], gano = false, ultimo = false;
 const MAX = 5;
@@ -1442,7 +1443,7 @@ function onAccion(v){
   const ir = $('rev-ir'), stop = $('rev-stop'), est = $('rev-est'), lista = $('rev-lista'), ap = $('rev-aplicar');
   let parar = false, hallazgos = [];
   const espera = ms => new Promise(r => setTimeout(r, ms));
-  const cache = () => lsGet('rk_anios4', {});
+  const cache = () => lsGet('rk_anios5', {});
   const MALO = /\b(live|en vivo|ao vivo|remix|karaoke|cover|tribute|tributo|acoustic|acustico|instrumental|demo|medley|version|edit|mix|remaster|remastered|made famous|originally|session|sessions|unplugged|concierto|concert)\b/;
   let itBloq = 0;
   const limpio = t => norm(String(t || '').replace(/\(.*?\)|\[.*?\]/g, ' '));
@@ -1511,19 +1512,46 @@ function onAccion(v){
     return anioMB(x, j.recordings || []);
   }
   const isrcDe = x => { const c = lsGet('rk_uris', {})[clave(x)]; return c && c.isrc || ''; };
-  // MusicBrainz + iTunes. undefined = hubo un error (no se guarda para reintentar)
-  async function buscar(x){
-    let m, i;
-    try{ m = await mbBuscar(x, isrcDe(x)); }catch(e){ m = undefined; }
-    i = await it(x);
-    if(m === undefined && i === undefined) return undefined;
-    return {m:m === undefined ? null : m, i:i === undefined ? null : i};
+  // Spotify: el año MÁS ANTIGUO entre todas las versiones de la grabación (mismo ISRC o mismo título y artista),
+  // sin recopilatorios ni en vivo. Spotify da el año del álbum de cada versión, así que el original aparece con su fecha real.
+  async function spAnio(x, isrc){
+    const nt = limpio(x.t), na = norm(x.a), ys = []; let ok = false;
+    const feed = items => (items || []).forEach(z => {
+      if(!z || !z.album) return;
+      const mismo = isrc && (z.external_ids || {}).isrc === isrc;
+      if(!mismo){
+        if(limpio(z.name) !== nt) return;
+        if(MALO.test(norm(z.name).replace(norm(x.t), '') + ' ' + norm(z.album.name))) return;
+        if(!(z.artists || []).some(a => { const n = norm(a.name); return n === na || n.includes(na) || na.includes(n); })) return;
+      }
+      if(z.album.album_type === 'compilation') return;
+      const y = +String(z.album.release_date || '').slice(0, 4);
+      if(y > 1900) ys.push(y);
+    });
+    const busca = async q => { try{ const j = await api('/search?' + new URLSearchParams(q)); feed(j.tracks && j.tracks.items); ok = true; }catch(e){} };
+    if(isrc) await busca({q:'isrc:' + isrc, type:'track', limit:10});
+    await busca({q:`track:${x.t} artist:${x.a}`, type:'track', limit:10});
+    await busca({q:`track:${x.t} artist:${x.a}`, type:'track', limit:10, offset:10});
+    if(!ok) return undefined;
+    return ys.length ? Math.min(...ys) : null;
   }
-  // Veredicto: MusicBrainz manda; si iTunes dice que fue bastante más tarde, MusicBrainz es sospechoso y se usa iTunes.
+  // Tres fuentes (Spotify, MusicBrainz, iTunes). undefined = todas fallaron (no se guarda, se reintenta)
+  async function buscar(x){
+    const isrc = isrcDe(x);
+    let s2, m, i;
+    try{ s2 = await spAnio(x, isrc); }catch(e){ s2 = undefined; }
+    try{ m = await mbBuscar(x, isrc); }catch(e){ m = undefined; }
+    i = await it(x);
+    if(s2 === undefined && m === undefined && i === undefined) return undefined;
+    const n = v => v === undefined ? null : v;
+    return {s:n(s2), m:n(m), i:n(i)};
+  }
+  // Veredicto: vale el año más antiguo en el que coinciden (±1) al menos dos fuentes. Si no hay coincidencia,
+  // Spotify (o en su defecto iTunes); MusicBrainz solo nunca decide, porque es el que más datos sueltos tiene.
   const veredicto = r => {
-    const m = r.m, i = r.i;
-    if(m != null && i != null && i - m >= 4) return i;
-    return m != null ? m : i;
+    const v = [r.s, r.m, r.i].filter(z => z != null).sort((p, q) => p - q);
+    for(let a = 0; a < v.length; a++) for(let b = a + 1; b < v.length; b++) if(v[b] - v[a] <= 1) return v[a];
+    return r.s != null ? r.s : (r.i != null ? r.i : null);
   };
   function pintar(){
     lista.replaceChildren(...hallazgos.map((h, i) => {
@@ -1540,7 +1568,7 @@ function onAccion(v){
   ir.onclick = async () => {
     const marcados = [...document.querySelectorAll('#mazos input:checked')].map(i => i.value);
     const vistas = new Map();
-    marcados.forEach(n => (DECKS[n] || []).forEach(x => { if(!x.libre) vistas.set(clave(x), x); }));
+    marcados.forEach(n => (DECKS[n] || []).forEach(x => { if(!x.libre && !x.fijo) vistas.set(clave(x), x); }));
     const todas = [...vistas.values()];
     if(!todas.length) return aviso('Marcá al menos un mazo.');
     parar = false; hallazgos = []; pintar(); ir.disabled = true; stop.hidden = false;
@@ -1556,14 +1584,14 @@ function onAccion(v){
             if(rr === undefined){ est.textContent = '⚠️ MusicBrainz e iTunes no respondieron (límite de consultas). Esperá un minuto y seguí.'; break; }
             r = rr;
           }catch(e){ est.textContent = '⚠️ ' + e.message; break; }
-          ca[k] = r; lsSet('rk_anios4', ca);
+          ca[k] = r; lsSet('rk_anios5', ca);
           await espera(2500);
         }
         const nuevo = veredicto(r);
         if(nuevo == null) sin++;
         else if(nuevo === x.y) ok++;
         else{
-          hallazgos.push({x, nuevo, sel:nuevo < x.y, fuentes:'MusicBrainz ' + (r.m != null ? r.m : '—') + ' · iTunes ' + (r.i != null ? r.i : '—')});
+          hallazgos.push({x, nuevo, sel:nuevo < x.y, fuentes:'Spotify ' + (r.s != null ? r.s : '—') + ' · MusicBrainz ' + (r.m != null ? r.m : '—') + ' · iTunes ' + (r.i != null ? r.i : '—')});
           pintar();
         }
       }
@@ -1586,7 +1614,7 @@ function onAccion(v){
       let r;
       r = await buscar(x);
       if(r === undefined) return null;   // error o límite: no se guarda, se reintenta más tarde
-      ca2[k] = r; lsSet('rk_anios4', ca2);
+      ca2[k] = r; lsSet('rk_anios5', ca2);
       await espera(2500);
       return r;
     });
@@ -1595,7 +1623,7 @@ function onAccion(v){
   }
   window.rkAnioAuto = async function(x, soloCache){
     try{
-      if(!x || x.libre || !autoOn() || FIXY[clave(x)]) return x;
+      if(!x || x.libre || x.fijo || !autoOn() || FIXY[clave(x)]) return x;
       const r = soloCache ? cache()[clave(x)] : await Promise.race([consulta(x), espera(9000).then(() => null)]);
       if(!r) return x;
       const nuevo = decide(x, r);
@@ -1608,6 +1636,7 @@ function onAccion(v){
     const token = window._rkPf = (window._rkPf || 0) + 1;
     for(const x of orden.slice(-60).reverse()){
       if(token !== window._rkPf || !autoOn()) return;
+      if(x.fijo || x.libre) continue;
       if(cache()[clave(x)] === undefined) await consulta(x);
       await window.rkAnioAuto(x, true);
     }
