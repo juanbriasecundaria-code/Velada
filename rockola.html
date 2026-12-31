@@ -477,6 +477,10 @@ body.tvmode #equipos.multi{max-width:none}
       <input id="man-q" placeholder="Título o artista (mín. 2 letras)" autocomplete="off">
       <div id="man-res"></div>
       <button id="rev-aplicar" type="button" class="principal" hidden>Aplicar las marcadas</button>
+      <p><b>Cargar una lista de años</b> — pegá líneas con el formato <code>Título | Artista | Año</code>:</p>
+      <textarea id="lst-anios" rows="5" placeholder="Billie Jean | Michael Jackson | 1982" style="width:100%"></textarea>
+      <button id="lst-aplicar" type="button" class="chico">Aplicar la lista</button>
+      <p id="lst-est" class="nota-rev"></p>
       <button id="rev-reset" type="button" class="chico">Deshacer todas las correcciones de años</button>
     </details>
     <details id="imp">
@@ -1546,12 +1550,19 @@ function onAccion(v){
     const n = v => v === undefined ? null : v;
     return {s:n(s2), m:n(m), i:n(i)};
   }
-  // Veredicto: vale el año más antiguo en el que coinciden (±1) al menos dos fuentes. Si no hay coincidencia,
-  // Spotify (o en su defecto iTunes); MusicBrainz solo nunca decide, porque es el que más datos sueltos tiene.
+  // Veredicto: solo se propone un año si hay respaldo. Dos fuentes con el mismo año; o dos que difieren en 1 (se queda con
+  // el de Spotify o, si no está, el más nuevo: la diferencia de 1 suele ser sencillo vs. álbum); o Spotify solo si nadie lo contradice.
+  // Una fuente suelta (en especial iTunes o MusicBrainz) o tres años distintos => no se toca (null).
   const veredicto = r => {
-    const v = [r.s, r.m, r.i].filter(z => z != null).sort((p, q) => p - q);
-    for(let a = 0; a < v.length; a++) for(let b = a + 1; b < v.length; b++) if(v[b] - v[a] <= 1) return v[a];
-    return r.s != null ? r.s : (r.i != null ? r.i : null);
+    const f = [r.s, r.m, r.i].filter(z => z != null), cnt = {};
+    f.forEach(v => { cnt[v] = (cnt[v] || 0) + 1; });
+    let mejor = null;
+    Object.keys(cnt).forEach(k => { const y = +k; if(cnt[y] >= 2 && (mejor == null || cnt[y] > cnt[mejor] || (cnt[y] === cnt[mejor] && y < mejor))) mejor = y; });
+    if(mejor != null) return mejor;
+    const v = f.slice().sort((p, q) => p - q);
+    for(let a = 0; a < v.length - 1; a++) if(v[a + 1] - v[a] === 1) return (r.s === v[a] || r.s === v[a + 1]) ? r.s : v[a + 1];
+    if(r.s != null && r.m == null && r.i == null) return r.s;
+    return null;
   };
   function pintar(){
     lista.replaceChildren(...hallazgos.map((h, i) => {
@@ -1669,6 +1680,23 @@ function onAccion(v){
       };
       f.append(sp, yi, b); return f;
     }));
+  };
+  $('lst-aplicar').onclick = () => {
+    const lineas = $('lst-anios').value.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#'));
+    const todas = []; Object.values(DECKS).forEach(d => d.forEach(x => todas.push(x)));
+    let ok = 0; const sin = [];
+    lineas.forEach(l => {
+      const p = l.split('|').map(z => z.trim()); const y = +p[2];
+      if(p.length < 3 || !(y >= 1900 && y <= 2100)){ sin.push(l); return; }
+      const nt = norm(p[0]), na = norm(p[1]); let hit = false;
+      todas.forEach(x => {
+        const a2 = norm(x.a);
+        if(norm(x.t) === nt && (a2 === na || a2.includes(na) || na.includes(a2))){ FIXY[clave(x)] = y; hit = true; }
+      });
+      if(hit) ok++; else sin.push(l);
+    });
+    lsSet('rk_fixy', FIXY); aplicarFixy(); try{ contar(); }catch(e){}
+    $('lst-est').textContent = ok + ' canciones corregidas' + (sin.length ? '. No encontré ' + sin.length + ': ' + sin.slice(0, 5).join(' · ') + (sin.length > 5 ? '…' : '') : '.');
   };
   $('rev-reset').onclick = async () => {
     if(!await confirmar('¿Deshacer todas las correcciones de años? Se recarga la página.')) return;
